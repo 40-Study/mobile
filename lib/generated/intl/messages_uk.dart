@@ -40,7 +40,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m55(query) => "Ядра за запитом \"${query}\" не знайдено";
 
-  static String m177(count) => "${count} повторів";
+  static String m181(count) => "${count} повторів";
 
   static String m7(rocketName, rocketType) =>
       "Ракета: ${rocketName} (${rocketType})";
@@ -254,7 +254,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "retry": MessageLookupByLibrary.simpleMessage("Повторити"),
     "reused": MessageLookupByLibrary.simpleMessage("Повторне використання"),
-    "reuses": m177,
+    "reuses": m181,
     "roadsterDescription": MessageLookupByLibrary.simpleMessage(
       "Tesla Roadster Ілона Маска",
     ),

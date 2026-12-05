@@ -13,6 +13,7 @@ import 'package:study/features/student/data/models/notification_destination.dart
 import 'package:study/features/student/data/models/notification_model.dart';
 
 import '../../../support/parent_sessions_fixtures.dart';
+import '../../student/bloc/live/student_live_fakes.dart';
 
 class _Repo extends Mock implements ParentChildSessionsRepository {}
 
@@ -154,6 +155,7 @@ void main() {
         ParentChildLiveSessionsScreen(
           childId: 'child',
           repository: FixtureParentChildSessionsRepository(),
+          recordingsRepository: FakeStudentLiveRepository(),
           clock: () => DateTime(2026, 12, 3, 9),
         ),
       );
@@ -161,9 +163,11 @@ void main() {
       expect(find.text('Đang diễn ra'), findsOneWidget);
       expect(find.text('Python · Buổi 9'), findsOneWidget);
       expect(find.text('IELTS · Speaking'), findsOneWidget);
-      // Buổi đã kết thúc khớp phiếu live-1 → mở được đánh giá
+      // Buổi đã kết thúc → màn chi tiết buổi; phiếu live-1 mở từ mục Đánh giá
       await tester.scrollUntilVisible(find.text('Python · Buổi 7'), 200);
       await tester.tap(find.text('Python · Buổi 7'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('parent_recording_eval_row')));
       await tester.pumpAndSettle();
       expect(find.text('Đánh giá buổi'), findsOneWidget);
     });

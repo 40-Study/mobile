@@ -18668,4 +18668,329 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get teacherManageErrDueInPast => 'The deadline must be in the future.';
+
+  @override
+  String teacherFinalOverrideAvgShort(String value) {
+    return 'Avg $value';
+  }
+
+  @override
+  String teacherFinalOverrideGpaShort(String value) {
+    return 'GPA $value';
+  }
+
+  @override
+  String get teacherFinalOverrideManual => 'edited manually';
+
+  @override
+  String teacherFinalOverrideAverage(String value) {
+    return 'Weighted average: $value (calculated, not editable)';
+  }
+
+  @override
+  String get teacherFinalOverrideLetter => 'Letter grade';
+
+  @override
+  String get teacherFinalOverrideGpa => 'GPA';
+
+  @override
+  String get teacherFinalOverrideNotes => 'Notes';
+
+  @override
+  String get teacherFinalOverrideHintAuto => 'From the calculated score';
+
+  @override
+  String teacherFinalOverrideHintManual(String value) {
+    return 'Edited manually · calculated: $value';
+  }
+
+  @override
+  String get teacherFinalOverrideGpaRange => 'From 0 to 4';
+
+  @override
+  String get teacherFinalOverrideGpaInvalid => 'GPA must be between 0 and 4';
+
+  @override
+  String get teacherFinalOverrideInvalid =>
+      'The letter grade must have 1–5 characters and the GPA must be between 0 and 4.';
+
+  @override
+  String get teacherFinalOverrideReset => 'Use the calculated grade';
+
+  @override
+  String get teacherFinalOverrideLocked =>
+      'Grades are finalized and can no longer be edited.';
+
+  @override
+  String get parentRecordingChip => 'Recording';
+
+  @override
+  String get parentRecordingInfoClass => 'Class';
+
+  @override
+  String get parentRecordingInfoTime => 'Time';
+
+  @override
+  String get parentRecordingSection => 'Session recording';
+
+  @override
+  String get parentRecordingItem => 'Session recording';
+
+  @override
+  String parentRecordingPart(int part) {
+    return 'Part $part';
+  }
+
+  @override
+  String get parentRecordingProcessing =>
+      'Processing, check back in a few minutes';
+
+  @override
+  String get parentRecordingFailed =>
+      'This recording failed and can\'t be played';
+
+  @override
+  String get parentRecordingUnavailable =>
+      'This recording can\'t be played yet';
+
+  @override
+  String get parentRecordingEmpty => 'This session has no recording.';
+
+  @override
+  String get parentRecordingLoadFailed => 'Couldn\'t load the recordings.';
+
+  @override
+  String get parentRecordingForbiddenTitle => 'Can\'t view this recording';
+
+  @override
+  String get parentRecordingForbiddenText =>
+      'Your child is no longer in this session, so its recording can\'t be opened.';
+
+  @override
+  String parentRecordingForbiddenTextNamed(String name) {
+    return '$name is no longer in this session, so its recording can\'t be opened.';
+  }
+
+  @override
+  String get parentRecordingEvalSection => 'Evaluation';
+
+  @override
+  String get parentRecordingEvalRow => 'Session evaluation';
+
+  @override
+  String get parentRecordingEvalSub => 'Teacher feedback and focus score';
+
+  @override
+  String parentRecordingDurationHm(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String parentRecordingDurationM(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get studentCodeHintButton => 'Hint';
+
+  @override
+  String get studentCodeHintTitle => 'Hint';
+
+  @override
+  String get studentCodeHintLastSubmission => 'Last submission: ';
+
+  @override
+  String get studentCodeHintLevelLight => 'Gentle';
+
+  @override
+  String get studentCodeHintLevelSpecific => 'More specific';
+
+  @override
+  String get studentCodeHintLevelClose => 'Almost there';
+
+  @override
+  String get studentCodeHintThinking => 'Looking at your code…';
+
+  @override
+  String get studentCodeHintMore => 'More detail';
+
+  @override
+  String get studentCodeHintClose => 'Close';
+
+  @override
+  String get studentCodeHintCategorySyntax => 'Syntax error';
+
+  @override
+  String get studentCodeHintCategoryRuntime => 'Runtime error';
+
+  @override
+  String get studentCodeHintCategoryTimeLimit => 'Time limit exceeded';
+
+  @override
+  String get studentCodeHintCategoryMemoryLimit => 'Memory limit exceeded';
+
+  @override
+  String get studentCodeHintCategoryWrongAnswer => 'Wrong answer';
+
+  @override
+  String get studentCodeHintRateLimitedTitle => 'You\'re asking a bit fast';
+
+  @override
+  String get studentCodeHintRateLimitedMessage =>
+      'Wait about a minute, then ask again.';
+
+  @override
+  String get studentCodeHintBusyTitle => 'The assistant is busy';
+
+  @override
+  String get studentCodeHintBusyMessage => 'Please try again later.';
+
+  @override
+  String get studentCodeHintFailedTitle => 'Couldn\'t get a hint';
+
+  @override
+  String get studentCodeHintEmptyCode =>
+      'Write a few lines of code first, then ask for a hint.';
+
+  @override
+  String get studentCodeHintTooLong =>
+      'Your code is over 20,000 characters. Shorten it and ask again.';
+
+  @override
+  String get teacherAiTitle => 'Assistant';
+
+  @override
+  String get teacherAiOpen => 'Ask the assistant';
+
+  @override
+  String get teacherAiEmptyTitle => 'Teaching assistant';
+
+  @override
+  String get teacherAiEmptyBody =>
+      'See your classes, schedule, assignments and absence requests, and get suggestions. The assistant only suggests; nothing happens until you confirm.';
+
+  @override
+  String get teacherAiSuggestToday => 'Which classes do I teach today?';
+
+  @override
+  String get teacherAiSuggestStudents =>
+      'Which classes have students to watch?';
+
+  @override
+  String get teacherAiSuggestAbsences =>
+      'Any absence requests waiting for review?';
+
+  @override
+  String get teacherAiSuggestDeadlines =>
+      'Which assignments are due soon with many missing submissions?';
+
+  @override
+  String get teacherAiInputHint => 'Ask about classes, schedule, assignments…';
+
+  @override
+  String get teacherAiThinking => 'Checking your classes and schedule…';
+
+  @override
+  String get teacherAiThisClass => 'This class';
+
+  @override
+  String get teacherAiRemoveClass => 'Ask in general instead';
+
+  @override
+  String get teacherAiEntryTitle => 'Ask the assistant about this class';
+
+  @override
+  String get teacherAiEntrySubtitle =>
+      'Students to watch, absence requests, missing work';
+
+  @override
+  String get teacherAiSendToStudent =>
+      'Sent as a direct message to the student';
+
+  @override
+  String get teacherAiSendToParent => 'Sent as a direct message to the parent';
+
+  @override
+  String get teacherAiApproveTitle => 'Approve absence request';
+
+  @override
+  String get teacherAiRejectTitle => 'Reject absence request';
+
+  @override
+  String get teacherAiExtendTitle => 'Extend the deadline';
+
+  @override
+  String get teacherAiExtendNewDeadline => 'New deadline';
+
+  @override
+  String get teacherAiExtendConfirm => 'Extend';
+
+  @override
+  String get teacherAiExtendPast => 'The new deadline must be in the future';
+
+  @override
+  String get teacherAiExtendedToast => 'Deadline extended';
+
+  @override
+  String get teacherAiSessionCreateTitle => 'Create a class session';
+
+  @override
+  String get teacherAiSessionRescheduleTitle => 'Reschedule session';
+
+  @override
+  String get teacherAiSessionDate => 'Date';
+
+  @override
+  String get teacherAiSessionFrom => 'From';
+
+  @override
+  String get teacherAiSessionTo => 'To';
+
+  @override
+  String get teacherAiSessionTopic => 'Topic';
+
+  @override
+  String get teacherAiSessionCreate => 'Create session';
+
+  @override
+  String get teacherAiSessionReschedule => 'Reschedule';
+
+  @override
+  String get teacherAiSessionCreatedToast => 'Session created';
+
+  @override
+  String get teacherAiSessionRescheduledToast => 'Session rescheduled';
+
+  @override
+  String get teacherAiCancelTitle => 'Cancel this session?';
+
+  @override
+  String get teacherAiCancelledToast => 'Session cancelled';
+
+  @override
+  String get teacherAiOpenFailed => 'Couldn\'t open this item';
+
+  @override
+  String get teacherAiSentApproved => 'Absence request approved';
+
+  @override
+  String get teacherAiSentRejected => 'Absence request rejected';
+
+  @override
+  String get teacherAiSentExtended => 'Deadline extended';
+
+  @override
+  String get teacherAiSentLeave => 'Leave request sent';
+
+  @override
+  String get teacherAiSentSessionCreated => 'Session created';
+
+  @override
+  String get teacherAiSentRescheduled => 'Session rescheduled';
+
+  @override
+  String get teacherAiSentCancelled => 'Session cancelled';
+
+  @override
+  String get teacherAiSentStarted => 'Live class started';
 }

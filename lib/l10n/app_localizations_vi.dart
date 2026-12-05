@@ -18094,4 +18094,322 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get teacherManageErrDueInPast => 'Hạn nộp phải ở tương lai.';
+
+  @override
+  String teacherFinalOverrideAvgShort(String value) {
+    return 'TB $value';
+  }
+
+  @override
+  String teacherFinalOverrideGpaShort(String value) {
+    return 'GPA $value';
+  }
+
+  @override
+  String get teacherFinalOverrideManual => 'đã sửa tay';
+
+  @override
+  String teacherFinalOverrideAverage(String value) {
+    return 'Điểm trung bình có trọng số: $value (tự tính, không sửa được)';
+  }
+
+  @override
+  String get teacherFinalOverrideLetter => 'Điểm chữ';
+
+  @override
+  String get teacherFinalOverrideGpa => 'GPA';
+
+  @override
+  String get teacherFinalOverrideNotes => 'Ghi chú';
+
+  @override
+  String get teacherFinalOverrideHintAuto => 'Theo điểm tự tính';
+
+  @override
+  String teacherFinalOverrideHintManual(String value) {
+    return 'Đã sửa tay · tự tính là $value';
+  }
+
+  @override
+  String get teacherFinalOverrideGpaRange => 'Từ 0 đến 4';
+
+  @override
+  String get teacherFinalOverrideGpaInvalid => 'GPA phải từ 0 đến 4';
+
+  @override
+  String get teacherFinalOverrideInvalid =>
+      'Điểm chữ phải có 1–5 ký tự và GPA phải từ 0 đến 4.';
+
+  @override
+  String get teacherFinalOverrideReset => 'Dùng lại điểm tự tính';
+
+  @override
+  String get teacherFinalOverrideLocked => 'Điểm đã chốt, không sửa được nữa.';
+
+  @override
+  String get parentRecordingChip => 'Bản ghi';
+
+  @override
+  String get parentRecordingInfoClass => 'Lớp';
+
+  @override
+  String get parentRecordingInfoTime => 'Thời gian';
+
+  @override
+  String get parentRecordingSection => 'Bản ghi buổi học';
+
+  @override
+  String get parentRecordingItem => 'Bản ghi buổi học';
+
+  @override
+  String parentRecordingPart(int part) {
+    return 'Phần $part';
+  }
+
+  @override
+  String get parentRecordingProcessing => 'Đang xử lý, quay lại sau ít phút';
+
+  @override
+  String get parentRecordingFailed => 'Bản ghi bị lỗi, không phát được';
+
+  @override
+  String get parentRecordingUnavailable => 'Chưa phát được bản ghi này';
+
+  @override
+  String get parentRecordingEmpty => 'Buổi này không có bản ghi.';
+
+  @override
+  String get parentRecordingLoadFailed => 'Chưa tải được bản ghi.';
+
+  @override
+  String get parentRecordingForbiddenTitle => 'Không xem được bản ghi';
+
+  @override
+  String get parentRecordingForbiddenText =>
+      'Con không còn trong buổi học này nên bản ghi không mở được.';
+
+  @override
+  String parentRecordingForbiddenTextNamed(String name) {
+    return '$name không còn trong buổi học này nên bản ghi không mở được.';
+  }
+
+  @override
+  String get parentRecordingEvalSection => 'Đánh giá';
+
+  @override
+  String get parentRecordingEvalRow => 'Phiếu đánh giá buổi';
+
+  @override
+  String get parentRecordingEvalSub => 'Nhận xét và điểm tập trung';
+
+  @override
+  String parentRecordingDurationHm(int hours, int minutes) {
+    return '$hours giờ $minutes phút';
+  }
+
+  @override
+  String parentRecordingDurationM(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String get studentCodeHintButton => 'Gợi ý';
+
+  @override
+  String get studentCodeHintTitle => 'Gợi ý';
+
+  @override
+  String get studentCodeHintLastSubmission => 'Lần nộp gần nhất: ';
+
+  @override
+  String get studentCodeHintLevelLight => 'Gợi ý nhẹ';
+
+  @override
+  String get studentCodeHintLevelSpecific => 'Cụ thể hơn';
+
+  @override
+  String get studentCodeHintLevelClose => 'Gần đáp án';
+
+  @override
+  String get studentCodeHintThinking => 'Đang xem code của bạn…';
+
+  @override
+  String get studentCodeHintMore => 'Gợi ý kỹ hơn';
+
+  @override
+  String get studentCodeHintClose => 'Đóng';
+
+  @override
+  String get studentCodeHintCategorySyntax => 'Lỗi cú pháp';
+
+  @override
+  String get studentCodeHintCategoryRuntime => 'Lỗi chạy';
+
+  @override
+  String get studentCodeHintCategoryTimeLimit => 'Quá thời gian';
+
+  @override
+  String get studentCodeHintCategoryMemoryLimit => 'Quá bộ nhớ';
+
+  @override
+  String get studentCodeHintCategoryWrongAnswer => 'Sai kết quả';
+
+  @override
+  String get studentCodeHintRateLimitedTitle => 'Bạn hỏi hơi nhanh';
+
+  @override
+  String get studentCodeHintRateLimitedMessage =>
+      'Chờ khoảng một phút rồi hỏi tiếp nhé.';
+
+  @override
+  String get studentCodeHintBusyTitle => 'Trợ lý đang bận';
+
+  @override
+  String get studentCodeHintBusyMessage => 'Thử lại sau nhé.';
+
+  @override
+  String get studentCodeHintFailedTitle => 'Chưa lấy được gợi ý';
+
+  @override
+  String get studentCodeHintEmptyCode =>
+      'Viết vài dòng code rồi hỏi gợi ý nhé.';
+
+  @override
+  String get studentCodeHintTooLong =>
+      'Code dài quá 20.000 ký tự, rút gọn rồi hỏi lại nhé.';
+
+  @override
+  String get teacherAiTitle => 'Trợ lý';
+
+  @override
+  String get teacherAiOpen => 'Hỏi trợ lý';
+
+  @override
+  String get teacherAiEmptyTitle => 'Trợ lý giảng dạy';
+
+  @override
+  String get teacherAiEmptyBody =>
+      'Xem lớp, lịch dạy, bài tập, đơn nghỉ và gợi ý việc cần làm. Trợ lý chỉ đề xuất, bạn bấm xác nhận mới thực hiện.';
+
+  @override
+  String get teacherAiSuggestToday => 'Hôm nay tôi dạy những lớp nào?';
+
+  @override
+  String get teacherAiSuggestStudents => 'Lớp nào có học viên đáng lo?';
+
+  @override
+  String get teacherAiSuggestAbsences => 'Còn đơn xin nghỉ nào chờ duyệt?';
+
+  @override
+  String get teacherAiSuggestDeadlines =>
+      'Bài nào sắp hết hạn mà nhiều em chưa nộp?';
+
+  @override
+  String get teacherAiInputHint => 'Hỏi về lớp, lịch dạy, bài tập…';
+
+  @override
+  String get teacherAiThinking => 'Đang xem lớp và lịch dạy…';
+
+  @override
+  String get teacherAiThisClass => 'Lớp này';
+
+  @override
+  String get teacherAiRemoveClass => 'Bỏ lớp, hỏi chung';
+
+  @override
+  String get teacherAiEntryTitle => 'Hỏi trợ lý về lớp này';
+
+  @override
+  String get teacherAiEntrySubtitle =>
+      'Học viên cần chú ý, đơn nghỉ, bài chưa nộp';
+
+  @override
+  String get teacherAiSendToStudent => 'Gửi qua tin nhắn với học viên';
+
+  @override
+  String get teacherAiSendToParent => 'Gửi qua tin nhắn với phụ huynh';
+
+  @override
+  String get teacherAiApproveTitle => 'Duyệt đơn xin nghỉ';
+
+  @override
+  String get teacherAiRejectTitle => 'Từ chối đơn xin nghỉ';
+
+  @override
+  String get teacherAiExtendTitle => 'Dời hạn nộp bài';
+
+  @override
+  String get teacherAiExtendNewDeadline => 'Hạn mới';
+
+  @override
+  String get teacherAiExtendConfirm => 'Dời hạn';
+
+  @override
+  String get teacherAiExtendPast => 'Hạn mới phải ở tương lai';
+
+  @override
+  String get teacherAiExtendedToast => 'Đã dời hạn nộp bài';
+
+  @override
+  String get teacherAiSessionCreateTitle => 'Tạo buổi học';
+
+  @override
+  String get teacherAiSessionRescheduleTitle => 'Dời buổi học';
+
+  @override
+  String get teacherAiSessionDate => 'Ngày';
+
+  @override
+  String get teacherAiSessionFrom => 'Từ';
+
+  @override
+  String get teacherAiSessionTo => 'Đến';
+
+  @override
+  String get teacherAiSessionTopic => 'Chủ đề';
+
+  @override
+  String get teacherAiSessionCreate => 'Tạo buổi';
+
+  @override
+  String get teacherAiSessionReschedule => 'Dời buổi';
+
+  @override
+  String get teacherAiSessionCreatedToast => 'Đã tạo buổi học';
+
+  @override
+  String get teacherAiSessionRescheduledToast => 'Đã dời buổi học';
+
+  @override
+  String get teacherAiCancelTitle => 'Huỷ buổi học?';
+
+  @override
+  String get teacherAiCancelledToast => 'Đã huỷ buổi học';
+
+  @override
+  String get teacherAiOpenFailed => 'Không mở được nội dung này';
+
+  @override
+  String get teacherAiSentApproved => 'Đã duyệt đơn nghỉ';
+
+  @override
+  String get teacherAiSentRejected => 'Đã từ chối đơn nghỉ';
+
+  @override
+  String get teacherAiSentExtended => 'Đã dời hạn nộp';
+
+  @override
+  String get teacherAiSentLeave => 'Đã gửi đơn xin nghỉ';
+
+  @override
+  String get teacherAiSentSessionCreated => 'Đã tạo buổi học';
+
+  @override
+  String get teacherAiSentRescheduled => 'Đã dời buổi học';
+
+  @override
+  String get teacherAiSentCancelled => 'Đã huỷ buổi học';
+
+  @override
+  String get teacherAiSentStarted => 'Đã mở buổi Dạy ngay';
 }
