@@ -19734,4 +19734,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get studentLiveAssignmentsMore => 'Завантажити ще';
+
+  @override
+  String get teacherLiveRoomCloseWarning =>
+      'Заняття завершено, але деякі учасники ще можуть бути підключені.';
+
+  @override
+  String get teacherStartNowSessionGone =>
+      'Це заняття вже не триває. Закрийте цю панель і почніть нове заняття.';
 }

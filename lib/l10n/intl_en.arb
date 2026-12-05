@@ -18403,5 +18403,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "teacherLiveRoomCloseWarning": "Session ended, but some participants may still be connected.",
+  "teacherStartNowSessionGone": "This session is no longer running. Close this sheet and start a new session."
 }

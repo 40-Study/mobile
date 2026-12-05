@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/core/realtime/live_session_events.dart';
+import 'package:study/core/realtime/realtime_client.dart';
 import 'package:study/features/student/bloc/live/student_live_room_state.dart';
 import 'package:study/features/student/data/live/student_live_connector.dart';
 import 'package:study/features/student/data/live/student_live_errors.dart';
@@ -10,12 +12,34 @@ import 'package:study/features/student/data/live/student_live_repository.dart';
 
 /// Vòng đời phòng live: check buổi → lấy token → kết nối LiveKit → rời.
 class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
-  StudentLiveRoomCubit(this._repository, this._connector)
-    : super(const StudentLiveRoomState());
+  StudentLiveRoomCubit(
+    this._repository,
+    this._connector, {
+    RealtimeClient? realtime,
+  }) : super(const StudentLiveRoomState()) {
+    _dataSubscription = _connector.dataPackets.listen((packet) {
+      _ended(
+        liveEndedSessionId(
+          topic: packet.topic,
+          payload: packet.payload,
+          senderIdentity: packet.senderIdentity,
+        ),
+      );
+    });
+    _realtimeSubscription = realtime
+        ?.on(LiveSessionEvents.socketEnded)
+        .listen((event) => _ended(liveEndedSessionIdFromRealtime(event)));
+    realtime?.connect();
+  }
 
   final StudentLiveRepository _repository;
   final StudentLiveConnector _connector;
   StreamSubscription<StudentLiveRoomSnapshot>? _subscription;
+  late final StreamSubscription<StudentLiveDataPacket> _dataSubscription;
+  StreamSubscription<dynamic>? _realtimeSubscription;
+  Future<void>? _endCleanup;
+  bool _terminal = false;
+  bool _closing = false;
   String? _sessionId;
 
   /// UUID buổi live đang vào (null trước [start]); dùng cho tab Hỏi AI.
@@ -26,13 +50,14 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
   int _attempt = 0;
 
   Future<void> start(String sessionId) async {
-    if (_sessionId != null) return;
+    if (isClosed || _closing || _sessionId != null) return;
     _sessionId = sessionId;
     await _enter();
   }
 
   Future<void> retry() async {
-    if (_sessionId == null || state.isBusy) return;
+    if (isClosed || _closing || _terminal || _sessionId == null || state.isBusy)
+      return;
     if (state.status == StudentLiveRoomStatus.connected ||
         state.status == StudentLiveRoomStatus.reconnecting) {
       return;
@@ -83,7 +108,7 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
     final joinResult = await _repository.join(sessionId);
     if (_isStale(attempt)) {
       // Join về muộn sau khi đóng màn: backend đã tạo participant → leave bù
-      if (isClosed && joinResult.isSuccess) {
+      if (joinResult.isSuccess) {
         unawaited(_repository.leave(sessionId));
       }
       return;
@@ -123,7 +148,7 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
   }
 
   void _onSnapshot(StudentLiveRoomSnapshot snapshot) {
-    if (isClosed) return;
+    if (isClosed || _closing || _terminal) return;
     // Snapshot khi đang loading/failure là của kết nối cũ
     if (state.status == StudentLiveRoomStatus.loading ||
         state.status == StudentLiveRoomStatus.failure ||
@@ -217,6 +242,13 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
         StudentLivePublishError.failed => StudentLivePublishNotice.failed,
       };
     } finally {
+      // Bật thiết bị về muộn sau kết thúc/đóng màn vẫn phải tắt lại.
+      if ((_terminal || _closing || isClosed) && !on && notice == null) {
+        await (microphone
+                ? _connector.setMicrophoneEnabled(false)
+                : _connector.setCameraEnabled(false))
+            .catchError((_) {});
+      }
       // Chỉ cập nhật khi vẫn ở cùng lần vào phòng
       if (!_isStale(attempt) && state.inRoom) {
         final stillAllowed = microphone
@@ -244,6 +276,10 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
   }
 
   void _onDisconnected(StudentLiveDisconnectCause cause) {
+    if (cause == StudentLiveDisconnectCause.roomEnded) {
+      _ended(_sessionId);
+      return;
+    }
     final code = switch (cause) {
       StudentLiveDisconnectCause.client => null,
       StudentLiveDisconnectCause.roomEnded => StudentLiveErrorCodes.ended,
@@ -293,11 +329,41 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
     );
   }
 
-  bool _isStale(int attempt) => isClosed || attempt != _attempt;
+  void _ended(String? sessionId) {
+    if (isClosed ||
+        _closing ||
+        _terminal ||
+        sessionId == null ||
+        sessionId.toLowerCase() != _sessionId?.toLowerCase())
+      return;
+    _terminal = true;
+    _attempt++;
+    _fail(const ServerFailure(code: StudentLiveErrorCodes.ended));
+    _endCleanup = _disconnectEnded();
+    if (_joined) {
+      _joined = false;
+      unawaited(_repository.leave(_sessionId!));
+    }
+  }
+
+  Future<void> _disconnectEnded() async {
+    try {
+      await _connector.disconnect();
+    } catch (_) {
+      // Trạng thái ended không phụ thuộc việc SDK dọn socket thành công.
+    }
+  }
+
+  bool _isStale(int attempt) =>
+      isClosed || _closing || _terminal || attempt != _attempt;
 
   @override
   Future<void> close() async {
+    _closing = true;
     _attempt++;
+    await _dataSubscription.cancel();
+    await _realtimeSubscription?.cancel();
+    await _endCleanup;
     await _connector.stopLocalTracks();
     await _subscription?.cancel();
     _subscription = null;

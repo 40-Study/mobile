@@ -23,6 +23,48 @@ NotificationModel _n(
 
 void main() {
   group('resolveNotificationDestination', () {
+    test(
+      'substitute notice opens student schedule only for valid session ref',
+      () {
+        final valid = _n(
+          NotificationType.sessionSubstituteChanged,
+          refType: 'class_session',
+          refId: _sessionId,
+          data: const NotificationData(sessionId: _sessionId),
+        );
+        expect(
+          resolveNotificationDestination(valid, role: 'STUDENT'),
+          const NotificationScheduleDestination(),
+        );
+        for (final role in ['PARENT', 'TEACHER', null]) {
+          expect(resolveNotificationDestination(valid, role: role), isNull);
+        }
+        for (final notice in [
+          _n(
+            NotificationType.sessionSubstituteChanged,
+            refType: 'class_session',
+            refId: 'invalid',
+          ),
+          _n(
+            NotificationType.sessionSubstituteChanged,
+            refType: 'livestream',
+            refId: _sessionId,
+          ),
+          _n(
+            NotificationType.sessionSubstituteChanged,
+            refType: 'class_session',
+            refId: _sessionId,
+            data: const NotificationData(sessionId: _childId),
+          ),
+        ]) {
+          expect(
+            resolveNotificationDestination(notice, role: 'STUDENT'),
+            isNull,
+          );
+        }
+      },
+    );
+
     test('should open course detail for student course notifications', () {
       for (final type in [
         NotificationType.courseUpdate,

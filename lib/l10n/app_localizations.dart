@@ -33688,6 +33688,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load more'**
   String get studentLiveAssignmentsMore;
+
+  /// No description provided for @teacherLiveRoomCloseWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Session ended, but some participants may still be connected.'**
+  String get teacherLiveRoomCloseWarning;
+
+  /// No description provided for @teacherStartNowSessionGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This session is no longer running. Close this sheet and start a new session.'**
+  String get teacherStartNowSessionGone;
 }
 
 class _AppLocalizationsDelegate

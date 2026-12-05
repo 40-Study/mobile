@@ -1,20 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
+import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/data/absence/absence_request_models.dart';
 import 'package:study/features/parent/data/models/parent_class_detail_model.dart';
+import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_session_detail_screen.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
+import 'package:study/features/student/data/messages/messages_repository.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class _Learning extends Mock implements ParentLearningRepository {}
 
 class _Absence extends Mock implements ChildAbsenceRepository {}
+
+class _Messages extends Mock implements MessagesRepository {}
 
 const _child = '11111111-1111-4111-8111-111111111111';
 const _session = '22222222-2222-4222-8222-222222222222';
@@ -34,6 +42,8 @@ Widget _app(Widget home) => MaterialApp(
 ParentScheduleSession _realSession({
   required DateTime start,
   ParentSessionStatus status = ParentSessionStatus.upcoming,
+  String? instructorId,
+  String instructorName = 'Cô Lan',
 }) => ParentScheduleSession(
   id: _session,
   childId: _child,
@@ -44,7 +54,8 @@ ParentScheduleSession _realSession({
   lessonTopic: 'Phương trình',
   startTime: start,
   endTime: start.add(const Duration(minutes: 90)),
-  instructorName: 'Cô Lan',
+  instructorId: instructorId,
+  instructorName: instructorName,
   status: status,
   classId: _class,
 );
@@ -70,6 +81,35 @@ ParentClassDetailModel _classDetail() => const ParentClassDetailModel(
 
 void main() {
   group('ParentSessionDetailScreen', () {
+    testWidgets(
+      'should name session child when shell has another child selected',
+      (tester) async {
+        const otherChild = '66666666-6666-4666-8666-666666666666';
+        final scope = ParentChildScopeCubit()
+          ..childrenLoaded([
+            FamilyScopeChild.sample(id: _child, name: 'An'),
+            FamilyScopeChild.sample(id: otherChild, name: 'Bình'),
+          ])
+          ..childSelected(otherChild);
+        addTearDown(scope.close);
+        await tester.pumpWidget(
+          _app(
+            BlocProvider.value(
+              value: scope,
+              child: ParentSessionDetailScreen(
+                session: _realSession(
+                  start: DateTime.now().add(const Duration(days: 2)),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('An'), findsOneWidget);
+        expect(scope.state.selectedChildId, otherChild);
+      },
+    );
+
     testWidgets('should not show unavailable placeholder actions', (
       tester,
     ) async {
@@ -233,6 +273,132 @@ void main() {
 
         expect(messaged, _teacher);
       });
+
+      testWidgets(
+        'should label and message substitute rather than primary teacher',
+        (tester) async {
+          const substitute = '55555555-5555-4555-8555-555555555555';
+          String? messaged;
+          await tester.pumpWidget(
+            _app(
+              ParentSessionDetailScreen(
+                session: _realSession(
+                  start: DateTime.now().add(const Duration(days: 2)),
+                  instructorId: substitute,
+                  instructorName: 'Thầy Bình',
+                ),
+                learningRepository: learning,
+                absenceRepository: absence,
+                onMessageTeacher: (_, id) => messaged = id,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.byTooltip(
+              lookupAppLocalizations(
+                const Locale('vi'),
+              ).parentSessionMessageNamed('Thầy Bình'),
+            ),
+            findsOneWidget,
+          );
+          await tester.tap(find.byKey(_chatKey));
+          expect(messaged, substitute);
+          verifyNever(
+            () =>
+                learning.getClassDetail(any(), childId: any(named: 'childId')),
+          );
+        },
+      );
+
+      testWidgets(
+        'should name class fallback contact and not make substitute row redirect',
+        (tester) async {
+          String? messaged;
+          await tester.pumpWidget(
+            _app(
+              ParentSessionDetailScreen(
+                session: _realSession(
+                  start: DateTime.now().add(const Duration(days: 2)),
+                  instructorName: 'Thầy Bình',
+                ),
+                learningRepository: learning,
+                absenceRepository: absence,
+                onMessageTeacher: (_, id) => messaged = id,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.byTooltip(
+              lookupAppLocalizations(
+                const Locale('vi'),
+              ).parentSessionMessageNamed('Cô Lan'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.byTooltip(
+              lookupAppLocalizations(
+                const Locale('vi'),
+              ).parentSessionMessageNamed('Thầy Bình'),
+            ),
+            findsNothing,
+          );
+          await tester.tap(find.text('Thầy Bình'));
+          expect(messaged, isNull);
+          await tester.tap(find.byKey(_chatKey));
+          expect(messaged, _teacher);
+        },
+      );
+
+      testWidgets(
+        'should show substitute chat denial without retargeting primary teacher',
+        (tester) async {
+          const substitute = '55555555-5555-4555-8555-555555555555';
+          final messages = _Messages();
+          diContainer.registerSingleton<MessagesRepository>(messages);
+          addTearDown(() => diContainer.unregister<MessagesRepository>());
+          when(() => messages.openDirect(substitute)).thenAnswer(
+            (_) async => const Result.failure(
+              ServerFailure(code: conversationNotAllowedCode, statusCode: 403),
+            ),
+          );
+          await tester.pumpWidget(
+            _app(
+              ParentSessionDetailScreen(
+                session: _realSession(
+                  start: DateTime.now().add(const Duration(days: 2)),
+                  instructorId: substitute,
+                  instructorName: 'Thầy Bình',
+                ),
+                learningRepository: learning,
+                absenceRepository: absence,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(_chatKey));
+          await tester.pumpAndSettle();
+          final vi = lookupAppLocalizations(const Locale('vi'));
+          expect(find.text(vi.parentP5MsgNotAllowed), findsOneWidget);
+          expect(find.byType(ParentSessionDetailScreen), findsOneWidget);
+          expect(
+            find.byTooltip(
+              lookupAppLocalizations(
+                const Locale('vi'),
+              ).parentSessionMessageNamed('Thầy Bình'),
+            ),
+            findsOneWidget,
+          );
+          verify(() => messages.openDirect(substitute)).called(1);
+          verifyNever(() => messages.openDirect(_teacher));
+          verifyNever(
+            () =>
+                learning.getClassDetail(any(), childId: any(named: 'childId')),
+          );
+        },
+      );
 
       testWidgets('should disable absence for session that already started', (
         tester,

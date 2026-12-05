@@ -76,6 +76,10 @@ enum NotificationType {
   teacherLeaveRejected,
   @JsonValue('substitute_assigned')
   substituteAssigned,
+  @JsonValue('session_substitute_changed')
+  sessionSubstituteChanged,
+  @JsonValue('child_substitute_changed')
+  childSubstituteChanged,
   // Phụ huynh: con tự gửi đơn xin phép (ref absence_request, chỉ báo)
   @JsonValue('child_absence_requested')
   childAbsenceRequested,

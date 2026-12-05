@@ -19137,4 +19137,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studentLiveAssignmentsMore => 'Tải thêm';
+
+  @override
+  String get teacherLiveRoomCloseWarning =>
+      'Buổi học đã kết thúc nhưng một số người có thể vẫn còn kết nối.';
+
+  @override
+  String get teacherStartNowSessionGone =>
+      'Buổi học này không còn diễn ra. Đóng bảng này rồi bắt đầu buổi mới.';
 }

@@ -34,6 +34,8 @@ void main() {
     test('should map every backend notification_type to a known enum', () {
       // Khớp model.NotificationTypes
       const backendTypes = {
+        'session_substitute_changed': NotificationType.sessionSubstituteChanged,
+        'child_substitute_changed': NotificationType.childSubstituteChanged,
         'assignment_published': NotificationType.assignmentPublished,
         'grade_published': NotificationType.gradePublished,
         'child_grade_published': NotificationType.childGradePublished,

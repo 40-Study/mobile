@@ -36,7 +36,10 @@ import 'package:study/ui/components/components.dart';
 /// trắng: dải tuần ở đầu, danh sách buổi theo ngày bằng dòng vạch màu.
 /// Thời khoá biểu cố định ở Chi tiết lớp.
 class ParentScheduleScreen extends StatefulWidget {
-  const ParentScheduleScreen({super.key});
+  const ParentScheduleScreen({super.key, this.allChildren = false});
+
+  /// Notices without a child ID must not inherit the currently selected child.
+  final bool allChildren;
 
   @override
   State<ParentScheduleScreen> createState() => _ParentScheduleScreenState();
@@ -47,7 +50,9 @@ class _ParentScheduleScreenState extends State<ParentScheduleScreen> {
   void initState() {
     super.initState();
     // Có scope → tải đúng con đang chọn, bỏ lần tải "tất cả" thừa
-    final childId = context.read<ParentChildScopeCubit?>()?.state.singleChildId;
+    final childId = widget.allChildren
+        ? null
+        : context.read<ParentChildScopeCubit?>()?.state.singleChildId;
     context.read<ParentScheduleBloc>().add(
       ParentScheduleStarted(childId: childId),
     );
@@ -58,10 +63,28 @@ class _ParentScheduleScreenState extends State<ParentScheduleScreen> {
     // Scaffold giữ ScaffoldMessenger/nền khi mở ngoài shell
     return Scaffold(
       body: BlocBuilder<ParentScheduleBloc, ParentScheduleState>(
-        builder: (context, state) => _AttendanceScope(
-          childId: state.selectedChildId,
-          child: _ScheduleContent(state: state),
-        ),
+        builder: (context, state) {
+          final content = _AttendanceScope(
+            childId: state.selectedChildId,
+            child: _ScheduleContent(state: state),
+          );
+          if (!widget.allChildren) return content;
+          return Column(
+            children: [
+              if (state.children.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Text(
+                    AppLocalizations.of(
+                      context,
+                    )!.parentChildAll(state.children.length),
+                    key: const Key('parent_schedule_all_children'),
+                  ),
+                ),
+              Expanded(child: content),
+            ],
+          );
+        },
       ),
     );
   }

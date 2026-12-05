@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/core/realtime/live_session_events.dart';
+import 'package:study/core/realtime/realtime_client.dart';
+import 'package:study/core/realtime/realtime_event.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/live_ai/data/live_ai_repository.dart';
 import 'package:study/features/live_ai/presentation/live_ai_host_panel.dart';
 import 'package:study/features/teacher/data/live_api.dart';
@@ -27,10 +31,14 @@ class TeacherLiveRoomScreen extends StatefulWidget {
     required this.joinData,
     this.api,
     this.liveAi,
+    this.realtime,
+    this.roomFactory,
   });
   final String sessionId;
   final Map<String, dynamic> joinData;
   final TeacherApi? api;
+  final RealtimeClient? realtime;
+  final lk.Room Function()? roomFactory;
 
   /// Repository tab AI; null → dùng Dio của [api].
   final LiveAiRepository? liveAi;
@@ -47,11 +55,152 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
   // Tách revision để tin chat không làm tải lại bảng và ngược lại
   int chatRevision = 0, whiteboardRevision = 0;
   // Thông tin buổi (tiêu đề, giờ bắt đầu) để hiện thanh trên + thời lượng
-  Map<String, dynamic> session = const {};
+  Map<String, dynamic> session = const <String, dynamic>{};
   bool recording = false, recordingBusy = false, ending = false;
   DateTime? recordingSince;
   // Tick mỗi giây chỉ khi đã kết nối để cập nhật thời lượng
   Timer? ticker;
+  bool _terminal = false, _exitStarted = false;
+  Future<void>? _cleanupFuture;
+  Future<void>? _pendingConnect;
+
+  ModalRoute<dynamic>? _ownRoute;
+  StreamSubscription<RealtimeEvent>? _endedSubscription;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _ownRoute ??= ModalRoute.of(context);
+  }
+
+  /// Server packets must identify this session and cannot originate from peers.
+  void handleLiveData(String? topic, List<int> data, String? senderIdentity) {
+    if (_terminal || data.length > 16 * 1024) return;
+    String payload;
+    try {
+      payload = utf8.decode(data);
+    } on FormatException {
+      return;
+    }
+    final endedId = liveEndedSessionId(
+      topic: topic,
+      payload: payload,
+      senderIdentity: senderIdentity,
+    );
+    if (endedId == widget.sessionId.trim().toLowerCase()) {
+      _remoteEnded();
+      return;
+    }
+    final kind = liveDataKind(topic, data);
+    if (kind == null || !mounted) return;
+    setState(() {
+      if (kind == TeacherLiveDataKind.chat) {
+        chatRevision++;
+      } else {
+        whiteboardRevision++;
+      }
+    });
+  }
+
+  void handleRoomDisconnected(lk.DisconnectReason? reason) {
+    if (reason == lk.DisconnectReason.roomDeleted) _remoteEnded();
+  }
+
+  void _remoteEnded() {
+    if (!mounted || _terminal) return;
+    setState(() {
+      _terminal = true;
+      connected = false;
+    });
+    unawaited(_cleanupRoom());
+    // Own End still needs its HTTP response: it may contain a closure warning.
+    if (!ending) _exitEnded();
+  }
+
+  Future<void> _cleanupRoom() => _cleanupFuture ??= _disposeRoom();
+
+  Future<void> _disposeRoom() async {
+    ticker?.cancel();
+    final activeRoom = room;
+    final pendingConnect = _pendingConnect;
+    final activeListener = listener;
+    final endedSubscription = _endedSubscription;
+    room = null;
+    listener = null;
+    _endedSubscription = null;
+    activeRoom?.removeListener(changed);
+    // Cancel callbacks independently; asynchronous SDK listener disposal must
+    // never delay transport shutdown.
+    unawaited(activeListener?.dispose().catchError((Object _) => false));
+    unawaited(endedSubscription?.cancel());
+    try {
+      // Start shutdown before the first await, including when connect is pending.
+      await activeRoom?.disconnect();
+    } catch (_) {
+      // Still dispose local media when transport cleanup fails.
+    } finally {
+      // SDK connect may resume after disconnect (native audio setup is async).
+      // Wait in background, then close any transport opened by that late call.
+      if (pendingConnect != null) {
+        try {
+          await pendingConnect;
+        } catch (_) {
+          // Failed connections still need final disposal.
+        }
+        try {
+          await activeRoom?.disconnect();
+        } catch (_) {
+          // Final disposal remains necessary even if disconnect fails.
+        }
+      }
+      try {
+        await activeRoom?.dispose();
+      } catch (_) {
+        // Cleanup must remain safe after a transport failure.
+      }
+    }
+  }
+
+  void _exitEnded() {
+    if (!mounted || _exitStarted) return;
+    final route = _ownRoute;
+    if (route == null || !route.isActive) return;
+    _exitStarted = true;
+    final navigator = Navigator.of(context);
+    // Close tools/dialogs above this room, then return the room's own result.
+    navigator.popUntil((candidate) => identical(candidate, route));
+    navigator.pop(true);
+  }
+
+  Future<void> _finishEnd(dynamic response) async {
+    if (!mounted) return;
+    setState(() {
+      _terminal = true;
+      connected = false;
+    });
+    await _cleanupRoom();
+    if (!mounted) return;
+    final body = response is Map ? response : const <String, dynamic>{};
+    final data = teacherPayload(response);
+    if (body['warning'] == 'LIVEKIT_ROOM_NOT_CLOSED' ||
+        data['room_close_failed'] == true) {
+      final l10n = AppLocalizations.of(context)!;
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          content: Text(l10n.teacherLiveRoomCloseWarning),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.close),
+            ),
+          ],
+        ),
+      );
+    }
+    _exitEnded();
+  }
 
   bool get moderator =>
       const ['teacher', 'host', 'instructor'].contains(widget.joinData['role']);
@@ -74,6 +223,20 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
   void initState() {
     super.initState();
     unawaited(_loadSession());
+    final realtime =
+        widget.realtime ??
+        (diContainer.isRegistered<RealtimeClient>()
+            ? diContainer<RealtimeClient>()
+            : null);
+    _endedSubscription = realtime?.on(LiveSessionEvents.socketEnded).listen((
+      event,
+    ) {
+      if (liveEndedSessionIdFromRealtime(event) ==
+          widget.sessionId.trim().toLowerCase()) {
+        _remoteEnded();
+      }
+    });
+    realtime?.connect();
   }
 
   Future<void> _loadSession() async {
@@ -81,13 +244,14 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
       final detail = teacherMap(
         await api.get('/livestream/${widget.sessionId}'),
       );
-      if (mounted) setState(() => session = detail);
+      if (!mounted || _terminal) return;
+      setState(() => session = detail);
       if (!moderator) return;
       final active = (await teacherLiveRecordings(
         api,
         widget.sessionId,
       )).active;
-      if (mounted && active != null) {
+      if (mounted && !_terminal && active != null) {
         setState(() {
           recording = true;
           recordingSince = active.startedAt?.toLocal();
@@ -100,22 +264,7 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
 
   @override
   void dispose() {
-    ticker?.cancel();
-    final activeRoom = room;
-    activeRoom?.removeListener(changed);
-    final roomListener = listener;
-    unawaited(() async {
-      try {
-        await roomListener?.dispose();
-        try {
-          await activeRoom?.disconnect();
-        } finally {
-          await activeRoom?.dispose();
-        }
-      } catch (_) {
-        // Disposal cannot report a recoverable media action to a closed screen.
-      }
-    }());
+    unawaited(_cleanupRoom());
     unawaited(
       api
           .post('/livestream/${widget.sessionId}/leave')
@@ -125,7 +274,7 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
   }
 
   void changed() {
-    if (mounted) {
+    if (mounted && !_terminal) {
       setState(
         () => connected = room?.connectionState == lk.ConnectionState.connected,
       );
@@ -133,44 +282,51 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
   }
 
   Future<void> connect() async {
+    if (_terminal) return;
     setState(() {
       connecting = true;
       error = null;
     });
     try {
-      final room = this.room ??= lk.Room();
+      final room = this.room ??= widget.roomFactory?.call() ?? lk.Room();
       room.removeListener(changed);
       room.addListener(changed);
       await listener?.dispose();
-      if (!mounted) return;
+      if (!mounted || _terminal) return;
       listener = room.createListener()
-        ..on<lk.DataReceivedEvent>((event) {
-          final kind = liveDataKind(event.topic, event.data);
-          if (kind == null || !mounted) return;
-          setState(() {
-            if (kind == TeacherLiveDataKind.chat) {
-              chatRevision++;
-            } else {
-              whiteboardRevision++;
-            }
-          });
-        });
-      await room.connect(
+        ..on<lk.DataReceivedEvent>(
+          (event) => handleLiveData(
+            event.topic,
+            event.data,
+            event.participant?.identity,
+          ),
+        )
+        ..on<lk.RoomDisconnectedEvent>(
+          (event) => handleRoomDisconnected(event.reason),
+        );
+      final pendingConnect = _pendingConnect = room.connect(
         '${widget.joinData['server_url']}',
         '${widget.joinData['token']}',
       );
-      if (mounted) setState(() => connected = true);
+      try {
+        await pendingConnect;
+      } finally {
+        if (identical(_pendingConnect, pendingConnect)) _pendingConnect = null;
+      }
+      if (!mounted || _terminal) return;
+      setState(() => connected = true);
       ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted && connected) setState(() {});
       });
     } catch (e) {
-      if (mounted) setState(() => error = e);
+      if (mounted && !_terminal) setState(() => error = e);
     } finally {
-      if (mounted) setState(() => connecting = false);
+      if (mounted && !_terminal) setState(() => connecting = false);
     }
   }
 
   Future<void> media(Future<void> Function() callback) async {
+    if (_terminal) return;
     setState(() => working = true);
     try {
       await callback();
@@ -193,13 +349,13 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
 
   /// Bật/tắt ghi hình qua /recording/start|stop; chặn bấm 2 lần.
   Future<void> toggleRecording() async {
-    if (recordingBusy) return;
+    if (recordingBusy || _terminal) return;
     final l10n = AppLocalizations.of(context)!;
     final start = !recording;
     setState(() => recordingBusy = true);
     try {
       await teacherLiveRecordingToggle(api, widget.sessionId, start: start);
-      if (!mounted) return;
+      if (!mounted || _terminal) return;
       setState(() {
         recording = start;
         recordingSince = start ? DateTime.now() : null;
@@ -224,7 +380,7 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
 
   /// Kết thúc buổi (GV) hoặc rời phòng; luôn qua sheet xác nhận.
   Future<void> end() async {
-    if (ending) return;
+    if (ending || _terminal) return;
     final l10n = AppLocalizations.of(context)!;
     final ok = await teacherConfirmSheet(
       context,
@@ -243,11 +399,13 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
     }
     setState(() => ending = true);
     try {
-      await api.post('/livestream/${widget.sessionId}/end');
-      // true = đã kết thúc: BE chuyển buổi học sang completed + cắt end_time,
-      // màn gọi phải tải lại lịch/buổi học
-      if (mounted) Navigator.pop(context, true);
+      final response = await api.post('/livestream/${widget.sessionId}/end');
+      await _finishEnd(response);
     } catch (e) {
+      if (teacherErrorCode(e) == 'ERR_LIVE_ALREADY_ENDED' || _terminal) {
+        await _finishEnd(const <String, dynamic>{});
+        return;
+      }
       if (mounted) {
         setState(() => ending = false);
         ScaffoldMessenger.of(context).showSnackBar(

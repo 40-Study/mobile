@@ -326,5 +326,7 @@
   "teacherGenerateSkippedDuplicate": "A sessão já existe",
   "teacherGenerateSkippedCancelled": "Sessão cancelada",
   "teacherGenerateSkippedUnknown": "Não foi possível criar a sessão",
-  "studentLiveAssignmentsMore": "Carregar mais"
+  "studentLiveAssignmentsMore": "Carregar mais",
+  "teacherLiveRoomCloseWarning": "A sessão terminou, mas alguns participantes ainda podem estar conectados.",
+  "teacherStartNowSessionGone": "Esta sessão já não está em curso. Feche este painel e inicie uma nova sessão."
 }

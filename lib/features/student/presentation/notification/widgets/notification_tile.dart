@@ -198,7 +198,9 @@ class NotificationTile extends StatelessWidget {
       NotificationType.teacherLeaveApproved ||
       NotificationType.teacherLeaveRejected ||
       NotificationType.childAbsenceRequested => Icons.event_busy_rounded,
-      NotificationType.substituteAssigned => Icons.swap_horiz_rounded,
+      NotificationType.substituteAssigned ||
+      NotificationType.sessionSubstituteChanged ||
+      NotificationType.childSubstituteChanged => Icons.swap_horiz_rounded,
       NotificationType.childInactive => Icons.hourglass_empty_rounded,
       NotificationType.assignmentPublished ||
       NotificationType.assignmentExtensionRequested ||
@@ -251,6 +253,8 @@ class NotificationTile extends StatelessWidget {
       NotificationType.absenceRequestCreated ||
       NotificationType.childAbsenceRequested ||
       NotificationType.substituteAssigned ||
+      NotificationType.sessionSubstituteChanged ||
+      NotificationType.childSubstituteChanged ||
       NotificationType.assignmentExtensionDecided ||
       NotificationType.parentInvitationSent => cs.secondary,
       NotificationType.system ||

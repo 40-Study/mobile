@@ -19733,4 +19733,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get studentLiveAssignmentsMore => 'Mehr laden';
+
+  @override
+  String get teacherLiveRoomCloseWarning =>
+      'Die Sitzung ist beendet, aber einige Teilnehmer sind möglicherweise noch verbunden.';
+
+  @override
+  String get teacherStartNowSessionGone =>
+      'Diese Sitzung läuft nicht mehr. Schließe dieses Fenster und starte eine neue Sitzung.';
 }

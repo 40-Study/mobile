@@ -5913,5 +5913,7 @@
   "teacherGenerateSkippedDuplicate": "Buổi học đã tồn tại",
   "teacherGenerateSkippedCancelled": "Buổi học đã hủy",
   "teacherGenerateSkippedUnknown": "Không tạo được buổi học",
-  "studentLiveAssignmentsMore": "Tải thêm"
+  "studentLiveAssignmentsMore": "Tải thêm",
+  "teacherLiveRoomCloseWarning": "Buổi học đã kết thúc nhưng một số người có thể vẫn còn kết nối.",
+  "teacherStartNowSessionGone": "Buổi học này không còn diễn ra. Đóng bảng này rồi bắt đầu buổi mới."
 }

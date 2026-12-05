@@ -77,12 +77,16 @@ void main() {
       String sessionId = _session,
       DateTime? start,
       bool isUpcoming = true,
+      String? sessionInstructorId,
+      String? sessionInstructorName,
     }) => ParentSessionActionsCubit(
       childId: _child,
       sessionId: sessionId,
       classId: classId,
       sessionStart: start ?? _now.add(const Duration(days: 1)),
       isUpcoming: isUpcoming,
+      sessionInstructorId: sessionInstructorId,
+      sessionInstructorName: sessionInstructorName,
       learningRepository: learning,
       absenceRepository: absence,
       clock: () => _now,
@@ -94,8 +98,48 @@ void main() {
       await cubit.load();
       expect(cubit.state.status, ParentSessionActionsStatus.ready);
       expect(cubit.state.instructorId, _teacher);
+      expect(cubit.state.instructorName, 'Cô Lan');
       expect(cubit.state.canMessageTeacher, isTrue);
       expect(cubit.state.canRequestAbsence, isTrue);
+    });
+
+    test(
+      'should keep substitute identity without looking up primary teacher',
+      () async {
+        const substitute = '55555555-5555-4555-8555-555555555555';
+        final cubit = build(
+          sessionInstructorId: substitute,
+          sessionInstructorName: 'Thầy Bình',
+        );
+        addTearDown(cubit.close);
+        await cubit.load();
+        expect(cubit.state.instructorId, substitute);
+        expect(cubit.state.instructorName, 'Thầy Bình');
+        verifyNever(
+          () => learning.getClassDetail(any(), childId: any(named: 'childId')),
+        );
+      },
+    );
+
+    test('should pair class fallback ID with its own name', () async {
+      final cubit = build(sessionInstructorName: 'Thầy Bình');
+      addTearDown(cubit.close);
+      await cubit.load();
+      expect(cubit.state.instructorId, _teacher);
+      expect(cubit.state.instructorName, 'Cô Lan');
+    });
+
+    test('should not retarget malformed explicit instructor ID', () async {
+      final cubit = build(
+        sessionInstructorId: 'invalid',
+        sessionInstructorName: 'Thầy Bình',
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
+      expect(cubit.state.canMessageTeacher, isFalse);
+      verifyNever(
+        () => learning.getClassDetail(any(), childId: any(named: 'childId')),
+      );
     });
 
     test('should disable absence when session already started', () async {

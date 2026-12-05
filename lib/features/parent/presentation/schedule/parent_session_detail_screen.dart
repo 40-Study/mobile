@@ -89,6 +89,8 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen> {
       childId: _session.childId,
       sessionId: _session.id,
       classId: _session.classId,
+      sessionInstructorId: _session.instructorId,
+      sessionInstructorName: _session.instructorName,
       sessionStart: _session.startTime,
       isUpcoming: _session.status == ParentSessionStatus.upcoming,
       learningRepository:
@@ -178,7 +180,13 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen> {
             _InfoRows(
               detail: _detail,
               request: actions.absenceRequest,
-              onTeacherTap: actions.instructorId == null
+              onTeacherTap:
+                  actions.instructorId == null ||
+                      (_session.instructorId?.trim().isNotEmpty == true
+                          ? _session.instructorId!.trim() !=
+                                actions.instructorId
+                          : _session.instructorName.trim() !=
+                                actions.instructorName)
                   ? null
                   : () => _messageTeacher(actions.instructorId!),
             ),
@@ -272,7 +280,7 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen> {
   Widget? _footer(BuildContext context, ParentSessionActionsState actions) {
     final l10n = AppLocalizations.of(context)!;
     final instructorId = actions.instructorId;
-    final teacher = _session.instructorName.trim();
+    final teacher = actions.instructorName?.trim() ?? '';
     final chatLabel = teacher.isEmpty
         ? l10n.parentSessionMessageTeacher
         : l10n.parentSessionMessageNamed(teacher);
@@ -420,10 +428,13 @@ class _InfoRows extends StatelessWidget {
     final note = detail.rescheduleReason?.trim();
     final quiz = detail.completedAnalysis;
     final quizScore = quiz?.quizScore;
-    // Đang xem một con (thanh chọn con đã ghi tên) → bỏ dòng "Con"
+    // Chi tiết mở từ lịch cả nhà có thể khác con đang chọn trên shell.
     final scope = context.read<ParentChildScopeCubit?>()?.state;
     final showChild =
-        s.childName.trim().isNotEmpty && (scope == null || scope.isAllChildren);
+        s.childName.trim().isNotEmpty &&
+        (scope == null ||
+            scope.isAllChildren ||
+            scope.singleChildId != s.childId);
     final className = detail.className?.trim() ?? '';
     final rows = <Widget>[
       // Lớp khi tên buổi là chủ đề bài (khác lớp/môn)

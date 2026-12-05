@@ -23,6 +23,42 @@ NotificationModel _n({
 
 void main() {
   group('resolveNotificationDestination (parent, typed)', () {
+    test('substitute notice without child opens family schedule safely', () {
+      final notice = _n(
+        type: NotificationType.childSubstituteChanged,
+        refType: 'class_session',
+        refId: _requestId,
+        data: const NotificationData(sessionId: _requestId),
+      );
+      expect(
+        resolveNotificationDestination(notice, role: 'PARENT'),
+        const NotificationParentFamilyScheduleDestination(),
+      );
+      for (final role in ['STUDENT', 'TEACHER', null]) {
+        expect(resolveNotificationDestination(notice, role: role), isNull);
+      }
+      for (final invalid in [
+        _n(
+          type: NotificationType.childSubstituteChanged,
+          refType: 'class_session',
+          refId: 'invalid',
+        ),
+        _n(
+          type: NotificationType.childSubstituteChanged,
+          refType: 'user',
+          refId: _childId,
+        ),
+        _n(
+          type: NotificationType.childSubstituteChanged,
+          refType: 'class_session',
+          refId: _requestId,
+          data: const NotificationData(sessionId: _childId),
+        ),
+      ]) {
+        expect(resolveNotificationDestination(invalid, role: 'PARENT'), isNull);
+      }
+    });
+
     test('should open attendance of data.child_id for absent/late', () {
       for (final type in [
         NotificationType.childAbsent,
