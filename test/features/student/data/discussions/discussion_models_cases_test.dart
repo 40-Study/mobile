@@ -114,4 +114,34 @@ void main() {
       expect(comment.authorId, isEmpty);
     });
   });
+
+  group('nested replies', () {
+    Map<String, dynamic> node(String id, [List<Object?> replies = const []]) =>
+        {'id': id, 'content': id, 'replies': replies};
+
+    test('should keep replies deeper than one level in display order', () {
+      final comments = parseDiscussionComments([
+        node('a', [
+          node('a1', [node('a1x')]),
+          node('a2'),
+        ]),
+        node('b'),
+      ]);
+      expect(
+        flattenDiscussionComments(comments)
+            .map((e) => '${e.$1.id}@${e.$2}')
+            .toList(),
+        ['a@0', 'a1@1', 'a1x@2', 'a2@1', 'b@0'],
+      );
+    });
+
+    test('should cut replies past the max depth', () {
+      Object? chain = node('leaf');
+      for (var i = discussionMaxReplyDepth + 5; i > 0; i--) {
+        chain = node('n$i', [chain]);
+      }
+      final flat = flattenDiscussionComments(parseDiscussionComments([chain]));
+      expect(flat.last.$2, discussionMaxReplyDepth);
+    });
+  });
 }

@@ -120,7 +120,7 @@ class DiscussionPost extends Equatable {
   ];
 }
 
-/// Bình luận (`ForumCommentResponseDTO`), replies lồng một cấp.
+/// Bình luận (`ForumCommentResponseDTO`), replies lồng nhiều cấp theo `parent_id`.
 class DiscussionComment extends Equatable {
   const DiscussionComment({
     required this.id,
@@ -146,7 +146,7 @@ class DiscussionComment extends Equatable {
 
   bool get hasUpvoted => userVote == discussionUpvote;
 
-  static DiscussionComment? tryParse(Object? raw) {
+  static DiscussionComment? tryParse(Object? raw, [int depth = 0]) {
     if (raw is! Map) return null;
     final id = _text(raw['id']);
     if (id == null) return null;
@@ -159,7 +159,7 @@ class DiscussionComment extends Equatable {
       createdAt: _date(raw['created_at']),
       upvoteCount: _toInt(raw['upvote_count']),
       userVote: _text(raw['user_vote']),
-      replies: parseDiscussionComments(raw['replies']),
+      replies: parseDiscussionComments(raw['replies'], depth + 1),
     );
   }
 
@@ -177,12 +177,28 @@ class DiscussionComment extends Equatable {
   ];
 }
 
+/// Max reply depth (độ sâu tối đa), khớp giới hạn dựng cây của backend.
+const discussionMaxReplyDepth = 10;
+
 /// Bỏ comment lỗi format thay vì hỏng cả list.
-List<DiscussionComment> parseDiscussionComments(Object? raw) {
-  if (raw is! List) return const [];
+List<DiscussionComment> parseDiscussionComments(Object? raw, [int depth = 0]) {
+  if (raw is! List || depth > discussionMaxReplyDepth) return const [];
   return List.unmodifiable(
-    raw.map(DiscussionComment.tryParse).whereType<DiscussionComment>(),
+    raw
+        .map((e) => DiscussionComment.tryParse(e, depth))
+        .whereType<DiscussionComment>(),
   );
+}
+
+/// Duyệt cây bình luận theo thứ tự hiển thị (cha trước con), kèm độ sâu.
+Iterable<(DiscussionComment, int)> flattenDiscussionComments(
+  List<DiscussionComment> comments, [
+  int depth = 0,
+]) sync* {
+  for (final c in comments) {
+    yield (c, depth);
+    yield* flattenDiscussionComments(c.replies, depth + 1);
+  }
 }
 
 /// Chi tiết bài (`ForumPostDetailResponseDTO`); comment không phân trang.

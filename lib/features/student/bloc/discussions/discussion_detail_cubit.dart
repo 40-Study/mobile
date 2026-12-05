@@ -211,11 +211,8 @@ class DiscussionDetailCubit extends Cubit<DiscussionDetailState> {
     final detail = state.detail;
     if (detail == null) return null;
     if (detail.post.id == id) return detail.post.hasUpvoted;
-    for (final c in detail.comments) {
+    for (final (c, _) in flattenDiscussionComments(detail.comments)) {
       if (c.id == id) return c.hasUpvoted;
-      for (final r in c.replies) {
-        if (r.id == id) return r.hasUpvoted;
-      }
     }
     return null;
   }

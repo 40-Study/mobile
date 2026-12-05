@@ -63,7 +63,11 @@ class _RoomApi extends TeacherApi {
   }
 }
 
-Future<void> _pump(WidgetTester tester, TeacherApi api) async {
+Future<void> _pump(
+  WidgetTester tester,
+  TeacherApi api, {
+  Map<String, dynamic> joinData = const {'role': 'teacher'},
+}) async {
   await tester.pumpWidget(
     MaterialApp(
       locale: const Locale('vi'),
@@ -72,7 +76,7 @@ Future<void> _pump(WidgetTester tester, TeacherApi api) async {
       home: TeacherLiveRoomScreen(
         api: api,
         sessionId: 'live',
-        joinData: const {'role': 'teacher'},
+        joinData: joinData,
       ),
     ),
   );
@@ -419,6 +423,37 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Kết thúc'));
       await tester.pumpAndSettle();
       expect(api.posts, contains('/livestream/live/end'));
+    });
+  });
+
+  group('can_manage', () {
+    testWidgets('should show manager tools for a co-teacher with can_manage', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _RoomApi(),
+        joinData: const {'role': 'assistant', 'can_manage': true},
+      );
+      expect(find.byKey(const Key('teacher_live_record')), findsOneWidget);
+    });
+
+    testWidgets('should hide manager tools when can_manage is false', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _RoomApi(),
+        joinData: const {'role': 'teacher', 'can_manage': false},
+      );
+      expect(find.byKey(const Key('teacher_live_record')), findsNothing);
+    });
+
+    testWidgets('should fall back to role when can_manage is missing', (
+      tester,
+    ) async {
+      await _pump(tester, _RoomApi());
+      expect(find.byKey(const Key('teacher_live_record')), findsOneWidget);
     });
   });
 }
