@@ -348,7 +348,7 @@ class _SpeakerButton extends StatelessWidget {
   }
 }
 
-/// Nút mic/camera: chỉ hiện khi giáo viên cấp đúng nguồn (hoặc track còn bật).
+/// Nút mic/camera theo quyền nguồn LiveKit; học sinh được cấp mặc định.
 class _PublishButtons extends StatelessWidget {
   const _PublishButtons({required this.state, this.color, this.tonal = false});
 
