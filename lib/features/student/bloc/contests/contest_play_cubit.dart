@@ -15,6 +15,10 @@ typedef ContestElapsed = Duration Function();
 typedef ContestTimerFactory =
     Timer Function(Duration interval, void Function(Timer) onTick);
 
+/// Timer một lần cho debounce nháp server; test thay bằng fake.
+typedef ContestDebounceFactory =
+    Timer Function(Duration delay, void Function() callback);
+
 enum ContestPlayStatus {
   initial,
   starting,
@@ -94,13 +98,20 @@ class ContestPlayCubit extends Cubit<ContestPlayState> {
     this._repository, {
     ContestElapsed? elapsed,
     ContestTimerFactory? timerFactory,
+    ContestDebounceFactory? debounceFactory,
+    this.draftDebounce = const Duration(seconds: 2),
   }) : _elapsed = elapsed ?? _stopwatchElapsed(),
        _timerFactory = timerFactory ?? Timer.periodic,
+       _debounceFactory = debounceFactory ?? Timer.new,
        super(const ContestPlayState());
 
   final ContestRepository _repository;
   final ContestElapsed _elapsed;
   final ContestTimerFactory _timerFactory;
+  final ContestDebounceFactory _debounceFactory;
+
+  /// Gom thay đổi trước khi PUT /draft (server giới hạn 60 lần/phút).
+  final Duration draftDebounce;
 
   String? _contestId;
   Timer? _timer;
@@ -110,6 +121,12 @@ class ContestPlayCubit extends Cubit<ContestPlayState> {
   Duration _anchorElapsed = Duration.zero;
   bool _autoTried = false;
   int _request = 0;
+
+  // Nháp server: có thay đổi chưa gửi, đang gửi, hay đã tắt vì lỗi CONTEST_*
+  Timer? _draftTimer;
+  bool _draftDirty = false;
+  bool _draftInFlight = false;
+  bool _draftSyncOff = false;
 
   Future<void> start(String contestId) async {
     if (state.status == ContestPlayStatus.starting ||
@@ -137,10 +154,23 @@ class ContestPlayCubit extends Cubit<ContestPlayState> {
         );
       case Success(value: final session):
         _anchor(session);
-        // Khôi phục nháp đã lưu của đúng attempt (start trả lại attempt cũ)
-        final draft = await _repository.loadDraft(session.attemptId);
+        // Khôi phục nháp của đúng attempt (start trả lại attempt cũ)
+        final local = await _repository.loadDraft(session.attemptId);
         if (isClosed || request != _request) return;
+        // Nháp local ghi ngay mỗi lần đổi nên mới hơn bản server (debounce);
+        // server bù câu còn thiếu khi đổi máy/cài lại app
+        final draft = {...session.savedAnswers, ...local};
+        if (draft.length > local.length) {
+          unawaited(
+            _repository.saveDraft(
+              session.attemptId,
+              draft,
+              deadline: session.deadlineAt,
+            ),
+          );
+        }
         _autoTried = false;
+        _resetServerDraft();
         emit(
           ContestPlayState(
             status: ContestPlayStatus.playing,
@@ -235,6 +265,62 @@ class ContestPlayCubit extends Cubit<ContestPlayState> {
       ),
     );
     emit(state.copyWith(answers: answers));
+    _scheduleServerDraft();
+  }
+
+  void _resetServerDraft() {
+    _draftTimer?.cancel();
+    _draftTimer = null;
+    _draftDirty = false;
+    _draftSyncOff = false;
+  }
+
+  void _scheduleServerDraft() {
+    if (_draftSyncOff) return;
+    _draftDirty = true;
+    _draftTimer?.cancel();
+    _draftTimer = _debounceFactory(draftDebounce, () {
+      _draftTimer = null;
+      unawaited(_pushServerDraft());
+    });
+  }
+
+  /// Gửi nháp lên server, lỗi im lặng (đã có bản local); không emit state.
+  Future<void> _pushServerDraft() async {
+    final session = state.session;
+    final id = _contestId;
+    if (session == null || id == null || _draftSyncOff || !_draftDirty) return;
+    // Đang nộp/đã nộp: nháp không còn cần
+    if (state.status != ContestPlayStatus.playing) return;
+    if (_draftInFlight) {
+      // Đổi đáp án khi request trước chưa về → gửi lại sau
+      if (!isClosed) _scheduleServerDraft();
+      return;
+    }
+    _draftDirty = false;
+    _draftInFlight = true;
+    ApiResult<void> result;
+    try {
+      result = await _repository.saveServerDraft(
+        id,
+        attemptId: session.attemptId,
+        questions: session.questions,
+        answers: state.answers,
+      );
+    } catch (e) {
+      result = Result.failure(UnknownFailure(e.toString()));
+    } finally {
+      _draftInFlight = false;
+    }
+    if (result case FailureResult(error: final failure)) {
+      // CONTEST_* (đã nộp, hết giờ, sai attempt, quá lớn...) gửi lại vẫn lỗi;
+      // lỗi mạng/429 giữ cờ để lần đổi tiếp theo hoặc khi rời màn gửi lại
+      if (failure.code?.startsWith('CONTEST_') ?? false) {
+        _draftSyncOff = true;
+      } else {
+        _draftDirty = true;
+      }
+    }
   }
 
   /// Nộp một lần; chặn khi đang nộp/đã nộp. Lỗi mạng giữ đáp án để nộp lại.
@@ -243,6 +329,8 @@ class ContestPlayCubit extends Cubit<ContestPlayState> {
     final id = _contestId;
     if (session == null || id == null) return;
     if (state.status != ContestPlayStatus.playing) return;
+    _draftTimer?.cancel();
+    _draftTimer = null;
     emit(
       state.copyWith(
         status: ContestPlayStatus.submitting,
@@ -330,6 +418,11 @@ class ContestPlayCubit extends Cubit<ContestPlayState> {
   @override
   Future<void> close() {
     _stopTimer();
+    // Rời màn còn thay đổi chưa gửi → gửi ngay, không chờ debounce
+    final pending = _draftTimer != null || _draftDirty;
+    _draftTimer?.cancel();
+    _draftTimer = null;
+    if (pending) unawaited(_pushServerDraft());
     return super.close();
   }
 }

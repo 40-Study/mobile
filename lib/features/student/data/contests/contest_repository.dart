@@ -24,6 +24,14 @@ abstract class ContestRepository {
     required Map<String, ContestAnswerDraft> answers,
   });
 
+  /// PUT /draft: lưu đáp án đang làm lên server để mở lại trên máy khác.
+  Future<ApiResult<void>> saveServerDraft(
+    String contestId, {
+    required String attemptId,
+    required List<ContestQuestion> questions,
+    required Map<String, ContestAnswerDraft> answers,
+  });
+
   Future<ApiResult<ContestMyResult>> myResult(String contestId);
 
   Future<ApiResult<ContestLeaderboardPage>> leaderboard(

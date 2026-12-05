@@ -85,6 +85,24 @@ class ContestRepositoryImpl implements ContestRepository {
     return ContestSubmitResult.tryParse(_data(response.data));
   });
 
+  @override
+  Future<ApiResult<void>> saveServerDraft(
+    String contestId, {
+    required String attemptId,
+    required List<ContestQuestion> questions,
+    required Map<String, ContestAnswerDraft> answers,
+  }) async {
+    try {
+      await _api.saveDraft(contestId, {
+        'attempt_id': attemptId,
+        'answers': buildSubmitAnswers(questions, answers),
+      });
+      return const Result.success(null);
+    } catch (e) {
+      return Result.failure(_failure(e));
+    }
+  }
+
   /// Chỉ gửi câu đã trả lời; câu trống server tự tính 0 điểm (giống web).
   static List<Map<String, dynamic>> buildSubmitAnswers(
     List<ContestQuestion> questions,

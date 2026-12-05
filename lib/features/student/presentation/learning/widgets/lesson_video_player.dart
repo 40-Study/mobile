@@ -7,6 +7,9 @@ import 'package:study/config/preview_flags.dart';
 import 'package:study/core/network/api_origin.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
+import 'package:study/features/student/data/learning_sessions/learning_session_api.dart';
+import 'package:study/features/student/data/learning_sessions/learning_session_tracker.dart';
+import 'package:study/features/student/data/learning_sessions/video_event_detector.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:video_player/video_player.dart';
@@ -21,6 +24,8 @@ class LessonVideoPlayer extends StatefulWidget {
     this.attachAuth = true,
     this.resumeFromSeconds,
     this.onExit,
+    this.learningLessonId,
+    this.learningTrackerFactory,
     bool? allowSampleVideo,
     // Backend mặc định chốt bài ở watched_pct >= 90
     this.progressThreshold = 0.9,
@@ -50,11 +55,19 @@ class LessonVideoPlayer extends StatefulWidget {
   /// Rời player: (vị trí, thời lượng) giây để lưu last_position_seconds
   final void Function(int positionSeconds, int durationSeconds)? onExit;
 
+  /// Có id → mở learning session (điểm tập trung) khi video bài sẵn sàng;
+  /// null = không theo dõi
+  final String? learningLessonId;
+
+  /// Test thay tracker; mặc định gọi API bằng [Dio] của DI
+  final LearningSessionTracker Function()? learningTrackerFactory;
+
   @override
   State<LessonVideoPlayer> createState() => _LessonVideoPlayerState();
 }
 
-class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
+class _LessonVideoPlayerState extends State<LessonVideoPlayer>
+    with WidgetsBindingObserver {
   VideoPlayerController? _videoController;
   ChewieController? _chewieController;
   bool _isInitialized = false;
@@ -73,9 +86,66 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
   Duration? _resumeAt;
   Timer? _resumeTimer;
 
+  // Learning session: điểm tập trung khi xem video bài học
+  LearningSessionTracker? _tracker;
+  VideoEventDetector? _detector;
+  bool _appHidden = false;
+
   // Fallback video khi URL chính lỗi
   static const _fallbackVideoUrl =
       'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final tracker = _tracker;
+    if (tracker == null) return;
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      if (_appHidden) return;
+      _appHidden = true;
+      tracker.record(LearningEventType.tabHidden, position: _positionSeconds());
+      // App có thể bị kill khi ở nền → gửi luôn
+      unawaited(tracker.flush());
+    } else if (state == AppLifecycleState.resumed && _appHidden) {
+      _appHidden = false;
+      tracker.record(
+        LearningEventType.tabVisible,
+        position: _positionSeconds(),
+      );
+    }
+  }
+
+  double? _positionSeconds() {
+    final controller = _videoController;
+    if (controller == null || !controller.value.isInitialized) return null;
+    return controller.value.position.inMilliseconds / 1000;
+  }
+
+  /// Chuẩn bị tracker khi video bài sẵn sàng; phiên tạo ở lần phát đầu.
+  void _startTracking(VideoPlayerController controller) {
+    final lessonId = widget.learningLessonId;
+    if (lessonId == null || _tracker != null) return;
+    // Video mẫu không phải video bài học
+    if (_usedFallback || widget.videoUrl == null) return;
+    final factory = widget.learningTrackerFactory;
+    if (factory == null && !diContainer.isRegistered<Dio>()) return;
+    final tracker =
+        factory?.call() ??
+        LearningSessionTracker(LearningSessionApi(diContainer<Dio>()));
+    _tracker = tracker;
+    _detector = VideoEventDetector(tracker)
+      ..reset(
+        position: controller.value.position,
+        isPlaying: controller.value.isPlaying,
+        rate: controller.value.playbackSpeed,
+      );
+  }
 
   @override
   void didChangeDependencies() {
@@ -161,6 +231,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
           _isInitialized = true;
           _usedFallback = useFallback || widget.videoUrl == null;
         });
+        _startTracking(controller);
       }
     } catch (e) {
       // Fallback video mẫu chỉ khi preview bật
@@ -190,6 +261,18 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
       _lastReportedSecond = positionSec;
       widget.onPositionChanged?.call(positionSec);
     }
+
+    final tracker = _tracker;
+    final lessonId = widget.learningLessonId;
+    // Bắt đầu xem (phát lần đầu) mới tạo learning session
+    if (isPlaying && tracker != null && lessonId != null) {
+      if (!tracker.isStarted) unawaited(tracker.start(lessonId));
+    }
+    _detector?.onValue(
+      position: controller.value.position,
+      isPlaying: isPlaying,
+      rate: controller.value.playbackSpeed,
+    );
 
     // Track play/pause để build played ranges
     if (isPlaying && !_wasPlaying) {
@@ -255,6 +338,21 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    final tracker = _tracker;
+    if (tracker != null) {
+      // Đang phát mà rời màn → ghi pause để server tính đúng thời gian xem
+      final value = _videoController?.value;
+      if (value != null && value.isInitialized && value.isPlaying) {
+        tracker.record(
+          LearningEventType.pause,
+          position: value.position.inMilliseconds / 1000,
+        );
+      }
+      unawaited(tracker.stop());
+      _tracker = null;
+      _detector = null;
+    }
     _resumeTimer?.cancel();
     final controller = _videoController;
     // Lưu vị trí để lần sau xem tiếp (chỉ video bài học thật)
@@ -281,6 +379,8 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
     });
     _videoController?.dispose();
     _chewieController?.dispose();
+    // Controller mới bắt đầu lại từ 0: không tính là tua
+    _detector?.forget();
     _videoController = null;
     _chewieController = null;
     _initializeVideo();

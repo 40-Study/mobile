@@ -62,6 +62,21 @@ class FakeContestRepository implements ContestRepository {
     return c.future;
   }
 
+  /// Đáp án mỗi lần PUT /draft; [serverDraftResult] null → thành công.
+  final serverDrafts = <Map<String, ContestAnswerDraft>>[];
+  ApiResult<void>? serverDraftResult;
+
+  @override
+  Future<ApiResult<void>> saveServerDraft(
+    String contestId, {
+    required String attemptId,
+    required List<ContestQuestion> questions,
+    required Map<String, ContestAnswerDraft> answers,
+  }) async {
+    serverDrafts.add(Map.of(answers));
+    return serverDraftResult ?? const Result.success(null);
+  }
+
   ApiResult<ContestMyResult>? myResultValue;
   ApiResult<ContestLeaderboardPage>? leaderboardValue;
   ApiResult<ContestCertificate>? certificateValue;

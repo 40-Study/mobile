@@ -40,6 +40,13 @@ abstract class ContestApiClient {
     @Body() Map<String, dynamic> body,
   );
 
+  /// Lưu nháp (ghi đè cả bộ), body như /submit; 60 lần/phút
+  @PUT('/api/contests/{id}/draft')
+  Future<HttpResponse<dynamic>> saveDraft(
+    @Path('id') String id,
+    @Body() Map<String, dynamic> body,
+  );
+
   @GET('/api/contests/{id}/my-result')
   Future<HttpResponse<dynamic>> myResult(@Path('id') String id);
 

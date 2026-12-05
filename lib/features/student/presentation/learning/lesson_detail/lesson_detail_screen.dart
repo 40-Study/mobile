@@ -511,6 +511,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
           ),
           child: LessonVideoPlayer(
             videoUrl: state.videoUrl,
+            // Learning session (điểm tập trung phụ huynh xem), lỗi im lặng
+            learningLessonId: state.lesson.id,
             resumeFromSeconds: state.lesson.progress?.lastPositionSeconds,
             // Best effort: lỗi lưu vị trí không chặn rời màn
             onExit: (position, duration) {
