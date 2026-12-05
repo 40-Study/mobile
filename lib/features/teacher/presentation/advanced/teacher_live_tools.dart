@@ -9,7 +9,7 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/chat/chat_bubble.dart';
 import 'package:study/widgets/whiteboard/whiteboard_element.dart';
-import 'package:study/widgets/whiteboard/whiteboard_painter.dart';
+import 'package:study/widgets/whiteboard/whiteboard_canvas.dart';
 
 class TeacherLiveChat extends StatefulWidget {
   const TeacherLiveChat({
@@ -246,6 +246,7 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
   // Cache bản parse để không parse lại mỗi lần vẽ nét
   List<WhiteboardElement> scene = const [];
   Map<String, dynamic> appState = {};
+  Map<String, dynamic> files = {};
   List<Offset>? stroke;
   int version = 0;
   bool busy = false, loaded = false, dirty = false;
@@ -274,6 +275,9 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
           elements = teacherList(snapshot, keys: const ['elements']);
           scene = WhiteboardParser.parseElements(elements);
           appState = teacherMap(snapshot['app_state']);
+          files = snapshot['files'] is Map
+              ? Map<String, dynamic>.from(snapshot['files'] as Map)
+              : {};
           version = (snapshot['version'] as num?)?.toInt() ?? 0;
           dirty = false;
           loaded = true;
@@ -298,12 +302,19 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
       if (((current['version'] as num?)?.toInt() ?? 0) != version) {
         throw FormatException(conflict);
       }
+      // Giữ file mới từ server khi client khác lưu cùng version cũ.
+      files = {
+        ...files,
+        if (current['files'] is Map)
+          ...Map<String, dynamic>.from(current['files'] as Map),
+      };
       await widget.api.post(
         '/whiteboard/${widget.sessionId}/snapshot',
         data: {
           'session_id': widget.sessionId,
           'elements': elements,
           'app_state': appState,
+          'files': files,
           'version': version + 1,
         },
       );
@@ -319,6 +330,7 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
           'payload': jsonEncode({
             'elements': elements,
             'appState': appState,
+            'files': files,
             'version': version,
           }),
         },
@@ -469,13 +481,11 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
                                 }
                                 stroke = null;
                               }),
-                        child: CustomPaint(
-                          painter: WhiteboardPainter(
-                            elements: scene,
-                            pendingStroke: stroke,
-                            scale: scale,
-                          ),
-                          size: Size.infinite,
+                        child: WhiteboardCanvas(
+                          elements: scene,
+                          files: files,
+                          pendingStroke: stroke,
+                          scale: scale,
                         ),
                       ),
                     ),

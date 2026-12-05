@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -25,14 +26,26 @@ Future<void> _flush() async {
   await Future<void>.delayed(Duration.zero);
 }
 
+class _DeferredWhiteboardRepository extends FakeStudentLiveCollabRepository {
+  Completer<ApiResult<StudentLiveWhiteboardSnapshot>>? snapshotGate;
+
+  @override
+  Future<ApiResult<StudentLiveWhiteboardSnapshot>> getWhiteboardSnapshot(
+    String sessionId,
+  ) {
+    final immediate = super.getWhiteboardSnapshot(sessionId);
+    return snapshotGate?.future ?? immediate;
+  }
+}
+
 void main() {
   group('StudentLiveWhiteboardCubit', () {
-    late FakeStudentLiveCollabRepository repository;
+    late _DeferredWhiteboardRepository repository;
     late FakeStudentLiveConnector connector;
     late StudentLiveWhiteboardCubit cubit;
 
     setUp(() {
-      repository = FakeStudentLiveCollabRepository()
+      repository = _DeferredWhiteboardRepository()
         ..snapshot = Result.success(
           StudentLiveWhiteboardSnapshot(
             elements: [
@@ -68,6 +81,95 @@ void main() {
       expect(cubit.state.elements.map((e) => e.id), ['r1']);
       expect(cubit.state.version, 3);
     });
+
+    test(
+      'should keep snapshot image files and merge event file additions',
+      () async {
+        repository.snapshot = Result.success(
+          StudentLiveWhiteboardSnapshot(
+            elements: [
+              {
+                'id': 'img1',
+                'type': 'image',
+                'fileId': 'f1',
+                'width': 100,
+                'height': 50,
+              },
+            ],
+            version: 3,
+            files: const {
+              'f1': {'dataURL': 'https://cdn.example.test/first.png'},
+            },
+          ),
+        );
+        await cubit.start('s1');
+        expect(cubit.state.isEmpty, isFalse);
+        expect(cubit.state.elements.single.fileId, 'f1');
+        expect(cubit.state.files['f1'], {
+          'dataURL': 'https://cdn.example.test/first.png',
+        });
+        final oldState = cubit.state;
+        pushUpdate({
+          'elements': <Object?>[],
+          'files': {
+            'f2': {'dataURL': 'https://cdn.example.test/next.png'},
+          },
+          'version': 4,
+        });
+        await _flush();
+        expect(cubit.state.files.keys, containsAll(['f1', 'f2']));
+        expect(oldState.files.keys, ['f1']);
+      },
+    );
+
+    test(
+      'should retain realtime file URL when older snapshot completes later',
+      () async {
+        await cubit.start('s1');
+        final gate = Completer<ApiResult<StudentLiveWhiteboardSnapshot>>();
+        repository.snapshotGate = gate;
+        final loading = cubit.reload();
+        pushUpdate({
+          'elements': <Object?>[],
+          'files': {
+            'f1': {'dataURL': 'https://cdn.example.test/new.png'},
+          },
+          'version': 4,
+        });
+        await _flush();
+        gate.complete(
+          const Result.success(
+            StudentLiveWhiteboardSnapshot(
+              elements: [],
+              version: 3,
+              files: {
+                'f1': {'dataURL': 'https://cdn.example.test/old.png'},
+                'f2': {'dataURL': 'https://cdn.example.test/other.png'},
+              },
+            ),
+          ),
+        );
+        await loading;
+        expect(cubit.state.files['f1'], {
+          'dataURL': 'https://cdn.example.test/new.png',
+        });
+        expect(cubit.state.files, contains('f2'));
+        repository.snapshotGate = null;
+        repository.snapshot = const Result.success(
+          StudentLiveWhiteboardSnapshot(
+            elements: [],
+            version: 4,
+            files: {
+              'f1': {'dataURL': 'https://cdn.example.test/refreshed.png'},
+            },
+          ),
+        );
+        await cubit.reload();
+        expect(cubit.state.files['f1'], {
+          'dataURL': 'https://cdn.example.test/refreshed.png',
+        });
+      },
+    );
 
     test('should merge web update keeping newer element versions', () async {
       await cubit.start('s1');

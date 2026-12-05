@@ -158,13 +158,15 @@ class StudentLiveWhiteboardSnapshot extends Equatable {
   const StudentLiveWhiteboardSnapshot({
     required this.elements,
     required this.version,
+    this.files = const {},
   });
 
   final List<Object?> elements;
   final int version;
+  final Map<String, Object?> files;
 
   @override
-  List<Object?> get props => [elements, version];
+  List<Object?> get props => [elements, version, files];
 }
 
 /// Một dòng roster `GET /livestream/:id/participants` — vai trò + tên hiển thị.

@@ -105,6 +105,12 @@ class StudentLiveCollabRepositoryImpl implements StudentLiveCollabRepository {
         StudentLiveWhiteboardSnapshot(
           elements: elements is List ? List.unmodifiable(elements) : const [],
           version: _int(data['version']) ?? 0,
+          files: data['files'] is Map
+              ? Map<String, Object?>.unmodifiable({
+                  for (final entry in (data['files'] as Map).entries)
+                    if (entry.key is String) entry.key as String: entry.value,
+                })
+              : const {},
         ),
       );
     } catch (e) {

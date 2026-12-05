@@ -20,7 +20,15 @@ class _BoardApi extends TeacherApi {
         {'id': 'r', 'type': 'rectangle', 'width': 100, 'height': 50},
         {'id': 'img', 'type': 'image'},
       ],
-      'app_state': <String, dynamic>{},
+      'files': {
+        'file1': {
+          'id': 'file1',
+          'mimeType': 'image/png',
+          'created': 1700000000000,
+          'dataURL': 'https://cdn.example.test/diagram.png?signature=example',
+        },
+      },
+      'app_state': {'futureSetting': 'preserve'},
       'version': 2,
     },
   };
@@ -84,7 +92,7 @@ void main() {
           (w) => w is CustomPaint && w.painter is WhiteboardPainter,
         ),
       );
-      // Phần tử lạ (image) bị bỏ qua khi vẽ
+      // Ảnh thiếu fileId/kích thước không vẽ được nhưng phải giữ nguyên khi lưu
       expect((paint.painter! as WhiteboardPainter).elements, hasLength(1));
 
       final board = find.byWidgetPredicate(
@@ -101,6 +109,18 @@ void main() {
       final payload = jsonDecode(event['payload'] as String) as Map;
       expect(payload['version'], 3);
       expect(payload['elements'], hasLength(3));
+      final snapshot = api.posts['/whiteboard/s1/snapshot'] as Map;
+      expect(snapshot['files'], {
+        'file1': {
+          'id': 'file1',
+          'mimeType': 'image/png',
+          'created': 1700000000000,
+          'dataURL': 'https://cdn.example.test/diagram.png?signature=example',
+        },
+      });
+      expect(payload['files'], snapshot['files']);
+      expect(snapshot['app_state'], {'futureSetting': 'preserve'});
+      expect((snapshot['elements'] as List)[1], {'id': 'img', 'type': 'image'});
     });
   });
 }

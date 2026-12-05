@@ -1,8 +1,10 @@
 import 'dart:ui';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/widgets/whiteboard/whiteboard_element.dart';
+import 'package:study/widgets/whiteboard/whiteboard_canvas.dart';
 import 'package:study/widgets/whiteboard/whiteboard_painter.dart';
 import 'package:study/widgets/whiteboard/whiteboard_view.dart';
 
@@ -44,6 +46,14 @@ const _allTypes = [
   },
   {'id': 'd', 'type': 'diamond', 'width': 30, 'height': 40},
   {'id': 't', 'type': 'text', 'text': 'x²', 'fontSize': 28},
+  {
+    'id': 'i',
+    'type': 'image',
+    'fileId': 'f1',
+    'width': 10,
+    'height': 10,
+    'scale': [-1, 1],
+  },
 ];
 
 void main() {
@@ -72,6 +82,17 @@ void main() {
         {'id': 'ok', 'type': 'rectangle'},
       ]);
       expect(elements.map((e) => e.id), ['ok']);
+    });
+
+    test('should retain image reference, opacity and mirror direction', () {
+      final element = WhiteboardParser.parseElement({
+        ..._allTypes.last,
+        'opacity': 50,
+      })!;
+      expect(element.fileId, 'f1');
+      expect(element.imageScaleX, -1);
+      expect(element.imageScaleY, 1);
+      expect(element.opacity, 0.5);
     });
 
     test('should return empty list for non-list input', () {
@@ -125,7 +146,72 @@ void main() {
     });
   });
 
+  group('WhiteboardCanvas', () {
+    test('should reject unsafe file URLs and keep signed HTTPS URLs', () {
+      for (final url in [
+        'file:///etc/passwd',
+        'data:image/png;base64,AA',
+        'https://user:password@example.test/a.png',
+        '//example.test/a.png',
+        'javascript:alert(1)',
+      ]) {
+        expect(WhiteboardCanvas.fileUri({'dataURL': url}), isNull);
+      }
+      expect(
+        WhiteboardCanvas.fileUri({
+          'dataURL': 'https://cdn.example.test/a.png?sig=x',
+        }).toString(),
+        'https://cdn.example.test/a.png?sig=x',
+      );
+    });
+  });
+
   group('WhiteboardPainter', () {
+    test(
+      'should paint remote image in scene order beneath later shapes',
+      () async {
+        final sourceRecorder = PictureRecorder();
+        Canvas(
+          sourceRecorder,
+        ).drawColor(const Color(0xffff0000), BlendMode.src);
+        final picture = sourceRecorder.endRecording();
+        final image = await picture.toImage(10, 10);
+        picture.dispose();
+        final recorder = PictureRecorder();
+        WhiteboardPainter(
+          elements: WhiteboardParser.parseElements([
+            {
+              'id': 'i',
+              'type': 'image',
+              'fileId': 'f1',
+              'width': 10,
+              'height': 10,
+            },
+            {
+              'id': 'r',
+              'type': 'rectangle',
+              'x': 5,
+              'width': 5,
+              'height': 10,
+              'strokeColor': '#0000ff',
+              'backgroundColor': '#0000ff',
+            },
+          ]),
+          images: {'f1': image},
+        ).paint(Canvas(recorder), const Size(10, 10));
+        final outputPicture = recorder.endRecording();
+        final output = await outputPicture.toImage(10, 10);
+        final pixels = (await output.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        ))!;
+        expect(pixels.getUint8((5 * 10 + 1) * 4), 255); // image red
+        expect(pixels.getUint8((5 * 10 + 8) * 4 + 2), 255); // later shape blue
+        image.dispose();
+        output.dispose();
+        outputPicture.dispose();
+      },
+    );
+
     test('should paint every supported type without errors', () {
       final recorder = PictureRecorder();
       final canvas = Canvas(recorder);
