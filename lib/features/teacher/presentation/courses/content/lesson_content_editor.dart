@@ -116,6 +116,16 @@ class _TeacherLessonContentEditorState
     );
     if (result != null && mounted) {
       final resource = teacherMap(result);
+      // Quiz / bài code vừa bị xoá trong màn soạn → bỏ liên kết cũ.
+      if (resource['deleted'] != null &&
+          '${resource['deleted']}' == _resource.text.trim()) {
+        setState(() {
+          _resource.clear();
+          _resourceTitle = null;
+        });
+        _resourceField.currentState?.didChange('');
+        return;
+      }
       if (resource['id'] != null) {
         setState(() {
           _resource.text = '${resource['id']}';
