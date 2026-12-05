@@ -24,7 +24,7 @@ StudentLivePublishError studentLivePublishErrorOf(Object error) {
       : StudentLivePublishError.failed;
 }
 
-/// LiveKit thật cho học sinh: chỉ subscribe (backend không cấp publish).
+/// LiveKit cho học sinh: tự bật cam/mic theo quyền nguồn do backend cấp.
 class LiveKitStudentLiveConnector implements StudentLiveConnector {
   final _controller = StreamController<StudentLiveRoomSnapshot>.broadcast();
   final _data = StreamController<StudentLiveDataPacket>.broadcast();

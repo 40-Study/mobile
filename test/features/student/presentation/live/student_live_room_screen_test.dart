@@ -230,7 +230,7 @@ void main() {
       expect(find.byTooltip(l10n.studentLiveLeaveButton), findsOneWidget);
     });
 
-    testWidgets('should hide mic and camera without teacher grant', (
+    testWidgets('should hide mic and camera without publish permission', (
       tester,
     ) async {
       await _pump(
@@ -241,6 +241,27 @@ void main() {
       final l10n = lookupAppLocalizations(const Locale('vi'));
       expect(find.byTooltip(l10n.studentLiveMicTurnOn), findsNothing);
       expect(find.byTooltip(l10n.studentLiveCameraTurnOn), findsNothing);
+    });
+
+    testWidgets('should show default AV controls without enabling devices', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        cubit,
+        const StudentLiveRoomState(
+          status: StudentLiveRoomStatus.connected,
+          canPublishMicrophone: true,
+          canPublishCamera: true,
+        ),
+      );
+      final l10n = lookupAppLocalizations(const Locale('vi'));
+      expect(find.byTooltip(l10n.studentLiveMicTurnOn), findsOneWidget);
+      expect(find.byTooltip(l10n.studentLiveCameraTurnOn), findsOneWidget);
+      verifyNever(() => cubit.toggleMicrophone());
+      verifyNever(() => cubit.toggleCamera());
+      await tester.tap(find.byTooltip(l10n.studentLiveCameraTurnOn));
+      verify(() => cubit.toggleCamera()).called(1);
     });
 
     testWidgets('should show only granted source and toggle it', (

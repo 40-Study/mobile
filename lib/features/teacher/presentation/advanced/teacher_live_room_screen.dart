@@ -638,7 +638,7 @@ String teacherLiveRole(AppLocalizations l10n, Object? role) => switch (role) {
   _ => l10n.roleStudent,
 };
 
-/// Người tham gia: dòng phẳng, ⋯ mở Tắt mic / Mời ra (có xác nhận).
+/// Người tham gia: giáo viên tắt cam/mic học sinh hoặc mời ra (có xác nhận).
 class TeacherLiveParticipantsScreen extends StatefulWidget {
   const TeacherLiveParticipantsScreen({
     super.key,
@@ -662,15 +662,20 @@ class _TeacherLiveParticipantsScreenState
   String query = '';
 
   Future<void> act(Map<String, dynamic> person, String action) async {
+    final camera = action == 'mute_camera';
     final l10n = AppLocalizations.of(context)!;
     final yes = await teacherConfirmSheet(
       context,
       title: action == 'kick'
           ? l10n.teacherLiveKickConfirm
+          : camera
+          ? l10n.teacherLiveCameraOff
           : l10n.teacherLiveMuteConfirm,
       message: _name(person),
       confirmLabel: action == 'kick'
           ? l10n.teacherLiveKick
+          : camera
+          ? l10n.teacherLiveCameraOff
           : l10n.teacherLiveMicOff,
       cancelLabel: l10n.goBack,
       danger: action == 'kick',
@@ -679,10 +684,11 @@ class _TeacherLiveParticipantsScreenState
     setState(() => busy = true);
     try {
       await api.post(
-        '/livestream/${widget.sessionId}/$action',
+        '/livestream/${widget.sessionId}/${camera ? 'mute' : action}',
         data: {
           'user_id': person['user_id'] ?? person['identity'],
-          'action': action,
+          'action': camera ? 'mute' : action,
+          if (action != 'kick') 'source': camera ? 'camera' : 'microphone',
         },
       );
       if (mounted) setState(() => revision++);
@@ -773,10 +779,16 @@ class _TeacherLiveParticipantsScreenState
                                 icon: const Icon(Icons.more_horiz_rounded),
                                 onSelected: (v) => act(e, v),
                                 itemBuilder: (_) => [
-                                  PopupMenuItem(
-                                    value: 'mute',
-                                    child: Text(l10n.teacherLiveMicOff),
-                                  ),
+                                  if (e['role'] == 'student') ...[
+                                    PopupMenuItem(
+                                      value: 'mute',
+                                      child: Text(l10n.teacherLiveMicOff),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'mute_camera',
+                                      child: Text(l10n.teacherLiveCameraOff),
+                                    ),
+                                  ],
                                   PopupMenuItem(
                                     value: 'kick',
                                     child: Text(l10n.teacherLiveKick),
