@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/bloc/login/login_bloc.dart';
@@ -30,6 +31,8 @@ void main() {
       buildNumber: '1',
       buildSignature: '',
     );
+    // saveSession ghi chủ dữ liệu cục bộ vào SharedPreferences
+    SharedPreferences.setMockInitialValues({});
   });
 
   group('LoginScreen', () {

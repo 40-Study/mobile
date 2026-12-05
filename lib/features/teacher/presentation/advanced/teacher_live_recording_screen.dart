@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/core/utils/server_file_url.dart';
 import 'package:study/features/student/presentation/learning/widgets/lesson_video_player.dart';
 import 'package:study/features/teacher/data/article_html.dart';
 import 'package:study/features/teacher/data/live_api.dart';
@@ -143,10 +144,9 @@ class _TeacherLiveRecordingScreenState
 
   Future<void> _openExternal(String url) async {
     final l10n = AppLocalizations.of(context)!;
-    final uri = Uri.tryParse(url);
+    final uri = safeServerFileUri(url);
     final ok =
         uri != null &&
-        (uri.scheme == 'https' || uri.scheme == 'http') &&
         await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && mounted) {
       ScaffoldMessenger.of(

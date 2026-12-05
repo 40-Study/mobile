@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:study/core/logger/app_logger.dart';
+import 'package:study/core/network/api_origin.dart';
 import 'package:study/core/realtime/realtime_session_cleanup.dart';
 import 'package:study/core/network/network_error_interceptor.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
@@ -64,12 +65,18 @@ class AuthInterceptor extends QueuedInterceptor {
 
   static bool _isPublic(String path) => _publicPaths.contains(path);
 
+  // Chỉ gửi token tới đúng API origin, host khác không nhận Bearer
+  static bool _isApiOrigin(RequestOptions options) {
+    final base = Uri.tryParse(options.baseUrl);
+    return base != null && isSameOrigin(options.uri, base);
+  }
+
   @override
   Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    if (!_isPublic(_pathOf(options))) {
+    if (_isApiOrigin(options) && !_isPublic(_pathOf(options))) {
       final token = await _authStorage.getAccessToken();
       if (token != null) {
         options.headers['Authorization'] = 'Bearer $token';
@@ -84,7 +91,7 @@ class AuthInterceptor extends QueuedInterceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    if (err.response?.statusCode != 401) {
+    if (err.response?.statusCode != 401 || !_isApiOrigin(err.requestOptions)) {
       return handler.next(err);
     }
 

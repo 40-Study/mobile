@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/utils/server_file_url.dart';
 import 'package:study/features/teacher/data/lesson_attachments_api.dart';
 import 'package:study/features/teacher/data/lesson_attachments_controller.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
@@ -48,10 +49,9 @@ class TeacherLessonAttachmentsSection extends StatelessWidget {
   Future<void> _open(BuildContext context, TeacherLessonAttachment a) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final uri = Uri.tryParse(a.url ?? '');
+    final uri = safeServerFileUri(a.url);
     final ok =
         uri != null &&
-        (uri.scheme == 'https' || uri.scheme == 'http') &&
         await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok) {
       messenger.showSnackBar(
