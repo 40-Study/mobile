@@ -8,6 +8,7 @@ import 'package:study/l10n/app_localizations.dart';
 import 'course_form_widgets.dart';
 import 'editors/exercise_settings.dart';
 import 'editors/testcase_editor.dart';
+import 'exercise_submissions.dart';
 
 class TeacherExerciseEditorScreen extends StatefulWidget {
   const TeacherExerciseEditorScreen({
@@ -28,6 +29,9 @@ class _TeacherExerciseEditorScreenState
   int _revision = 0;
   bool _busy = false;
   Object? _error;
+
+  // Tên bài lần tải gần nhất, dùng cho hộp xác nhận xoá.
+  String _title = '';
   Future<void> _settings(Map<String, dynamic>? initial) async {
     final result = await Navigator.push<dynamic>(
       context,
@@ -45,8 +49,12 @@ class _TeacherExerciseEditorScreenState
     }
   }
 
-  Future<void> _testcase(int order, {bool import = false}) async {
-    await Navigator.push<dynamic>(
+  Future<void> _testcase(
+    int order, {
+    bool import = false,
+    Map<String, dynamic>? initial,
+  }) async {
+    final saved = await Navigator.push<dynamic>(
       context,
       teacherRoute(
         context,
@@ -55,10 +63,64 @@ class _TeacherExerciseEditorScreenState
           exerciseId: _id!,
           order: order,
           import: import,
+          initial: initial,
         ),
       ),
     );
-    if (mounted) setState(() => _revision++);
+    // Sửa mà huỷ thì không cần tải lại
+    if (mounted && (initial == null || saved != null)) {
+      setState(() => _revision++);
+    }
+  }
+
+  // DELETE /exercises/:id (BE xoá mềm, không chặn khi đã có bài nộp).
+  Future<void> _deleteExercise() async {
+    final l10n = AppLocalizations.of(context)!;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: AppListRow(
+          key: const Key('teacher_exercise_delete'),
+          leading: Icon(
+            Icons.delete_outline,
+            color: Theme.of(sheet).colorScheme.error,
+          ),
+          title: l10n.teacherExerciseManageDelete,
+          subtitle: l10n.teacherExerciseManageDeleteHint,
+          subtitleColor: Theme.of(sheet).colorScheme.error,
+          onTap: () => Navigator.pop(sheet, 'delete'),
+        ),
+      ),
+    );
+    if (action != 'delete' || !mounted) return;
+    final id = _id!;
+    if (!await courseConfirm(
+          context,
+          l10n.teacherExerciseManageDeleteTitle(_title),
+          l10n.teacherExerciseManageDeleteBody,
+          confirm: l10n.teacherDelete,
+        ) ||
+        !mounted) {
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await widget.api.delete('/exercises/$id');
+      if (mounted) Navigator.pop(context, {'deleted': id});
+    } catch (error) {
+      if (mounted) {
+        setState(() => _busy = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${l10n.teacherExerciseManageDeleteFailed}: '
+              '${teacherErrorMessage(error, l10n: l10n)}',
+            ),
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _delete(Map<String, dynamic> testcase) async {
@@ -91,42 +153,11 @@ class _TeacherExerciseEditorScreenState
     return text.length > 48 ? '${text.substring(0, 48)}…' : text;
   }
 
-  void _inspect(Map<String, dynamic> testcase) {
-    final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: AppSpacing.paddingScreenAll,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.teacherTestcaseInput,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              SelectableText('${testcase['input'] ?? ''}'),
-              AppSpacing.vGap16,
-              Text(
-                l10n.teacherTestcaseExpected,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              SelectableText('${testcase['expected_output'] ?? ''}'),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.teacherContentExercise),
@@ -137,6 +168,7 @@ class _TeacherExerciseEditorScreenState
                     Tab(text: l10n.teacherCourseExerciseStatement),
                     Tab(text: l10n.teacherTestcase),
                     Tab(text: l10n.teacherCourseSettings),
+                    Tab(text: l10n.teacherExerciseManageSubmissionsTab),
                   ],
                 ),
           actions: [
@@ -144,6 +176,13 @@ class _TeacherExerciseEditorScreenState
               TextButton(
                 onPressed: () => Navigator.pop(context, {'id': _id}),
                 child: Text(l10n.teacherExercisePick),
+              ),
+            if (_id != null)
+              IconButton(
+                key: const Key('teacher_exercise_more'),
+                tooltip: l10n.teacherExerciseManageMore,
+                onPressed: _busy ? null : _deleteExercise,
+                icon: const Icon(Icons.more_vert),
               ),
           ],
         ),
@@ -182,6 +221,7 @@ class _TeacherExerciseEditorScreenState
                     raw['exercise'] as Map,
                   );
                   final cases = teacherList(raw['testcases']);
+                  _title = '${exercise['title'] ?? ''}';
                   return TabBarView(
                     children: [
                       ListView(
@@ -221,19 +261,45 @@ class _TeacherExerciseEditorScreenState
                                 AppListRow(
                                   title:
                                       '#${index + 1}  ${_preview(cases[index]['input'])} → ${_preview(cases[index]['expected_output'])}',
-                                  onTap: () => _inspect(cases[index]),
+                                  onTap: _busy
+                                      ? null
+                                      : () => _testcase(
+                                          index,
+                                          initial: cases[index],
+                                        ),
                                   subtitle: cases[index]['is_hidden'] == true
                                       ? l10n.teacherTestcaseHiddenFromStudents
                                       : l10n.teacherTestcasePublicSample,
-                                  trailing: IconButton(
-                                    tooltip: l10n
-                                        .teacherExerciseDeleteTestcaseTooltip(
-                                          index + 1,
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        key: Key(
+                                          'teacher_testcase_edit_$index',
                                         ),
-                                    onPressed: _busy
-                                        ? null
-                                        : () => _delete(cases[index]),
-                                    icon: const Icon(Icons.delete_outline),
+                                        tooltip: l10n
+                                            .teacherExerciseManageEditTest(
+                                              index + 1,
+                                            ),
+                                        onPressed: _busy
+                                            ? null
+                                            : () => _testcase(
+                                                index,
+                                                initial: cases[index],
+                                              ),
+                                        icon: const Icon(Icons.edit_outlined),
+                                      ),
+                                      IconButton(
+                                        tooltip: l10n
+                                            .teacherExerciseDeleteTestcaseTooltip(
+                                              index + 1,
+                                            ),
+                                        onPressed: _busy
+                                            ? null
+                                            : () => _delete(cases[index]),
+                                        icon: const Icon(Icons.delete_outline),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -280,6 +346,10 @@ class _TeacherExerciseEditorScreenState
                             child: Text(l10n.teacherExerciseEditSettings),
                           ),
                         ],
+                      ),
+                      TeacherExerciseSubmissionsTab(
+                        api: widget.api,
+                        exerciseId: _id!,
                       ),
                     ],
                   );
