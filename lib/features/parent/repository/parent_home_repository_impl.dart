@@ -542,6 +542,7 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
       // Raw phòng; UI dựng nhãn l10n ("Phòng học A1" / "Tại cơ sở")
       locationOrLink: room,
       teacherOrRoom: json['instructor_name'] as String? ?? '',
+      instructorId: json['instructor_id'] as String?,
       mode: isOnline ? ParentScheduleMode.online : ParentScheduleMode.offline,
       // Nhãn thời gian do UI tính theo giờ hiện tại
       statusLabel: '',

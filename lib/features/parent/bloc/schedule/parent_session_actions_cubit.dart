@@ -14,14 +14,16 @@ class ParentSessionActionsState extends Equatable {
   const ParentSessionActionsState({
     this.status = ParentSessionActionsStatus.initial,
     this.instructorId,
+    this.instructorName,
     this.canRequestAbsence = false,
     this.absenceRequest,
   });
 
   final ParentSessionActionsStatus status;
 
-  /// UUID giáo viên chính của lớp; null = không nhắn được.
+  /// Người nhận DM; backend vẫn quyết định quyền tạo hội thoại.
   final String? instructorId;
+  final String? instructorName;
 
   /// Buổi chưa diễn ra và chưa có đơn pending/approved.
   final bool canRequestAbsence;
@@ -34,11 +36,15 @@ class ParentSessionActionsState extends Equatable {
   ParentSessionActionsState copyWith({
     ParentSessionActionsStatus? status,
     String? Function()? instructorId,
+    String? Function()? instructorName,
     bool? canRequestAbsence,
     AbsenceRequest? Function()? absenceRequest,
   }) => ParentSessionActionsState(
     status: status ?? this.status,
     instructorId: instructorId != null ? instructorId() : this.instructorId,
+    instructorName: instructorName != null
+        ? instructorName()
+        : this.instructorName,
     canRequestAbsence: canRequestAbsence ?? this.canRequestAbsence,
     absenceRequest: absenceRequest != null
         ? absenceRequest()
@@ -49,6 +55,7 @@ class ParentSessionActionsState extends Equatable {
   List<Object?> get props => [
     status,
     instructorId,
+    instructorName,
     canRequestAbsence,
     absenceRequest,
   ];
@@ -61,6 +68,8 @@ class ParentSessionActionsCubit extends Cubit<ParentSessionActionsState> {
     required this.sessionStart,
     required this.isUpcoming,
     this.classId,
+    this.sessionInstructorId,
+    this.sessionInstructorName,
     ParentLearningRepository? learningRepository,
     ChildAbsenceRepository? absenceRepository,
     DateTime Function()? clock,
@@ -72,6 +81,8 @@ class ParentSessionActionsCubit extends Cubit<ParentSessionActionsState> {
   final String childId;
   final String sessionId;
   final String? classId;
+  final String? sessionInstructorId;
+  final String? sessionInstructorName;
   final DateTime sessionStart;
 
   /// Status buổi là upcoming (không phải đang học/đã xong/huỷ/đổi lịch).
@@ -90,10 +101,12 @@ class ParentSessionActionsCubit extends Cubit<ParentSessionActionsState> {
     ]);
     if (isClosed) return;
     final (canRequest, request) = results[1]! as (bool, AbsenceRequest?);
+    final (instructorId, instructorName) = results[0]! as (String?, String?);
     emit(
       ParentSessionActionsState(
         status: ParentSessionActionsStatus.ready,
-        instructorId: results[0] as String?,
+        instructorId: instructorId,
+        instructorName: instructorName,
         canRequestAbsence: canRequest,
         absenceRequest: request,
       ),
@@ -111,18 +124,25 @@ class ParentSessionActionsCubit extends Cubit<ParentSessionActionsState> {
     );
   }
 
-  // Giáo viên chính lấy từ /classes/:classId; lỗi/preview → null
-  Future<String?> _resolveInstructor() async {
+  // Giữ ID và tên cùng nguồn. Không đổi người nhận khi backend từ chối DM.
+  Future<(String?, String?)> _resolveInstructor() async {
+    if (!isUuid(childId)) return (null, null);
+    final sessionTeacher = sessionInstructorId?.trim();
+    if (sessionTeacher != null && sessionTeacher.isNotEmpty) {
+      return isUuid(sessionTeacher)
+          ? (sessionTeacher, sessionInstructorName?.trim())
+          : (null, null);
+    }
     final repo = _learning;
     final cls = classId;
-    if (repo == null || !isUuid(childId) || !isUuid(cls)) return null;
+    if (repo == null || !isUuid(cls)) return (null, null);
     try {
       final detail = await repo.getClassDetail(cls!, childId: childId);
-      if (detail == null || detail.isPreview) return null;
+      if (detail == null || detail.isPreview) return (null, null);
       final id = detail.instructorId?.trim();
-      return isUuid(id) ? id : null;
+      return isUuid(id) ? (id, detail.teacherName.trim()) : (null, null);
     } catch (_) {
-      return null;
+      return (null, null);
     }
   }
 

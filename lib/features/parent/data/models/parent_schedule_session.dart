@@ -30,6 +30,7 @@ class ParentScheduleSession {
     this.roomOrPlatform,
     this.meetingUrl,
     this.classId,
+    this.instructorId,
   });
 
   final String id;
@@ -42,6 +43,9 @@ class ParentScheduleSession {
   final DateTime startTime;
   final DateTime endTime;
   final String instructorName;
+
+  /// Người dạy buổi này; có thể khác giáo viên chính của lớp.
+  final String? instructorId;
   final ParentSessionStatus status;
   final String? statusNote;
   final String? roomOrPlatform;

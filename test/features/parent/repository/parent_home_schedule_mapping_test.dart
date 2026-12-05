@@ -43,6 +43,8 @@ void main() {
                 'start_time': '19:00:00',
                 'end_time': '20:30:00',
                 'room': 'A1',
+                'instructor_id': '55555555-5555-4555-8555-555555555555',
+                'instructor_name': 'Thầy Bình',
               },
               // Thiếu ngày => bỏ
               {'id': 'nodate', 'class_name': 'Lý', 'start_time': '10:00:00'},
@@ -72,6 +74,11 @@ void main() {
       expect(first.statusLabel, isEmpty);
       expect(first.toSession().startTime, first.startAt);
       expect(first.toSession().classId, 'cls-2');
+      expect(
+        first.toSession().instructorId,
+        '55555555-5555-4555-8555-555555555555',
+      );
+      expect(first.toSession().instructorName, 'Thầy Bình');
       expect(items.last.toSession().classId, isNull);
     });
   });

@@ -324,6 +324,7 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
       startTime: startDt,
       endTime: endDt,
       instructorName: instructor,
+      instructorId: _nonEmpty(json['instructor_id']),
       status: startDt.isBefore(DateTime.now())
           ? ParentSessionStatus.completed
           : ParentSessionStatus.upcoming,
