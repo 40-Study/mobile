@@ -248,7 +248,7 @@ class _TeacherLeaveReviewDetailScreenState
   ) {
     final r = widget.request;
     final proposed = r.substituteId;
-    for (final c in candidates) {
+    for (final c in [...candidates, ...?_results]) {
       _names[c.id] = c.id == self ? l10n.teacherLeaveReviewYou : c.name;
     }
     final busyOf = {for (final c in candidates) c.id: c.busy};

@@ -386,6 +386,49 @@ void main() {
         expect(find.text(_vi.teacherSubstituteNoResults), findsOneWidget);
       });
 
+      testWidgets(
+        'should select a search result outside the initial candidates',
+        (tester) async {
+          candidates = [
+            for (var i = 0; i < 20; i++)
+              {'id': 'initial-$i', 'full_name': 'Giáo viên $i', 'busy': false},
+          ];
+          await open(tester);
+          candidates = [
+            {'id': 'new', 'full_name': 'Nguyễn Mỹ', 'busy': false},
+          ];
+          final search = find.byKey(const Key('teacher_leave_review_search'));
+          await tester.enterText(search, 'Mỹ');
+          await tester.pump(const Duration(milliseconds: 450));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await tester.tap(
+            find.byKey(const Key('teacher_leave_review_sub_new')),
+          );
+          await tester.pumpAndSettle();
+
+          // Xoá bộ lọc vẫn giữ tên người đã chọn cho bước xác nhận.
+          await tester.enterText(search, '');
+          await tester.pump(const Duration(milliseconds: 450));
+          await tester.pumpAndSettle();
+          final approveButton = find.byKey(
+            const Key('teacher_leave_review_approve'),
+          );
+          await tester.ensureVisible(approveButton);
+          await tester.tap(approveButton);
+          await tester.pumpAndSettle();
+          expect(
+            find.text(_vi.teacherLeaveReviewApproveWith('Nguyễn Mỹ')),
+            findsOneWidget,
+          );
+          await tester.tap(find.widgetWithText(FilledButton, 'Duyệt').last);
+          await tester.pumpAndSettle();
+          expect(posts, [
+            '/api/leave-requests/lr1/approve {"substitute_teacher_id":"new"}',
+          ]);
+        },
+      );
+
       testWidgets('should fall back to class teachers on 403', (tester) async {
         await open(tester);
         expect(candidateQueries, ['']);
