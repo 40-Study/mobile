@@ -1,3 +1,5 @@
+import 'package:study/di/di_container.dart';
+import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/l10n/app_localizations.dart';
 
@@ -32,6 +34,8 @@ class TeacherClassData {
   String? get organizationId => json['organization_id']?.toString();
   bool get archived => json['status'] == 'archived';
   bool get canManage => json['can_manage'] == true && !archived;
+  bool get canSchedule =>
+      !archived && (canManage || json['_schedule_write'] == true);
   bool get canAssignTeachers =>
       json['can_assign_teachers'] == true && !archived;
   bool inScope(String? organizationId) => this.organizationId == organizationId;
@@ -271,4 +275,33 @@ bool teacherTopicHasNumber(String topic, String prefix) {
   final p = prefix.toLowerCase();
   if (!t.startsWith(p)) return false;
   return t.length == p.length || !RegExp(r'\d').hasMatch(t[p.length]);
+}
+
+/// Quyền lịch độc lập quyền sửa lớp; quyền tổ chức chỉ áp dụng đúng scope.
+Future<bool> teacherScheduleWriteAccess(
+  TeacherApi api,
+  TeacherClassData detail, {
+  String? activeOrganizationId,
+}) async {
+  if (detail.archived) return false;
+  if (detail.canManage) return true;
+  final org = detail.organizationId;
+  if (org == null || org.isEmpty) return false;
+  try {
+    final selected =
+        activeOrganizationId ??
+        (await diContainer<AuthStorage>().getActiveOrg())?.id;
+    if (selected != org) return false;
+    final body = teacherPayload(await api.get('/auth/me/permissions'));
+    final permissions = body['permissions'];
+    return permissions is List &&
+        permissions.any(
+          (p) =>
+              p == 'ORG_SCHEDULE_MANAGE' ||
+              p == 'ORG_CLASSES_MANAGE' ||
+              p == '*',
+        );
+  } catch (_) {
+    return false;
+  }
 }

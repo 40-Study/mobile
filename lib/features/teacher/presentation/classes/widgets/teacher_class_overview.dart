@@ -11,6 +11,7 @@ import 'package:study/features/teacher/presentation/classes/widgets/teacher_clas
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_sessions_panel.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_room_picker.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -101,6 +102,19 @@ class _TeacherClassOverviewState extends State<TeacherClassOverview>
           child: ListView(
             padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
             children: [
+              if (detail.organizationId != null &&
+                  detail.json['room_id'] != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  child: TeacherRoomLabel(
+                    api: widget.api,
+                    organizationId: detail.organizationId!,
+                    roomId: '${detail.json['room_id']}',
+                  ),
+                ),
+
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.lg,
