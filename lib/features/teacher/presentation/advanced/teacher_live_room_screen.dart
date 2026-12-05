@@ -202,8 +202,18 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
     _exitEnded();
   }
 
-  bool get moderator =>
-      const ['teacher', 'host', 'instructor'].contains(widget.joinData['role']);
+  /// Room manager (điều hành phòng): backend trả `can_manage` khi vào phòng,
+  /// gồm cả đồng giảng viên, người dạy thay, admin. Response cũ chưa có field
+  /// này thì suy từ `role`. Chỉ để hiển thị, server vẫn kiểm quyền.
+  bool get moderator {
+    final canManage = widget.joinData['can_manage'];
+    if (canManage is bool) return canManage;
+    return const [
+      'teacher',
+      'host',
+      'instructor',
+    ].contains(widget.joinData['role']);
+  }
 
   /// Chủ phòng (backend chỉ cho host đưa học liệu cho AI): `is_host` khi vào
   /// phòng, dự phòng so `host_id` với người dùng hiện tại.
