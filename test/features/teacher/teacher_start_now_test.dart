@@ -256,6 +256,7 @@ void main() {
         ..startReplies.addAll([
           _http(503, {
             'code': 'ERR_ROOM_NOT_OPEN',
+            'session_id': 'sess-1',
             'message': 'Chưa mở được phòng học. Hãy thử lại sau ít giây.',
           }),
           _ok(already: true),
@@ -269,8 +270,41 @@ void main() {
       await tester.tap(_submit);
       await tester.pumpAndSettle();
       expect(api.startCalls, 2);
-      expect(api.posts[1].data, {'duration_minutes': 60});
+      expect(api.posts[1].data, {
+        'duration_minutes': 60,
+        'session_id': 'sess-1',
+      });
       expect(api.joins, ['/livestream/live-1/join']);
+    });
+
+    testWidgets('expired retry cannot create a new session', (tester) async {
+      final api = _Api()
+        ..startReplies.addAll([
+          _http(503, {'code': 'ERR_ROOM_NOT_OPEN', 'session_id': 'original'}),
+          _http(409, {'code': 'ERR_START_NOW_SESSION_GONE'}),
+        ]);
+      await _pump(tester, api);
+      await _openSheet(tester);
+      await tester.tap(_submit);
+      await tester.pumpAndSettle();
+      await tester.tap(_submit);
+      await tester.pumpAndSettle();
+      expect(api.posts[1].data['session_id'], 'original');
+      expect(tester.widget<FilledButton>(_submit).onPressed, isNull);
+      expect(api.startCalls, 2);
+    });
+
+    testWidgets('room failure without session ID cannot retry as new', (
+      tester,
+    ) async {
+      final api = _Api()
+        ..startReplies.add(_http(503, {'code': 'ERR_ROOM_NOT_OPEN'}));
+      await _pump(tester, api);
+      await _openSheet(tester);
+      await tester.tap(_submit);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(_submit).onPressed, isNull);
+      expect(api.startCalls, 1);
     });
 
     testWidgets('too late maps to localized text', (tester) async {

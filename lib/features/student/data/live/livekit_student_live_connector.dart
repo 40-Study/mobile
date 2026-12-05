@@ -26,6 +26,15 @@ StudentLivePublishError studentLivePublishErrorOf(Object error) {
 
 /// LiveKit cho học sinh: tự bật cam/mic theo quyền nguồn do backend cấp.
 class LiveKitStudentLiveConnector implements StudentLiveConnector {
+  LiveKitStudentLiveConnector({lk.Room Function()? roomFactory})
+    : _roomFactory = roomFactory ?? _createRoom;
+
+  static lk.Room _createRoom() => lk.Room(
+    roomOptions: const lk.RoomOptions(adaptiveStream: true, dynacast: true),
+  );
+
+  final lk.Room Function() _roomFactory;
+  Future<void>? _pendingConnect;
   final _controller = StreamController<StudentLiveRoomSnapshot>.broadcast();
   final _data = StreamController<StudentLiveDataPacket>.broadcast();
   lk.Room? _room;
@@ -144,9 +153,7 @@ class LiveKitStudentLiveConnector implements StudentLiveConnector {
   Future<void> connect({required String url, required String token}) async {
     await disconnect();
     if (_disposed) return;
-    final room = lk.Room(
-      roomOptions: const lk.RoomOptions(adaptiveStream: true, dynacast: true),
-    );
+    final room = _roomFactory();
     _room = room;
     room.addListener(_onRoomChanged);
     _listener = room.createListener()
@@ -182,15 +189,19 @@ class LiveKitStudentLiveConnector implements StudentLiveConnector {
       ..on<lk.ParticipantDisconnectedEvent>((_) => _onRoomChanged());
     _emit(room, StudentLiveLinkState.connecting);
     try {
-      await room.connect(
+      final connecting = room.connect(
         url,
         token,
         connectOptions: const lk.ConnectOptions(autoSubscribe: true),
       );
+      _pendingConnect = connecting;
+      await connecting;
     } catch (_) {
       // Dọn room dở dang rồi báo lỗi cho cubit
-      await disconnect();
+      if (_room == room) await disconnect();
       rethrow;
+    } finally {
+      if (_room == room) _pendingConnect = null;
     }
     if (_room == room) _emit(room, StudentLiveLinkState.connected);
   }
@@ -297,19 +308,33 @@ class LiveKitStudentLiveConnector implements StudentLiveConnector {
 
   @override
   Future<void> disconnect() async {
-    // Tắt mic/camera trước khi rời để không còn phát
-    await stopLocalTracks();
     final room = _room;
     final listener = _listener;
+    final connecting = _pendingConnect;
     _room = null;
     _listener = null;
+    _pendingConnect = null;
     if (room == null) return;
     room.removeListener(_onRoomChanged);
+    // Transport shutdown must not wait for a listener's active callback.
+    unawaited(listener?.dispose().catchError((Object _) => false));
     try {
-      await listener?.dispose();
       try {
         await room.disconnect();
       } finally {
+        // SDK connect can resume after disconnect. Dispose only after it settles.
+        try {
+          await connecting;
+        } catch (_) {
+          // A cancelled connection is expected during teardown.
+        }
+        if (connecting != null) {
+          try {
+            await room.disconnect();
+          } catch (_) {
+            // Still release tracks and transport below.
+          }
+        }
         // Dispose room giải phóng track/renderer, chống rò rỉ
         await room.dispose();
       }

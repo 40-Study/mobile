@@ -447,20 +447,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i229.GroupsRepository>(
       () => groupsModule.provideGroupsRepository(gh<_i162.GroupsApiClient>()),
     );
-    gh.factory<_i664.StudentLiveRoomCubit>(
-      () => studentLiveModule.provideStudentLiveRoomCubit(
-        gh<_i1035.StudentLiveRepository>(),
-        gh<_i92.StudentLiveConnector>(),
-      ),
-    );
     gh.lazySingleton<_i1053.NotificationSettingsRepository>(
       () => notificationSettingsModule.provideNotificationSettingsRepository(
         gh<_i55.NotificationSettingsApiClient>(),
-      ),
-    );
-    gh.factory<_i691.StudentLiveSessionsCubit>(
-      () => studentLiveModule.provideStudentLiveSessionsCubit(
-        gh<_i1035.StudentLiveRepository>(),
       ),
     );
     gh.lazySingleton<_i693.MessagesRepository>(
@@ -494,6 +483,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i510.ParentLearningBloc>(
       () => blocModule.parentLearningBloc(gh<_i385.ParentLearningRepository>()),
+    );
+    gh.factory<_i691.StudentLiveSessionsCubit>(
+      () => studentLiveModule.provideStudentLiveSessionsCubit(
+        gh<_i1035.StudentLiveRepository>(),
+        gh<_i533.RealtimeClient>(),
+      ),
     );
     gh.lazySingleton<_i125.WalletRepository>(
       () => walletModule.walletRepository(gh<_i125.WalletApi>()),
@@ -620,6 +615,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i128.ParentScheduleTimetableRepository>(
       () => parentTimetableModule.provideParentScheduleTimetableRepository(
         gh<_i590.ParentTimetableApiClient>(),
+      ),
+    );
+    gh.factory<_i664.StudentLiveRoomCubit>(
+      () => studentLiveModule.provideStudentLiveRoomCubit(
+        gh<_i1035.StudentLiveRepository>(),
+        gh<_i92.StudentLiveConnector>(),
+        gh<_i533.RealtimeClient>(),
       ),
     );
     gh.factory<_i661.ParentHomeBloc>(

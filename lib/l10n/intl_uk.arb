@@ -463,5 +463,7 @@
   "teacherGenerateSkippedDuplicate": "Заняття вже існує",
   "teacherGenerateSkippedCancelled": "Заняття скасовано",
   "teacherGenerateSkippedUnknown": "Не вдалося створити заняття",
-  "studentLiveAssignmentsMore": "Завантажити ще"
+  "studentLiveAssignmentsMore": "Завантажити ще",
+  "teacherLiveRoomCloseWarning": "Заняття завершено, але деякі учасники ще можуть бути підключені.",
+  "teacherStartNowSessionGone": "Це заняття вже не триває. Закрийте цю панель і почніть нове заняття."
 }

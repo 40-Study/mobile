@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/core/orientation/orientation_scope.dart';
+import 'package:study/core/realtime/realtime_client.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/student/bloc/live/student_live_assignments_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_chat_cubit.dart';
@@ -47,6 +48,7 @@ class StudentLiveRoomScope extends StatefulWidget {
     required this.collab,
     required this.child,
     this.assignmentsRepository,
+    this.realtime,
   });
 
   final String sessionId;
@@ -57,6 +59,7 @@ class StudentLiveRoomScope extends StatefulWidget {
   final StudentLiveCollabRepository collab;
   final Widget child;
   final StudentLiveAssignmentsRepository? assignmentsRepository;
+  final RealtimeClient? realtime;
 
   @override
   State<StudentLiveRoomScope> createState() => _StudentLiveRoomScopeState();
@@ -85,9 +88,15 @@ class _StudentLiveRoomScopeState extends State<StudentLiveRoomScope> {
             ),
           ),
           BlocProvider(
-            create: (_) =>
-                StudentLiveRoomCubit(widget.repository, connector)
-                  ..start(sessionId),
+            create: (_) => StudentLiveRoomCubit(
+              widget.repository,
+              connector,
+              realtime:
+                  widget.realtime ??
+                  (diContainer.isRegistered<RealtimeClient>()
+                      ? diContainer<RealtimeClient>()
+                      : null),
+            )..start(sessionId),
           ),
           // lazy: false → nghe snapshot từ đầu, không lỡ danh sách người
           BlocProvider(

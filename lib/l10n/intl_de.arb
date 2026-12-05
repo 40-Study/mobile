@@ -305,5 +305,7 @@
   "teacherGenerateSkippedDuplicate": "Termin existiert bereits",
   "teacherGenerateSkippedCancelled": "Termin abgesagt",
   "teacherGenerateSkippedUnknown": "Termin konnte nicht erstellt werden",
-  "studentLiveAssignmentsMore": "Mehr laden"
+  "studentLiveAssignmentsMore": "Mehr laden",
+  "teacherLiveRoomCloseWarning": "Die Sitzung ist beendet, aber einige Teilnehmer sind möglicherweise noch verbunden.",
+  "teacherStartNowSessionGone": "Diese Sitzung läuft nicht mehr. Schließe dieses Fenster und starte eine neue Sitzung."
 }

@@ -19732,4 +19732,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentLiveAssignmentsMore => 'Load more';
+
+  @override
+  String get teacherLiveRoomCloseWarning =>
+      'Session ended, but some participants may still be connected.';
+
+  @override
+  String get teacherStartNowSessionGone =>
+      'This session is no longer running. Close this sheet and start a new session.';
 }

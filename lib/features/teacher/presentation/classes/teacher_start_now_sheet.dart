@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
@@ -34,9 +35,11 @@ Future<TeacherStartNowResult> teacherStartClassNow(
   String classId, {
   required int durationMinutes,
   String topic = '',
+  String? sessionId,
 }) async {
   final body = <String, dynamic>{
     'duration_minutes': durationMinutes,
+    if (sessionId != null) 'session_id': sessionId,
     if (topic.trim().isNotEmpty) 'topic': topic.trim(),
   };
   final result = TeacherStartNowResult.fromJson(
@@ -93,7 +96,7 @@ class TeacherStartNowSheet extends StatefulWidget {
   State<TeacherStartNowSheet> createState() => _TeacherStartNowSheetState();
 }
 
-enum _SheetError { overlap, roomNotOpen, other }
+enum _SheetError { overlap, roomNotOpen, gone, other }
 
 class _TeacherStartNowSheetState extends State<TeacherStartNowSheet> {
   late final _topic = TextEditingController(text: widget.initialTopic ?? '');
@@ -105,6 +108,7 @@ class _TeacherStartNowSheetState extends State<TeacherStartNowSheet> {
     ?widget.initialMinutes,
   }.toList()..sort();
   bool _busy = false;
+  String? _retrySessionId;
   ({_SheetError kind, String text})? _error;
 
   @override
@@ -141,6 +145,7 @@ class _TeacherStartNowSheetState extends State<TeacherStartNowSheet> {
         widget.classId,
         durationMinutes: _minutes,
         topic: _topic.text,
+        sessionId: _retrySessionId,
       );
       if (mounted) Navigator.pop(context, result);
     } catch (error) {
@@ -150,16 +155,24 @@ class _TeacherStartNowSheetState extends State<TeacherStartNowSheet> {
         'ERR_START_NOW_CLASS_OVERLAP' ||
         'ERR_START_NOW_TEACHER_OVERLAP' => _SheetError.overlap,
         'ERR_ROOM_NOT_OPEN' => _SheetError.roomNotOpen,
+        'ERR_START_NOW_SESSION_GONE' => _SheetError.gone,
         _ => _SheetError.other,
       };
+      if (kind == _SheetError.roomNotOpen && error is DioException) {
+        final body = error.response?.data;
+        final id = body is Map ? body['session_id'] : null;
+        if (id is String && id.isNotEmpty) _retrySessionId = id;
+      }
       setState(() {
         _busy = false;
         _error = (
           kind: kind,
           // Trùng lịch: câu server đã có giờ + gợi ý (tiếng Việt)
-          text: kind == _SheetError.roomNotOpen
-              ? l10n.teacherStartNowRoomNotOpen
-              : teacherErrorMessage(error, l10n: l10n),
+          text: switch (kind) {
+            _SheetError.roomNotOpen => l10n.teacherStartNowRoomNotOpen,
+            _SheetError.gone => l10n.teacherStartNowSessionGone,
+            _ => teacherErrorMessage(error, l10n: l10n),
+          },
         );
       });
     }
@@ -174,7 +187,10 @@ class _TeacherStartNowSheetState extends State<TeacherStartNowSheet> {
     final error = _error;
     final retry = error?.kind == _SheetError.roomNotOpen;
     // Còn trùng lịch với thời lượng đang chọn thì chưa cho bấm lại
-    final blocked = error?.kind == _SheetError.overlap;
+    final blocked =
+        error?.kind == _SheetError.overlap ||
+        error?.kind == _SheetError.gone ||
+        (retry && _retrySessionId == null);
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -236,7 +252,7 @@ class _TeacherStartNowSheetState extends State<TeacherStartNowSheet> {
                   _SheetError.overlap => l10n.teacherStartNowOverlapTitle,
                   _SheetError.roomNotOpen =>
                     l10n.teacherStartNowRoomNotOpenTitle,
-                  _SheetError.other => null,
+                  _SheetError.other || _SheetError.gone => null,
                 },
                 text: error.text,
                 tone: retry ? TeacherTone.warning : TeacherTone.danger,
