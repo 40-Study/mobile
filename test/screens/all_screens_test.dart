@@ -53,9 +53,12 @@ void main() {
   });
 
   for (final screen in screens) {
+    final fixtureName = screen.key == null
+        ? '${screen.runtimeType}'
+        : '${screen.runtimeType} ${screen.key}';
     for (final size in [const Size(390, 844), const Size(360, 800)]) {
       testWidgets(
-        '${screen.runtimeType} renders and disposes at ${size.width.toInt()}px',
+        '$fixtureName renders and disposes at ${size.width.toInt()}px',
         (tester) async {
           await mockNetworkImagesFor(() async {
             final embeddedTeacherTab = const {
@@ -71,6 +74,13 @@ void main() {
             );
             expect(find.byType(screen.runtimeType), findsOneWidget);
             expect(find.byType(Scaffold), findsWidgets);
+            if (screen.key == lessonHistoryFixtureKey) {
+              expect(
+                find.byKey(const Key('lesson_submission_history')),
+                findsOneWidget,
+              );
+              expect(find.text('Wrong Answer'), findsOneWidget);
+            }
             final exception = tester.takeException();
             expect(
               exception,

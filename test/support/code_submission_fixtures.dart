@@ -219,12 +219,23 @@ final sampleCodingContest = ContestSummary(
   durationMinutes: 90,
 );
 
+const lessonHistoryFixtureKey = ValueKey('lesson-code-history-fixture');
+
 /// Màn code cho all_screens_test.
 List<Widget> createCodeSubmissionScreenFixtures() {
-  final repo = FakeCodeSubmissionRepository(
-    historyItems: [sampleJudgeResult],
-    session: sampleContestSession(),
-  );
+  final repo =
+      FakeCodeSubmissionRepository(
+          historyItems: [sampleJudgeResult],
+          session: sampleContestSession(),
+        )
+        ..lessonPages = {
+          1: CodeHistoryPage(
+            items: [sampleJudgeResult],
+            total: 1,
+            page: 1,
+            pageSize: lessonHistoryPageSize,
+          ),
+        };
   return [
     CodeEditorScreen(
       target: const AssignmentCodeTarget('a1'),
@@ -239,6 +250,13 @@ List<Widget> createCodeSubmissionScreenFixtures() {
       assignmentId: 'a1',
     ),
     SubmissionHistoryScreen(assignmentId: 'a1', repository: repo),
+    SubmissionHistoryScreen(
+      key: lessonHistoryFixtureKey,
+      target: const LessonCodeTarget(lessonId: 'l1', exerciseId: 'e1'),
+      exerciseTitle: sampleProblem.title,
+      passPercentage: 80,
+      repository: repo,
+    ),
     LessonSubmissionDetailScreen(result: sampleJudgeResult),
     SubmissionCodeScreen(result: sampleJudgeResult, repository: repo),
     CodeContestRoomScreen(contest: sampleCodingContest, repository: repo),

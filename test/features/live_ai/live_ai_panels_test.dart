@@ -327,7 +327,9 @@ class _RoomApi extends TeacherApi {
   _RoomApi() : super(dio: Dio(BaseOptions(baseUrl: 'https://fixture.invalid')));
 
   @override
-  Future<dynamic> post(String path, {dynamic data}) async => {'data': {}};
+  Future<dynamic> post(String path, {dynamic data}) async => {
+    'data': <String, dynamic>{},
+  };
 
   @override
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {

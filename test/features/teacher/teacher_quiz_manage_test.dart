@@ -16,11 +16,15 @@ class _Api extends TeacherApi {
     calls.add('GET $path');
     return {
       'data': switch (path) {
-        '/quizzes/q' => {'id': 'q', 'title': 'Quiz vòng lặp', 'questions': []},
+        '/quizzes/q' => {
+          'id': 'q',
+          'title': 'Quiz vòng lặp',
+          'questions': <dynamic>[],
+        },
         '/quizzes/q2' => {
           'id': 'q2',
           'title': 'Quiz vòng lặp (Copy)',
-          'questions': [],
+          'questions': <dynamic>[],
         },
         '/quizzes/q/statistics' => {'total_attempts': attempts},
         _ => <String, dynamic>{},
