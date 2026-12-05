@@ -293,5 +293,17 @@
   "teacherStudentDetailTitle": "Student",
   "teacherStudentGradeAverage": "Gradebook average",
   "teacherStudentJoinedClass": "Joined class",
-  "codeWebRecommendation": "Für komfortableres Arbeiten an Programmieraufgaben auf einem größeren Bildschirm empfehlen wir die Webversion."
+  "codeWebRecommendation": "Für komfortableres Arbeiten an Programmieraufgaben auf einem größeren Bildschirm empfehlen wir die Webversion.",
+  "teacherRoomNone": "Kein Raum",
+  "teacherRoomInherited": "Kursraum verwenden",
+  "teacherRoomChoose": "Raum wählen",
+  "teacherRoomLoadFailed": "Räume konnten nicht geladen werden",
+  "teacherRoomUnavailable": "Aktueller Raum nicht verfügbar",
+  "teacherGenerateSummary": "{created} Termine erstellt; {skipped} übersprungen",
+  "teacherGenerateSkippedRoomBusy": "Raum bereits gebucht",
+  "teacherGenerateSkippedOverlap": "Terminüberschneidung",
+  "teacherGenerateSkippedDuplicate": "Termin existiert bereits",
+  "teacherGenerateSkippedCancelled": "Termin abgesagt",
+  "teacherGenerateSkippedUnknown": "Termin konnte nicht erstellt werden",
+  "studentLiveAssignmentsMore": "Mehr laden"
 }

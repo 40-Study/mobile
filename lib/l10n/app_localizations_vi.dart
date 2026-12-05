@@ -19099,4 +19099,42 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get codeWebRecommendation =>
       'Để làm việc với bài code thuận tiện hơn trên màn hình lớn, bạn nên dùng bản web.';
+
+  @override
+  String get teacherRoomNone => 'Không có phòng';
+
+  @override
+  String get teacherRoomInherited => 'Dùng phòng của lớp';
+
+  @override
+  String get teacherRoomChoose => 'Chọn phòng';
+
+  @override
+  String get teacherRoomLoadFailed => 'Không tải được phòng';
+
+  @override
+  String get teacherRoomUnavailable => 'Phòng hiện tại không khả dụng';
+
+  @override
+  String teacherGenerateSummary(int created, int skipped) {
+    return 'Đã tạo $created buổi; bỏ qua $skipped buổi';
+  }
+
+  @override
+  String get teacherGenerateSkippedRoomBusy => 'Phòng đã được đặt';
+
+  @override
+  String get teacherGenerateSkippedOverlap => 'Trùng lịch học';
+
+  @override
+  String get teacherGenerateSkippedDuplicate => 'Buổi học đã tồn tại';
+
+  @override
+  String get teacherGenerateSkippedCancelled => 'Buổi học đã hủy';
+
+  @override
+  String get teacherGenerateSkippedUnknown => 'Không tạo được buổi học';
+
+  @override
+  String get studentLiveAssignmentsMore => 'Tải thêm';
 }

@@ -451,5 +451,17 @@
   "teacherStudentDetailTitle": "Student",
   "teacherStudentGradeAverage": "Gradebook average",
   "teacherStudentJoinedClass": "Joined class",
-  "codeWebRecommendation": "Для зручнішої роботи із завданнями з програмування на великому екрані радимо вебверсію."
+  "codeWebRecommendation": "Для зручнішої роботи із завданнями з програмування на великому екрані радимо вебверсію.",
+  "teacherRoomNone": "Без аудиторії",
+  "teacherRoomInherited": "Використати аудиторію класу",
+  "teacherRoomChoose": "Вибрати аудиторію",
+  "teacherRoomLoadFailed": "Не вдалося завантажити аудиторії",
+  "teacherRoomUnavailable": "Поточна аудиторія недоступна",
+  "teacherGenerateSummary": "Створено занять: {created}; пропущено: {skipped}",
+  "teacherGenerateSkippedRoomBusy": "Аудиторію вже заброньовано",
+  "teacherGenerateSkippedOverlap": "Збіг розкладу",
+  "teacherGenerateSkippedDuplicate": "Заняття вже існує",
+  "teacherGenerateSkippedCancelled": "Заняття скасовано",
+  "teacherGenerateSkippedUnknown": "Не вдалося створити заняття",
+  "studentLiveAssignmentsMore": "Завантажити ще"
 }

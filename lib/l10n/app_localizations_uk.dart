@@ -19696,4 +19696,42 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get codeWebRecommendation =>
       'Для зручнішої роботи із завданнями з програмування на великому екрані радимо вебверсію.';
+
+  @override
+  String get teacherRoomNone => 'Без аудиторії';
+
+  @override
+  String get teacherRoomInherited => 'Використати аудиторію класу';
+
+  @override
+  String get teacherRoomChoose => 'Вибрати аудиторію';
+
+  @override
+  String get teacherRoomLoadFailed => 'Не вдалося завантажити аудиторії';
+
+  @override
+  String get teacherRoomUnavailable => 'Поточна аудиторія недоступна';
+
+  @override
+  String teacherGenerateSummary(int created, int skipped) {
+    return 'Створено занять: $created; пропущено: $skipped';
+  }
+
+  @override
+  String get teacherGenerateSkippedRoomBusy => 'Аудиторію вже заброньовано';
+
+  @override
+  String get teacherGenerateSkippedOverlap => 'Збіг розкладу';
+
+  @override
+  String get teacherGenerateSkippedDuplicate => 'Заняття вже існує';
+
+  @override
+  String get teacherGenerateSkippedCancelled => 'Заняття скасовано';
+
+  @override
+  String get teacherGenerateSkippedUnknown => 'Не вдалося створити заняття';
+
+  @override
+  String get studentLiveAssignmentsMore => 'Завантажити ще';
 }
