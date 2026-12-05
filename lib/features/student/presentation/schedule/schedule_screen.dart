@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/personal_event/data/personal_event.dart';
+import 'package:study/features/personal_event/presentation/personal_event_sheets.dart';
+import 'package:study/features/personal_event/presentation/personal_event_widgets.dart';
 import 'package:study/features/student/bloc/attendance/student_attendance_cubit.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
@@ -25,7 +28,10 @@ import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
 class ScheduleScreen extends StatefulWidget {
-  const ScheduleScreen({super.key});
+  const ScheduleScreen({super.key, this.initialDate});
+
+  /// Ngày mở sẵn (thông báo nhắc lịch riêng); null = hôm nay.
+  final DateTime? initialDate;
 
   @override
   State<ScheduleScreen> createState() => _ScheduleScreenState();
@@ -38,7 +44,35 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<ScheduleBloc>().add(const ScheduleStarted());
+    context.read<ScheduleBloc>().add(ScheduleStarted(date: widget.initialDate));
+  }
+
+  /// Sau khi thêm/sửa/xoá: nhảy tới ngày của lịch riêng và tải lại.
+  void _applyChange(PersonalEventChange? change, DateTime fallbackDay) {
+    if (change == null || !mounted) return;
+    final day = switch (change) {
+      PersonalEventSaved(:final event) => event.start,
+      PersonalEventDeleted() => fallbackDay,
+    };
+    context.read<ScheduleBloc>().add(SchedulePersonalEventsChanged(day));
+  }
+
+  Future<void> _addPersonalEvent(ScheduleSuccess state) async {
+    final repository = context.read<ScheduleBloc>().personalEvents;
+    if (repository == null) return;
+    final change = await openPersonalEventCreate(
+      context,
+      repository,
+      date: state.selectedDate,
+    );
+    _applyChange(change, state.selectedDate);
+  }
+
+  Future<void> _openPersonalEvent(PersonalEvent event, DateTime day) async {
+    final repository = context.read<ScheduleBloc>().personalEvents;
+    if (repository == null) return;
+    final change = await openPersonalEventDetail(context, repository, event);
+    _applyChange(change, day);
   }
 
   void _openGrades(BuildContext context) {
@@ -70,8 +104,24 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final canAddPersonal = context.read<ScheduleBloc>().personalEvents != null;
     return Scaffold(
       backgroundColor: context.surfaceBg,
+      // Nút + thêm lịch riêng (chỉ khi đã có lịch)
+      floatingActionButton: canAddPersonal
+          ? BlocBuilder<ScheduleBloc, ScheduleState>(
+              builder: (context, state) => state is ScheduleSuccess
+                  ? FloatingActionButton(
+                      key: const Key('schedule_add_personal_event'),
+                      tooltip: AppLocalizations.of(
+                        context,
+                      )!.personalEventAddTitle,
+                      onPressed: () => _addPersonalEvent(state),
+                      child: const Icon(Icons.add_rounded),
+                    )
+                  : const SizedBox.shrink(),
+            )
+          : null,
       body: BlocConsumer<ScheduleBloc, ScheduleState>(
         listenWhen: (prev, curr) =>
             curr is ScheduleSuccess && curr.classCourseNavigation != null,
@@ -134,7 +184,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                         AppSpacing.lg,
                         AppSpacing.md,
                         AppSpacing.lg,
-                        AppSpacing.xxl + bottomInset,
+                        AppSpacing.xxl +
+                            bottomInset +
+                            (canAddPersonal ? AppSpacing.hero : 0),
                       ),
                       sliver: SliverList.list(
                         children: _buildContent(context, state),
@@ -187,6 +239,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   }
 
   List<Widget> _buildContent(BuildContext context, ScheduleSuccess state) {
+    final timeline = _timelineItems(context, state);
     return [
       // Buổi học đang diễn ra → nút vào lớp trực tiếp (ẩn khi không có)
       LiveNowSection(key: ValueKey('schedule-live-$_liveReload')),
@@ -208,64 +261,98 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       // Tiêu đề ngày được chọn
       SelectedDateHeader(
         selectedDate: state.selectedDate,
-        itemCount: state.selectedDateItems.length,
+        itemCount: timeline.length,
       ),
       AppSpacing.vGap8,
 
-      // Ca học trong ngày
+      // Ca học + lịch riêng trong ngày, xếp theo giờ
       if (state.isLoadingDay)
         const LoadingSchedule()
-      else if (state.selectedDateItems.isEmpty)
+      else if (timeline.isEmpty)
         const FreeDay()
       else
-        ScheduleTimeline(
-          items: state.selectedDateItems.map((item) {
-            final hasInstructor =
-                item.instructorName != null && item.instructorName!.isNotEmpty;
-            final hasLocation =
-                item.location != null && item.location!.isNotEmpty;
-            final subtitle = hasInstructor
-                ? AppLocalizations.of(
-                    context,
-                  )!.studentScheduleTeacherShort(item.instructorName!)
-                : (hasLocation
-                      ? item.location!
-                      : AppLocalizations.of(
-                          context,
-                        )!.studentScheduleSelfStudyOnline);
-            return ScheduleTimelineItemData(
-              time: _formatTimeRange(item.startTime, item.endTime),
-              title: item.title,
-              subtitle: subtitle,
-              type: _mapScheduleType(item.type),
-              isActive:
-                  !item.cancelled &&
-                  _isCurrentOrNext(item.startTime, item.endTime),
-              cancelled: item.cancelled,
-              badge: item.extra
-                  ? AppLocalizations.of(context)!.scheduleSessionExtra
-                  : null,
-              // Buổi huỷ không mở được; buổi cụ thể → chi tiết + check-in
-              onTap: item.cancelled
-                  ? null
-                  : item.sessionId != null
-                  ? () => openStudentSessionDetail(
-                      context,
-                      item,
-                      onOpenCourse: _hasCourseTarget(item)
-                          ? () => _onScheduleItemTap(context, item)
-                          : null,
-                    )
-                  : () => _onScheduleItemTap(context, item),
-            );
-          }).toList(),
-        ),
+        ScheduleTimeline(items: timeline),
 
       AppSpacing.vGap24,
 
       // Mục tiêu hàng ngày
       DailyGoalsSection(date: state.selectedDate),
     ];
+  }
+
+  /// Trộn ca học và lịch riêng (nhãn "Lịch riêng"); cả ngày lên đầu.
+  List<ScheduleTimelineItemData> _timelineItems(
+    BuildContext context,
+    ScheduleSuccess state,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final day = state.selectedDate;
+    final dayStart = DateTime(day.year, day.month, day.day);
+    final rows = <(DateTime, ScheduleTimelineItemData)>[
+      for (final e in state.selectedDateEvents)
+        (
+          e.isAllDay || e.start.isBefore(dayStart) ? dayStart : e.start,
+          ScheduleTimelineItemData(
+            time: e.isAllDay
+                ? l10n.personalEventAllDay
+                : _formatTimeRange(e.start, e.end),
+            title: e.title,
+            subtitle: personalEventSubtitle(l10n, e),
+            type: ScheduleItemType.deadline,
+            badge: l10n.personalEventLabel,
+            onTap: () => _openPersonalEvent(e, dayStart),
+          ),
+        ),
+      for (final item in state.selectedDateItems)
+        (item.startTime, _classItem(context, item)),
+    ];
+    // sort ổn định: cùng giờ thì lịch riêng (thêm trước) đứng trước
+    final indexed = rows.indexed.toList()
+      ..sort((a, b) {
+        final c = a.$2.$1.compareTo(b.$2.$1);
+        return c != 0 ? c : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, row) in indexed) row.$2];
+  }
+
+  ScheduleTimelineItemData _classItem(
+    BuildContext context,
+    ScheduleItemModel item,
+  ) {
+    final hasInstructor =
+        item.instructorName != null && item.instructorName!.isNotEmpty;
+    final hasLocation = item.location != null && item.location!.isNotEmpty;
+    final subtitle = hasInstructor
+        ? AppLocalizations.of(
+            context,
+          )!.studentScheduleTeacherShort(item.instructorName!)
+        : (hasLocation
+              ? item.location!
+              : AppLocalizations.of(context)!.studentScheduleSelfStudyOnline);
+    return ScheduleTimelineItemData(
+      time: _formatTimeRange(item.startTime, item.endTime),
+      title: item.title,
+      subtitle: subtitle,
+      type: _mapScheduleType(item.type),
+      isActive:
+          !item.cancelled && _isCurrentOrNext(item.startTime, item.endTime),
+      cancelled: item.cancelled,
+      badge: item.extra
+          ? AppLocalizations.of(context)!.scheduleSessionExtra
+          : null,
+      // Buổi huỷ không mở được; buổi cụ thể → chi tiết + check-in
+      onTap: item.cancelled
+          ? null
+          : item.sessionId != null
+          ? () => openStudentSessionDetail(
+              context,
+              item,
+              onOpenCourse: _hasCourseTarget(item)
+                  ? () => _onScheduleItemTap(context, item)
+                  : null,
+            )
+          : () => _onScheduleItemTap(context, item),
+    );
   }
 
   bool _hasCourseTarget(ScheduleItemModel item) =>

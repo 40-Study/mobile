@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:study/features/course/data/models/enrollment_model.dart';
+import 'package:study/features/personal_event/data/personal_event.dart';
 import 'package:study/features/student/data/models/models.dart';
 
 sealed class ScheduleState extends Equatable {
@@ -23,6 +24,7 @@ final class ScheduleSuccess extends ScheduleState {
     required this.selectedDate,
     this.eventDates = const {},
     this.selectedDateItems = const [],
+    this.selectedDateEvents = const [],
     this.isLoadingDay = false,
     this.dailyNotes = const {},
     this.classCourseNavigation,
@@ -32,6 +34,9 @@ final class ScheduleSuccess extends ScheduleState {
   final DateTime selectedDate;
   final Set<DateTime> eventDates;
   final List<ScheduleItemModel> selectedDateItems;
+
+  /// Lịch riêng (GET /me/events) giao với ngày đang chọn.
+  final List<PersonalEvent> selectedDateEvents;
   final bool isLoadingDay;
   final Map<String, String> dailyNotes; // key: "yyyy-MM-dd", value: note
   final ScheduleClassCourseNavigation? classCourseNavigation;
@@ -53,20 +58,22 @@ final class ScheduleSuccess extends ScheduleState {
 
   @override
   List<Object?> get props => [
-        currentMonth,
-        selectedDate,
-        eventDates,
-        selectedDateItems,
-        isLoadingDay,
-        dailyNotes,
-        classCourseNavigation,
-      ];
+    currentMonth,
+    selectedDate,
+    eventDates,
+    selectedDateItems,
+    selectedDateEvents,
+    isLoadingDay,
+    dailyNotes,
+    classCourseNavigation,
+  ];
 
   ScheduleSuccess copyWith({
     DateTime? currentMonth,
     DateTime? selectedDate,
     Set<DateTime>? eventDates,
     List<ScheduleItemModel>? selectedDateItems,
+    List<PersonalEvent>? selectedDateEvents,
     bool? isLoadingDay,
     Map<String, String>? dailyNotes,
     ScheduleClassCourseNavigation? classCourseNavigation,
@@ -77,9 +84,12 @@ final class ScheduleSuccess extends ScheduleState {
       selectedDate: selectedDate ?? this.selectedDate,
       eventDates: eventDates ?? this.eventDates,
       selectedDateItems: selectedDateItems ?? this.selectedDateItems,
+      selectedDateEvents: selectedDateEvents ?? this.selectedDateEvents,
       isLoadingDay: isLoadingDay ?? this.isLoadingDay,
       dailyNotes: dailyNotes ?? this.dailyNotes,
-      classCourseNavigation: clearNavigation ? null : (classCourseNavigation ?? this.classCourseNavigation),
+      classCourseNavigation: clearNavigation
+          ? null
+          : (classCourseNavigation ?? this.classCourseNavigation),
     );
   }
 }
@@ -89,14 +99,16 @@ sealed class ScheduleClassCourseNavigation extends Equatable {
   const ScheduleClassCourseNavigation();
 }
 
-final class ScheduleClassCourseNavigationLoading extends ScheduleClassCourseNavigation {
+final class ScheduleClassCourseNavigationLoading
+    extends ScheduleClassCourseNavigation {
   const ScheduleClassCourseNavigationLoading();
 
   @override
   List<Object?> get props => [];
 }
 
-final class ScheduleClassCourseNavigationSuccess extends ScheduleClassCourseNavigation {
+final class ScheduleClassCourseNavigationSuccess
+    extends ScheduleClassCourseNavigation {
   const ScheduleClassCourseNavigationSuccess(this.enrollment);
 
   final EnrollmentModel enrollment;
@@ -105,7 +117,8 @@ final class ScheduleClassCourseNavigationSuccess extends ScheduleClassCourseNavi
   List<Object?> get props => [enrollment];
 }
 
-final class ScheduleClassCourseNavigationError extends ScheduleClassCourseNavigation {
+final class ScheduleClassCourseNavigationError
+    extends ScheduleClassCourseNavigation {
   const ScheduleClassCourseNavigationError(this.message);
 
   final String message;

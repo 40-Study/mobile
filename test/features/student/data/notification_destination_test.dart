@@ -401,7 +401,29 @@ void main() {
       );
     });
 
-    test('should show content for event reminder of personal event', () {
+    // Lịch riêng giờ đã hiện trên lịch → mở lịch đúng ngày (trước: null)
+    test('should open schedule for event reminder of personal event', () {
+      for (final (role, teacher) in [('STUDENT', false), ('TEACHER', true)]) {
+        final destination = resolveNotificationDestination(
+          _n(
+            NotificationType.eventReminder,
+            refType: 'personal_event',
+            refId: _courseId,
+          ),
+          role: role,
+        );
+        expect(destination, isA<NotificationPersonalEventDestination>());
+        destination as NotificationPersonalEventDestination;
+        expect(destination.eventId, _courseId);
+        expect(destination.teacher, teacher);
+      }
+      expect(
+        resolveNotificationDestination(
+          _n(NotificationType.eventReminder, refType: 'personal_event'),
+          role: 'STUDENT',
+        ),
+        isNull,
+      );
       expect(
         resolveNotificationDestination(
           _n(
@@ -409,7 +431,7 @@ void main() {
             refType: 'personal_event',
             refId: _courseId,
           ),
-          role: 'STUDENT',
+          role: 'PARENT',
         ),
         isNull,
       );

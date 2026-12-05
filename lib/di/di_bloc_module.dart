@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
@@ -11,6 +12,7 @@ import 'package:study/features/parent/repository/parent_home_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository.dart';
+import 'package:study/features/personal_event/data/personal_event_repository.dart';
 import 'package:study/features/student/bloc/achievement/achievement_bloc.dart';
 import 'package:study/features/student/bloc/bookmark/bookmark_bloc.dart';
 import 'package:study/features/student/bloc/bookmark/course_wishlist_cubit.dart';
@@ -58,7 +60,11 @@ abstract class BlocModule {
   LearningBloc learningBloc(StudentRepository repo) => LearningBloc(repo);
 
   @factoryMethod
-  ScheduleBloc scheduleBloc(StudentRepository repo) => ScheduleBloc(repo);
+  // Lịch riêng dùng Dio chung; giữ chữ ký để không phải sinh lại DI
+  ScheduleBloc scheduleBloc(StudentRepository repo) => ScheduleBloc(
+    repo,
+    personalEvents: PersonalEventRepository(diContainer<Dio>()),
+  );
 
   @factoryMethod
   AchievementBloc achievementBloc(

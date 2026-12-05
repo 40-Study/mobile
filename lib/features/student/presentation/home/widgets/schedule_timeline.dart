@@ -182,7 +182,10 @@ class ScheduleSingleCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final isLight = Theme.of(context).brightness == Brightness.light;
     final times = data.time.split(' - ');
-    final accent = _getAccentColor(cs, data.type);
+    // Nhãn riêng (Đột xuất / Lịch riêng) thay cho loại, giống dòng timeline
+    final accent = data.badge != null
+        ? cs.tertiary
+        : _getAccentColor(cs, data.type);
 
     return RepaintBoundary(
       child: Container(
@@ -310,7 +313,11 @@ class ScheduleSingleCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
                     child: Text(
-                      _getTypeLabel(AppLocalizations.of(context)!, data.type),
+                      data.badge ??
+                          _getTypeLabel(
+                            AppLocalizations.of(context)!,
+                            data.type,
+                          ),
                       style: tt.labelSmall?.copyWith(
                         color: accent,
                         fontWeight: FontWeight.w700,

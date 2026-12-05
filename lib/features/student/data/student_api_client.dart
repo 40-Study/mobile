@@ -93,11 +93,11 @@ abstract class StudentApiClient {
     @Query('page_size') int pageSize = 20,
   });
 
-  // Calendar events
+  // Lịch riêng: BE đọc start/end (RFC3339, bắt buộc), không phải start_date
   @GET('/api/me/events')
   Future<HttpResponse<dynamic>> getMyEvents({
-    @Query('start_date') String? startDate,
-    @Query('end_date') String? endDate,
+    @Query('start') String? startDate,
+    @Query('end') String? endDate,
   });
 
   // Timetable - student's weekly schedule
