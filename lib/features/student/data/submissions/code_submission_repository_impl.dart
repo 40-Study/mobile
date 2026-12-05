@@ -163,6 +163,40 @@ class CodeSubmissionRepositoryImpl implements CodeSubmissionRepository {
       });
 
   @override
+  Future<ApiResult<CodeHistoryPage>> lessonHistory(
+    String exerciseId, {
+    int page = 1,
+    int pageSize = lessonHistoryPageSize,
+    int? passPercentage,
+  }) => _guard(() async {
+    final res = await _api.myExerciseSubmissions(
+      exerciseId,
+      page: page,
+      pageSize: pageSize,
+    );
+    // Envelope lồng: {message, data: {data: [...], total, page, page_size}}
+    final body = _data(res.data);
+    if (body is! Map) return null;
+    final list = body['data'];
+    if (list != null && list is! List) return null;
+    int toInt(Object? v, int fallback) => v is num ? v.toInt() : fallback;
+    return CodeHistoryPage(
+      items: ((list as List?) ?? const [])
+          .map(
+            (raw) => CodeJudgeResult.fromLessonSubmission(
+              raw,
+              passPercentage: passPercentage,
+            ),
+          )
+          .whereType<CodeJudgeResult>()
+          .toList(),
+      total: toInt(body['total'], 0),
+      page: toInt(body['page'], page),
+      pageSize: toInt(body['page_size'], pageSize),
+    );
+  });
+
+  @override
   Future<ApiResult<List<CodeSample>>> assignmentSamples(String assignmentId) =>
       _guard(() async {
         final res = await _api.assignmentTestCases(assignmentId);

@@ -193,10 +193,13 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
     await _cubit.saveDraft(code);
   }
 
-  Future<void> _openHistory(String assignmentId) async {
+  Future<void> _openHistory() async {
+    final problem = _cubit.state.problem;
     final picked = await openSubmissionHistory(
       context,
-      assignmentId: assignmentId,
+      target: widget.target,
+      exerciseTitle: widget.target is LessonCodeTarget ? widget.title : null,
+      passPercentage: problem?.passPercentage,
       repository: _repo,
     );
     if (picked != null && mounted) await _openSubmission(picked);
@@ -311,13 +314,13 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
                         ),
                       ),
                     ),
-                  if (widget.target case AssignmentCodeTarget(
-                    :final assignmentId,
-                  ))
+                  // Cuộc thi không có lịch sử nộp
+                  if (widget.target
+                      case AssignmentCodeTarget() || LessonCodeTarget())
                     IconButton(
                       key: const Key('code_open_history'),
                       tooltip: l10n.studentCodeHistoryTitle,
-                      onPressed: () => _openHistory(assignmentId),
+                      onPressed: _openHistory,
                       icon: const Icon(Icons.history_rounded),
                     ),
                 ],

@@ -36,6 +36,15 @@ abstract class CodeSubmissionRepository {
 
   Future<ApiResult<List<CodeJudgeResult>>> history(String assignmentId);
 
+  /// Một trang lịch sử nộp bài tập trong bài học ([exerciseId] =
+  /// [LessonCodeTarget.exerciseId]). [passPercentage] để tính đạt/chưa.
+  Future<ApiResult<CodeHistoryPage>> lessonHistory(
+    String exerciseId, {
+    int page = 1,
+    int pageSize = lessonHistoryPageSize,
+    int? passPercentage,
+  });
+
   Future<ApiResult<List<CodeSample>>> assignmentSamples(String assignmentId);
 
   Future<ApiResult<LessonCodeExercise>> lessonExercise(
@@ -69,6 +78,9 @@ class CodeSampleRun extends Equatable {
 
 /// Backend chấm đồng bộ tới ~90 s → timeout nhận riêng, không đổi Dio chung.
 const codeSubmitReceiveTimeout = Duration(seconds: 100);
+
+/// Cỡ trang lịch sử nộp bài học (server tối đa 50).
+const lessonHistoryPageSize = 20;
 
 /// Số mẫu chạy tối đa mỗi lần bấm "Chạy thử" (rate limit 20/phút ở backend).
 const maxSampleRuns = 3;

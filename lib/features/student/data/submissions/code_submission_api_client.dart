@@ -40,6 +40,16 @@ abstract class CodeSubmissionApiClient {
     @Path('assignmentId') String assignmentId,
   );
 
+  /// Lịch sử nộp bài tập trong bài học (`exercise_router.go`), mới nhất
+  /// trước; `page_size` ≤ 50.
+  /// Envelope lồng `{data: {data, total, page, page_size}}`.
+  @GET('/api/exercises/{id}/my-submissions')
+  Future<HttpResponse<dynamic>> myExerciseSubmissions(
+    @Path('id') String exerciseId, {
+    @Query('page') int? page,
+    @Query('page_size') int? pageSize,
+  });
+
   /// Test mẫu công khai của bài tập lớp.
   @GET('/api/assignments/{id}/testcases')
   Future<HttpResponse<dynamic>> assignmentTestCases(@Path('id') String id);

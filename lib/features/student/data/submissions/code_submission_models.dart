@@ -113,6 +113,8 @@ class CodeJudgeResult extends Equatable {
     this.latePenaltyPercent = 0,
     this.createdAt,
     this.isPassed,
+    this.memoryKb = 0,
+    this.errorMessage,
   });
 
   final String? id;
@@ -134,6 +136,12 @@ class CodeJudgeResult extends Equatable {
 
   /// Chỉ bài học: đạt `pass_percentage` hay chưa.
   final bool? isPassed;
+
+  /// Bộ nhớ dùng (KB); 0 = server không trả.
+  final int memoryKb;
+
+  /// Lỗi chạy/biên dịch của lượt nộp bài học (`error_message`).
+  final String? errorMessage;
 
   /// Thời gian lâu nhất trong các test đã chạy.
   int get slowestMs =>
@@ -157,6 +165,35 @@ class CodeJudgeResult extends Equatable {
       isLate: raw['is_late'] == true,
       latePenaltyPercent: _int(raw['late_penalty_percent']),
       createdAt: _date(raw['created_at']),
+    );
+  }
+
+  /// `ExerciseSubmissionResponseDTO` (lịch sử nộp bài học). Server không trả
+  /// điểm → điểm = 100·đúng/tổng, đạt khi ≥ [passPercentage] (như
+  /// `lessonSubmissionResult` ở backend); không biết ngưỡng → [isPassed] null.
+  static CodeJudgeResult? fromLessonSubmission(
+    Object? raw, {
+    int? passPercentage,
+  }) {
+    if (raw is! Map) return null;
+    final passed = _int(raw['test_cases_passed']);
+    final total = _int(raw['total_test_cases']);
+    final score = total > 0 ? 100 * passed ~/ total : 0;
+    return CodeJudgeResult(
+      id: _text(raw['id']),
+      verdict: CodeVerdict.parse(raw['verdict']),
+      language: raw['language']?.toString() ?? '',
+      code: raw['code'] is String ? raw['code'] as String : null,
+      score: score,
+      passed: passed,
+      total: total,
+      timeMs: _int(raw['execution_time_ms']),
+      memoryKb: _int(raw['memory_used_kb']),
+      errorMessage: _text(raw['error_message']),
+      createdAt: _date(raw['created_at']),
+      isPassed: passPercentage == null
+          ? null
+          : total > 0 && score >= passPercentage,
     );
   }
 
@@ -213,7 +250,29 @@ class CodeJudgeResult extends Equatable {
     latePenaltyPercent,
     createdAt,
     isPassed,
+    memoryKb,
+    errorMessage,
   ];
+}
+
+/// Một trang lịch sử nộp (`ExerciseSubmissionListDTO`), mới nhất trước.
+class CodeHistoryPage extends Equatable {
+  const CodeHistoryPage({
+    required this.items,
+    required this.total,
+    required this.page,
+    required this.pageSize,
+  });
+
+  final List<CodeJudgeResult> items;
+  final int total;
+  final int page;
+  final int pageSize;
+
+  bool get hasMore => page * pageSize < total;
+
+  @override
+  List<Object?> get props => [items, total, page, pageSize];
 }
 
 /// Test mẫu công khai của đề.
@@ -321,6 +380,7 @@ class CodeProblem extends Equatable {
     this.samples = const [],
     this.points,
     this.difficulty,
+    this.passPercentage,
   });
 
   final String title;
@@ -337,6 +397,9 @@ class CodeProblem extends Equatable {
   /// `easy|medium|hard` (lowercase).
   final String? difficulty;
 
+  /// Bài học: % test cần đúng để đạt (1–100).
+  final int? passPercentage;
+
   CodeProblem copyWith({List<CodeSample>? samples}) => CodeProblem(
     title: title,
     description: description,
@@ -347,6 +410,7 @@ class CodeProblem extends Equatable {
     samples: samples ?? this.samples,
     points: points,
     difficulty: difficulty,
+    passPercentage: passPercentage,
   );
 
   @override
@@ -360,6 +424,7 @@ class CodeProblem extends Equatable {
     samples,
     points,
     difficulty,
+    passPercentage,
   ];
 }
 
@@ -438,6 +503,10 @@ class LessonCodeExercise extends Equatable {
         timeLimitSec: _int(ex['time_limit']),
         memoryMb: _int(ex['memory_limit']),
         difficulty: _text(ex['difficulty'])?.toLowerCase(),
+        passPercentage: switch (_int(ex['pass_percentage'])) {
+          final p when p >= 1 && p <= 100 => p,
+          _ => null,
+        },
         samples: [
           if (tests is List)
             for (final t in tests)

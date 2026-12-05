@@ -104,14 +104,22 @@ Future<CodeJudgeResult?> openSubmissionResult(
   ),
 );
 
+/// Lịch sử nộp theo [target] (bài tập lớp hoặc bài học); [assignmentId] là
+/// cách gọi gọn cho bài tập lớp. Pop trả về lần nộp chọn mở lại trong editor.
 Future<CodeJudgeResult?> openSubmissionHistory(
   BuildContext context, {
-  required String assignmentId,
+  String? assignmentId,
+  CodeTarget? target,
+  String? exerciseTitle,
+  int? passPercentage,
   CodeSubmissionRepository? repository,
 }) => Navigator.of(context).push<CodeJudgeResult>(
   MaterialPageRoute(
     builder: (_) => SubmissionHistoryScreen(
       assignmentId: assignmentId,
+      target: target,
+      exerciseTitle: exerciseTitle,
+      passPercentage: passPercentage,
       repository: repository,
     ),
   ),
