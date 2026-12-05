@@ -63,16 +63,19 @@ class SubmissionHistoryCubit extends Cubit<SubmissionHistoryState> {
 
   final CodeSubmissionRepository _repo;
   final CodeTarget target;
+  int _generation = 0;
 
   /// Ngưỡng đạt của bài học (tính [CodeJudgeResult.isPassed]).
   final int? passPercentage;
 
   Future<void> load() async {
+    // Refresh vô hiệu cả trang đầu và trang kế đang chờ của lượt tải cũ.
+    final generation = ++_generation;
     emit(SubmissionHistoryState(items: state.items));
     switch (target) {
       case AssignmentCodeTarget(:final assignmentId):
         final res = await _repo.history(assignmentId);
-        if (isClosed) return;
+        if (isClosed || generation != _generation) return;
         res.when(
           success: (items) => emit(
             SubmissionHistoryState(
@@ -87,7 +90,7 @@ class SubmissionHistoryCubit extends Cubit<SubmissionHistoryState> {
           exerciseId,
           passPercentage: passPercentage,
         );
-        if (isClosed) return;
+        if (isClosed || generation != _generation) return;
         res.when(
           success: (p) => emit(
             SubmissionHistoryState(
@@ -116,13 +119,14 @@ class SubmissionHistoryCubit extends Cubit<SubmissionHistoryState> {
         s.loadingMore) {
       return;
     }
+    final generation = _generation;
     emit(_copy(s, loadingMore: true));
     final res = await _repo.lessonHistory(
       t.exerciseId,
       page: s.page + 1,
       passPercentage: passPercentage,
     );
-    if (isClosed) return;
+    if (isClosed || generation != _generation) return;
     res.when(
       success: (p) {
         // Bài mới nộp chen đầu → trang sau lặp lại dòng cũ; lọc theo id
