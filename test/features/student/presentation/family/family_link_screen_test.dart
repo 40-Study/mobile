@@ -146,7 +146,10 @@ void main() {
         ).thenAnswer((_) async => const Result.success(null));
         await pump(tester);
 
-        await tester.tap(find.byTooltip('Hủy liên kết'));
+        // Huỷ liên kết nay nằm trong sheet quyền (wireframe g1-perm)
+        await tester.tap(find.byKey(const Key('family_link_parent_p2')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('parent_perm_unlink')));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Hủy'));
         await tester.pumpAndSettle();
@@ -155,7 +158,9 @@ void main() {
         when(
           () => repo.getLinkedParents(),
         ).thenAnswer((_) async => const Result.success([]));
-        await tester.tap(find.byTooltip('Hủy liên kết'));
+        await tester.tap(find.byKey(const Key('family_link_parent_p2')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('parent_perm_unlink')));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Xác nhận'));
         await tester.pumpAndSettle();
@@ -296,11 +301,17 @@ void main() {
         await pump(tester);
 
         expect(find.byKey(const Key('family_link_managed_p2')), findsOneWidget);
-        expect(find.byIcon(Icons.link_off), findsNothing);
+        // Lời giải thích nằm ở tooltip khoá; sheet quyền không có nút huỷ
         expect(
-          find.textContaining('chỉ phụ huynh huỷ được liên kết'),
+          find.byTooltip(
+            'Bạn dưới 18 tuổi nên chỉ phụ huynh huỷ được liên kết.',
+          ),
           findsOneWidget,
         );
+        await tester.tap(find.byKey(const Key('family_link_parent_p2')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('parent_perm_unlink')), findsNothing);
+        expect(find.byIcon(Icons.link_off), findsNothing);
       });
     });
   });

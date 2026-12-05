@@ -6,6 +6,7 @@ import 'package:study/features/student/bloc/family_link/family_link_cubit.dart';
 import 'package:study/features/student/bloc/family_link/family_link_state.dart';
 import 'package:study/features/student/data/models/family_link_model.dart';
 import 'package:study/features/student/presentation/family/family_link_failure_message.dart';
+import 'package:study/features/student/presentation/family/parent_permissions_sheet.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -93,6 +94,8 @@ String _noticeText(BuildContext context, FamilyLinkNotice notice) {
     FamilyLinkNoticeType.unlinked => l10n.studentFamilyUnlinked,
     FamilyLinkNoticeType.respondFailed => l10n.studentFamilyRespondFailed,
     FamilyLinkNoticeType.unlinkFailed => l10n.studentFamilyUnlinkFailed,
+    FamilyLinkNoticeType.permissionsSaved => l10n.parentPermSaved,
+    FamilyLinkNoticeType.permissionsFailed => l10n.parentPermSaveFailed,
   };
   final failure = notice.failure;
   if (failure == null) return fallback;
@@ -186,7 +189,9 @@ class _SuccessView extends StatelessWidget {
                     _LinkedParentCard(
                       parent: p,
                       isBusy: state.isResponding,
-                      isUnlinkingThis: state.unlinkingParentId == p.id,
+                      isUnlinkingThis:
+                          state.unlinkingParentId == p.id ||
+                          state.updatingParentId == p.id,
                     ),
                 ],
               ),
@@ -438,9 +443,9 @@ class _RelationChip extends StatelessWidget {
   }
 }
 
-/// Dòng phụ huynh đã liên kết, nút huỷ liên kết đỏ. Học viên dưới 18 tuổi
-/// (`managedByParent`) không tự huỷ được: thay nút bằng biểu tượng khoá + dòng
-/// giải thích.
+/// Dòng phụ huynh đã liên kết: dòng phụ tóm tắt quyền xem, bấm mở sheet quyền
+/// (3 công tắc + huỷ liên kết). Học viên dưới 18 tuổi (`managedByParent`) có
+/// biểu tượng khoá, sheet không có nút huỷ liên kết.
 class _LinkedParentCard extends StatelessWidget {
   const _LinkedParentCard({
     required this.parent,
@@ -458,45 +463,56 @@ class _LinkedParentCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return AppListRow(
+      key: Key('family_link_parent_${parent.id}'),
       leading: CachedAvatar(
         url: parent.avatarUrl,
         name: parent.fullName ?? parent.username,
         radius: 20,
       ),
       title: parent.fullName ?? parent.username,
-      subtitle: parent.managedByParent
-          ? '${familyLinkRelationshipText(l10n, parent.relationship)} · ${l10n.studentFamilyManagedByParent}'
-          : familyLinkRelationshipText(l10n, parent.relationship),
-      padding: const EdgeInsetsDirectional.only(
-        start: AppSpacing.lg,
-        end: AppSpacing.xs,
-        top: AppSpacing.sm,
-        bottom: AppSpacing.sm,
-      ),
-      trailing: parent.managedByParent
-          ? Padding(
-              key: Key('family_link_managed_${parent.id}'),
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Tooltip(
-                message: l10n.studentFamilyManagedByParent,
-                child: Icon(Icons.lock_outline, color: cs.onSurfaceVariant),
-              ),
-            )
-          : isUnlinkingThis
+      subtitle: [
+        familyLinkRelationshipText(l10n, parent.relationship),
+        parentPermSummary(l10n, parent),
+      ].join(' · '),
+      onTap: isBusy ? null : () => _openPermissions(context),
+      trailing: isUnlinkingThis
           ? const Padding(
-              padding: EdgeInsets.all(AppSpacing.md),
+              padding: EdgeInsets.all(AppSpacing.xs),
               child: SizedBox(
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
             )
-          : IconButton(
-              icon: Icon(Icons.link_off, color: cs.error),
-              onPressed: isBusy ? null : () => _confirmUnlink(context),
-              tooltip: l10n.studentFamilyUnlinkTooltip,
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (parent.managedByParent)
+                  Tooltip(
+                    key: Key('family_link_managed_${parent.id}'),
+                    message: l10n.studentFamilyManagedByParent,
+                    child: Icon(
+                      Icons.lock_outline,
+                      size: 20,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+              ],
             ),
     );
+  }
+
+  Future<void> _openPermissions(BuildContext context) async {
+    final result = await showParentPermissionsSheet(
+      context,
+      cubit: context.read<FamilyLinkCubit>(),
+      parent: parent,
+    );
+    if (result != ParentPermissionsSheetResult.unlink || !context.mounted) {
+      return;
+    }
+    _confirmUnlink(context);
   }
 
   void _confirmUnlink(BuildContext context) {

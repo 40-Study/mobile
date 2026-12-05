@@ -51,6 +51,10 @@ abstract class LinkedParentModel with _$LinkedParentModel {
     @Default('') String email,
     @Default('parent') String relationship,
     @JsonKey(name: 'linked_at') String? linkedAt,
+    // Quyền xem của phụ huynh này với dữ liệu học viên; server mặc định bật
+    @JsonKey(name: 'can_view_progress') @Default(true) bool canViewProgress,
+    @JsonKey(name: 'can_view_grades') @Default(true) bool canViewGrades,
+    @JsonKey(name: 'can_view_attendance') @Default(true) bool canViewAttendance,
     // Học viên dưới 18 tuổi (hoặc chưa có ngày sinh): không tự huỷ liên kết,
     // không tắt quyền xem; chỉ phụ huynh huỷ được.
     @JsonKey(name: 'managed_by_parent') @Default(false) bool managedByParent,

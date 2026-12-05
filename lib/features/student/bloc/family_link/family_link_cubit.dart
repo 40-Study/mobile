@@ -88,6 +88,71 @@ class FamilyLinkCubit extends Cubit<FamilyLinkState> {
     await _emitReloaded(FamilyLinkNoticeType.unlinked);
   }
 
+  /// Lưu quyền xem của một phụ huynh; chỉ gửi cờ khác null, không có cờ
+  /// nào thì không gọi server. Trả Failure để sheet báo lỗi tại chỗ và đặt lại
+  /// công tắc; null = đã lưu (hoặc không có gì để lưu).
+  Future<Failure?> updatePermissions(
+    String parentId, {
+    bool? canViewProgress,
+    bool? canViewGrades,
+    bool? canViewAttendance,
+  }) async {
+    final current = state;
+    if (current is! FamilyLinkSuccess || current.isResponding) return null;
+    if (canViewProgress == null &&
+        canViewGrades == null &&
+        canViewAttendance == null) {
+      return null;
+    }
+
+    _loadSeq++;
+    emit(
+      current.copyWith(updatingParentId: () => parentId, notice: () => null),
+    );
+
+    final result = await _repository.updateParentPermissions(
+      parentId,
+      canViewProgress: canViewProgress,
+      canViewGrades: canViewGrades,
+      canViewAttendance: canViewAttendance,
+    );
+    if (isClosed) return null;
+
+    final failure = result.errorOrNull;
+    if (failure != null) {
+      // Liên kết đã bị huỷ ở nơi khác → reload; lỗi khác giữ nguyên list
+      if (familyLinkFailureIsStale(failure)) {
+        await _emitReloaded(
+          FamilyLinkNoticeType.permissionsFailed,
+          failure: failure,
+        );
+        return failure;
+      }
+      final latest = state;
+      if (latest is FamilyLinkSuccess) {
+        emit(latest.copyWith(updatingParentId: () => null));
+      }
+      return failure;
+    }
+
+    // Thay đúng dòng phụ huynh bằng bản server trả, không reload cả màn
+    final updated = result.valueOrNull!;
+    final latest = state;
+    if (latest is FamilyLinkSuccess) {
+      emit(
+        latest.copyWith(
+          linkedParents: [
+            for (final p in latest.linkedParents)
+              p.id == parentId ? updated : p,
+          ],
+          updatingParentId: () => null,
+          notice: () => _notice(FamilyLinkNoticeType.permissionsSaved),
+        ),
+      );
+    }
+    return null;
+  }
+
   /// Fetch 2 list; list nào lỗi giữ data [previous] + Failure riêng.
   Future<FamilyLinkState> _fetch({FamilyLinkSuccess? previous}) async {
     final (requestsResult, parentsResult) = await (
@@ -141,6 +206,7 @@ class FamilyLinkCubit extends Cubit<FamilyLinkState> {
       current.copyWith(
         respondingRequestId: () => null,
         unlinkingParentId: () => null,
+        updatingParentId: () => null,
         notice: () => _notice(type, failure: failure),
       ),
     );
