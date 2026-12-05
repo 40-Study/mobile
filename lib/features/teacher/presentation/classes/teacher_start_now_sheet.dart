@@ -56,12 +56,19 @@ Future<TeacherStartNowResult?> showTeacherStartNowSheet(
   required TeacherApi api,
   required String classId,
   DateTime Function()? clock,
+  int? initialMinutes,
+  String? initialTopic,
 }) => showModalBottomSheet<TeacherStartNowResult>(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
-  builder: (_) =>
-      TeacherStartNowSheet(api: api, classId: classId, clock: clock),
+  builder: (_) => TeacherStartNowSheet(
+    api: api,
+    classId: classId,
+    clock: clock,
+    initialMinutes: initialMinutes,
+    initialTopic: initialTopic,
+  ),
 );
 
 class TeacherStartNowSheet extends StatefulWidget {
@@ -70,9 +77,15 @@ class TeacherStartNowSheet extends StatefulWidget {
     required this.api,
     required this.classId,
     this.clock,
+    this.initialMinutes,
+    this.initialTopic,
   });
   final TeacherApi api;
   final String classId;
+
+  /// Điền sẵn từ thẻ trợ lý AI (start_class_now); null → mặc định 60 phút.
+  final int? initialMinutes;
+  final String? initialTopic;
 
   /// Giờ hiện tại (test cố định giờ); mặc định DateTime.now.
   final DateTime Function()? clock;
@@ -83,8 +96,14 @@ class TeacherStartNowSheet extends StatefulWidget {
 enum _SheetError { overlap, roomNotOpen, other }
 
 class _TeacherStartNowSheetState extends State<TeacherStartNowSheet> {
-  final _topic = TextEditingController();
-  int _minutes = teacherStartNowDefaultMinutes;
+  late final _topic = TextEditingController(text: widget.initialTopic ?? '');
+  late int _minutes = widget.initialMinutes ?? teacherStartNowDefaultMinutes;
+
+  // Thời lượng AI đề xuất ngoài danh sách chọn nhanh vẫn hiện thành chip
+  late final List<int> _durations = {
+    ...teacherStartNowDurations,
+    ?widget.initialMinutes,
+  }.toList()..sort();
   bool _busy = false;
   ({_SheetError kind, String text})? _error;
 
@@ -184,7 +203,7 @@ class _TeacherStartNowSheetState extends State<TeacherStartNowSheet> {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: [
-                for (final m in teacherStartNowDurations)
+                for (final m in _durations)
                   ChoiceChip(
                     key: Key('teacher_start_now_duration_$m'),
                     label: Text(

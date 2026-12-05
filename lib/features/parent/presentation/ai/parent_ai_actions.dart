@@ -213,6 +213,9 @@ Future<bool> runParentAiAction(
     case AiChatActionKind.openLesson:
       // Phụ huynh không mở bài học; backend không đề xuất cho vai PARENT
       return false;
+    // Kind giảng viên: màn phụ huynh đã lọc bỏ
+    default:
+      return false;
   }
 }
 

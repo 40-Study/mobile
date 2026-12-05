@@ -16,6 +16,7 @@ class AiActionList extends StatelessWidget {
     required this.onTap,
     this.busyKey,
     this.parent = false,
+    this.teacher = false,
   });
 
   final AiChatMessage message;
@@ -24,17 +25,23 @@ class AiActionList extends StatelessWidget {
   /// Màn trợ lý phụ huynh: hiện cả kind phụ huynh; mặc định chỉ kind học viên.
   final bool parent;
 
+  /// Màn trợ lý giảng viên: chỉ hiện kind giảng viên.
+  final bool teacher;
+
   /// Thẻ đang mở (đang kiểm quyền) → khoá tạm.
   final String? busyKey;
 
   @override
   Widget build(BuildContext context) {
-    final actions = parent
-        ? message.visibleActions
-        : [
-            for (final a in message.visibleActions)
-              if (a.kind.student) a,
-          ];
+    final actions = [
+      for (final a in message.visibleActions)
+        if (teacher
+            ? a.kind.teacher
+            : parent
+            ? a.kind.parent
+            : a.kind.student)
+          a,
+    ];
     if (actions.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -75,10 +82,24 @@ class AiActionButton extends StatelessWidget {
     AiChatActionKind.openLesson => Icons.play_circle_outline_rounded,
     AiChatActionKind.openCourse => Icons.menu_book_rounded,
     AiChatActionKind.messageTeacher ||
-    AiChatActionKind.messageChild => Icons.chat_bubble_outline_rounded,
+    AiChatActionKind.messageChild ||
+    AiChatActionKind.messageStudent ||
+    AiChatActionKind.messageParent => Icons.chat_bubble_outline_rounded,
     AiChatActionKind.addEvaluationNote => Icons.rate_review_outlined,
     AiChatActionKind.openTuition => Icons.receipt_long_outlined,
     AiChatActionKind.createPersonalEvent => Icons.event_available_outlined,
+    AiChatActionKind.approveAbsenceRequest =>
+      Icons.check_circle_outline_rounded,
+    AiChatActionKind.rejectAbsenceRequest => Icons.cancel_outlined,
+    AiChatActionKind.openClass => Icons.groups_outlined,
+    AiChatActionKind.openGrading => Icons.grading_rounded,
+    AiChatActionKind.openAbsenceRequests => Icons.assignment_late_outlined,
+    AiChatActionKind.extendAssignmentDeadline => Icons.update_rounded,
+    AiChatActionKind.createLeaveRequest => Icons.event_busy_outlined,
+    AiChatActionKind.createClassSession ||
+    AiChatActionKind.rescheduleClassSession => Icons.calendar_month_outlined,
+    AiChatActionKind.cancelClassSession => Icons.event_busy_outlined,
+    AiChatActionKind.startClassNow => Icons.videocam_outlined,
   };
 
   @override
@@ -163,6 +184,22 @@ String aiActionSentLabel(AppLocalizations l10n, AiChatAction action) {
       return l10n.parentAiActionSentNote;
     case AiChatActionKind.createPersonalEvent:
       return l10n.parentAiActionSentEvent;
+    case AiChatActionKind.approveAbsenceRequest:
+      return l10n.teacherAiSentApproved;
+    case AiChatActionKind.rejectAbsenceRequest:
+      return l10n.teacherAiSentRejected;
+    case AiChatActionKind.extendAssignmentDeadline:
+      return l10n.teacherAiSentExtended;
+    case AiChatActionKind.createLeaveRequest:
+      return l10n.teacherAiSentLeave;
+    case AiChatActionKind.createClassSession:
+      return l10n.teacherAiSentSessionCreated;
+    case AiChatActionKind.rescheduleClassSession:
+      return l10n.teacherAiSentRescheduled;
+    case AiChatActionKind.cancelClassSession:
+      return l10n.teacherAiSentCancelled;
+    case AiChatActionKind.startClassNow:
+      return l10n.teacherAiSentStarted;
     default:
   }
   final label = action.label;
