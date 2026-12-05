@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
@@ -17,6 +18,7 @@ String _date(DateTime d) =>
 
 void _stubFamily(FlowBackend backend) {
   final tomorrow = DateTime.now().add(const Duration(days: 1));
+  final absenceRequests = <Map<String, Object?>>[];
   Map<String, Object?> session(String id, DateTime day, String start) => {
     'id': id,
     'class_id': 'k1',
@@ -53,30 +55,35 @@ void _stubFamily(FlowBackend backend) {
       }),
     )
     ..reply('GET', '$_child/timetable', 200, ok({'entries': <Object>[]}))
-    ..reply(
+    ..on(
       'GET',
       '$_child/absence-requests',
-      200,
-      ok({'items': <Object>[], 'total': 0, 'page': 1, 'page_size': 20}),
-    )
-    ..on(
-      'POST',
-      '$_child/absence-requests',
-      (r) => (
-        201,
+      (_) => (
+        200,
         ok({
-          'id': 'ab1',
-          'session_id': (r.data as Map)['session_id'],
-          'class_name': 'Toán 6A',
-          'session_number': 4,
-          'session_date': _date(tomorrow),
-          'start_time': '08:00',
-          'end_time': '23:59',
-          'reason': (r.data as Map)['reason'],
-          'status': 'pending',
+          'items': absenceRequests,
+          'total': absenceRequests.length,
+          'page': 1,
+          'page_size': 20,
         }),
       ),
     )
+    ..on('POST', '$_child/absence-requests', (r) {
+      final created = <String, Object?>{
+        'id': 'ab1',
+        'session_id': (r.data as Map)['session_id'],
+        'class_name': 'Toán 6A',
+        'session_number': 4,
+        'session_date': _date(tomorrow),
+        'start_time': '08:00',
+        'end_time': '23:59',
+        'reason': (r.data as Map)['reason'],
+        'status': 'pending',
+      };
+      // Quick link mở list mới nên GET phải phản ánh lần ghi vừa thành công.
+      absenceRequests.add(created);
+      return (201, ok(created));
+    })
     ..reply('GET', '/api/family/link-requests/sent', 200, ok(<Object>[]))
     ..reply('GET', '/api/invitations/pending', 200, ok(<Object>[]));
 }
@@ -169,14 +176,31 @@ void main() {
       expect(app.backend.callsTo('POST', '/api/family/link-requests'), isEmpty);
       await app.enter('link_child_email', 'con@example.test');
       await app.scrollTap(app.key('link_child_submit'));
+      // Email hợp lệ vẫn chưa đủ: backend yêu cầu ngày sinh của con.
+      expect(app.backend.callsTo('POST', '/api/family/link-requests'), isEmpty);
+      expect(find.text(vi.parentLinkDobRequired), findsOneWidget);
+      await app.scrollTap(app.key('link_child_dob'));
+      await app.waitFor(find.byType(DatePickerDialog));
+      final picker = tester.widget<CalendarDatePicker>(
+        find.byType(CalendarDatePicker),
+      );
+      final selectedDob = _date(picker.initialDate!);
+      final confirmLabel = MaterialLocalizations.of(
+        tester.element(find.byType(DatePickerDialog)),
+      ).okButtonLabel;
+      await app.tap(find.text(confirmLabel));
+      await app.scrollTap(app.key('link_child_submit'));
+      await app.waitGone(find.byType(AddChildScreen));
+      await app.waitFor(find.byType(ManageChildrenScreen));
       expect(
         app.backend.callsTo('POST', '/api/family/link-requests'),
         hasLength(1),
       );
-      expect(
-        app.lastBody('POST', '/api/family/link-requests').values,
-        contains('con@example.test'),
-      );
+      expect(app.lastBody('POST', '/api/family/link-requests'), {
+        'student_email': 'con@example.test',
+        'relationship': 'parent',
+        'student_date_of_birth': selectedDob,
+      });
       await app.stop();
     });
 
