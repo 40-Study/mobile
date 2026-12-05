@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
+import 'package:study/features/teacher/presentation/classes/tools/widgets/final_grade_edit_sheet.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -10,7 +11,8 @@ import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
 /// Điểm tổng kết: tính lại / chốt (chốt = tính lại + finalize); chốt xong BE khoá
-/// sửa điểm/cột (409 GRADES_FINALIZED).
+/// sửa điểm/cột (409 GRADES_FINALIZED). Bấm dòng sửa tay điểm chữ/GPA, tính
+/// lại/chốt giữ điểm sửa tay.
 class TeacherFinalGrades extends StatefulWidget {
   const TeacherFinalGrades({
     super.key,
@@ -68,18 +70,14 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
     }
   }
 
-  Future<void> _note(Map<String, dynamic> r) async {
-    final l10n = AppLocalizations.of(context)!;
-    final saved = await teacherToolForm(
+  // Sheet sửa điểm chữ/GPA/ghi chú; đã chốt hoặc không có quyền thì chỉ xem
+  Future<void> _edit(Map<String, dynamic> r, {required bool readOnly}) async {
+    final saved = await showTeacherFinalGradeSheet(
       context,
-      title: l10n.teacherFinalNoteTitle,
-      fields: {l10n.teacherGradeFieldFeedback: '${r['notes'] ?? ''}'},
-      save: (v) async {
-        await widget.api.put(
-          '/classes/${widget.classId}/final-grades/${r['id']}',
-          data: {'notes': v[l10n.teacherGradeFieldFeedback]},
-        );
-      },
+      api: widget.api,
+      classId: widget.classId,
+      row: r,
+      readOnly: readOnly,
     );
     if (saved && mounted) setState(() => revision++);
   }
@@ -184,27 +182,32 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
                     for (final r in rows)
                       Builder(
                         builder: (context) {
-                          final avg = num.tryParse('${r['weighted_average']}');
-                          final notes = '${r['notes'] ?? ''}'.trim();
+                          final summary = teacherFinalRowSummary(r, l10n);
+                          final letter = '${r['letter_grade'] ?? ''}'.trim();
                           return AppListRow(
+                            key: Key('teacher_final_row_${r['id']}'),
                             padding: const EdgeInsets.symmetric(
                               vertical: AppSpacing.sm,
                             ),
                             title: '${r['student_name'] ?? ''}',
                             subtitle: [
-                              if (r['letter_grade'] != null)
-                                '${r['letter_grade']}',
-                              if (r['rank'] != null)
-                                l10n.teacherFinalRank('${r['rank']}'),
-                              if (notes.isNotEmpty) notes,
+                              summary.text,
+                              if (summary.overridden)
+                                l10n.teacherFinalOverrideManual,
                             ].join(' · '),
-                            trailing: TeacherToneText(
-                              avg == null ? '–' : teacherScore(avg),
-                              tone: teacherScoreTone(avg),
+                            trailing: Text(
+                              letter.isEmpty ? '–' : letter,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w900),
                             ),
-                            onTap: widget.canWrite && !busy
-                                ? () => _note(r)
-                                : null,
+                            showChevron: true,
+                            onTap: busy
+                                ? null
+                                : () => _edit(
+                                    r,
+                                    readOnly:
+                                        !widget.canWrite || finalized != null,
+                                  ),
                           );
                         },
                       ),
