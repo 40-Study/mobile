@@ -15,6 +15,7 @@ class TeacherLeaveRequestFormScreen extends StatefulWidget {
     TeacherApi? api,
     this.sessionId,
     this.currentUserId,
+    this.initialReason,
   }) : _api = api;
   final TeacherApi? _api;
 
@@ -23,6 +24,9 @@ class TeacherLeaveRequestFormScreen extends StatefulWidget {
 
   /// Mở từ Chi tiết buổi thì buổi được chọn sẵn.
   final String? sessionId;
+
+  /// Lý do soạn sẵn (thẻ trợ lý AI create_leave_request).
+  final String? initialReason;
   @override
   State<TeacherLeaveRequestFormScreen> createState() =>
       _TeacherLeaveRequestFormScreenState();
@@ -34,7 +38,7 @@ class _TeacherLeaveRequestFormScreenState
   late Future<List<TeacherOccurrence>> _sessions = teacherUpcomingSessions(
     _api,
   );
-  final _reason = TextEditingController();
+  late final _reason = TextEditingController(text: widget.initialReason ?? '');
   String? _sessionId;
   String? _substituteId;
   Future<List<(String, String)>>? _teachers;

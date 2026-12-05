@@ -7,7 +7,7 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Thanh trên tab chính giáo viên: dải màu nhấn · ☰ · (eyebrow) tiêu đề +
-/// dòng nơi làm việc ▾ · Tin nhắn (chấm) · chuông (số chưa đọc).
+/// dòng nơi làm việc ▾ · (trợ lý AI) · Tin nhắn (chấm) · chuông (số chưa đọc).
 ///
 /// Tự lo status bar; đặt trên cùng thân Scaffold (không trong SafeArea top).
 class TeacherTopBar extends StatelessWidget {
@@ -20,6 +20,7 @@ class TeacherTopBar extends StatelessWidget {
     this.onMenuTap,
     required this.onMessagesTap,
     required this.onNotificationsTap,
+    this.onAssistantTap,
   });
 
   final String title;
@@ -31,6 +32,9 @@ class TeacherTopBar extends StatelessWidget {
   final VoidCallback? onMenuTap;
   final VoidCallback onMessagesTap;
   final VoidCallback onNotificationsTap;
+
+  /// null → ẩn nút trợ lý AI (chỉ tab Hôm nay).
+  final VoidCallback? onAssistantTap;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +123,16 @@ class TeacherTopBar extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (onAssistantTap != null)
+                        IconButton(
+                          key: const Key('teacher_top_bar_assistant'),
+                          tooltip: l10n.teacherAiOpen,
+                          onPressed: onAssistantTap,
+                          style: IconButton.styleFrom(
+                            fixedSize: const Size(40, 44),
+                          ),
+                          icon: const Icon(Icons.auto_awesome_outlined),
+                        ),
                       _MessagesButton(onPressed: onMessagesTap),
                       _BellButton(onPressed: onNotificationsTap),
                     ],

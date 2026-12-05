@@ -9,6 +9,7 @@ import 'package:study/features/auth/data/models/organization_model.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/assignment_todo_api.dart';
 import 'package:study/features/teacher/data/teacher_workplace_controller.dart';
+import 'package:study/features/teacher/presentation/ai/teacher_ai_assistant_screen.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_classes_screen.dart';
 import 'package:study/features/teacher/presentation/courses/teacher_courses_screen.dart';
 import 'package:study/features/teacher/presentation/home/teacher_home_screen.dart';
@@ -486,6 +487,14 @@ class _TeacherShellState extends State<TeacherShell> {
               onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
               onMessagesTap: () => _push(TeacherMessagesScreen(api: _api)),
               onNotificationsTap: _openNotifications,
+              // Trợ lý AI chỉ ở tab Hôm nay; bản xem trước không gọi AI thật
+              onAssistantTap: _index == 0 && _api is! TeacherPreviewApi
+                  ? () => openTeacherAiAssistant(
+                      context,
+                      api: _api,
+                      workplaceLabel: label,
+                    )
+                  : null,
             ),
             if (_api is TeacherPreviewApi && _index != 4)
               const TeacherPreviewBanner(),

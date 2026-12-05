@@ -4,10 +4,13 @@ import 'package:study/features/parent/data/evaluation/parent_child_live_session_
 import 'package:study/features/parent/data/evaluation/parent_session_evaluation_models.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/presentation/evaluation/parent_child_live_sessions_screen.dart';
+import 'package:study/features/parent/presentation/evaluation/parent_live_session_detail_screen.dart';
 import 'package:study/features/parent/presentation/evaluation/parent_session_evaluation_detail_screen.dart';
 import 'package:study/features/parent/presentation/evaluation/parent_session_evaluations_screen.dart';
 import 'package:study/features/parent/presentation/payment/checkout/parent_child_checkout_screen.dart';
 import 'package:study/features/parent/repository/evaluation/parent_child_sessions_repository.dart';
+import 'package:study/features/student/data/live/student_live_models.dart';
+import 'package:study/features/student/data/live/student_live_repository.dart';
 
 /// Fixture màn đánh giá buổi / buổi live / mua khoá cho con (phụ huynh).
 final _sessionsRepo = FixtureParentChildSessionsRepository();
@@ -23,6 +26,21 @@ List<Widget> createParentSessionsFixtures() => [
     childId: 'child',
     repository: _sessionsRepo,
     clock: () => DateTime(2026, 12, 3, 9),
+  ),
+  ParentLiveSessionDetailScreen(
+    childId: 'child',
+    session: ParentChildLiveSession(
+      id: 'live-1',
+      title: 'Python · Buổi 7',
+      className: 'PY-12',
+      status: ParentLiveStatus.ended,
+      startedAt: DateTime(2026, 11, 28, 19),
+      endedAt: DateTime(2026, 11, 28, 20, 30),
+      hasRecording: true,
+    ),
+    evaluationId: 'eval-1',
+    repository: _sessionsRepo,
+    recordingsRepository: _FixtureRecordingsRepository(),
   ),
   const ParentChildCheckoutScreen(
     childId: 'child',
@@ -145,4 +163,30 @@ class FixtureParentChildSessionsRepository
       ],
     ),
   );
+}
+
+/// Bản ghi cố định cho màn chi tiết buổi live (2 phần + 1 đang xử lý).
+class _FixtureRecordingsRepository implements StudentLiveRepository {
+  @override
+  Future<ApiResult<List<StudentLiveRecording>>> getRecordings(
+    String sessionId,
+  ) async => Result.success([
+    StudentLiveRecording(
+      id: 'rec-1',
+      status: StudentLiveRecordingStatus.completed,
+      startedAt: DateTime(2026, 11, 28, 19),
+      durationSeconds: 42 * 60,
+      playbackUrl: 'https://media.test/rec-1.mp4',
+      part: 1,
+    ),
+    StudentLiveRecording(
+      id: 'rec-2',
+      status: StudentLiveRecordingStatus.active,
+      startedAt: DateTime(2026, 11, 28, 19, 45),
+      part: 2,
+    ),
+  ]);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

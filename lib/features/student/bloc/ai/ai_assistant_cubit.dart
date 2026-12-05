@@ -30,9 +30,10 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
   final AiRepository _repository;
   final MessagesRepository? _messages;
 
-  // Bối cảnh cố định khi không có bài học (vd phụ huynh hỏi về một con)
-  final AiChatPage? _page;
-  final List<AiChatAttachment> _attachments;
+  // Bối cảnh khi không có bài học (vd phụ huynh hỏi về một con, giảng viên
+  // hỏi về một lớp); bỏ được bằng [clearPageContext]
+  AiChatPage? _page;
+  List<AiChatAttachment> _attachments;
 
   // Lượt gửi thẻ message_* đang chạy theo "messageId|key" → chống gửi trùng
   final _sendingActions = <String, Future<Failure?>>{};
@@ -110,6 +111,12 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
         isResponding: false,
       ),
     );
+  }
+
+  /// Bỏ page + đính kèm cố định: các lượt sau hỏi chung (chip ✕).
+  void clearPageContext() {
+    _page = null;
+    _attachments = const [];
   }
 
   void removeLessonContext() {

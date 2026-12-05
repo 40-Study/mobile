@@ -383,9 +383,17 @@ final class AssignmentCodeTarget extends CodeTarget {
 }
 
 final class LessonCodeTarget extends CodeTarget {
-  const LessonCodeTarget({required this.lessonId, required this.exerciseId});
+  const LessonCodeTarget({
+    required this.lessonId,
+    required this.exerciseId,
+    this.contentId,
+  });
   final String lessonId;
   final String exerciseId;
+
+  /// Id `lesson_contents` chứa bài tập; gợi ý code (`lesson_content_id`)
+  /// cần id này. Không vào khoá nháp / so sánh.
+  final String? contentId;
 
   @override
   String get draftKey => 'l_${lessonId}_$exerciseId';

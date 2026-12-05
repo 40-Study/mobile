@@ -13,6 +13,7 @@ import 'package:study/features/teacher/presentation/advanced/teacher_live_room_s
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_messages_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
+import 'package:study/features/teacher/presentation/ai/teacher_ai_assistant_screen.dart';
 
 import 'teacher_insight_fixtures.dart';
 import 'teacher_phase_a_fixtures.dart';
@@ -290,6 +291,8 @@ class TeacherFixtureApi extends TeacherApi {
 List<Widget> createTeacherScreenFixtures() {
   final api = TeacherFixtureApi();
   return [
+    // Trợ lý AI giảng viên (AiRepository giả đăng ký ở screen_fixtures)
+    TeacherAiAssistantScreen(api: api, classId: 'class-1', className: 'PY-12'),
     ...createTeacherPhaseAFixtures(api),
     ...createTeacherInsightFixtures(api),
     ...createTeacherPhaseAccountFixtures(api),

@@ -40,7 +40,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m55(query) => "Nenhum núcleo encontrado para \"${query}\"";
 
-  static String m177(count) => "${count} reutilizações";
+  static String m181(count) => "${count} reutilizações";
 
   static String m7(rocketName, rocketType) =>
       "Foguete: ${rocketName} (${rocketType})";
@@ -265,7 +265,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "retiredStatus": MessageLookupByLibrary.simpleMessage("Aposentada"),
     "retry": MessageLookupByLibrary.simpleMessage("Tentar novamente"),
     "reused": MessageLookupByLibrary.simpleMessage("Reutilizado"),
-    "reuses": m177,
+    "reuses": m181,
     "roadsterDescription": MessageLookupByLibrary.simpleMessage(
       "Tesla Roadster de Elon Musk",
     ),

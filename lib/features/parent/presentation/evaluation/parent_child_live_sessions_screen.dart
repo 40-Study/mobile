@@ -5,7 +5,7 @@ import 'package:study/features/parent/bloc/evaluation/parent_child_live_sessions
 import 'package:study/features/parent/data/evaluation/parent_child_live_session_model.dart';
 import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
 import 'package:study/features/parent/presentation/evaluation/parent_evaluation_labels.dart';
-import 'package:study/features/parent/presentation/evaluation/parent_session_evaluation_detail_screen.dart';
+import 'package:study/features/parent/presentation/evaluation/parent_live_session_detail_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/presentation/widgets/parent_section.dart';
 import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
@@ -13,6 +13,7 @@ import 'package:study/features/parent/presentation/widgets/parent_summary_block.
 import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
 import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/evaluation/parent_child_sessions_repository.dart';
+import 'package:study/features/student/data/live/student_live_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -22,12 +23,16 @@ class ParentChildLiveSessionsScreen extends StatelessWidget {
     super.key,
     this.childId,
     this.repository,
+    this.recordingsRepository,
     this.clock = DateTime.now,
   });
 
   /// null = con đang chọn ở [ParentChildBar].
   final String? childId;
   final ParentChildSessionsRepository? repository;
+
+  /// Bản ghi ở màn chi tiết buổi; null = lấy từ DI khi mở.
+  final StudentLiveRepository? recordingsRepository;
   final DateTime Function() clock;
 
   @override
@@ -45,7 +50,12 @@ class ParentChildLiveSessionsScreen extends StatelessWidget {
           key: ValueKey(id),
           create: (_) =>
               ParentChildLiveSessionsCubit(repo, childId: id)..load(),
-          child: _LiveView(childId: id, repository: repo, clock: clock),
+          child: _LiveView(
+            childId: id,
+            repository: repo,
+            recordingsRepository: recordingsRepository,
+            clock: clock,
+          ),
         ),
       ),
     );
@@ -56,21 +66,29 @@ class _LiveView extends StatelessWidget {
   const _LiveView({
     required this.childId,
     required this.repository,
+    required this.recordingsRepository,
     required this.clock,
   });
 
   final String childId;
   final ParentChildSessionsRepository repository;
+  final StudentLiveRepository? recordingsRepository;
   final DateTime Function() clock;
 
-  void _openEvaluation(BuildContext context, String evalId) {
+  void _openDetail(
+    BuildContext context,
+    ParentChildLiveSession session,
+    String? evalId,
+  ) {
     Navigator.of(context).push<void>(
       parentScopedRoute<void>(
         context,
-        (_) => ParentSessionEvaluationDetailScreen(
+        (_) => ParentLiveSessionDetailScreen(
           childId: childId,
+          session: session,
           evaluationId: evalId,
           repository: repository,
+          recordingsRepository: recordingsRepository,
         ),
       ),
     );
@@ -150,7 +168,8 @@ class _LiveView extends StatelessWidget {
             session: s,
             now: now,
             evaluationId: state.evaluationBySession[s.id],
-            onOpenEvaluation: (id) => _openEvaluation(context, id),
+            onOpen: () =>
+                _openDetail(context, s, state.evaluationBySession[s.id]),
           ),
       ],
     );
@@ -215,13 +234,13 @@ class _LiveRow extends StatelessWidget {
     required this.session,
     required this.now,
     required this.evaluationId,
-    required this.onOpenEvaluation,
+    required this.onOpen,
   });
 
   final ParentChildLiveSession session;
   final DateTime now;
   final String? evaluationId;
-  final ValueChanged<String> onOpenEvaluation;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -253,9 +272,8 @@ class _LiveRow extends StatelessWidget {
       if (s.className != null) s.className!,
       if (s.status == ParentLiveStatus.ended && evalId != null)
         l10n.parentLiveHasEvaluation,
-      if (s.status == ParentLiveStatus.ended && s.hasRecording)
-        l10n.parentLiveHasRecording,
     ].join(' · ');
+    final ended = s.status == ParentLiveStatus.ended;
     return ParentStatusRow(
       title: s.title.isEmpty ? l10n.parentLiveUntitled : s.title,
       subtitle: subtitle.isEmpty ? null : subtitle,
@@ -270,10 +288,62 @@ class _LiveRow extends StatelessWidget {
                   ? (end == null ? null : hm.format(end))
                   : parentEvalDay(start),
             ),
-      // Chỉ buổi đã kết thúc có phiếu mới mở được (màn 25)
-      onTap: s.status == ParentLiveStatus.ended && evalId != null
-          ? () => onOpenEvaluation(evalId)
-          : null,
+      // Có bản ghi: chip "Bản ghi" + "›" thay nhãn đuôi
+      trailing: ended && s.hasRecording ? const _RecordingChip() : null,
+      // Buổi đã kết thúc → màn chi tiết (bản ghi + phiếu đánh giá)
+      onTap: ended ? onOpen : null,
+    );
+  }
+}
+
+class _RecordingChip extends StatelessWidget {
+  const _RecordingChip();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Row(
+      key: const Key('parent_live_recording_chip'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: cs.primaryContainer,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.play_arrow_rounded,
+                size: 14,
+                color: cs.onPrimaryContainer,
+              ),
+              const SizedBox(width: 2),
+              Text(
+                l10n.parentRecordingChip,
+                style: tt.labelSmall?.copyWith(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                  color: cs.onPrimaryContainer,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          '›',
+          style: tt.labelSmall?.copyWith(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w800,
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }

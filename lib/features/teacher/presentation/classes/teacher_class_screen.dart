@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/data/teacher_preview_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart'
     show teacherJoinLive;
+import 'package:study/features/teacher/presentation/ai/teacher_ai_assistant_screen.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_editor.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_start_now_sheet.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_screen.dart';
@@ -170,6 +172,17 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
                   tone: TeacherTone.neutral,
                   icon: Icons.lock_outline_rounded,
                 ),
+              // Bản xem trước không gọi AI thật
+              if (widget.api is! TeacherPreviewApi)
+                _AskAssistantRow(
+                  onTap: () => openTeacherAiAssistant(
+                    context,
+                    api: widget.api,
+                    classId: detail.id,
+                    className: detail.name,
+                    workplaceLabel: widget.workplaceLabel,
+                  ),
+                ),
               const SizedBox(height: AppSpacing.sm),
               TabBar(
                 isScrollable: true,
@@ -213,6 +226,69 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dòng phẳng "Hỏi trợ lý về lớp này" (vạch ngăn trên/dưới, không thẻ).
+class _AskAssistantRow extends StatelessWidget {
+  const _AskAssistantRow({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final line = BorderSide(color: cs.outlineVariant);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: line, bottom: line),
+      ),
+      child: Semantics(
+        button: true,
+        label: l10n.teacherAiEntryTitle,
+        hint: l10n.teacherAiEntrySubtitle,
+        excludeSemantics: true,
+        child: InkWell(
+          key: const Key('teacher_class_ask_ai'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.sm + 2,
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.auto_awesome_outlined, size: 20, color: cs.primary),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.teacherAiEntryTitle,
+                        style: tt.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        l10n.teacherAiEntrySubtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+              ],
+            ),
           ),
         ),
       ),

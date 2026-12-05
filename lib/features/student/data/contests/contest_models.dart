@@ -471,12 +471,16 @@ class ContestSession extends Equatable {
     required this.deadlineAt,
     required this.serverTime,
     required this.questions,
+    this.savedAnswers = const {},
   });
 
   final String attemptId;
   final DateTime deadlineAt;
   final DateTime serverTime;
   final List<ContestQuestion> questions;
+
+  /// Nháp đã lưu trên server (`saved_answers`, PUT /draft) theo question_id.
+  final Map<String, ContestAnswerDraft> savedAnswers;
 
   static ContestSession? tryParse(Object? raw) {
     if (raw is! Map) return null;
@@ -493,11 +497,39 @@ class ContestSession extends Equatable {
       deadlineAt: deadline,
       serverTime: serverTime,
       questions: questions,
+      savedAnswers: _savedAnswers(raw['saved_answers']),
     );
   }
 
+  // `SubmitAnswerDTO[]`; mục hỏng bị bỏ qua vì nháp chỉ để khôi phục giao diện
+  static Map<String, ContestAnswerDraft> _savedAnswers(Object? raw) {
+    if (raw is! List) return const {};
+    final out = <String, ContestAnswerDraft>{};
+    for (final item in raw) {
+      if (item is! Map) continue;
+      final qid = _text(item['question_id']);
+      if (qid == null) continue;
+      final selected = item['selected_answer_ids'];
+      final text = item['text_answer'];
+      final draft = ContestAnswerDraft(
+        selected: selected is List
+            ? selected.whereType<String>().toList()
+            : const [],
+        text: text is String ? text : '',
+      );
+      if (draft.isAnswered) out[qid] = draft;
+    }
+    return out;
+  }
+
   @override
-  List<Object?> get props => [attemptId, deadlineAt, serverTime, questions];
+  List<Object?> get props => [
+    attemptId,
+    deadlineAt,
+    serverTime,
+    questions,
+    savedAnswers,
+  ];
 }
 
 /// Câu trả lời đang làm (giữ ở client tới khi nộp).

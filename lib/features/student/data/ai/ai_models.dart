@@ -45,11 +45,12 @@ class AiChatAttachment extends Equatable {
   List<Object?> get props => [kind, id];
 }
 
-/// Loại thẻ hành động mobile hỗ trợ; kind lạ (của giảng viên...) bị bỏ khi
-/// parse. Wire khớp backend `ai_platform_tools_actions*.go`.
+/// Loại thẻ hành động mobile hỗ trợ; kind lạ bị bỏ khi parse. Mỗi màn chỉ
+/// hiện kind của vai mình ([student], [parent], [teacher]). Wire khớp backend
+/// `ai_platform_tools_actions*.go`, `ai_platform_tools_teacher_actions.go`.
 enum AiChatActionKind {
-  openCourse('open_course'),
-  openLesson('open_lesson'),
+  openCourse('open_course', teacher: true),
+  openLesson('open_lesson', teacher: true),
   messageTeacher('message_teacher'),
 
   /// Phụ huynh nhắn con đang liên kết.
@@ -62,14 +63,91 @@ enum AiChatActionKind {
   openTuition('open_tuition', student: false),
 
   /// Sự kiện lịch cá nhân (backend cho mọi vai, mobile học viên chưa hỗ trợ).
-  createPersonalEvent('create_personal_event', student: false);
+  createPersonalEvent('create_personal_event', student: false, teacher: true),
 
-  const AiChatActionKind(this.wire, {this.student = true});
+  // Kind của giảng viên: backend chỉ đề xuất, mobile gọi API sẵn có sau khi
+  // giảng viên xác nhận
+  messageStudent(
+    'message_student',
+    student: false,
+    parent: false,
+    teacher: true,
+  ),
+  messageParent('message_parent', student: false, parent: false, teacher: true),
+  approveAbsenceRequest(
+    'approve_absence_request',
+    student: false,
+    parent: false,
+    teacher: true,
+  ),
+  rejectAbsenceRequest(
+    'reject_absence_request',
+    student: false,
+    parent: false,
+    teacher: true,
+  ),
+  openClass('open_class', student: false, parent: false, teacher: true),
+  openGrading('open_grading', student: false, parent: false, teacher: true),
+  openAbsenceRequests(
+    'open_absence_requests',
+    student: false,
+    parent: false,
+    teacher: true,
+  ),
+  extendAssignmentDeadline(
+    'extend_assignment_deadline',
+    student: false,
+    parent: false,
+    teacher: true,
+  ),
+  createLeaveRequest(
+    'create_leave_request',
+    student: false,
+    parent: false,
+    teacher: true,
+  ),
+  createClassSession(
+    'create_class_session',
+    student: false,
+    parent: false,
+    teacher: true,
+  ),
+  rescheduleClassSession(
+    'reschedule_class_session',
+    student: false,
+    parent: false,
+    teacher: true,
+  ),
+  cancelClassSession(
+    'cancel_class_session',
+    student: false,
+    parent: false,
+    teacher: true,
+  ),
+  startClassNow(
+    'start_class_now',
+    student: false,
+    parent: false,
+    teacher: true,
+  );
+
+  const AiChatActionKind(
+    this.wire, {
+    this.student = true,
+    this.parent = true,
+    this.teacher = false,
+  });
 
   final String wire;
 
   /// Màn AI học viên chỉ hiện các kind này.
   final bool student;
+
+  /// Màn AI phụ huynh chỉ hiện các kind này.
+  final bool parent;
+
+  /// Màn AI giảng viên chỉ hiện các kind này.
+  final bool teacher;
 
   static AiChatActionKind? fromWire(Object? raw) {
     for (final k in values) {
@@ -78,6 +156,14 @@ enum AiChatActionKind {
     return null;
   }
 }
+
+/// Khoảng thời lượng Dạy ngay (`aiStartNow*Minutes`).
+const aiStartNowDefaultMinutes = 60;
+const aiStartNowMinMinutes = 30;
+const aiStartNowMaxMinutes = 240;
+
+final _aiDatePattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+final _aiClockPattern = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
 
 /// Lời nhắn phiếu đánh giá tối đa 500 ký tự (`aiEvaluationNoteMaxRunes`).
 const aiEvaluationNoteMaxRunes = 500;
@@ -109,9 +195,15 @@ class AiChatAction extends Equatable {
 
   /// Khoá nhận diện trong một câu trả lời. Backend bỏ trùng theo
   /// kind+target+payload: sự kiện cá nhân không có target nên thêm giờ bắt đầu.
-  String get key => kind == AiChatActionKind.createPersonalEvent
-      ? '${kind.wire}|$targetId|${payload['start_time']}|${payload['title']}'
-      : '${kind.wire}|$targetId';
+  /// Buổi học tạo/dời cùng đích có thể có nhiều khung giờ nên thêm ngày giờ.
+  String get key => switch (kind) {
+    AiChatActionKind.createPersonalEvent =>
+      '${kind.wire}|$targetId|${payload['start_time']}|${payload['title']}',
+    AiChatActionKind.createClassSession ||
+    AiChatActionKind.rescheduleClassSession =>
+      '${kind.wire}|$targetId|${payload['date']}|${payload['start_time']}',
+    _ => '${kind.wire}|$targetId',
+  };
 
   String? _payloadStr(String k) {
     final v = payload[k];
@@ -134,6 +226,37 @@ class AiChatAction extends Equatable {
       DateTime.tryParse(_payloadStr('start_time') ?? '');
   DateTime? get eventEnd => DateTime.tryParse(_payloadStr('end_time') ?? '');
   String? get eventDescription => _payloadStr('description');
+
+  /// Lớp của thẻ lịch dạy (payload.class_id; tạo buổi/Dạy ngay là target).
+  String? get classId => switch (kind) {
+    AiChatActionKind.createClassSession ||
+    AiChatActionKind.startClassNow => _payloadStr('class_id') ?? targetId,
+    _ => _payloadStr('class_id'),
+  };
+
+  /// Ngày buổi học `YYYY-MM-DD` giờ Việt Nam (huỷ buổi dùng session_date).
+  String? get sessionDate => _payloadStr('date') ?? _payloadStr('session_date');
+
+  /// Giờ `HH:MM` giờ Việt Nam của buổi học.
+  String? get sessionStartTime => _payloadStr('start_time');
+  String? get sessionEndTime => _payloadStr('end_time');
+  String? get sessionTopic => _payloadStr('topic');
+  String? get cancelReason => _payloadStr('cancel_reason');
+
+  /// Lý do xin nghỉ soạn sẵn (create_leave_request).
+  String? get leaveReason => _payloadStr('reason');
+
+  /// Hạn nộp mới của extend_assignment_deadline (RFC3339).
+  DateTime? get newDeadline => DateTime.tryParse(_payloadStr('end_time') ?? '');
+  DateTime? get previousDeadline =>
+      DateTime.tryParse(_payloadStr('previous_end_time') ?? '');
+
+  /// Thời lượng Dạy ngay (backend 30..240, mặc định 60).
+  int get durationMinutes {
+    final v = payload['duration_minutes'];
+    if (v is num) return v.toInt();
+    return int.tryParse('$v') ?? aiStartNowDefaultMinutes;
+  }
 
   static AiChatAction? tryParse(Object? raw) {
     if (raw is! Map) return null;
@@ -189,7 +312,41 @@ class AiChatAction extends Equatable {
             start != null &&
             end != null &&
             end.isAfter(start);
+      case AiChatActionKind.messageStudent || AiChatActionKind.messageParent:
+        return has(text) && has(recipientUserId);
+      case AiChatActionKind.approveAbsenceRequest ||
+          AiChatActionKind.rejectAbsenceRequest ||
+          AiChatActionKind.openClass ||
+          AiChatActionKind.openGrading ||
+          AiChatActionKind.openAbsenceRequests:
+        return true;
+      case AiChatActionKind.extendAssignmentDeadline:
+        return newDeadline != null;
+      case AiChatActionKind.createLeaveRequest:
+        return has(leaveReason);
+      case AiChatActionKind.createClassSession ||
+          AiChatActionKind.rescheduleClassSession:
+        return has(classId) && _validWindow;
+      case AiChatActionKind.cancelClassSession:
+        return has(classId);
+      case AiChatActionKind.startClassNow:
+        final m = durationMinutes;
+        return m >= aiStartNowMinMinutes && m <= aiStartNowMaxMinutes;
     }
+  }
+
+  // Ngày YYYY-MM-DD + giờ HH:MM, kết thúc sau bắt đầu (so chuỗi cùng định dạng)
+  bool get _validWindow {
+    final date = sessionDate;
+    final start = sessionStartTime;
+    final end = sessionEndTime;
+    return date != null &&
+        _aiDatePattern.hasMatch(date) &&
+        start != null &&
+        end != null &&
+        _aiClockPattern.hasMatch(start) &&
+        _aiClockPattern.hasMatch(end) &&
+        end.compareTo(start) > 0;
   }
 
   /// Parse mảng `actions`; phần tử hỏng/kind lạ bị bỏ, trùng key giữ cái đầu.

@@ -166,6 +166,7 @@ class StudentLiveRecording extends Equatable {
     this.endedAt,
     this.durationSeconds,
     this.playbackUrl,
+    this.part,
   });
 
   final String id;
@@ -176,6 +177,9 @@ class StudentLiveRecording extends Equatable {
 
   /// Presigned MinIO (hạn 1 giờ), chỉ nhận https; null khi chưa xong / lỗi
   final String? playbackUrl;
+
+  /// Số phần GV nhập khi một buổi có nhiều bản ghi (`part`, có thể null)
+  final int? part;
 
   bool get canPlay =>
       status == StudentLiveRecordingStatus.completed && playbackUrl != null;
@@ -191,6 +195,7 @@ class StudentLiveRecording extends Equatable {
       _ => StudentLiveRecordingStatus.unknown,
     };
     final duration = raw['duration_seconds'];
+    final part = raw['part'];
     return StudentLiveRecording(
       id: id,
       status: status,
@@ -202,6 +207,7 @@ class StudentLiveRecording extends Equatable {
       playbackUrl: status == StudentLiveRecordingStatus.completed
           ? _httpsUrl(raw['playback_url'])
           : null,
+      part: part is num && part > 0 ? part.toInt() : null,
     );
   }
 
@@ -220,6 +226,7 @@ class StudentLiveRecording extends Equatable {
     endedAt,
     durationSeconds,
     playbackUrl,
+    part,
   ];
 
   // Không in URL ký ra log

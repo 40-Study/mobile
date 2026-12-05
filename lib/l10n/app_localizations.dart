@@ -31847,6 +31847,594 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The deadline must be in the future.'**
   String get teacherManageErrDueInPast;
+
+  /// teacherFinalOverrideAvgShort
+  ///
+  /// In en, this message translates to:
+  /// **'Avg {value}'**
+  String teacherFinalOverrideAvgShort(String value);
+
+  /// teacherFinalOverrideGpaShort
+  ///
+  /// In en, this message translates to:
+  /// **'GPA {value}'**
+  String teacherFinalOverrideGpaShort(String value);
+
+  /// teacherFinalOverrideManual
+  ///
+  /// In en, this message translates to:
+  /// **'edited manually'**
+  String get teacherFinalOverrideManual;
+
+  /// teacherFinalOverrideAverage
+  ///
+  /// In en, this message translates to:
+  /// **'Weighted average: {value} (calculated, not editable)'**
+  String teacherFinalOverrideAverage(String value);
+
+  /// teacherFinalOverrideLetter
+  ///
+  /// In en, this message translates to:
+  /// **'Letter grade'**
+  String get teacherFinalOverrideLetter;
+
+  /// teacherFinalOverrideGpa
+  ///
+  /// In en, this message translates to:
+  /// **'GPA'**
+  String get teacherFinalOverrideGpa;
+
+  /// teacherFinalOverrideNotes
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get teacherFinalOverrideNotes;
+
+  /// teacherFinalOverrideHintAuto
+  ///
+  /// In en, this message translates to:
+  /// **'From the calculated score'**
+  String get teacherFinalOverrideHintAuto;
+
+  /// teacherFinalOverrideHintManual
+  ///
+  /// In en, this message translates to:
+  /// **'Edited manually · calculated: {value}'**
+  String teacherFinalOverrideHintManual(String value);
+
+  /// teacherFinalOverrideGpaRange
+  ///
+  /// In en, this message translates to:
+  /// **'From 0 to 4'**
+  String get teacherFinalOverrideGpaRange;
+
+  /// teacherFinalOverrideGpaInvalid
+  ///
+  /// In en, this message translates to:
+  /// **'GPA must be between 0 and 4'**
+  String get teacherFinalOverrideGpaInvalid;
+
+  /// teacherFinalOverrideInvalid
+  ///
+  /// In en, this message translates to:
+  /// **'The letter grade must have 1–5 characters and the GPA must be between 0 and 4.'**
+  String get teacherFinalOverrideInvalid;
+
+  /// teacherFinalOverrideReset
+  ///
+  /// In en, this message translates to:
+  /// **'Use the calculated grade'**
+  String get teacherFinalOverrideReset;
+
+  /// teacherFinalOverrideLocked
+  ///
+  /// In en, this message translates to:
+  /// **'Grades are finalized and can no longer be edited.'**
+  String get teacherFinalOverrideLocked;
+
+  /// parentRecordingChip
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get parentRecordingChip;
+
+  /// parentRecordingInfoClass
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get parentRecordingInfoClass;
+
+  /// parentRecordingInfoTime
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get parentRecordingInfoTime;
+
+  /// parentRecordingSection
+  ///
+  /// In en, this message translates to:
+  /// **'Session recording'**
+  String get parentRecordingSection;
+
+  /// parentRecordingItem
+  ///
+  /// In en, this message translates to:
+  /// **'Session recording'**
+  String get parentRecordingItem;
+
+  /// No description provided for @parentRecordingPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {part}'**
+  String parentRecordingPart(int part);
+
+  /// parentRecordingProcessing
+  ///
+  /// In en, this message translates to:
+  /// **'Processing, check back in a few minutes'**
+  String get parentRecordingProcessing;
+
+  /// parentRecordingFailed
+  ///
+  /// In en, this message translates to:
+  /// **'This recording failed and can\'t be played'**
+  String get parentRecordingFailed;
+
+  /// parentRecordingUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'This recording can\'t be played yet'**
+  String get parentRecordingUnavailable;
+
+  /// parentRecordingEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'This session has no recording.'**
+  String get parentRecordingEmpty;
+
+  /// parentRecordingLoadFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the recordings.'**
+  String get parentRecordingLoadFailed;
+
+  /// parentRecordingForbiddenTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t view this recording'**
+  String get parentRecordingForbiddenTitle;
+
+  /// parentRecordingForbiddenText
+  ///
+  /// In en, this message translates to:
+  /// **'Your child is no longer in this session, so its recording can\'t be opened.'**
+  String get parentRecordingForbiddenText;
+
+  /// No description provided for @parentRecordingForbiddenTextNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is no longer in this session, so its recording can\'t be opened.'**
+  String parentRecordingForbiddenTextNamed(String name);
+
+  /// parentRecordingEvalSection
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluation'**
+  String get parentRecordingEvalSection;
+
+  /// parentRecordingEvalRow
+  ///
+  /// In en, this message translates to:
+  /// **'Session evaluation'**
+  String get parentRecordingEvalRow;
+
+  /// parentRecordingEvalSub
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher feedback and focus score'**
+  String get parentRecordingEvalSub;
+
+  /// No description provided for @parentRecordingDurationHm.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String parentRecordingDurationHm(int hours, int minutes);
+
+  /// No description provided for @parentRecordingDurationM.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String parentRecordingDurationM(int minutes);
+
+  /// No description provided for @studentCodeHintButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get studentCodeHintButton;
+
+  /// No description provided for @studentCodeHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get studentCodeHintTitle;
+
+  /// No description provided for @studentCodeHintLastSubmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Last submission: '**
+  String get studentCodeHintLastSubmission;
+
+  /// No description provided for @studentCodeHintLevelLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle'**
+  String get studentCodeHintLevelLight;
+
+  /// No description provided for @studentCodeHintLevelSpecific.
+  ///
+  /// In en, this message translates to:
+  /// **'More specific'**
+  String get studentCodeHintLevelSpecific;
+
+  /// No description provided for @studentCodeHintLevelClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost there'**
+  String get studentCodeHintLevelClose;
+
+  /// No description provided for @studentCodeHintThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at your code…'**
+  String get studentCodeHintThinking;
+
+  /// No description provided for @studentCodeHintMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More detail'**
+  String get studentCodeHintMore;
+
+  /// No description provided for @studentCodeHintClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get studentCodeHintClose;
+
+  /// No description provided for @studentCodeHintCategorySyntax.
+  ///
+  /// In en, this message translates to:
+  /// **'Syntax error'**
+  String get studentCodeHintCategorySyntax;
+
+  /// No description provided for @studentCodeHintCategoryRuntime.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime error'**
+  String get studentCodeHintCategoryRuntime;
+
+  /// No description provided for @studentCodeHintCategoryTimeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Time limit exceeded'**
+  String get studentCodeHintCategoryTimeLimit;
+
+  /// No description provided for @studentCodeHintCategoryMemoryLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory limit exceeded'**
+  String get studentCodeHintCategoryMemoryLimit;
+
+  /// No description provided for @studentCodeHintCategoryWrongAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong answer'**
+  String get studentCodeHintCategoryWrongAnswer;
+
+  /// No description provided for @studentCodeHintRateLimitedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re asking a bit fast'**
+  String get studentCodeHintRateLimitedTitle;
+
+  /// No description provided for @studentCodeHintRateLimitedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait about a minute, then ask again.'**
+  String get studentCodeHintRateLimitedMessage;
+
+  /// No description provided for @studentCodeHintBusyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant is busy'**
+  String get studentCodeHintBusyTitle;
+
+  /// No description provided for @studentCodeHintBusyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again later.'**
+  String get studentCodeHintBusyMessage;
+
+  /// No description provided for @studentCodeHintFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get a hint'**
+  String get studentCodeHintFailedTitle;
+
+  /// No description provided for @studentCodeHintEmptyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a few lines of code first, then ask for a hint.'**
+  String get studentCodeHintEmptyCode;
+
+  /// No description provided for @studentCodeHintTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Your code is over 20,000 characters. Shorten it and ask again.'**
+  String get studentCodeHintTooLong;
+
+  /// Teacher AI assistant title
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get teacherAiTitle;
+
+  /// Open teacher AI assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the assistant'**
+  String get teacherAiOpen;
+
+  /// Empty state title
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching assistant'**
+  String get teacherAiEmptyTitle;
+
+  /// Empty state body
+  ///
+  /// In en, this message translates to:
+  /// **'See your classes, schedule, assignments and absence requests, and get suggestions. The assistant only suggests; nothing happens until you confirm.'**
+  String get teacherAiEmptyBody;
+
+  /// Suggestion
+  ///
+  /// In en, this message translates to:
+  /// **'Which classes do I teach today?'**
+  String get teacherAiSuggestToday;
+
+  /// Suggestion
+  ///
+  /// In en, this message translates to:
+  /// **'Which classes have students to watch?'**
+  String get teacherAiSuggestStudents;
+
+  /// Suggestion
+  ///
+  /// In en, this message translates to:
+  /// **'Any absence requests waiting for review?'**
+  String get teacherAiSuggestAbsences;
+
+  /// Suggestion
+  ///
+  /// In en, this message translates to:
+  /// **'Which assignments are due soon with many missing submissions?'**
+  String get teacherAiSuggestDeadlines;
+
+  /// Composer hint
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about classes, schedule, assignments…'**
+  String get teacherAiInputHint;
+
+  /// Thinking
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your classes and schedule…'**
+  String get teacherAiThinking;
+
+  /// Class chip fallback
+  ///
+  /// In en, this message translates to:
+  /// **'This class'**
+  String get teacherAiThisClass;
+
+  /// Remove class context
+  ///
+  /// In en, this message translates to:
+  /// **'Ask in general instead'**
+  String get teacherAiRemoveClass;
+
+  /// Class screen entry
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the assistant about this class'**
+  String get teacherAiEntryTitle;
+
+  /// Class screen entry subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Students to watch, absence requests, missing work'**
+  String get teacherAiEntrySubtitle;
+
+  /// Message sheet helper
+  ///
+  /// In en, this message translates to:
+  /// **'Sent as a direct message to the student'**
+  String get teacherAiSendToStudent;
+
+  /// Message sheet helper
+  ///
+  /// In en, this message translates to:
+  /// **'Sent as a direct message to the parent'**
+  String get teacherAiSendToParent;
+
+  /// Approve sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Approve absence request'**
+  String get teacherAiApproveTitle;
+
+  /// Reject sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Reject absence request'**
+  String get teacherAiRejectTitle;
+
+  /// Extend sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Extend the deadline'**
+  String get teacherAiExtendTitle;
+
+  /// Extend field
+  ///
+  /// In en, this message translates to:
+  /// **'New deadline'**
+  String get teacherAiExtendNewDeadline;
+
+  /// Extend confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Extend'**
+  String get teacherAiExtendConfirm;
+
+  /// Extend error
+  ///
+  /// In en, this message translates to:
+  /// **'The new deadline must be in the future'**
+  String get teacherAiExtendPast;
+
+  /// Toast
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline extended'**
+  String get teacherAiExtendedToast;
+
+  /// Session sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Create a class session'**
+  String get teacherAiSessionCreateTitle;
+
+  /// Session sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule session'**
+  String get teacherAiSessionRescheduleTitle;
+
+  /// Session field
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get teacherAiSessionDate;
+
+  /// Session field
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get teacherAiSessionFrom;
+
+  /// Session field
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get teacherAiSessionTo;
+
+  /// Session field
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get teacherAiSessionTopic;
+
+  /// Session confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Create session'**
+  String get teacherAiSessionCreate;
+
+  /// Session confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule'**
+  String get teacherAiSessionReschedule;
+
+  /// Toast
+  ///
+  /// In en, this message translates to:
+  /// **'Session created'**
+  String get teacherAiSessionCreatedToast;
+
+  /// Toast
+  ///
+  /// In en, this message translates to:
+  /// **'Session rescheduled'**
+  String get teacherAiSessionRescheduledToast;
+
+  /// Cancel sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this session?'**
+  String get teacherAiCancelTitle;
+
+  /// Toast
+  ///
+  /// In en, this message translates to:
+  /// **'Session cancelled'**
+  String get teacherAiCancelledToast;
+
+  /// Open failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this item'**
+  String get teacherAiOpenFailed;
+
+  /// Done card label
+  ///
+  /// In en, this message translates to:
+  /// **'Absence request approved'**
+  String get teacherAiSentApproved;
+
+  /// Done card label
+  ///
+  /// In en, this message translates to:
+  /// **'Absence request rejected'**
+  String get teacherAiSentRejected;
+
+  /// Done card label
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline extended'**
+  String get teacherAiSentExtended;
+
+  /// Done card label
+  ///
+  /// In en, this message translates to:
+  /// **'Leave request sent'**
+  String get teacherAiSentLeave;
+
+  /// Done card label
+  ///
+  /// In en, this message translates to:
+  /// **'Session created'**
+  String get teacherAiSentSessionCreated;
+
+  /// Done card label
+  ///
+  /// In en, this message translates to:
+  /// **'Session rescheduled'**
+  String get teacherAiSentRescheduled;
+
+  /// Done card label
+  ///
+  /// In en, this message translates to:
+  /// **'Session cancelled'**
+  String get teacherAiSentCancelled;
+
+  /// Done card label
+  ///
+  /// In en, this message translates to:
+  /// **'Live class started'**
+  String get teacherAiSentStarted;
 }
 
 class _AppLocalizationsDelegate
