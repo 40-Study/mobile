@@ -27,8 +27,14 @@ class ParentLiveSessionDetailScreen extends StatelessWidget {
     this.evaluationId,
     this.repository,
     this.recordingsRepository,
+    this.onLoadEvaluations,
+    this.loadingEvaluations = false,
+    this.evaluationFailed = false,
   });
 
+  final Future<void> Function()? onLoadEvaluations;
+  final bool loadingEvaluations;
+  final bool evaluationFailed;
   final String childId;
   final ParentChildLiveSession session;
 
@@ -59,6 +65,9 @@ class ParentLiveSessionDetailScreen extends StatelessWidget {
           session: session,
           evaluationId: evaluationId,
           repository: repository,
+          onLoadEvaluations: onLoadEvaluations,
+          loadingEvaluations: loadingEvaluations,
+          evaluationFailed: evaluationFailed,
         ),
       ),
     );
@@ -71,8 +80,14 @@ class _DetailBody extends StatelessWidget {
     required this.session,
     required this.evaluationId,
     required this.repository,
+    required this.onLoadEvaluations,
+    required this.loadingEvaluations,
+    required this.evaluationFailed,
   });
 
+  final Future<void> Function()? onLoadEvaluations;
+  final bool loadingEvaluations;
+  final bool evaluationFailed;
   final String childId;
   final ParentChildLiveSession session;
   final String? evaluationId;
@@ -115,6 +130,25 @@ class _DetailBody extends StatelessWidget {
           if (time != null)
             ParentKeyValueRow(label: l10n.parentRecordingInfoTime, value: time),
           const _RecordingsSection(),
+          if (evalId == null &&
+              (onLoadEvaluations != null || loadingEvaluations))
+            ParentFlatSection(
+              title: l10n.parentRecordingEvalSection,
+              children: [
+                if (loadingEvaluations)
+                  const Center(child: CircularProgressIndicator())
+                else
+                  TextButton(
+                    key: const Key('parent_recording_load_evaluations'),
+                    onPressed: onLoadEvaluations,
+                    child: Text(
+                      evaluationFailed
+                          ? l10n.tryAgainButton
+                          : l10n.parentP4LoadMore,
+                    ),
+                  ),
+              ],
+            ),
           if (evalId != null)
             ParentFlatSection(
               title: l10n.parentRecordingEvalSection,

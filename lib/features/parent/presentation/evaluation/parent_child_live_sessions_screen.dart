@@ -80,15 +80,26 @@ class _LiveView extends StatelessWidget {
     ParentChildLiveSession session,
     String? evalId,
   ) {
+    final cubit = context.read<ParentChildLiveSessionsCubit>();
     Navigator.of(context).push<void>(
       parentScopedRoute<void>(
         context,
-        (_) => ParentLiveSessionDetailScreen(
-          childId: childId,
-          session: session,
-          evaluationId: evalId,
-          repository: repository,
-          recordingsRepository: recordingsRepository,
+        (_) => BlocBuilder<ParentChildLiveSessionsCubit, ParentChildLiveState>(
+          bloc: cubit,
+          builder: (_, state) => ParentLiveSessionDetailScreen(
+            childId: childId,
+            session: session,
+            evaluationId: state.evaluationBySession[session.id] ?? evalId,
+            repository: repository,
+            recordingsRepository: recordingsRepository,
+            loadingEvaluations: state.loadingEvaluations,
+            evaluationFailed: state.evaluationFailure != null,
+            onLoadEvaluations: state.evaluationHasMore
+                ? cubit.loadMoreEvaluations
+                : state.evaluationFailure != null
+                ? cubit.load
+                : null,
+          ),
         ),
       ),
     );
@@ -132,7 +143,35 @@ class _LiveView extends StatelessWidget {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-            children: children,
+            children: [
+              ...children,
+              if (state.sessions.isNotEmpty &&
+                  (state.loadingEvaluations ||
+                      state.evaluationHasMore ||
+                      state.evaluationFailure != null))
+                Padding(
+                  padding: AppSpacing.paddingMd,
+                  child: Column(
+                    children: [
+                      Text(l10n.parentRecordingEvalSection),
+                      if (state.loadingEvaluations)
+                        const CircularProgressIndicator()
+                      else
+                        TextButton(
+                          key: const Key('parent_live_load_evaluations'),
+                          onPressed: state.evaluationHasMore
+                              ? cubit.loadMoreEvaluations
+                              : cubit.load,
+                          child: Text(
+                            state.evaluationFailure != null
+                                ? l10n.tryAgainButton
+                                : l10n.parentP4LoadMore,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         );
       },

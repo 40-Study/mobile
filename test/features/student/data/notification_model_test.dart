@@ -34,6 +34,11 @@ void main() {
     test('should map every backend notification_type to a known enum', () {
       // Khớp model.NotificationTypes
       const backendTypes = {
+        'assignment_published': NotificationType.assignmentPublished,
+        'grade_published': NotificationType.gradePublished,
+        'child_grade_published': NotificationType.childGradePublished,
+        'assignment_extension_requested':
+            NotificationType.assignmentExtensionRequested,
         'course_update': NotificationType.courseUpdate,
         'new_lesson': NotificationType.newLesson,
         'quiz_reminder': NotificationType.quizReminder,
@@ -69,6 +74,23 @@ void main() {
           reason: entry.key,
         );
       }
+    });
+
+    test('should retain IDs needed for grade and extension destinations', () {
+      final payload = _payload(type: 'assignment_extension_requested');
+      payload['data'] = {
+        'assignment_id': 'a',
+        'class_id': 'c',
+        'grade_id': 'g',
+        'student_id': 's',
+        'request_id': 'r',
+      };
+      final data = NotificationModel.fromJson(payload).data!;
+      expect(data.assignmentId, 'a');
+      expect(data.classId, 'c');
+      expect(data.gradeId, 'g');
+      expect(data.studentId, 's');
+      expect(data.requestId, 'r');
     });
 
     test('should fallback to unknown for a new backend type', () {

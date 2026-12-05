@@ -10,6 +10,7 @@ import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
 import 'package:study/features/parent/presentation/evaluation/parent_session_evaluation_detail_screen.dart';
+import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
 import 'package:study/features/parent/presentation/payment/order_detail/parent_order_detail_screen.dart';
@@ -21,6 +22,7 @@ import 'package:study/features/personal_event/data/personal_event_repository.dar
 import 'package:study/features/student/bloc/assignments/student_assignments_cubit.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
+import 'package:study/features/student/bloc/grades/student_grades_cubit.dart';
 import 'package:study/features/student/bloc/schedule/schedule_bloc.dart';
 import 'package:study/features/student/data/models/notification_destination.dart';
 import 'package:study/features/student/data/models/notification_model.dart';
@@ -30,17 +32,20 @@ import 'package:study/features/student/presentation/assignments/student_assignme
 import 'package:study/features/student/presentation/evaluations/open_session_evaluations.dart';
 import 'package:study/features/student/presentation/family/family_link_screen.dart';
 import 'package:study/features/student/presentation/friends/open_friends.dart';
+import 'package:study/features/student/presentation/grades/student_grades_screen.dart';
 import 'package:study/features/student/presentation/groups/open_groups.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/live/open_live.dart';
 import 'package:study/features/student/presentation/messages/open_messages.dart';
 import 'package:study/features/student/presentation/schedule/schedule_screen.dart';
 import 'package:study/features/student/presentation/streak/streak_sheet.dart';
+import 'package:study/features/student/repository/student_records_repository.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_detail.dart';
 import 'package:study/features/teacher/presentation/courses/course_detail_screen.dart';
 import 'package:study/features/teacher/presentation/earnings/teacher_earnings_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_leave_requests_screen.dart';
@@ -63,6 +68,10 @@ NotificationDestination? notificationDestinationOf(
     notification,
     role: currentNotificationRole(context),
   );
+  if (destination case NotificationParentGradesDestination(:final childId)) {
+    final scope = context.read<ParentChildScopeCubit?>();
+    if (scope != null && scope.state.childById(childId) == null) return null;
+  }
   // Đơn xin phép không rõ con cần con đang xem; không có → chỉ đọc nội dung
   if (destination is NotificationParentAbsenceDestination &&
       destination.childId == null &&
@@ -83,6 +92,16 @@ Future<void> openNotificationDestination(
   }
   // Học viên: màn có sẵn tự push kèm deps riêng
   switch (destination) {
+    case NotificationParentGradesDestination(:final childId):
+      final scope = context.read<ParentChildScopeCubit?>();
+      if (scope != null && scope.state.childById(childId) == null) {
+        return Future.value();
+      }
+      return openParentInsights(
+        context,
+        childId: childId,
+        initialTab: ParentInsightsTab.scores,
+      );
     case NotificationConversationDestination(:final conversationId):
       return openConversation(context, conversationId);
     case NotificationStudentEvaluationDestination(:final evaluationId):
@@ -169,18 +188,42 @@ Future<void> openNotificationDestination(
     NotificationTeacherLeaveDestination() => TeacherLeaveRequestsScreen(
       api: TeacherApi(),
     ),
-    NotificationStudentAssignmentsDestination() => BlocProvider(
-      create: (_) =>
-          StudentAssignmentsCubit(diContainer<StudentRepository>())..load(),
-      child: StudentAssignmentsScreen(
-        onOpenAssignment: (ctx, a) => Navigator.push(
-          ctx,
-          MaterialPageRoute<void>(
-            builder: (_) => StudentAssignmentDetailScreen(assignment: a),
-          ),
+    NotificationTeacherExtensionDestination(:final assignmentId) =>
+      TeacherAssignmentDetail(
+        api: TeacherApi(),
+        id: assignmentId,
+        canWrite: false,
+        initialTab: 2,
+      ),
+    NotificationStudentGradesDestination(:final classId) =>
+      RepositoryProvider.value(
+        value: diContainer<StudentRecordsRepository>(),
+        child: BlocProvider(
+          create: (_) => StudentGradesCubit(
+            diContainer<StudentRecordsRepository>(),
+            classId: classId,
+          )..load(),
+          child: StudentGradesScreen(classId: classId),
         ),
       ),
-    ),
+    NotificationStudentAssignmentsDestination(:final assignmentId) =>
+      BlocProvider(
+        create: (_) =>
+            StudentAssignmentsCubit(diContainer<StudentRepository>())..load(),
+        child: StudentAssignmentsScreen(
+          initialAssignmentId: assignmentId,
+          onOpenAssignment: (ctx, a) async {
+            await Navigator.push(
+              ctx,
+              MaterialPageRoute<void>(
+                builder: (_) => StudentAssignmentDetailScreen(assignment: a),
+              ),
+            );
+            if (ctx.mounted) await ctx.read<StudentAssignmentsCubit>().load();
+          },
+        ),
+      ),
+    NotificationParentGradesDestination() ||
     NotificationStudentLiveDestination() ||
     NotificationConversationDestination() ||
     NotificationStudentEvaluationDestination() ||

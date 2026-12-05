@@ -82,4 +82,7 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: Nexus 6
-          script: flutter test ${{ steps.tests.outputs.files }} --flavor dev
+          # QA flow: tắt preview để FlowApp kiểm tra API giả thay vì dữ liệu mẫu.
+          script: >-
+            flutter test ${{ steps.tests.outputs.files }} --flavor dev
+            --dart-define=ENV=qa --dart-define=PREVIEW_DATA=false

@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/data/teacher_rooms.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_room_picker.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -22,6 +24,8 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
   late final TextEditingController _max;
   late String _status;
   DateTime? _start, _end;
+  String? _roomId;
+  bool _roomChanged = false;
   bool _dirty = false;
   bool _saving = false;
   Object? _error;
@@ -35,6 +39,7 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
     );
     _max = TextEditingController(text: json?['max_students']?.toString());
     _status = json?['status']?.toString() ?? 'draft';
+    _roomId = json?['room_id']?.toString();
     _start = DateTime.tryParse('${json?['start_date']}')?.toLocal();
     _end = DateTime.tryParse('${json?['end_date']}')?.toLocal();
   }
@@ -65,6 +70,11 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
         if (_max.text.trim().isNotEmpty) 'max_students': int.parse(_max.text),
         if (_start != null) 'start_date': teacherDate(_start!),
         if (_end != null) 'end_date': teacherDate(_end!),
+        ...teacherRoomUpdate(
+          changed: _roomChanged,
+          roomId: _roomId,
+          creating: widget.classData == null,
+        ),
       };
       if (widget.classData == null) {
         await widget.api.post('/classes', data: data);
@@ -232,6 +242,20 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
                   ),
                 ],
               ),
+              if (widget.classData?.organizationId != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                TeacherRoomPicker(
+                  api: widget.api,
+                  organizationId: widget.classData!.organizationId!,
+                  roomId: _roomId,
+                  enabled: !_saving,
+                  onChanged: (id) => setState(() {
+                    _roomId = id;
+                    _roomChanged = true;
+                    _dirty = true;
+                  }),
+                ),
+              ],
               if (widget.classData != null) ...[
                 const SizedBox(height: AppSpacing.lg),
                 Text(

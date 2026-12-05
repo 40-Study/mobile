@@ -19694,4 +19694,43 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get codeWebRecommendation =>
       'Für komfortableres Arbeiten an Programmieraufgaben auf einem größeren Bildschirm empfehlen wir die Webversion.';
+
+  @override
+  String get teacherRoomNone => 'Kein Raum';
+
+  @override
+  String get teacherRoomInherited => 'Kursraum verwenden';
+
+  @override
+  String get teacherRoomChoose => 'Raum wählen';
+
+  @override
+  String get teacherRoomLoadFailed => 'Räume konnten nicht geladen werden';
+
+  @override
+  String get teacherRoomUnavailable => 'Aktueller Raum nicht verfügbar';
+
+  @override
+  String teacherGenerateSummary(int created, int skipped) {
+    return '$created Termine erstellt; $skipped übersprungen';
+  }
+
+  @override
+  String get teacherGenerateSkippedRoomBusy => 'Raum bereits gebucht';
+
+  @override
+  String get teacherGenerateSkippedOverlap => 'Terminüberschneidung';
+
+  @override
+  String get teacherGenerateSkippedDuplicate => 'Termin existiert bereits';
+
+  @override
+  String get teacherGenerateSkippedCancelled => 'Termin abgesagt';
+
+  @override
+  String get teacherGenerateSkippedUnknown =>
+      'Termin konnte nicht erstellt werden';
+
+  @override
+  String get studentLiveAssignmentsMore => 'Mehr laden';
 }

@@ -11,6 +11,7 @@ import 'package:study/features/teacher/presentation/schedule/teacher_live_sessio
 import 'package:study/features/teacher/presentation/schedule/teacher_schedule_editor.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_row.dart';
 import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_room_picker.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -58,6 +59,10 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
   Future<_SessionData> _load() async {
     final detail = TeacherClassData(
       teacherPayload(await widget.api.get('/classes/${widget.classId}')),
+    );
+    detail.json['_schedule_write'] = await teacherScheduleWriteAccess(
+      widget.api,
+      detail,
     );
     final id = _sessionId;
     if (id == null) {
@@ -164,12 +169,13 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
               title: Text(l10n.teacherSchedEditSession),
               onTap: () => Navigator.pop(sheet, 'edit'),
             ),
-            ListTile(
-              minTileHeight: 56,
-              leading: const Icon(Icons.event_busy_outlined),
-              title: Text(l10n.teacherSchedRequestLeave),
-              onTap: () => Navigator.pop(sheet, 'leave'),
-            ),
+            if (detail.canManage)
+              ListTile(
+                minTileHeight: 56,
+                leading: const Icon(Icons.event_busy_outlined),
+                title: Text(l10n.teacherSchedRequestLeave),
+                onTap: () => Navigator.pop(sheet, 'leave'),
+              ),
             ListTile(
               minTileHeight: 56,
               leading: Icon(
@@ -337,7 +343,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
         final session = data?.session ?? const <String, dynamic>{};
         final detail = data?.detail;
         final phase = data == null ? null : _phase(session);
-        final canManage = detail?.canManage ?? false;
+        final canManage = detail?.canSchedule ?? false;
         _attendanceCount = data?.attendance?.length;
         final menu =
             canManage &&
@@ -388,7 +394,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
     final canMark = teacherCanMarkAttendance(s, detail);
     final List<Widget> buttons;
     if (phase == TeacherSessionPhase.projected) {
-      if (!detail.canManage) return null;
+      if (!detail.canSchedule) return null;
       buttons = [
         Expanded(
           child: FilledButton(
@@ -498,7 +504,15 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
               l10n.teacherSchedTime,
               '${teacherShortDay(date).replaceFirst(' · ', ' ')} · ${teacherTime(s['start_time'])}–${teacherTime(s['end_time'])}',
             ),
-            if (room.isNotEmpty) TeacherKeyValue(l10n.teacherSchedRoom, room),
+            if (detail.organizationId != null &&
+                (s['room_id'] ?? detail.json['room_id']) != null)
+              TeacherRoomLabel(
+                api: widget.api,
+                organizationId: detail.organizationId!,
+                roomId: '${s['room_id'] ?? detail.json['room_id']}',
+              )
+            else if (room.isNotEmpty)
+              TeacherKeyValue(l10n.teacherSchedRoom, room),
             InkWell(
               onTap: () => teacherPush<Object?>(
                 context,

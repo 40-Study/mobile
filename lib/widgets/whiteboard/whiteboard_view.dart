@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:study/widgets/whiteboard/whiteboard_element.dart';
-import 'package:study/widgets/whiteboard/whiteboard_painter.dart';
+import 'package:study/widgets/whiteboard/whiteboard_canvas.dart';
 
 /// Bảng trắng chỉ xem: fit nội dung vào khung lần đầu (hoặc khi bấm nút fit),
 /// phóng to/kéo bằng [InteractiveViewer]. Nền trắng vì màu Excalidraw lưu
@@ -11,12 +11,14 @@ class WhiteboardView extends StatefulWidget {
   const WhiteboardView({
     super.key,
     required this.elements,
+    this.files = const {},
     this.padding = 24,
     this.background = Colors.white,
     this.fitTooltip,
   });
 
   final List<WhiteboardElement> elements;
+  final Map<String, Object?> files;
   final double padding;
   final Color background;
 
@@ -95,12 +97,11 @@ class _WhiteboardViewState extends State<WhiteboardView> {
                     height: height,
                     // Tách layer: kéo/phóng không vẽ lại cả cây
                     child: RepaintBoundary(
-                      child: CustomPaint(
-                        painter: WhiteboardPainter(
-                          elements: widget.elements,
-                          scale: scale,
-                          origin: origin,
-                        ),
+                      child: WhiteboardCanvas(
+                        elements: widget.elements,
+                        files: widget.files,
+                        scale: scale,
+                        origin: origin,
                       ),
                     ),
                   ),

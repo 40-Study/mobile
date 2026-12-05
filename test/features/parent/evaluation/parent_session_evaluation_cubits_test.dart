@@ -283,6 +283,208 @@ void main() {
       await cubit.close();
     });
 
+    test(
+      'finds evaluation on later independent page when live has one page',
+      () async {
+        when(
+          () => repo.listLiveSessions('c1', page: 1, pageSize: 1),
+        ).thenAnswer(
+          (_) async => Result.success(
+            ParentLiveSessionPage(
+              items: [live('visible', ParentLiveStatus.ended)],
+              total: 1,
+              page: 1,
+              pageSize: 1,
+            ),
+          ),
+        );
+        stubEvals(1, Result.success(evals('old-eval', 'hidden-class-session')));
+        stubEvals(2, Result.success(evals('visible-eval', 'visible')));
+        final cubit = ParentChildLiveSessionsCubit(
+          repo,
+          childId: 'c1',
+          pageSize: 1,
+        );
+        await cubit.load();
+        expect(cubit.state.hasMore, isFalse);
+        expect(cubit.state.evaluationBySession['visible'], 'visible-eval');
+        verifyNever(() => repo.listLiveSessions('c1', page: 2, pageSize: 1));
+        await cubit.close();
+      },
+    );
+
+    test('ignores late evaluation page after refresh starts', () async {
+      stubSessions(1, [live('visible', ParentLiveStatus.ended)]);
+      final old = Completer<ApiResult<ParentEvalPage>>();
+      var calls = 0;
+      when(
+        () => repo.listEvaluations(
+          'c1',
+          page: 1,
+          pageSize: 1,
+          source: ParentEvalSource.live,
+        ),
+      ).thenAnswer((_) {
+        calls++;
+        return calls == 1
+            ? old.future
+            : Future.value(
+                Result.success(
+                  ParentEvalPage(
+                    items: [_eval('new', session: 'visible')],
+                    summary: const ParentEvalSummary(),
+                    total: 1,
+                    page: 1,
+                    pageSize: 1,
+                  ),
+                ),
+              );
+      });
+      final cubit = ParentChildLiveSessionsCubit(
+        repo,
+        childId: 'c1',
+        pageSize: 1,
+      );
+      final first = cubit.load();
+      await Future<void>.delayed(Duration.zero);
+      await cubit.load();
+      old.complete(Result.success(evals('stale', 'visible')));
+      await first;
+      expect(cubit.state.evaluationBySession['visible'], 'new');
+      await cubit.close();
+    });
+
+    test(
+      'bounds evaluation scan and resumes its own page on explicit load',
+      () async {
+        stubSessions(1, [live('visible', ParentLiveStatus.ended)]);
+        for (var page = 1; page <= 6; page++) {
+          stubEvals(
+            page,
+            Result.success(
+              ParentEvalPage(
+                items: [_eval('e$page', session: 's$page')],
+                summary: const ParentEvalSummary(),
+                total: 6,
+                page: page,
+                pageSize: 1,
+              ),
+            ),
+          );
+        }
+        final cubit = ParentChildLiveSessionsCubit(
+          repo,
+          childId: 'c1',
+          pageSize: 1,
+        );
+        await cubit.load();
+        expect(cubit.state.evaluationPage, 5);
+        expect(cubit.state.evaluationHasMore, isTrue);
+        expect(cubit.state.loadingEvaluations, isFalse);
+        verifyNever(
+          () => repo.listEvaluations(
+            'c1',
+            page: 6,
+            pageSize: 1,
+            source: ParentEvalSource.live,
+          ),
+        );
+        await cubit.loadMoreEvaluations();
+        expect(cubit.state.evaluationBySession['s6'], 'e6');
+        expect(cubit.state.evaluationHasMore, isFalse);
+        await cubit.close();
+        await cubit.load();
+        await cubit.loadMore();
+        await cubit.loadMoreEvaluations();
+      },
+    );
+
+    test(
+      'repeated evaluation page stops scan with visible failure state',
+      () async {
+        stubSessions(1, [live('visible', ParentLiveStatus.ended)]);
+        stubEvals(1, Result.success(evals('same', 'visible')));
+        stubEvals(2, Result.success(evals('same', 'visible')));
+        final cubit = ParentChildLiveSessionsCubit(
+          repo,
+          childId: 'c1',
+          pageSize: 1,
+        );
+        await cubit.load();
+        expect(cubit.state.evaluationFailure, isA<ServerFailure>());
+        expect(cubit.state.loadingEvaluations, isFalse);
+        expect(cubit.state.evaluationHasMore, isFalse);
+        verifyNever(
+          () => repo.listEvaluations(
+            'c1',
+            page: 3,
+            pageSize: 1,
+            source: ParentEvalSource.live,
+          ),
+        );
+        await cubit.close();
+      },
+    );
+
+    test(
+      'blocks evaluation paging during live refresh then restores retry after failure',
+      () async {
+        stubSessions(1, [live('visible', ParentLiveStatus.ended)]);
+        for (var page = 1; page <= 5; page++) {
+          stubEvals(
+            page,
+            Result.success(
+              ParentEvalPage(
+                items: [_eval('e$page', session: 's$page')],
+                summary: const ParentEvalSummary(),
+                total: 6,
+                page: page,
+                pageSize: 1,
+              ),
+            ),
+          );
+        }
+        stubEvals(
+          6,
+          Result.success(
+            ParentEvalPage(
+              items: [_eval('e6', session: 'visible')],
+              summary: const ParentEvalSummary(),
+              total: 6,
+              page: 6,
+              pageSize: 1,
+            ),
+          ),
+        );
+        final cubit = ParentChildLiveSessionsCubit(
+          repo,
+          childId: 'c1',
+          pageSize: 1,
+        );
+        await cubit.load();
+        final pending = Completer<ApiResult<ParentLiveSessionPage>>();
+        when(
+          () => repo.listLiveSessions('c1', page: 1, pageSize: 1),
+        ).thenAnswer((_) => pending.future);
+        final refresh = cubit.load();
+        await cubit.loadMoreEvaluations();
+        verifyNever(
+          () => repo.listEvaluations(
+            'c1',
+            page: 6,
+            pageSize: 1,
+            source: ParentEvalSource.live,
+          ),
+        );
+        pending.complete(const Result.failure(NetworkFailure()));
+        await refresh;
+        expect(cubit.state.loadingEvaluations, isFalse);
+        await cubit.loadMoreEvaluations();
+        expect(cubit.state.evaluationBySession['visible'], 'e6');
+        await cubit.close();
+      },
+    );
+
     test('should still list sessions when evaluations fail', () async {
       stubSessions(1, [live('l1', ParentLiveStatus.scheduled)]);
       stubEvals(1, const Result.failure(NetworkFailure()));

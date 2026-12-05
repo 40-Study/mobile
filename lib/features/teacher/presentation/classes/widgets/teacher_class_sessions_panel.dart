@@ -118,6 +118,10 @@ class _TeacherClassSessionsPanelState extends State<TeacherClassSessionsPanel>
           .get('/classes/$_id/schedules')
           .then((r) => teacherList(r, keys: const ['schedules'])),
     ).wait;
+    widget.detail.json['_schedule_write'] = await teacherScheduleWriteAccess(
+      widget.api,
+      widget.detail,
+    );
     return _SessionsData(sessions, schedules);
   }
 
@@ -151,11 +155,11 @@ class _TeacherClassSessionsPanelState extends State<TeacherClassSessionsPanel>
   Widget build(BuildContext context) {
     super.build(context);
     final l10n = AppLocalizations.of(context)!;
-    final canManage = widget.detail.canManage;
     return TeacherAsyncView<_SessionsData>(
       refreshToken: _revision,
       load: _load,
       builder: (context, data) {
+        final canManage = widget.detail.canSchedule;
         final upcoming = teacherUpcomingSessions(data.sessions);
         final upcomingIds = {for (final s in upcoming) s['id']};
         final past =

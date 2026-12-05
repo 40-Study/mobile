@@ -50,7 +50,9 @@ class TeacherAssignmentDetail extends StatefulWidget {
     required this.api,
     required this.id,
     required this.canWrite,
+    this.initialTab = 0,
   });
+  final int initialTab;
   final TeacherApi api;
   final String id;
 
@@ -64,7 +66,11 @@ class TeacherAssignmentDetail extends StatefulWidget {
 class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
     with SingleTickerProviderStateMixin {
   late final _manage = TeacherAssignmentManageApi(widget.api, widget.id);
-  late final _tabs = TabController(length: 3, vsync: this);
+  late final _tabs = TabController(
+    length: 3,
+    initialIndex: widget.initialTab.clamp(0, 2),
+    vsync: this,
+  );
   int revision = 0;
   bool busy = false;
   _Detail? _data;

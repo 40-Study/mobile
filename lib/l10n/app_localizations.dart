@@ -33616,6 +33616,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For a more comfortable coding experience on a larger screen, use the web version.'**
   String get codeWebRecommendation;
+
+  /// No description provided for @teacherRoomNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No room'**
+  String get teacherRoomNone;
+
+  /// No description provided for @teacherRoomInherited.
+  ///
+  /// In en, this message translates to:
+  /// **'Use class room'**
+  String get teacherRoomInherited;
+
+  /// No description provided for @teacherRoomChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose room'**
+  String get teacherRoomChoose;
+
+  /// No description provided for @teacherRoomLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load rooms'**
+  String get teacherRoomLoadFailed;
+
+  /// No description provided for @teacherRoomUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Current room unavailable'**
+  String get teacherRoomUnavailable;
+
+  /// No description provided for @teacherGenerateSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {created} sessions; skipped {skipped}'**
+  String teacherGenerateSummary(int created, int skipped);
+
+  /// No description provided for @teacherGenerateSkippedRoomBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Room already booked'**
+  String get teacherGenerateSkippedRoomBusy;
+
+  /// No description provided for @teacherGenerateSkippedOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule overlap'**
+  String get teacherGenerateSkippedOverlap;
+
+  /// No description provided for @teacherGenerateSkippedDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Session already exists'**
+  String get teacherGenerateSkippedDuplicate;
+
+  /// No description provided for @teacherGenerateSkippedCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Session cancelled'**
+  String get teacherGenerateSkippedCancelled;
+
+  /// No description provided for @teacherGenerateSkippedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not generate session'**
+  String get teacherGenerateSkippedUnknown;
+
+  /// No description provided for @studentLiveAssignmentsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get studentLiveAssignmentsMore;
 }
 
 class _AppLocalizationsDelegate

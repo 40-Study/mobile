@@ -1,13 +1,16 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/core/orientation/orientation_scope.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/student/bloc/live/student_live_assignments_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_chat_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_participants_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_recordings_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_room_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_room_state.dart';
 import 'package:study/features/student/bloc/live/student_live_whiteboard_cubit.dart';
+import 'package:study/features/student/data/live/student_live_assignments_repository.dart';
 import 'package:study/features/student/data/live/student_live_collab_repository.dart';
 import 'package:study/features/student/data/live/student_live_connector.dart';
 import 'package:study/features/student/data/live/student_live_repository.dart';
@@ -43,6 +46,7 @@ class StudentLiveRoomScope extends StatefulWidget {
     required this.repository,
     required this.collab,
     required this.child,
+    this.assignmentsRepository,
   });
 
   final String sessionId;
@@ -52,6 +56,7 @@ class StudentLiveRoomScope extends StatefulWidget {
   final StudentLiveRepository repository;
   final StudentLiveCollabRepository collab;
   final Widget child;
+  final StudentLiveAssignmentsRepository? assignmentsRepository;
 
   @override
   State<StudentLiveRoomScope> createState() => _StudentLiveRoomScopeState();
@@ -69,6 +74,16 @@ class _StudentLiveRoomScopeState extends State<StudentLiveRoomScope> {
     return OrientationScope(
       child: MultiBlocProvider(
         providers: [
+          BlocProvider(
+            lazy: false,
+            create: (_) => StudentLiveAssignmentsCubit(
+              widget.assignmentsRepository ??
+                  (diContainer.isRegistered<Dio>()
+                      ? StudentLiveAssignmentsRepositoryImpl(diContainer<Dio>())
+                      : null),
+              connector,
+            ),
+          ),
           BlocProvider(
             create: (_) =>
                 StudentLiveRoomCubit(widget.repository, connector)
@@ -129,6 +144,7 @@ class StudentLiveRoomCoordinator extends StatelessWidget {
           ..setHost(state.hostId);
         // start() idempotent → gọi lại khi nối lại không tải trùng
         context.read<StudentLiveChatCubit>().start(sessionId);
+        context.read<StudentLiveAssignmentsCubit>().start(sessionId);
         whiteboard.start(sessionId);
         participants.start(sessionId);
       },

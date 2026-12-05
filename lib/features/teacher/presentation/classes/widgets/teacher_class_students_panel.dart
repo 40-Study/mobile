@@ -11,7 +11,7 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-/// Tab Học sinh: chạm mở Chi tiết học sinh, ⋯ xoá khỏi lớp (chỉ khi được quản lý).
+/// Tab Học sinh: xem chi tiết và ghi danh; chỉ quản trị hệ thống được xoá.
 class TeacherClassStudentsPanel extends StatefulWidget {
   const TeacherClassStudentsPanel({
     super.key,
@@ -125,24 +125,6 @@ class _TeacherClassStudentsPanelState extends State<TeacherClassStudentsPanel>
                             teacherClassShortDate(s['enrolled_at']),
                           ),
                       ].join(' · '),
-                      trailing: canManage
-                          ? TeacherRowMore(
-                              tooltip: l10n.teacherClassMoreActions,
-                              onPressed: () async {
-                                if (await teacherRemoveMember(
-                                      context,
-                                      api: widget.api,
-                                      classId: widget.detail.id,
-                                      teachers: false,
-                                      memberId: '${s['student_id']}',
-                                      name: _name(s, l10n),
-                                    ) &&
-                                    mounted) {
-                                  _changed();
-                                }
-                              },
-                            )
-                          : null,
                       onTap: () => teacherPush<Object?>(
                         context,
                         TeacherStudentDetailScreen(

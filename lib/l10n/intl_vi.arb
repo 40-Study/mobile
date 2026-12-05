@@ -5901,5 +5901,17 @@
   "teacherRolePromoted": "Đã đổi giáo viên chính",
   "teacherRoleForbidden": "Chỉ quản trị tổ chức mới đổi được giáo viên chính.",
   "teacherRolePersonalOnly": "Lớp cá nhân không đổi được giáo viên chính.",
-  "codeWebRecommendation": "Để làm việc với bài code thuận tiện hơn trên màn hình lớn, bạn nên dùng bản web."
+  "codeWebRecommendation": "Để làm việc với bài code thuận tiện hơn trên màn hình lớn, bạn nên dùng bản web.",
+  "teacherRoomNone": "Không có phòng",
+  "teacherRoomInherited": "Dùng phòng của lớp",
+  "teacherRoomChoose": "Chọn phòng",
+  "teacherRoomLoadFailed": "Không tải được phòng",
+  "teacherRoomUnavailable": "Phòng hiện tại không khả dụng",
+  "teacherGenerateSummary": "Đã tạo {created} buổi; bỏ qua {skipped} buổi",
+  "teacherGenerateSkippedRoomBusy": "Phòng đã được đặt",
+  "teacherGenerateSkippedOverlap": "Trùng lịch học",
+  "teacherGenerateSkippedDuplicate": "Buổi học đã tồn tại",
+  "teacherGenerateSkippedCancelled": "Buổi học đã hủy",
+  "teacherGenerateSkippedUnknown": "Không tạo được buổi học",
+  "studentLiveAssignmentsMore": "Tải thêm"
 }

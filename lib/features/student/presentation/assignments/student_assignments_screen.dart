@@ -11,11 +11,21 @@ import 'package:study/ui/components/components.dart';
 import 'package:study/utils/network_failure_text.dart';
 
 /// Toàn bộ bài tập lớp theo trạng thái: cần làm / quá hạn / đã nộp / đã chấm.
-class StudentAssignmentsScreen extends StatelessWidget {
-  const StudentAssignmentsScreen({super.key, this.onOpenAssignment});
+class StudentAssignmentsScreen extends StatefulWidget {
+  const StudentAssignmentsScreen({
+    super.key,
+    this.onOpenAssignment,
+    this.initialAssignmentId,
+  });
+
+  final String? initialAssignmentId;
 
   /// Mở chi tiết; null = không làm gì (test).
   final void Function(BuildContext, StudentAssignment)? onOpenAssignment;
+
+  @override
+  State<StudentAssignmentsScreen> createState() =>
+      _StudentAssignmentsScreenState();
 
   static const tabs = [
     StudentAssignmentStatus.todo,
@@ -23,11 +33,43 @@ class StudentAssignmentsScreen extends StatelessWidget {
     StudentAssignmentStatus.submitted,
     StudentAssignmentStatus.graded,
   ];
+}
+
+class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
+  bool _openedInitial = false;
+  static const tabs = StudentAssignmentsScreen.tabs;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Response có thể về trước khi BlocListener được gắn vào màn mới.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _openInitial(context, context.read<StudentAssignmentsCubit>().state);
+      }
+    });
+  }
+
+  void _openInitial(BuildContext context, StudentAssignmentsState state) {
+    if (_openedInitial || state.status != StudentAssignmentsStatus.success) {
+      return;
+    }
+    _openedInitial = true;
+    final id = widget.initialAssignmentId;
+    if (id == null) return;
+    for (final assignment in state.items) {
+      if (assignment.id == id) {
+        widget.onOpenAssignment?.call(context, assignment);
+        return;
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return BlocBuilder<StudentAssignmentsCubit, StudentAssignmentsState>(
+    return BlocConsumer<StudentAssignmentsCubit, StudentAssignmentsState>(
+      listener: _openInitial,
       builder: (context, state) {
         final cubit = context.read<StudentAssignmentsCubit>();
         final now = cubit.now;
@@ -68,7 +110,7 @@ class StudentAssignmentsScreen extends StatelessWidget {
                       now: now,
                       refreshFailure: state.failure,
                       onRefresh: cubit.load,
-                      onTap: (a) => onOpenAssignment?.call(context, a),
+                      onTap: (a) => widget.onOpenAssignment?.call(context, a),
                     ),
                 ],
               ),

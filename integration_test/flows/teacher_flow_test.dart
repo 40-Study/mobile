@@ -101,7 +101,14 @@ Future<void> _openAttendance(FlowApp app) async {
   await app.waitFor(find.byType(TeacherSessionScreen));
   await app.tapKey('teacher_open_attendance');
   await app.waitFor(find.byType(TeacherAttendanceScreen));
-  await app.waitFor(app.key('attendance_st1_present'));
+  await app.waitFor(app.key('attendance_row_st1'));
+}
+
+/// Status sheet: mở dòng học sinh trước khi chọn trạng thái trên native UI.
+Future<void> _mark(FlowApp app, String studentId, String status) async {
+  await app.tapKey('attendance_row_$studentId');
+  await app.tapKey('attendance_${studentId}_$status');
+  await app.waitGone(app.key('attendance_${studentId}_$status'));
 }
 
 void main() {
@@ -127,8 +134,8 @@ void main() {
       await app.tapKey('attendance_save');
       expect(app.backend.callsTo('POST', _bulk), isEmpty);
 
-      await app.tapKey('attendance_st1_present');
-      await app.tapKey('attendance_st2_absent');
+      await _mark(app, 'st1', 'present');
+      await _mark(app, 'st2', 'absent');
       await app.tapKey('attendance_save');
       await app.waitFor(find.text(vi.teacherAttendanceSaved));
       final posts = app.backend.callsTo('POST', _bulk);
@@ -160,7 +167,7 @@ void main() {
     testWidgets('should guard unsaved attendance on back', (tester) async {
       final app = await _login(tester);
       await _openAttendance(app);
-      await app.tapKey('attendance_st1_late');
+      await _mark(app, 'st1', 'late');
       await app.systemBack();
       await app.tapKey('attendance_unsaved_stay');
       expect(find.byType(TeacherAttendanceScreen), findsOneWidget);

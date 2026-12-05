@@ -314,5 +314,17 @@
   "teacherStudentDetailTitle": "Student",
   "teacherStudentGradeAverage": "Gradebook average",
   "teacherStudentJoinedClass": "Joined class",
-  "codeWebRecommendation": "Para trabalhar com exercícios de programação com mais conforto em uma tela maior, use a versão web."
+  "codeWebRecommendation": "Para trabalhar com exercícios de programação com mais conforto em uma tela maior, use a versão web.",
+  "teacherRoomNone": "Sem sala",
+  "teacherRoomInherited": "Usar sala da turma",
+  "teacherRoomChoose": "Escolher sala",
+  "teacherRoomLoadFailed": "Não foi possível carregar as salas",
+  "teacherRoomUnavailable": "Sala atual indisponível",
+  "teacherGenerateSummary": "{created} sessões criadas; {skipped} ignoradas",
+  "teacherGenerateSkippedRoomBusy": "Sala já reservada",
+  "teacherGenerateSkippedOverlap": "Conflito de horário",
+  "teacherGenerateSkippedDuplicate": "A sessão já existe",
+  "teacherGenerateSkippedCancelled": "Sessão cancelada",
+  "teacherGenerateSkippedUnknown": "Não foi possível criar a sessão",
+  "studentLiveAssignmentsMore": "Carregar mais"
 }

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:study/widgets/whiteboard/whiteboard_element.dart';
@@ -9,6 +10,7 @@ class WhiteboardPainter extends CustomPainter {
   WhiteboardPainter({
     required this.elements,
     this.scale = 1,
+    this.images = const {},
     this.origin = Offset.zero,
     this.pendingStroke,
     this.pendingColor = const Color(0xff202124),
@@ -17,6 +19,7 @@ class WhiteboardPainter extends CustomPainter {
 
   final List<WhiteboardElement> elements;
   final double scale;
+  final Map<String, ui.Image> images;
 
   /// Điểm scene nằm ở góc trên trái canvas
   final Offset origin;
@@ -96,6 +99,29 @@ class WhiteboardPainter extends CustomPainter {
           ..close();
         if (fill != null) canvas.drawPath(path, fill);
         canvas.drawPath(path, stroke);
+      case WhiteboardElementType.image:
+        final image = images[e.fileId];
+        if (image != null && e.width > 0 && e.height > 0) {
+          canvas.save();
+          canvas.translate(rect.center.dx, rect.center.dy);
+          canvas.scale(e.imageScaleX, e.imageScaleY);
+          canvas.drawImageRect(
+            image,
+            Rect.fromLTWH(
+              0,
+              0,
+              image.width.toDouble(),
+              image.height.toDouble(),
+            ),
+            Rect.fromCenter(
+              center: Offset.zero,
+              width: e.width,
+              height: e.height,
+            ),
+            Paint()..color = Colors.white.withValues(alpha: e.opacity),
+          );
+          canvas.restore();
+        }
       case WhiteboardElementType.text:
         final painter = TextPainter(
           text: TextSpan(
@@ -182,6 +208,7 @@ class WhiteboardPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant WhiteboardPainter old) =>
       !identical(old.elements, elements) ||
+      !identical(old.images, images) ||
       old._length != elements.length ||
       old.scale != scale ||
       old.origin != origin ||

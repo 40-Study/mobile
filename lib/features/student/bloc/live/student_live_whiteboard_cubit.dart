@@ -16,6 +16,7 @@ class StudentLiveWhiteboardState extends Equatable {
   const StudentLiveWhiteboardState({
     this.status = StudentLiveWhiteboardStatus.initial,
     this.elements = const [],
+    this.files = const {},
     this.version = 0,
     this.locked = false,
     this.failure,
@@ -25,6 +26,7 @@ class StudentLiveWhiteboardState extends Equatable {
 
   /// Thứ tự vẽ của Excalidraw (dưới → trên)
   final List<WhiteboardElement> elements;
+  final Map<String, Object?> files;
 
   /// Version snapshot/sự kiện đã áp gần nhất
   final int version;
@@ -38,6 +40,7 @@ class StudentLiveWhiteboardState extends Equatable {
   StudentLiveWhiteboardState copyWith({
     StudentLiveWhiteboardStatus? status,
     List<WhiteboardElement>? elements,
+    Map<String, Object?>? files,
     int? version,
     bool? locked,
     Failure? failure,
@@ -46,6 +49,7 @@ class StudentLiveWhiteboardState extends Equatable {
     return StudentLiveWhiteboardState(
       status: status ?? this.status,
       elements: elements != null ? List.unmodifiable(elements) : this.elements,
+      files: files != null ? Map.unmodifiable(files) : this.files,
       version: version ?? this.version,
       locked: locked ?? this.locked,
       failure: clearFailure ? null : (failure ?? this.failure),
@@ -53,7 +57,14 @@ class StudentLiveWhiteboardState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [status, elements, version, locked, failure];
+  List<Object?> get props => [
+    status,
+    elements,
+    files,
+    version,
+    locked,
+    failure,
+  ];
 }
 
 /// Bảng trắng chỉ xem: snapshot khi vào + cập nhật topic `whiteboard`;
@@ -85,6 +96,9 @@ class StudentLiveWhiteboardCubit extends Cubit<StudentLiveWhiteboardState> {
 
   // Giữ thứ tự chèn = thứ tự vẽ
   final _byId = <String, WhiteboardElement>{};
+  final _files = <String, Object?>{};
+  final _fileEventRevisions = <String, int>{};
+  int _fileEventRevision = 0;
 
   Future<void> start(String sessionId) async {
     if (_sessionId != null) return;
@@ -117,16 +131,24 @@ class StudentLiveWhiteboardCubit extends Cubit<StudentLiveWhiteboardState> {
         ),
       );
     }
+    final fileRevisionAtStart = _fileEventRevision;
     final result = await _repository.getWhiteboardSnapshot(sessionId);
     _loading = false;
     if (isClosed) return;
     result.when(
       success: (snapshot) {
         _merge(WhiteboardParser.parseElements(snapshot.elements));
+        // Snapshot cũ không được đè URL vừa tới qua realtime khi GET đang chạy.
+        for (final entry in snapshot.files.entries) {
+          if ((_fileEventRevisions[entry.key] ?? 0) <= fileRevisionAtStart) {
+            _files[entry.key] = entry.value;
+          }
+        }
         emit(
           state.copyWith(
             status: StudentLiveWhiteboardStatus.success,
             elements: _byId.values.toList(),
+            files: _files,
             // Version theo snapshot; không lùi dưới version sự kiện đã thấy
             // (web lưu snapshot version 0) để không reload mỗi lần lưu
             version: snapshot.version > _seenVersion
@@ -222,6 +244,16 @@ class StudentLiveWhiteboardCubit extends Cubit<StudentLiveWhiteboardState> {
     }
     // Áp theo version từng phần tử trước, không bỏ cập nhật
     _merge(WhiteboardParser.parseElements(rawElements));
+    if (data is Map && data['files'] is Map) {
+      final revision = ++_fileEventRevision;
+      for (final entry in (data['files'] as Map).entries) {
+        if (entry.key is String) {
+          final key = entry.key as String;
+          _files[key] = entry.value;
+          _fileEventRevisions[key] = revision;
+        }
+      }
+    }
     final version = data is Map ? data['version'] : null;
     if (version is num) {
       final v = version.toInt();
@@ -246,6 +278,7 @@ class StudentLiveWhiteboardCubit extends Cubit<StudentLiveWhiteboardState> {
         state.copyWith(
           status: StudentLiveWhiteboardStatus.success,
           elements: _byId.values.toList(),
+          files: _files,
           version: version != null && version > state.version ? version : null,
         ),
       );

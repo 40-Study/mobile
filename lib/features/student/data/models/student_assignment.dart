@@ -54,6 +54,8 @@ class StudentAssignment extends Equatable {
     this.classId,
     this.dueDate,
     this.endTime,
+    this.closedAt,
+    this.extensionUntil,
     this.hasExtension = false,
     this.allowLateSubmission = false,
     this.gracePeriod = Duration.zero,
@@ -82,6 +84,9 @@ class StudentAssignment extends Equatable {
 
   /// Hạn gốc của bài (`end_time`); server so hạn xin gia hạn với mốc này.
   final DateTime? endTime;
+
+  final DateTime? closedAt;
+  final DateTime? extensionUntil;
 
   /// Học viên đang có gia hạn riêng đã duyệt (`has_extension`).
   final bool hasExtension;
@@ -137,6 +142,10 @@ class StudentAssignment extends Equatable {
           DateTime.tryParse(raw['effective_end_time']?.toString() ?? '') ??
           endTime,
       endTime: endTime,
+      closedAt: DateTime.tryParse(raw['closed_at']?.toString() ?? ''),
+      extensionUntil: DateTime.tryParse(
+        raw['extension_until']?.toString() ?? '',
+      ),
       hasExtension: raw['has_extension'] == true,
       allowLateSubmission: raw['allow_late_submission'] == true,
       gracePeriod: Duration(minutes: _nonNegative(raw['grace_period_minutes'])),
@@ -188,30 +197,63 @@ class StudentAssignment extends Equatable {
     return !now.isAfter(due.add(Duration(days: maxLateDays)));
   }
 
+  /// Backend cho phép hạn riêng còn hiệu lực vượt qua việc đóng bài sớm.
+  bool closedForSubmissionsAt(DateTime now) {
+    final closed = closedAt;
+    final approved = extensionUntil ?? (hasExtension ? dueDate : null);
+    return closed != null &&
+        !closed.isAfter(now) &&
+        !(approved?.isAfter(now) ?? false);
+  }
+
+  bool acceptsSubmissionAt(DateTime now) {
+    if (closedForSubmissionsAt(now)) return false;
+    final due = dueDate;
+    return due == null ||
+        !now.isAfter(due.add(gracePeriod)) ||
+        acceptsLateAt(now);
+  }
+
+  StudentAssignment withEffectiveDeadline(DateTime until) => _copy(
+    dueDate: dueDate == null || until.isAfter(dueDate!) ? until : dueDate,
+    extensionUntil: until,
+    hasExtension: hasExtension || dueDate == null || until.isAfter(dueDate!),
+  );
+
   StudentAssignment withCourse({String? courseName, String? enrollmentId}) =>
-      StudentAssignment(
-        id: id,
-        title: title,
-        type: type,
-        description: description,
-        classId: classId,
-        dueDate: dueDate,
-        endTime: endTime,
-        hasExtension: hasExtension,
-        allowLateSubmission: allowLateSubmission,
-        gracePeriod: gracePeriod,
-        maxLateDays: maxLateDays,
-        submission: submission,
-        courseName: courseName ?? this.courseName,
-        enrollmentId: enrollmentId ?? this.enrollmentId,
-        className: className,
-        courseId: courseId,
-        languages: languages,
-        starterCode: starterCode,
-        timeLimit: timeLimit,
-        memoryLimit: memoryLimit,
-        latePenaltyPercent: latePenaltyPercent,
-      );
+      _copy(courseName: courseName, enrollmentId: enrollmentId);
+
+  StudentAssignment _copy({
+    DateTime? dueDate,
+    bool? hasExtension,
+    DateTime? extensionUntil,
+    String? courseName,
+    String? enrollmentId,
+  }) => StudentAssignment(
+    id: id,
+    title: title,
+    type: type,
+    description: description,
+    classId: classId,
+    dueDate: dueDate ?? this.dueDate,
+    endTime: endTime,
+    closedAt: closedAt,
+    extensionUntil: extensionUntil ?? this.extensionUntil,
+    hasExtension: hasExtension ?? this.hasExtension,
+    allowLateSubmission: allowLateSubmission,
+    gracePeriod: gracePeriod,
+    maxLateDays: maxLateDays,
+    submission: submission,
+    courseName: courseName ?? this.courseName,
+    enrollmentId: enrollmentId ?? this.enrollmentId,
+    className: className,
+    courseId: courseId,
+    languages: languages,
+    starterCode: starterCode,
+    timeLimit: timeLimit,
+    memoryLimit: memoryLimit,
+    latePenaltyPercent: latePenaltyPercent,
+  );
 
   @override
   List<Object?> get props => [
@@ -222,6 +264,8 @@ class StudentAssignment extends Equatable {
     classId,
     dueDate,
     endTime,
+    closedAt,
+    extensionUntil,
     hasExtension,
     allowLateSubmission,
     gracePeriod,

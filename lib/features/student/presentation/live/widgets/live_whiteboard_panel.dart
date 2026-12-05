@@ -73,6 +73,7 @@ class StudentLiveWhiteboardPanel extends StatelessWidget {
                 borderRadius: AppRadius.borderMd,
                 child: WhiteboardView(
                   elements: state.elements,
+                  files: state.files,
                   fitTooltip: l10n.studentLiveWhiteboardFit,
                 ),
               ),

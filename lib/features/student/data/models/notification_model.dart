@@ -92,6 +92,14 @@ enum NotificationType {
   assignmentExtensionDecided,
   @JsonValue('child_assignment_overdue')
   childAssignmentOverdue,
+  @JsonValue('assignment_published')
+  assignmentPublished,
+  @JsonValue('grade_published')
+  gradePublished,
+  @JsonValue('child_grade_published')
+  childGradePublished,
+  @JsonValue('assignment_extension_requested')
+  assignmentExtensionRequested,
   unknown, // Fallback cho type mới từ backend
 }
 
@@ -123,6 +131,10 @@ abstract class NotificationModel with _$NotificationModel {
 @freezed
 abstract class NotificationData with _$NotificationData {
   const factory NotificationData({
+    @JsonKey(name: 'assignment_id') String? assignmentId,
+    @JsonKey(name: 'class_id') String? classId,
+    @JsonKey(name: 'grade_id') String? gradeId,
+    @JsonKey(name: 'student_id') String? studentId,
     @JsonKey(name: 'child_id') String? childId,
     @JsonKey(name: 'child_name') String? childName,
     @JsonKey(name: 'session_id') String? sessionId,

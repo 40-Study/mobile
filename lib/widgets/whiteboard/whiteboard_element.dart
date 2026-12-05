@@ -12,6 +12,7 @@ enum WhiteboardElementType {
   ellipse,
   diamond,
   text,
+  image,
 }
 
 /// Một phần tử Excalidraw đã parse, toạ độ theo scene gốc.
@@ -37,6 +38,9 @@ class WhiteboardElement {
     this.endArrowhead = true,
     this.version = 0,
     this.isDeleted = false,
+    this.fileId,
+    this.imageScaleX = 1,
+    this.imageScaleY = 1,
   });
 
   final String id;
@@ -66,6 +70,9 @@ class WhiteboardElement {
   final bool endArrowhead;
   final int version;
   final bool isDeleted;
+  final String? fileId;
+  final double imageScaleX;
+  final double imageScaleY;
 
   /// Khung bao theo scene (bỏ qua góc xoay, đủ cho fit màn hình)
   Rect get bounds {
@@ -94,6 +101,7 @@ abstract final class WhiteboardParser {
     'ellipse': WhiteboardElementType.ellipse,
     'diamond': WhiteboardElementType.diamond,
     'text': WhiteboardElementType.text,
+    'image': WhiteboardElementType.image,
   };
 
   /// Chỉ giữ phần tử hợp lệ; [raw] không phải list → rỗng.
@@ -113,6 +121,15 @@ abstract final class WhiteboardParser {
     final id = raw['id'];
     final type = _types[raw['type']];
     if (id is! String || id.isEmpty || type == null) return null;
+    final fileId = raw['fileId'];
+    if (type == WhiteboardElementType.image &&
+        (fileId is! String ||
+            fileId.isEmpty ||
+            (_num(raw['width']) ?? 0) <= 0 ||
+            (_num(raw['height']) ?? 0) <= 0)) {
+      return null;
+    }
+    final imageScale = raw['scale'];
     final points = _points(raw['points']);
     // Phần tử dạng nét cần ít nhất 2 điểm mới vẽ được
     final needsPoints =
@@ -153,6 +170,15 @@ abstract final class WhiteboardParser {
           : true,
       version: _num(raw['version'])?.toInt() ?? 0,
       isDeleted: raw['isDeleted'] == true,
+      fileId: fileId is String ? fileId : null,
+      imageScaleX:
+          imageScale is List && imageScale.isNotEmpty && imageScale[0] == -1
+          ? -1
+          : 1,
+      imageScaleY:
+          imageScale is List && imageScale.length > 1 && imageScale[1] == -1
+          ? -1
+          : 1,
     );
   }
 

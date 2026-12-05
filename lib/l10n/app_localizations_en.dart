@@ -19694,4 +19694,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get codeWebRecommendation =>
       'For a more comfortable coding experience on a larger screen, use the web version.';
+
+  @override
+  String get teacherRoomNone => 'No room';
+
+  @override
+  String get teacherRoomInherited => 'Use class room';
+
+  @override
+  String get teacherRoomChoose => 'Choose room';
+
+  @override
+  String get teacherRoomLoadFailed => 'Could not load rooms';
+
+  @override
+  String get teacherRoomUnavailable => 'Current room unavailable';
+
+  @override
+  String teacherGenerateSummary(int created, int skipped) {
+    return 'Created $created sessions; skipped $skipped';
+  }
+
+  @override
+  String get teacherGenerateSkippedRoomBusy => 'Room already booked';
+
+  @override
+  String get teacherGenerateSkippedOverlap => 'Schedule overlap';
+
+  @override
+  String get teacherGenerateSkippedDuplicate => 'Session already exists';
+
+  @override
+  String get teacherGenerateSkippedCancelled => 'Session cancelled';
+
+  @override
+  String get teacherGenerateSkippedUnknown => 'Could not generate session';
+
+  @override
+  String get studentLiveAssignmentsMore => 'Load more';
 }

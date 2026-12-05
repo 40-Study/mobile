@@ -1,6 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/data/teacher_rooms.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_room_picker.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -39,6 +42,9 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
   late TextEditingController _topic;
   late TextEditingController _notes;
   late TextEditingController _room;
+  String? _roomId;
+  String? _organizationId;
+  bool _roomChanged = false;
   bool _dirty = false;
   bool _saving = false;
   Object? _error;
@@ -65,6 +71,59 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
     _topic = TextEditingController(text: '${widget.initial['topic'] ?? ''}');
     _notes = TextEditingController(text: '${widget.initial['notes'] ?? ''}');
     _room = TextEditingController(text: '${widget.initial['room'] ?? ''}');
+    _roomId = widget.initial['room_id']?.toString();
+    if (!widget.recurring && !widget.generate) _loadOrganization();
+  }
+
+  Future<void> _loadOrganization() async {
+    try {
+      final detail = TeacherClassData(
+        teacherPayload(await widget.api.get('/classes/${widget.classId}')),
+      );
+      if (mounted) setState(() => _organizationId = detail.organizationId);
+    } catch (_) {
+      // Save tải lại chi tiết và báo lỗi; không đổi phòng khi chưa có scope.
+    }
+  }
+
+  Future<void> _generationReport(dynamic response) async {
+    if (!mounted) return;
+    final t = AppLocalizations.of(context)!;
+    final body = response is Map ? response : const <String, dynamic>{};
+    final created = body['data'] is List ? (body['data'] as List).length : 0;
+    final skipped = teacherList(body['skipped']);
+    if (skipped.isEmpty) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.teacherGenerateSummary(created, skipped.length)),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final row in skipped)
+                ListTile(
+                  title: Text('${row['date'] ?? ''}'),
+                  subtitle: Text(switch (row['reason']) {
+                    'room_busy' => t.teacherGenerateSkippedRoomBusy,
+                    'overlap' => t.teacherGenerateSkippedOverlap,
+                    'duplicate' => t.teacherGenerateSkippedDuplicate,
+                    'cancelled' => t.teacherGenerateSkippedCancelled,
+                    _ => t.teacherGenerateSkippedUnknown,
+                  }),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t.close),
+          ),
+        ],
+      ),
+    );
   }
 
   TimeOfDay _parseTime(dynamic value, TimeOfDay fallback) {
@@ -179,19 +238,20 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
       final detail = TeacherClassData(
         teacherPayload(await widget.api.get('/classes/${widget.classId}')),
       );
-      if (!detail.canManage) {
+      if (!await teacherScheduleWriteAccess(widget.api, detail)) {
         throw StateError(l10n.teacherScheduleReadOnly);
       }
       final base = '/classes/${widget.classId}';
       Object result = true;
       if (widget.generate) {
-        await widget.api.post(
+        final response = await widget.api.post(
           '$base/sessions/generate',
           data: {
             'start_date': teacherDate(_date),
             'end_date': teacherDate(_until!),
           },
         );
+        await _generationReport(response);
       } else {
         final data = widget.recurring
             ? <String, dynamic>{
@@ -208,6 +268,11 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
                 'end_time': _time(_end),
                 'topic': _topic.text.trim(),
                 'notes': _notes.text.trim(),
+                ...teacherRoomUpdate(
+                  changed: _roomChanged,
+                  roomId: _roomId,
+                  creating: widget.sessionId == null,
+                ),
               };
         final path = widget.recurring ? '$base/schedules' : '$base/sessions';
         final id = widget.recurring ? widget.scheduleId : widget.sessionId;
@@ -230,6 +295,16 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
         });
       }
     } catch (error) {
+      if (widget.generate &&
+          error is DioException &&
+          error.response?.statusCode == 409 &&
+          teacherList(
+            (error.response?.data is Map
+                ? error.response?.data['skipped']
+                : null),
+          ).isNotEmpty) {
+        await _generationReport(error.response?.data);
+      }
       if (mounted) {
         setState(() {
           _error = error;
@@ -426,6 +501,21 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
                     ],
                   ),
                 ] else ...[
+                  if (_organizationId != null) ...[
+                    gap,
+                    TeacherRoomPicker(
+                      api: widget.api,
+                      organizationId: _organizationId!,
+                      roomId: _roomId,
+                      inherit: true,
+                      enabled: !_saving,
+                      onChanged: (id) => setState(() {
+                        _roomId = id;
+                        _roomChanged = true;
+                        _dirty = true;
+                      }),
+                    ),
+                  ],
                   gap,
                   TextFormField(
                     controller: _topic,

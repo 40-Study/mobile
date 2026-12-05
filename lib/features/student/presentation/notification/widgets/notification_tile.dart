@@ -190,6 +190,8 @@ class NotificationTile extends StatelessWidget {
       NotificationType.childLate => Icons.schedule_rounded,
       NotificationType.childAchievement => Icons.emoji_events_rounded,
       NotificationType.liveRoomOpened => Icons.videocam_rounded,
+      NotificationType.gradePublished ||
+      NotificationType.childGradePublished ||
       NotificationType.sessionEvaluated ||
       NotificationType.childSessionEvaluated => Icons.insights_rounded,
       NotificationType.newMessage => Icons.chat_bubble_rounded,
@@ -198,6 +200,8 @@ class NotificationTile extends StatelessWidget {
       NotificationType.childAbsenceRequested => Icons.event_busy_rounded,
       NotificationType.substituteAssigned => Icons.swap_horiz_rounded,
       NotificationType.childInactive => Icons.hourglass_empty_rounded,
+      NotificationType.assignmentPublished ||
+      NotificationType.assignmentExtensionRequested ||
       NotificationType.assignmentReminder ||
       NotificationType.assignmentDeadlineChanged ||
       NotificationType.assignmentExtensionDecided ||
@@ -210,6 +214,8 @@ class NotificationTile extends StatelessWidget {
     return switch (type) {
       NotificationType.courseUpdate ||
       NotificationType.newLesson ||
+      NotificationType.gradePublished ||
+      NotificationType.childGradePublished ||
       NotificationType.sessionEvaluated ||
       NotificationType.childSessionEvaluated ||
       NotificationType.liveRoomOpened => cs.primary,
@@ -224,6 +230,8 @@ class NotificationTile extends StatelessWidget {
       NotificationType.paymentFailed => cs.error,
       NotificationType.childLate ||
       NotificationType.childInactive ||
+      NotificationType.assignmentPublished ||
+      NotificationType.assignmentExtensionRequested ||
       NotificationType.assignmentReminder ||
       NotificationType.assignmentDeadlineChanged => cs.tertiary,
       NotificationType.certificateEarned ||

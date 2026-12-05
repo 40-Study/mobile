@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/features/parent/data/evaluation/parent_child_live_session_model.dart';
+import 'package:study/features/parent/data/evaluation/parent_session_evaluation_models.dart';
 import 'package:study/features/parent/presentation/evaluation/parent_child_live_sessions_screen.dart';
 import 'package:study/features/parent/presentation/evaluation/parent_live_session_detail_screen.dart';
 import 'package:study/features/student/data/live/student_live_models.dart';
@@ -51,6 +54,17 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
   await tester.pumpAndSettle();
 }
 
+class _DelayedEvaluationRepo extends FixtureParentChildSessionsRepository {
+  final evaluation = Completer<ApiResult<ParentEvalPage>>();
+  @override
+  Future<ApiResult<ParentEvalPage>> listEvaluations(
+    String childId, {
+    int page = 1,
+    int pageSize = 20,
+    ParentEvalSource? source,
+  }) => evaluation.future;
+}
+
 void main() {
   late FakeStudentLiveRepository live;
 
@@ -62,6 +76,50 @@ void main() {
     evaluationId: evaluationId,
     repository: FixtureParentChildSessionsRepository(),
     recordingsRepository: live,
+  );
+
+  testWidgets(
+    'detail gains evaluation link when independent lookup finishes after opening',
+    (tester) async {
+      final repo = _DelayedEvaluationRepo();
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: ParentChildLiveSessionsScreen(
+            childId: 'child',
+            repository: repo,
+            recordingsRepository: live,
+            clock: () => DateTime(2026, 12, 3),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.ensureVisible(find.text('Python · Buổi 7'));
+      await tester.tap(find.text('Python · Buổi 7'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(ParentLiveSessionDetailScreen), findsOneWidget);
+      expect(find.byKey(const Key('parent_recording_eval_row')), findsNothing);
+      repo.evaluation.complete(
+        Result.success(
+          ParentEvalPage(
+            items: [fixtureEvaluation],
+            summary: const ParentEvalSummary(),
+            total: 1,
+            page: 1,
+            pageSize: 50,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('parent_recording_eval_row')),
+        findsOneWidget,
+      );
+    },
   );
 
   group('ParentLiveSessionDetailScreen', () {

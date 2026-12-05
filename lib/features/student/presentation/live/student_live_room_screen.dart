@@ -13,6 +13,7 @@ import 'package:study/features/student/bloc/live/student_live_room_state.dart';
 import 'package:study/features/student/data/live/student_live_connector.dart';
 import 'package:study/features/student/data/live/student_live_errors.dart';
 import 'package:study/features/student/presentation/live/student_live_failure_text.dart';
+import 'package:study/features/student/presentation/live/widgets/live_assignments_panel.dart';
 import 'package:study/features/student/presentation/live/widgets/live_chat_panel.dart';
 import 'package:study/features/student/presentation/live/widgets/live_participants_panel.dart';
 import 'package:study/features/student/presentation/live/widgets/live_recordings_section.dart';
@@ -578,7 +579,7 @@ class _PortraitRoom extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Scaffold(
         // Màn tập trung: ✕ · tên buổi · chấm LIVE; điều khiển nằm dưới video
         appBar: AppBar(
@@ -624,11 +625,14 @@ class _PortraitRoom extends StatelessWidget {
                   ),
                   _ControlBar(state: state),
                   TabBar(
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
                     tabs: [
                       Tab(text: l10n.studentLiveTabChat),
                       Tab(text: l10n.liveAiTab),
                       Tab(text: l10n.studentLiveTabWhiteboard),
                       Tab(text: l10n.studentLiveTabParticipants),
+                      Tab(text: l10n.studentAssignmentsTitle),
                     ],
                   ),
                   Expanded(
@@ -642,6 +646,7 @@ class _PortraitRoom extends StatelessWidget {
                           onFullscreen: onBoardFullscreen,
                         ),
                         const StudentLiveParticipantsPanel(),
+                        const StudentLiveAssignmentsPanel(),
                       ],
                     ),
                   ),
@@ -833,16 +838,19 @@ class _LandscapeRoomState extends State<_LandscapeRoom> {
                   left: false,
                   // Khung bên: Chat | Hỏi AI
                   child: DefaultTabController(
-                    length: 2,
+                    length: 3,
                     child: Column(
                       children: [
                         Row(
                           children: [
                             Expanded(
                               child: TabBar(
+                                isScrollable: true,
+                                tabAlignment: TabAlignment.start,
                                 tabs: [
                                   Tab(text: l10n.studentLiveTabChat),
                                   Tab(text: l10n.liveAiTab),
+                                  Tab(text: l10n.studentAssignmentsTitle),
                                 ],
                               ),
                             ),
@@ -858,6 +866,7 @@ class _LandscapeRoomState extends State<_LandscapeRoom> {
                             children: [
                               StudentLiveChatPanel(controller: widget.draft),
                               const LiveAiAskPanel(),
+                              const StudentLiveAssignmentsPanel(),
                             ],
                           ),
                         ),
