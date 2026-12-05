@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/student/data/ai/code_hint_repository.dart';
 import 'package:study/features/student/data/submissions/code_languages.dart';
 import 'package:study/features/student/data/submissions/code_submission_locator.dart';
 import 'package:study/features/student/data/submissions/code_submission_models.dart';
@@ -9,6 +10,7 @@ import 'package:study/features/student/data/submissions/code_submission_reposito
 import 'package:study/features/student/presentation/code_editor/cubit/code_editor_cubit.dart';
 import 'package:study/features/student/presentation/code_editor/open_code_editor.dart';
 import 'package:study/features/student/presentation/code_editor/widgets/code_countdown.dart';
+import 'package:study/features/student/presentation/code_editor/widgets/code_hint_sheet.dart';
 import 'package:study/features/student/presentation/code_editor/widgets/code_text.dart';
 import 'package:study/features/student/presentation/code_editor/widgets/code_widgets.dart';
 import 'package:study/features/student/presentation/code_editor/widgets/run_output_panel.dart';
@@ -27,6 +29,7 @@ class CodeEditorScreen extends StatefulWidget {
     this.dueAt,
     this.deadline,
     this.initialSubmission,
+    this.hintRepository,
   });
 
   final CodeTarget target;
@@ -44,6 +47,9 @@ class CodeEditorScreen extends StatefulWidget {
 
   /// Mở sẵn code của một lần nộp (từ lịch sử).
   final CodeJudgeResult? initialSubmission;
+
+  /// Gợi ý AI; null → lấy từ container khi bấm lần đầu.
+  final CodeHintRepository? hintRepository;
 
   @override
   State<CodeEditorScreen> createState() => _CodeEditorScreenState();
@@ -204,6 +210,36 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
     _cubit.runSamples(_code.text);
   }
 
+  /// Request gợi ý theo nơi làm bài, chụp code lúc bấm; null → không có
+  /// gợi ý (cuộc thi, bài học không rõ id nội dung).
+  CodeHintRequest? _hintRequest(CodeEditorState state) {
+    final (String? assignmentId, String? contentId) = switch (widget.target) {
+      AssignmentCodeTarget(:final assignmentId) => (assignmentId, null),
+      LessonCodeTarget(:final contentId?) => (null, contentId),
+      _ => (null, null),
+    };
+    if (assignmentId == null && contentId == null) return null;
+    return CodeHintRequest(
+      assignmentId: assignmentId,
+      lessonContentId: contentId,
+      language: state.language,
+      sourceCode: _code.text,
+      lastSubmissionId: state.submitted?.id ?? state.lastResult?.id,
+      hintLevel: 1,
+    );
+  }
+
+  void _openHint() {
+    final request = _hintRequest(_cubit.state);
+    if (request == null) return;
+    _focus.unfocus();
+    showCodeHintSheet(
+      context,
+      repository: widget.hintRepository ?? codeHintRepository(),
+      request: request,
+    );
+  }
+
   void _toggleCustom() => setState(() {
     _panel = _panel == RunPanelMode.custom ? null : RunPanelMode.custom;
     _panelExpanded = true;
@@ -331,6 +367,7 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
         final maxPanel = (constraints.maxHeight * 0.45).clamp(80.0, 420.0);
         final panelHeight = _panelHeight.clamp(80.0, maxPanel);
 
+        final hasHint = _hintRequest(state) != null;
         final codePane = _CodePane(
           controller: _code,
           focusNode: _focus,
@@ -346,6 +383,10 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
           ),
           onLanguage: _cubit.selectLanguage,
           onFontSize: () => setState(() => _fontSize = (_fontSize + 1) % 3),
+          // Đáy đã có nút Gợi ý → input riêng lên thanh công cụ của code
+          showCustom: hasHint,
+          customSelected: _panel == RunPanelMode.custom,
+          onCustom: state.busy ? null : _toggleCustom,
         );
         final problemPane = _ProblemPane(
           problem: problem,
@@ -413,14 +454,23 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
             else if (!keyboard || roomy)
               _Footer(
                 children: [
-                  IconButton(
-                    key: const Key('code_custom_toggle'),
-                    tooltip: l10n.studentCodeCustomInput,
-                    isSelected: _panel == RunPanelMode.custom,
-                    onPressed: state.busy ? null : _toggleCustom,
-                    icon: const Icon(Icons.keyboard_alt_outlined),
-                  ),
-                  AppSpacing.hGap8,
+                  if (hasHint) ...[
+                    _HintButton(
+                      label: l10n.studentCodeHintButton,
+                      onPressed: _openHint,
+                    ),
+                    AppSpacing.hGap8,
+                  ] else ...[
+                    // Cuộc thi: không có gợi ý, giữ nút input riêng ở đáy
+                    IconButton(
+                      key: const Key('code_custom_toggle'),
+                      tooltip: l10n.studentCodeCustomInput,
+                      isSelected: _panel == RunPanelMode.custom,
+                      onPressed: state.busy ? null : _toggleCustom,
+                      icon: const Icon(Icons.keyboard_alt_outlined),
+                    ),
+                    AppSpacing.hGap8,
+                  ],
                   Expanded(
                     child: AppButton(
                       key: const Key('code_run'),
@@ -530,6 +580,41 @@ class _Footer extends StatelessWidget {
   }
 }
 
+/// Nút Gợi ý gọn ở đáy editor, cùng dáng nút phụ (viền 2, chữ màu chính)
+/// nhưng không giãn để hai nút Chạy thử / Nộp bài còn đủ chỗ.
+class _HintButton extends StatelessWidget {
+  const _HintButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      // Thẳng hàng với AppButton (chừa lip phía dưới)
+      padding: const EdgeInsets.only(bottom: AppButton.lip),
+      child: OutlinedButton.icon(
+        key: const Key('code_hint'),
+        onPressed: onPressed,
+        icon: const Icon(Icons.bolt_rounded, size: 20),
+        label: Text(label, maxLines: 1),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: cs.primary,
+          backgroundColor: cs.surfaceContainerLowest,
+          minimumSize: const Size(48, AppButton.height),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          side: BorderSide(color: cs.outline, width: 2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.button),
+          ),
+          textStyle: Theme.of(context).textTheme.titleMedium,
+        ),
+      ),
+    );
+  }
+}
+
 class _CodePane extends StatelessWidget {
   const _CodePane({
     required this.controller,
@@ -541,6 +626,9 @@ class _CodePane extends StatelessWidget {
     required this.errorLine,
     required this.onLanguage,
     required this.onFontSize,
+    this.showCustom = false,
+    this.customSelected = false,
+    this.onCustom,
   });
 
   final TextEditingController controller;
@@ -552,6 +640,9 @@ class _CodePane extends StatelessWidget {
   final int? errorLine;
   final ValueChanged<String> onLanguage;
   final VoidCallback onFontSize;
+  final bool showCustom;
+  final bool customSelected;
+  final VoidCallback? onCustom;
 
   @override
   Widget build(BuildContext context) {
@@ -609,6 +700,17 @@ class _CodePane extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tt.labelSmall?.copyWith(color: colors.muted),
+                    ),
+                  ),
+                if (showCustom)
+                  IconButton(
+                    key: const Key('code_custom_toggle'),
+                    tooltip: l10n.studentCodeCustomInput,
+                    isSelected: customSelected,
+                    onPressed: onCustom,
+                    icon: Icon(
+                      Icons.keyboard_alt_outlined,
+                      color: customSelected ? colors.cursor : colors.muted,
                     ),
                   ),
                 IconButton(

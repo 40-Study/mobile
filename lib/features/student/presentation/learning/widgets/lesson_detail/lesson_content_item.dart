@@ -113,6 +113,7 @@ class LessonContentItem extends StatelessWidget {
                           lessonId: lesson,
                           exerciseId: content.exerciseId!,
                           title: content.title,
+                          contentId: content.id,
                         ),
                         icon: const Icon(Icons.code_rounded, size: 18),
                         label: Text(l10n.studentCodeStartWork),

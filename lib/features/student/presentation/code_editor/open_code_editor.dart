@@ -43,10 +43,15 @@ Future<void> openLessonCodeExercise(
   required String lessonId,
   required String exerciseId,
   required String title,
+  String? contentId,
 }) => Navigator.of(context).push(
   MaterialPageRoute<void>(
     builder: (_) => CodeEditorScreen(
-      target: LessonCodeTarget(lessonId: lessonId, exerciseId: exerciseId),
+      target: LessonCodeTarget(
+        lessonId: lessonId,
+        exerciseId: exerciseId,
+        contentId: contentId,
+      ),
       title: title,
     ),
   ),
