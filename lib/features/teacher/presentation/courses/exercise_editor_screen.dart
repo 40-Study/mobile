@@ -5,6 +5,7 @@ import 'package:study/theme/theme.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/widgets/code_web_recommendation.dart';
 import 'course_form_widgets.dart';
 import 'editors/exercise_settings.dart';
 import 'editors/testcase_editor.dart';
@@ -192,6 +193,7 @@ class _TeacherExerciseEditorScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const CodeWebRecommendation(),
                     Text(l10n.teacherExerciseIntro),
                     const SizedBox(height: 20),
                     FilledButton(
@@ -227,6 +229,7 @@ class _TeacherExerciseEditorScreenState
                       ListView(
                         padding: AppSpacing.paddingScreenAll,
                         children: [
+                          const CodeWebRecommendation(),
                           Text(
                             '${exercise['title']}',
                             style: Theme.of(context).textTheme.headlineSmall,
@@ -242,6 +245,7 @@ class _TeacherExerciseEditorScreenState
                       ListView(
                         padding: AppSpacing.paddingScreenAll,
                         children: [
+                          const CodeWebRecommendation(),
                           if (_busy) const LinearProgressIndicator(),
                           if (_error != null)
                             TeacherErrorView(
@@ -322,6 +326,7 @@ class _TeacherExerciseEditorScreenState
                       ListView(
                         padding: AppSpacing.paddingScreenAll,
                         children: [
+                          const CodeWebRecommendation(),
                           TeacherKeyValue(
                             l10n.teacherExerciseFieldLanguages,
                             (exercise['language'] as List<dynamic>?)?.join(

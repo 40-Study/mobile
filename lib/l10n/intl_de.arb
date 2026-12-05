@@ -292,5 +292,6 @@
   "teacherVideoStatusAborted": "Cancelled",
   "teacherStudentDetailTitle": "Student",
   "teacherStudentGradeAverage": "Gradebook average",
-  "teacherStudentJoinedClass": "Joined class"
+  "teacherStudentJoinedClass": "Joined class",
+  "codeWebRecommendation": "Für komfortableres Arbeiten an Programmieraufgaben auf einem größeren Bildschirm empfehlen wir die Webversion."
 }

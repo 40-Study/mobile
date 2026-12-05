@@ -18379,5 +18379,7 @@
   "teacherRoleForbidden": "Only organization admins can change the primary teacher.",
   "@teacherRoleForbidden": {"description": "Error PRIMARY_TEACHER_FORBIDDEN"},
   "teacherRolePersonalOnly": "Personal classes cannot change the primary teacher.",
-  "@teacherRolePersonalOnly": {"description": "Error PERSONAL_CLASS_ASSISTANT_ONLY"}
+  "@teacherRolePersonalOnly": {"description": "Error PERSONAL_CLASS_ASSISTANT_ONLY"},
+  "codeWebRecommendation": "For a more comfortable coding experience on a larger screen, use the web version.",
+  "@codeWebRecommendation": {"description": "Nonblocking recommendation to use a larger screen for code exercises"}
 }

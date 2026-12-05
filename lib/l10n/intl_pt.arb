@@ -313,5 +313,6 @@
   "teacherVideoStatusAborted": "Cancelled",
   "teacherStudentDetailTitle": "Student",
   "teacherStudentGradeAverage": "Gradebook average",
-  "teacherStudentJoinedClass": "Joined class"
+  "teacherStudentJoinedClass": "Joined class",
+  "codeWebRecommendation": "Para trabalhar com exercícios de programação com mais conforto em uma tela maior, use a versão web."
 }

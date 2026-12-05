@@ -19095,4 +19095,8 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get teacherRolePersonalOnly =>
       'Lớp cá nhân không đổi được giáo viên chính.';
+
+  @override
+  String get codeWebRecommendation =>
+      'Để làm việc với bài code thuận tiện hơn trên màn hình lớn, bạn nên dùng bản web.';
 }

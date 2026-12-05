@@ -33610,6 +33610,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Personal classes cannot change the primary teacher.'**
   String get teacherRolePersonalOnly;
+
+  /// Nonblocking recommendation to use a larger screen for code exercises
+  ///
+  /// In en, this message translates to:
+  /// **'For a more comfortable coding experience on a larger screen, use the web version.'**
+  String get codeWebRecommendation;
 }
 
 class _AppLocalizationsDelegate

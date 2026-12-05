@@ -450,5 +450,6 @@
   "teacherVideoStatusAborted": "Cancelled",
   "teacherStudentDetailTitle": "Student",
   "teacherStudentGradeAverage": "Gradebook average",
-  "teacherStudentJoinedClass": "Joined class"
+  "teacherStudentJoinedClass": "Joined class",
+  "codeWebRecommendation": "Для зручнішої роботи із завданнями з програмування на великому екрані радимо вебверсію."
 }

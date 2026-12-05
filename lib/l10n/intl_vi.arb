@@ -5900,5 +5900,6 @@
   "teacherRoleConfirm": "Đồng ý",
   "teacherRolePromoted": "Đã đổi giáo viên chính",
   "teacherRoleForbidden": "Chỉ quản trị tổ chức mới đổi được giáo viên chính.",
-  "teacherRolePersonalOnly": "Lớp cá nhân không đổi được giáo viên chính."
+  "teacherRolePersonalOnly": "Lớp cá nhân không đổi được giáo viên chính.",
+  "codeWebRecommendation": "Để làm việc với bài code thuận tiện hơn trên màn hình lớn, bạn nên dùng bản web."
 }

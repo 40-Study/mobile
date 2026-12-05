@@ -17,6 +17,7 @@ import 'package:study/features/student/presentation/code_editor/widgets/run_outp
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
+import 'package:study/widgets/code_web_recommendation.dart';
 
 /// Editor làm bài code dùng chung: bài tập lớp, bài học, cuộc thi.
 class CodeEditorScreen extends StatefulWidget {
@@ -406,6 +407,8 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (!keyboard && constraints.maxHeight >= 360)
+              const CodeWebRecommendation(),
             if (!wide)
               _Tabs(index: _tab, onChanged: (i) => setState(() => _tab = i)),
             Expanded(

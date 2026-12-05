@@ -19692,4 +19692,8 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get teacherRolePersonalOnly =>
       'Personal classes cannot change the primary teacher.';
+
+  @override
+  String get codeWebRecommendation =>
+      'Для зручнішої роботи із завданнями з програмування на великому екрані радимо вебверсію.';
 }
