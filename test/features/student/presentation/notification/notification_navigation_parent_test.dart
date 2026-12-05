@@ -6,16 +6,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
+import 'package:study/features/parent/bloc/schedule/parent_schedule_bloc.dart';
+import 'package:study/features/parent/bloc/schedule/parent_schedule_event.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
 import 'package:study/features/parent/presentation/insights/parent_insights_screen.dart';
 import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
 import 'package:study/features/parent/presentation/insights/tabs/insights_scores_tab.dart';
+import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
+import 'package:study/features/parent/repository/parent_schedule_repository.dart';
 import 'package:study/features/student/data/models/notification_destination.dart';
 import 'package:study/features/student/presentation/notification/notification_navigation.dart';
 
@@ -30,6 +36,49 @@ class _PendingRepo
         ParentLearningRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => Completer<Never>().future;
+}
+
+class _FamilyScheduleRepo implements ParentScheduleRepository {
+  final requestedChildren = <String?>[];
+
+  @override
+  void invalidateCache() {}
+
+  @override
+  Future<List<FamilyScopeChild>> getChildren() async => [
+    FamilyScopeChild.sample(id: _a, name: 'An'),
+    FamilyScopeChild.sample(id: _b, name: 'Bình'),
+  ];
+
+  @override
+  Future<List<ParentScheduleSession>> getSessionsForDate({
+    String? childId,
+    required DateTime date,
+  }) async {
+    requestedChildren.add(childId);
+    return [];
+  }
+
+  @override
+  Future<Map<DateTime, List<String>>> getEventsMapByMonth({
+    String? childId,
+    required DateTime month,
+  }) async {
+    requestedChildren.add(childId);
+    return {};
+  }
+
+  @override
+  Future<int> getSessionCountForWeek({
+    String? childId,
+    required DateTime anchorDate,
+  }) async {
+    requestedChildren.add(childId);
+    return 0;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -83,6 +132,46 @@ void _tests() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
   }
+
+  testWidgets('substitution notice keeps family scope despite current child', (
+    tester,
+  ) async {
+    final repository = _FamilyScheduleRepo();
+    diContainer.registerFactory<ParentScheduleBloc>(
+      () => ParentScheduleBloc(repository),
+    );
+    scope.childSelected(_b);
+    await open(tester, const NotificationParentFamilyScheduleDestination());
+    await tester.pumpAndSettle();
+
+    final screen = tester.widget<ParentScheduleScreen>(
+      find.byType(ParentScheduleScreen),
+    );
+    expect(screen.allChildren, isTrue);
+    expect(scope.state.selectedChildId, _b);
+    expect(repository.requestedChildren, isNotEmpty);
+    expect(repository.requestedChildren, everyElement(isNull));
+    expect(find.byType(ParentChildChip), findsNothing);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const Key('parent_schedule_all_children')))
+          .data,
+      contains('2'),
+    );
+
+    // Changing the shell selection and refreshing must not silently narrow
+    // the family schedule to either child.
+    scope.childSelected(_a);
+    final bloc = tester
+        .element(find.byType(ParentScheduleScreen))
+        .read<ParentScheduleBloc>();
+    bloc.add(const ParentScheduleRefreshed());
+    await tester.pumpAndSettle();
+    expect(bloc.state.selectedChildId, isNull);
+    expect(repository.requestedChildren, everyElement(isNull));
+    expect(scope.state.selectedChildId, _a);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets(
     'published child grade selects notified child and opens existing scores tab',

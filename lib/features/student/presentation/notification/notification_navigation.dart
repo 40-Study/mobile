@@ -178,6 +178,15 @@ Future<void> openNotificationDestination(
     ),
     NotificationParentScheduleDestination(:final childId) =>
       _parentSchedulePage(context, childId),
+    NotificationParentFamilyScheduleDestination() => BlocProvider(
+      create: (_) => diContainer<ParentScheduleBloc>(),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context)!.parentNavSchedule),
+        ),
+        body: const ParentScheduleScreen(allChildren: true),
+      ),
+    ),
     NotificationParentOrderDestination(:final childId, :final orderId) =>
       _parentOrderPage(context, childId, orderId),
     NotificationParentHomeworkDestination(

@@ -224,6 +224,20 @@ final class NotificationParentScheduleDestination
   int get hashCode => Object.hash('parent_schedule', childId);
 }
 
+/// The substitution notice identifies a session, but does not identify a child.
+/// Open the existing family schedule without borrowing the current child scope.
+final class NotificationParentFamilyScheduleDestination
+    extends NotificationDestination {
+  const NotificationParentFamilyScheduleDestination();
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationParentFamilyScheduleDestination;
+
+  @override
+  int get hashCode => 'parent_family_schedule'.hashCode;
+}
+
 /// Phụ huynh: chi tiết đơn [orderId] mua cho con [childId] (payment_success
 /// ref order, data {order_id, child_id}).
 final class NotificationParentOrderDestination extends NotificationDestination {
@@ -486,6 +500,10 @@ NotificationDestination? resolveNotificationDestination(
   }
 
   switch (n.type) {
+    case NotificationType.sessionSubstituteChanged:
+      return _isClassSessionRef(n)
+          ? const NotificationScheduleDestination()
+          : null;
     case NotificationType.assignmentPublished:
       final assignmentId =
           n.data?.assignmentId ?? (refType == 'assignment' ? refId : null);
@@ -552,6 +570,10 @@ NotificationDestination? resolveNotificationDestination(
 NotificationDestination? _parentDestination(NotificationModel n) {
   final childId = _childIdOf(n);
   switch (n.type) {
+    case NotificationType.childSubstituteChanged:
+      return _isClassSessionRef(n)
+          ? const NotificationParentFamilyScheduleDestination()
+          : null;
     case NotificationType.childGradePublished:
       return childId != null &&
               _isUuid(n.data?.gradeId) &&
@@ -643,6 +665,11 @@ NotificationDestination? _personalEventDestination(
     : null;
 
 bool _isUuid(String? id) => id != null && _uuidPattern.hasMatch(id);
+
+bool _isClassSessionRef(NotificationModel n) =>
+    n.referenceType == 'class_session' &&
+    _isUuid(n.referenceId) &&
+    (n.data?.sessionId == null || n.data!.sessionId == n.referenceId);
 
 // live_room_opened / lesson_reminder trỏ tới phiên live (ref livestream)
 bool _isLiveRef(NotificationModel n) =>
