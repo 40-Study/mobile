@@ -144,6 +144,7 @@ void main() {
       expect(app.lastBody('POST', '$_child/absence-requests'), {
         'session_id': 's-next',
         'reason': 'Con bị sốt',
+        'confirm_warnings': false,
       });
       await app.stop();
     });

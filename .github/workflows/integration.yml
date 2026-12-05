@@ -45,7 +45,13 @@ jobs:
       - name: List integration tests
         id: tests
         run: |
-          files=$(find integration_test -name '*_test.dart' ! -name '*performance_test.dart' | sort | tr '\n' ' ')
+          # File tổng đã gọi cả bốn flow; tránh build và chạy mỗi ca hai lần.
+          files=$(find integration_test -name '*_test.dart' ! -name '*performance_test.dart' \
+            ! -path 'integration_test/flows/auth_flow_test.dart' \
+            ! -path 'integration_test/flows/parent_flow_test.dart' \
+            ! -path 'integration_test/flows/student_flow_test.dart' \
+            ! -path 'integration_test/flows/teacher_flow_test.dart' \
+            | sort | tr '\n' ' ')
           echo "files=$files" >> "$GITHUB_OUTPUT"
           if [ -z "$files" ]; then
             echo "::warning::Không có integration test nào để chạy"
