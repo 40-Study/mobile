@@ -32435,6 +32435,1181 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live class started'**
   String get teacherAiSentStarted;
+
+  /// Live session detail: edit button
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get teacherLiveEditAction;
+
+  /// Live session detail: edit button once started/ended
+  ///
+  /// In en, this message translates to:
+  /// **'Edit title, description'**
+  String get teacherLiveEditTextOnly;
+
+  /// Live session form title in edit mode
+  ///
+  /// In en, this message translates to:
+  /// **'Edit live session'**
+  String get teacherLiveEditTitle;
+
+  /// Live edit form note when time is locked
+  ///
+  /// In en, this message translates to:
+  /// **'This session has started or ended: only the title and description can be changed'**
+  String get teacherLiveEditLockedNote;
+
+  /// Live edit form description field
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get teacherLiveEditDescription;
+
+  /// Live edit success snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get teacherLiveEditSaved;
+
+  /// Lesson code submission history
+  ///
+  /// In en, this message translates to:
+  /// **'Your submissions for this exercise will show up here.'**
+  String get lessonCodeHistoryEmptyText;
+
+  /// Lesson code submission history
+  ///
+  /// In en, this message translates to:
+  /// **'passes at {percent}% of tests'**
+  String lessonCodeHistoryPassRule(int percent);
+
+  /// Lesson code submission history
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get lessonCodeHistoryResult;
+
+  /// Lesson code submission history
+  ///
+  /// In en, this message translates to:
+  /// **'{verdict} · {passed}/{total} tests ({percent}%)'**
+  String lessonCodeHistoryResultValue(
+    String verdict,
+    int passed,
+    int total,
+    int percent,
+  );
+
+  /// Lesson code submission history
+  ///
+  /// In en, this message translates to:
+  /// **'Run time'**
+  String get lessonCodeHistoryRunTime;
+
+  /// Lesson code submission history
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get lessonCodeHistorySubmittedAt;
+
+  /// Lesson code submission history
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get lessonCodeHistoryError;
+
+  /// Lesson code submission history
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen this code in the editor'**
+  String get lessonCodeHistoryReopen;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI'**
+  String get liveAiTab;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get liveAiHostTab;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Following {count} lecture segments (up to {time})'**
+  String liveAiFollowing(int count, String time);
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'with materials'**
+  String get liveAiWithMaterials;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher materials are available'**
+  String get liveAiMaterialsOnly;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the teacher to turn on transcription…'**
+  String get liveAiWaiting;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh lecture content'**
+  String get liveAiRefresh;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'This session is about'**
+  String get liveAiSummaryTitle;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested questions'**
+  String get liveAiSuggestionsTitle;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Quickly summarize what the teacher just covered'**
+  String get liveAiSuggestion1;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Explain the last main point again with an example'**
+  String get liveAiSuggestion2;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Any common mistakes in the part just covered?'**
+  String get liveAiSuggestion3;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about what the teacher just covered. AI follows this session\'s lecture and materials.'**
+  String get liveAiEmptyHint;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about the lecture…'**
+  String get liveAiInputHint;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the live lecture…'**
+  String get liveAiReading;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Questions must be 1 to 2000 characters.'**
+  String get liveAiQuestionInvalid;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Only the room host can update AI content.'**
+  String get liveAiHostOnly;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'AI is busy with this session. Try again in a few minutes.'**
+  String get liveAiBusy;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Content AI is using'**
+  String get liveAiContextTitle;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Lecture'**
+  String get liveAiTranscriptLabel;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'{count} segments (up to {time})'**
+  String liveAiTranscriptValue(int count, String time);
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'None yet (mic transcription is web only)'**
+  String get liveAiTranscriptNone;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Materials'**
+  String get liveAiMaterialsLabel;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {count} characters'**
+  String liveAiMaterialsValue(String name, String count);
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get liveAiMaterialsSet;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'None yet'**
+  String get liveAiMaterialsNone;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'No materials yet. Add an outline or document so AI answers students closer to the lesson.'**
+  String get liveAiMaterialsEmpty;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Given to AI · {count} characters'**
+  String liveAiMaterialsGiven(String count);
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Materials added earlier'**
+  String get liveAiMaterialsEarlier;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'New materials replace the old ones.'**
+  String get liveAiMaterialsReplaceHint;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Pasted content'**
+  String get liveAiPastedName;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Upload file'**
+  String get liveAiUpload;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Paste content'**
+  String get liveAiPaste;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Text PDF, DOCX, PPTX, TXT, MD · up to 3 MB'**
+  String get liveAiFileHint;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'The file is larger than 3 MB.'**
+  String get liveAiFileTooLarge;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Only PDF, DOCX, PPTX, TXT or MD files.'**
+  String get liveAiFileType;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read text in the file'**
+  String get liveAiFileUnreadableTitle;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has no readable text. Use a text PDF, DOCX or paste the content.'**
+  String liveAiFileUnreadable(String name);
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'The file has no text.'**
+  String get liveAiFileEmpty;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Long document: AI only uses the first 12,000 characters.'**
+  String get liveAiTruncated;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Materials given to AI'**
+  String get liveAiSaved;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Giving to AI…'**
+  String get liveAiSaving;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Paste content for AI'**
+  String get liveAiPasteTitle;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Outline, lecture notes, exercises…'**
+  String get liveAiPasteSubtitle;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get liveAiPasteLabel;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / 12,000 characters'**
+  String liveAiPasteCounter(String count);
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 12,000 characters.'**
+  String get liveAiPasteTooLong;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Give to AI'**
+  String get liveAiPasteSubmit;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get liveAiCancel;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Web only'**
+  String get liveAiWebOnlyTitle;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Mic transcription, preparing review questions and viewing quiz results.'**
+  String get liveAiWebOnlyBody;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load AI status.'**
+  String get liveAiLoadFailed;
+
+  /// Live AI Q&A
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get liveAiRetry;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get personalEventLabel;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Personal · only you can see it'**
+  String get personalEventOnlyYou;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Add personal event'**
+  String get personalEventAddTitle;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Edit personal event'**
+  String get personalEventEditTitle;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get personalEventFieldTitle;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get personalEventFieldDate;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get personalEventAllDay;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get personalEventFieldStart;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get personalEventFieldEnd;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get personalEventFieldLocation;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Remind before'**
+  String get personalEventFieldReminder;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get personalEventFieldNote;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get personalEventFieldTime;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get personalEventReminderNone;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String personalEventReminderMinutes(int count);
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String personalEventReminderHours(int count);
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String personalEventReminderDays(int count);
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'reminder {value} before'**
+  String personalEventRemindBefore(String value);
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title'**
+  String get personalEventTitleRequired;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Must be after the start time'**
+  String get personalEventEndBeforeStart;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get personalEventSave;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get personalEventCancel;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get personalEventDelete;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get personalEventEditAction;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"?'**
+  String personalEventDeleteTitle(String title);
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'This personal event will be removed from your calendar.'**
+  String get personalEventDeleteMessage;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Personal event saved'**
+  String get personalEventSavedMessage;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Personal event deleted'**
+  String get personalEventDeletedMessage;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the personal event. Please try again.'**
+  String get personalEventSaveError;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the personal event. Please try again.'**
+  String get personalEventDeleteError;
+
+  /// Personal events in student/teacher schedules
+  ///
+  /// In en, this message translates to:
+  /// **'This personal event no longer exists.'**
+  String get personalEventGone;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageMore
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz actions'**
+  String get teacherQuizManageMore;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageDuplicate
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get teacherQuizManageDuplicate;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageDuplicateHint
+  ///
+  /// In en, this message translates to:
+  /// **'Create a copy to edit separately'**
+  String get teacherQuizManageDuplicateHint;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageDelete
+  ///
+  /// In en, this message translates to:
+  /// **'Delete quiz'**
+  String get teacherQuizManageDelete;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageDeleteHint
+  ///
+  /// In en, this message translates to:
+  /// **'Removes it from lessons, attempts are lost'**
+  String get teacherQuizManageDeleteHint;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageDuplicated
+  ///
+  /// In en, this message translates to:
+  /// **'Copy created. You are now editing the copy.'**
+  String get teacherQuizManageDuplicated;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageDuplicateFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t duplicate'**
+  String get teacherQuizManageDuplicateFailed;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageDeleteFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete'**
+  String get teacherQuizManageDeleteFailed;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageDeleteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"?'**
+  String teacherQuizManageDeleteTitle(String title);
+
+  /// Teacher quiz/exercise manage: teacherQuizManageDeleteBody
+  ///
+  /// In en, this message translates to:
+  /// **'The quiz will be removed from the lessons using it. This can\'t be undone.'**
+  String get teacherQuizManageDeleteBody;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageDeleteBodyAttempts
+  ///
+  /// In en, this message translates to:
+  /// **'The quiz will be removed from the lessons using it and students won\'t be able to review {count} attempts anymore.'**
+  String teacherQuizManageDeleteBodyAttempts(int count);
+
+  /// Teacher quiz/exercise manage: teacherQuizManageErrPendingReview
+  ///
+  /// In en, this message translates to:
+  /// **'The course is pending review. Withdraw the review request on the web and try again.'**
+  String get teacherQuizManageErrPendingReview;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageErrContest
+  ///
+  /// In en, this message translates to:
+  /// **'This quiz is used by a contest that is pending review, published or cancelled.'**
+  String get teacherQuizManageErrContest;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageErrForbidden
+  ///
+  /// In en, this message translates to:
+  /// **'Only the quiz creator, the course instructor or an admin can do this.'**
+  String get teacherQuizManageErrForbidden;
+
+  /// Teacher quiz/exercise manage: teacherQuizManageErrLessonLocked
+  ///
+  /// In en, this message translates to:
+  /// **'The lesson is locked, so the quiz can\'t be changed yet.'**
+  String get teacherQuizManageErrLessonLocked;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageMore
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise actions'**
+  String get teacherExerciseManageMore;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageDelete
+  ///
+  /// In en, this message translates to:
+  /// **'Delete exercise'**
+  String get teacherExerciseManageDelete;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageDeleteHint
+  ///
+  /// In en, this message translates to:
+  /// **'Students can no longer open it'**
+  String get teacherExerciseManageDeleteHint;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageDeleteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"?'**
+  String teacherExerciseManageDeleteTitle(String title);
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageDeleteBody
+  ///
+  /// In en, this message translates to:
+  /// **'Students won\'t be able to open this exercise in the lessons using it. Submissions are kept on the system.'**
+  String get teacherExerciseManageDeleteBody;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageDeleteFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the exercise'**
+  String get teacherExerciseManageDeleteFailed;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageEditTest
+  ///
+  /// In en, this message translates to:
+  /// **'Edit test {number}'**
+  String teacherExerciseManageEditTest(int number);
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageRegradeNote
+  ///
+  /// In en, this message translates to:
+  /// **'Editing a test regrades submitted work.'**
+  String get teacherExerciseManageRegradeNote;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageSubmissionsTab
+  ///
+  /// In en, this message translates to:
+  /// **'Submissions'**
+  String get teacherExerciseManageSubmissionsTab;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageNoSubmissions
+  ///
+  /// In en, this message translates to:
+  /// **'No student has submitted this exercise yet.'**
+  String get teacherExerciseManageNoSubmissions;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageSubmissionCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count} submissions · newest first'**
+  String teacherExerciseManageSubmissionCount(int count);
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageTests
+  ///
+  /// In en, this message translates to:
+  /// **'{passed}/{total} tests'**
+  String teacherExerciseManageTests(int passed, int total);
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageSubmissionTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Submission · {name}'**
+  String teacherExerciseManageSubmissionTitle(String name);
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageStudent
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get teacherExerciseManageStudent;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageResult
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get teacherExerciseManageResult;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageRun
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get teacherExerciseManageRun;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageLanguage
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get teacherExerciseManageLanguage;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageSubmittedAt
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted at'**
+  String get teacherExerciseManageSubmittedAt;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageErrorOutput
+  ///
+  /// In en, this message translates to:
+  /// **'Error message'**
+  String get teacherExerciseManageErrorOutput;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageVerdictAccepted
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get teacherExerciseManageVerdictAccepted;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageVerdictWrong
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong answer'**
+  String get teacherExerciseManageVerdictWrong;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageVerdictTime
+  ///
+  /// In en, this message translates to:
+  /// **'Time limit'**
+  String get teacherExerciseManageVerdictTime;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageVerdictMemory
+  ///
+  /// In en, this message translates to:
+  /// **'Memory limit'**
+  String get teacherExerciseManageVerdictMemory;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageVerdictCompile
+  ///
+  /// In en, this message translates to:
+  /// **'Compile error'**
+  String get teacherExerciseManageVerdictCompile;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageVerdictRuntime
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime error'**
+  String get teacherExerciseManageVerdictRuntime;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageVerdictPending
+  ///
+  /// In en, this message translates to:
+  /// **'Grading'**
+  String get teacherExerciseManageVerdictPending;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageVerdictSystem
+  ///
+  /// In en, this message translates to:
+  /// **'Judge unavailable'**
+  String get teacherExerciseManageVerdictSystem;
+
+  /// Teacher quiz/exercise manage: teacherExerciseManageVerdictOther
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get teacherExerciseManageVerdictOther;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Request extension'**
+  String get studentExtensionRequestButton;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Request an extension'**
+  String get studentExtensionSheetTitle;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Current due date: {date}'**
+  String studentExtensionCurrentDue(String date);
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Extend until'**
+  String get studentExtensionUntilLabel;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 30 days after the current due date'**
+  String get studentExtensionUntilHint;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get studentExtensionReasonLabel;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason for the extension'**
+  String get studentExtensionReasonRequired;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Your teacher reviews it in their to-do list. You\'ll be notified of the result.'**
+  String get studentExtensionReviewNote;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get studentExtensionSend;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Extension request sent'**
+  String get studentExtensionSent;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Extension pending review'**
+  String get studentExtensionPendingTitle;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Until {until} · sent {sent}'**
+  String studentExtensionPendingDetail(String until, String sent);
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Extension approved'**
+  String get studentExtensionApprovedTitle;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Approved until {date}'**
+  String studentExtensionApprovedDetail(String date);
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Extension declined'**
+  String get studentExtensionRejectedTitle;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'\"{note}\" · You can request again.'**
+  String studentExtensionRejectedNote(String note);
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'No note from your teacher. You can request again.'**
+  String get studentExtensionRejectedNoNote;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Extended'**
+  String get studentExtensionExtendedChip;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'You can extend at most 30 days after the current due date'**
+  String get studentExtensionErrorTooLong;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'The new date must be after the current due date and in the future'**
+  String get studentExtensionErrorUntil;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a pending request for this assignment'**
+  String get studentExtensionErrorExists;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'This assignment has no due date, so no extension is needed'**
+  String get studentExtensionErrorNoDeadline;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'The class is archived, so requests are closed'**
+  String get studentExtensionErrorArchived;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Only students in this class can request an extension'**
+  String get studentExtensionErrorForbidden;
+
+  /// Student assignment extension
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the request. Try again later.'**
+  String get studentExtensionErrorGeneric;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'can see {items}'**
+  String parentPermSummary(String items);
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'can\'t see your data'**
+  String get parentPermSummaryNone;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'progress'**
+  String get parentPermItemProgress;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'grades'**
+  String get parentPermItemGrades;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'attendance'**
+  String get parentPermItemAttendance;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'linked since {date}'**
+  String parentPermLinkedSince(String date);
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'See learning progress'**
+  String get parentPermProgressTitle;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons completed, streak, study time'**
+  String get parentPermProgressSub;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'See grades'**
+  String get parentPermGradesTitle;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment, quiz and final grades'**
+  String get parentPermGradesSub;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'See attendance'**
+  String get parentPermAttendanceTitle;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'Present, absent or late in each class'**
+  String get parentPermAttendanceSub;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'Your parent manages this account'**
+  String get parentPermMinorTitle;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re under 18, so you can only turn permissions on, not off.'**
+  String get parentPermMinorText;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'Parent\'s access saved.'**
+  String get parentPermSaved;
+
+  /// Student parent permissions
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the permissions. Try again later.'**
+  String get parentPermSaveFailed;
+
+  /// Leave review: substitute search hint
+  ///
+  /// In en, this message translates to:
+  /// **'Search teachers'**
+  String get teacherSubstituteSearchHint;
+
+  /// Leave review: candidate has another session at the same time
+  ///
+  /// In en, this message translates to:
+  /// **'Busy at this time'**
+  String get teacherSubstituteBusy;
+
+  /// Leave review: substitute search empty
+  ///
+  /// In en, this message translates to:
+  /// **'No matching teachers'**
+  String get teacherSubstituteNoResults;
+
+  /// Class teachers menu: promote assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Make primary teacher'**
+  String get teacherRoleMakePrimary;
+
+  /// Class teachers menu: subtitle naming the current primary teacher
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will become an assistant'**
+  String teacherRoleMakePrimaryHint(String name);
+
+  /// Class teachers menu: remove teacher
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from class'**
+  String get teacherRoleRemove;
+
+  /// Confirm promoting a teacher
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} the primary teacher?'**
+  String teacherRoleConfirmTitle(String name);
+
+  /// Confirm promoting a teacher: body
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will become an assistant of {className}.'**
+  String teacherRoleConfirmMessage(String name, String className);
+
+  /// Confirm promoting when class has no primary teacher
+  ///
+  /// In en, this message translates to:
+  /// **'This teacher will become the primary teacher of {className}.'**
+  String teacherRoleConfirmNoPrimary(String className);
+
+  /// Confirm promoting a teacher: button
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get teacherRoleConfirm;
+
+  /// Snackbar after promoting
+  ///
+  /// In en, this message translates to:
+  /// **'Primary teacher updated'**
+  String get teacherRolePromoted;
+
+  /// Error PRIMARY_TEACHER_FORBIDDEN
+  ///
+  /// In en, this message translates to:
+  /// **'Only organization admins can change the primary teacher.'**
+  String get teacherRoleForbidden;
+
+  /// Error PERSONAL_CLASS_ASSISTANT_ONLY
+  ///
+  /// In en, this message translates to:
+  /// **'Personal classes cannot change the primary teacher.'**
+  String get teacherRolePersonalOnly;
 }
 
 class _AppLocalizationsDelegate

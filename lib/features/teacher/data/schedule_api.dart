@@ -243,6 +243,31 @@ Future<String?> teacherCreateLive(
   return teacherPayload(response)['id']?.toString();
 }
 
+/// Sửa buổi live — PUT /livestream/:id; chỉ gửi trường khác null.
+/// Chuỗi rỗng ở [location] để BE xoá địa điểm.
+Future<void> teacherUpdateLive(
+  TeacherApi api,
+  String id, {
+  String? title,
+  String? description,
+  DateTime? start,
+  DateTime? end,
+  String? location,
+}) async {
+  String rfc(DateTime d) =>
+      DateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'").format(d.toUtc());
+  await api.put(
+    '/livestream/$id',
+    data: {
+      'title': ?title,
+      'description': ?description,
+      'scheduled_at': ?start == null ? null : rfc(start),
+      'scheduled_end_at': ?end == null ? null : rfc(end),
+      'location': ?location,
+    },
+  );
+}
+
 /// Id user đang đăng nhập (rỗng nếu chưa rõ / chưa đăng ký DI).
 Future<String> teacherCurrentUserId() async {
   try {
