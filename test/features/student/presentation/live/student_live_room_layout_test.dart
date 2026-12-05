@@ -115,11 +115,15 @@ void main() {
           );
           expectNoRenderErrors(tester);
 
+          await tester.ensureVisible(find.text(l10n.studentLiveTabWhiteboard));
           await tester.tap(find.text(l10n.studentLiveTabWhiteboard));
           await tester.pumpAndSettle();
           expect(find.byType(WhiteboardView), findsOneWidget);
           expectNoRenderErrors(tester);
 
+          await tester.ensureVisible(
+            find.text(l10n.studentLiveTabParticipants),
+          );
           await tester.tap(find.text(l10n.studentLiveTabParticipants));
           await tester.pumpAndSettle();
           expect(

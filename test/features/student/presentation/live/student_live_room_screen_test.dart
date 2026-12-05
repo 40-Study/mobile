@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/features/student/bloc/live/student_live_chat_cubit.dart';
+import 'package:study/features/student/bloc/live/student_live_assignments_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_participants_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_recordings_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_room_cubit.dart';
@@ -43,6 +44,9 @@ Future<void> _pump(
       home: MultiBlocProvider(
         providers: [
           BlocProvider<StudentLiveRoomCubit>.value(value: cubit),
+          BlocProvider(
+            create: (_) => StudentLiveAssignmentsCubit(null, connector),
+          ),
           BlocProvider(create: (_) => StudentLiveChatCubit(collab, connector)),
           BlocProvider(
             create: (_) => StudentLiveWhiteboardCubit(collab, connector),
@@ -303,6 +307,10 @@ void main() {
                   builder: (_) => MultiBlocProvider(
                     providers: [
                       BlocProvider<StudentLiveRoomCubit>.value(value: cubit),
+                      BlocProvider(
+                        create: (_) =>
+                            StudentLiveAssignmentsCubit(null, connector),
+                      ),
                       BlocProvider(
                         create: (_) => StudentLiveChatCubit(collab, connector),
                       ),
