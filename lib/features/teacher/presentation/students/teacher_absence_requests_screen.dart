@@ -176,38 +176,13 @@ class _TeacherAbsenceRequestDetailState
     if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
     final r = widget.request;
-    final note = TextEditingController();
-    final ok = await teacherConfirmSheet(
-      context,
-      title: approve
-          ? l10n.teacherAbsenceApproveTitle
-          : l10n.teacherAbsenceRejectTitle,
-      message: approve
-          ? l10n.teacherAbsenceApproveMessage(
-              r.studentName,
-              _day(r.sessionDate),
-            )
-          : l10n.teacherAbsenceRejectMessage,
-      confirmLabel: approve
-          ? l10n.teacherAbsenceApprove
-          : l10n.teacherAbsenceReject,
-      cancelLabel: l10n.cancel,
-      danger: !approve,
-      extra: TextField(
-        controller: note,
-        maxLength: 1000,
-        maxLines: 3,
-        minLines: 2,
-        decoration: InputDecoration(
-          labelText: approve
-              ? l10n.teacherAbsenceNoteOptional
-              : l10n.teacherAbsenceRejectReason,
-        ),
-      ),
+    final text = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => _AbsenceReviewSheet(approve: approve, request: r),
     );
-    final text = note.text.trim();
-    note.dispose();
-    if (!ok || !mounted) return;
+    if (text == null || !mounted) return;
     // Chống bấm 2 lần khi đang gửi
     setState(() => _busy = true);
     try {
@@ -327,6 +302,97 @@ class _TeacherAbsenceRequestDetailState
               ),
             )
           : null,
+    );
+  }
+}
+
+class _AbsenceReviewSheet extends StatefulWidget {
+  const _AbsenceReviewSheet({required this.approve, required this.request});
+  final bool approve;
+  final TeacherAbsenceRequest request;
+  @override
+  State<_AbsenceReviewSheet> createState() => _AbsenceReviewSheetState();
+}
+
+class _AbsenceReviewSheetState extends State<_AbsenceReviewSheet> {
+  final _form = GlobalKey<FormState>();
+  final _note = TextEditingController();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final approve = widget.approve;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
+          AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Form(
+          key: _form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                approve
+                    ? t.teacherAbsenceApproveTitle
+                    : t.teacherAbsenceRejectTitle,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                approve
+                    ? t.teacherAbsenceApproveMessage(
+                        widget.request.studentName,
+                        _day(widget.request.sessionDate),
+                      )
+                    : t.teacherAbsenceRejectMessage,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                key: const Key('teacher_absence_review_note'),
+                controller: _note,
+                maxLength: 1000,
+                minLines: 2,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: approve
+                      ? t.teacherAbsenceNoteOptional
+                      : t.teacherAbsenceRejectReason,
+                ),
+                validator: (value) => !approve && (value ?? '').trim().isEmpty
+                    ? t.teacherLeaveReviewRejectNoteRequired
+                    : null,
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                key: const Key('teacher_absence_review_confirm'),
+                onPressed: () {
+                  if (_form.currentState!.validate())
+                    Navigator.pop(context, _note.text.trim());
+                },
+                child: Text(
+                  approve ? t.teacherAbsenceApprove : t.teacherAbsenceReject,
+                ),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(t.cancel),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
