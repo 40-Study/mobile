@@ -497,12 +497,15 @@ class _HomeScreenState extends State<HomeScreen> {
           create: (_) =>
               StudentAssignmentsCubit(diContainer<StudentRepository>())..load(),
           child: StudentAssignmentsScreen(
-            onOpenAssignment: (ctx, a) => Navigator.push(
-              ctx,
-              MaterialPageRoute<void>(
-                builder: (_) => StudentAssignmentDetailScreen(assignment: a),
-              ),
-            ),
+            onOpenAssignment: (ctx, a) async {
+              await Navigator.push(
+                ctx,
+                MaterialPageRoute<void>(
+                  builder: (_) => StudentAssignmentDetailScreen(assignment: a),
+                ),
+              );
+              if (ctx.mounted) await ctx.read<StudentAssignmentsCubit>().load();
+            },
           ),
         ),
       ),

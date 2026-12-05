@@ -4,11 +4,17 @@ import 'package:mocktail/mocktail.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/student/data/assignment_extension/assignment_extension_repository.dart';
 import 'package:study/features/student/data/models/models.dart';
+import 'package:study/features/student/data/submissions/code_submission_models.dart';
+import 'package:study/features/student/data/submissions/code_submission_repository.dart';
 import 'package:study/features/student/presentation/assignments/student_assignment_detail_screen.dart';
+import 'package:study/features/student/presentation/code_editor/code_editor_screen.dart';
 
 class _Repo extends Mock implements AssignmentExtensionRepository {}
+
+class _CodeRepo extends Mock implements CodeSubmissionRepository {}
 
 final _now = DateTime(2026, 12, 4, 9);
 final _due = DateTime(2026, 12, 5, 23, 59);
@@ -150,6 +156,99 @@ void main() {
       );
       expect(find.text('Đã được gia hạn'), findsOneWidget);
     });
+
+    testWidgets('closed code hides solve despite a future deadline', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        StudentAssignment(
+          id: 'a1',
+          title: 'Closed code',
+          dueDate: _due,
+          endTime: _due,
+          closedAt: _now,
+          languages: const ['python'],
+        ),
+      );
+      expect(find.byKey(const Key('assignment_detail_solve')), findsNothing);
+      expect(find.text('Đã đóng'), findsOneWidget);
+    });
+
+    testWidgets(
+      'fresh active approval reopens closed work without shortening future deadline',
+      (tester) async {
+        when(() => repo.list(any())).thenAnswer(
+          (_) async => Result.success([
+            _req(
+              ExtensionRequestStatus.approved,
+              approvedUntil: _now.add(const Duration(hours: 2)),
+            ),
+          ]),
+        );
+        await pump(
+          tester,
+          StudentAssignment(
+            id: 'a1',
+            title: 'Closed code',
+            dueDate: _due,
+            endTime: _due,
+            closedAt: _now,
+            languages: const ['python'],
+          ),
+        );
+        expect(
+          find.byKey(const Key('assignment_detail_solve')),
+          findsOneWidget,
+        );
+        expect(find.text('Hạn nộp: 23:59 05/12/2026'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'approved extension reopens stale code with the new editor deadline',
+      (tester) async {
+        final codeRepo = _CodeRepo();
+        when(
+          () => codeRepo.loadDraft(const AssignmentCodeTarget('a1')),
+        ).thenAnswer((_) async => null);
+        when(
+          () => codeRepo.assignmentSamples('a1'),
+        ).thenAnswer((_) async => const Result.success([]));
+        diContainer.registerSingleton<CodeSubmissionRepository>(codeRepo);
+        addTearDown(() => diContainer.unregister<CodeSubmissionRepository>());
+        final original = _now.subtract(const Duration(days: 1));
+        final until = _now.add(const Duration(days: 2));
+        when(() => repo.list(any())).thenAnswer(
+          (_) async => Result.success([
+            _req(ExtensionRequestStatus.approved, approvedUntil: until),
+          ]),
+        );
+        await pump(
+          tester,
+          StudentAssignment(
+            id: 'a1',
+            title: 'Expired code',
+            dueDate: original,
+            endTime: original,
+            languages: const ['python3'],
+          ),
+        );
+        final solve = find.byKey(const Key('assignment_detail_solve'));
+        expect(solve, findsOneWidget);
+        final chip = find.byKey(const Key('assignment_detail_status'));
+        expect(
+          find.descendant(of: chip, matching: find.text('Cần làm')),
+          findsOneWidget,
+        );
+        await tester.tap(solve);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<CodeEditorScreen>(find.byType(CodeEditorScreen)).dueAt,
+          until,
+        );
+      },
+    );
 
     testWidgets('should show the teacher note and allow a new request', (
       tester,

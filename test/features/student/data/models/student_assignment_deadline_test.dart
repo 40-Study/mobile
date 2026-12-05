@@ -56,6 +56,52 @@ void main() {
       },
     );
 
+    test(
+      'early closure overrides future deadline and grace without active extension',
+      () {
+        final before = due.subtract(const Duration(hours: 1));
+        final item = parse({
+          'closed_at': before.toIso8601String(),
+          'allow_late_submission': true,
+          'grace_period_minutes': 15,
+        });
+        expect(item.closedForSubmissionsAt(before.subtract(tick)), isFalse);
+        expect(item.acceptsSubmissionAt(before), isFalse);
+        expect(item.withCourse(courseName: 'Course').closedAt, before);
+      },
+    );
+
+    test(
+      'active personal extension bypasses early closure only until its exact expiry',
+      () {
+        final until = due.add(const Duration(days: 2));
+        final item = parse({
+          'closed_at': due.subtract(const Duration(hours: 1)).toIso8601String(),
+          'extension_until': until.toIso8601String(),
+          'effective_end_time': until.toIso8601String(),
+          'has_extension': true,
+          'allow_late_submission': true,
+        });
+        expect(item.acceptsSubmissionAt(until.subtract(tick)), isTrue);
+        expect(item.acceptsSubmissionAt(until), isFalse);
+        expect(item.withCourse(courseName: 'Course').extensionUntil, until);
+      },
+    );
+
+    test(
+      'approved extension still reopens closed work after teacher moves base deadline later',
+      () {
+        final now = due.subtract(const Duration(hours: 2));
+        final until = due.subtract(const Duration(hours: 1));
+        final item = parse({
+          'closed_at': now.toIso8601String(),
+        }).withEffectiveDeadline(until);
+        expect(item.dueDate, due);
+        expect(item.acceptsSubmissionAt(now), isTrue);
+        expect(item.acceptsSubmissionAt(until), isFalse);
+      },
+    );
+
     test('should keep the deadline settings through withCourse', () {
       final item = parse({
         'grace_period_minutes': 15,

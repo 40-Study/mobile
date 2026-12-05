@@ -64,20 +64,17 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
-    final status = assignment.statusAt(current);
-    final color = assignmentStatusColor(cs, status);
     final latest = ext?.latest;
     final approvedUntil = latest?.status == ExtensionRequestStatus.approved
         ? latest?.approvedUntil
         : null;
-    // Vừa được duyệt mà danh sách chưa tải lại → lấy hạn đã duyệt
-    final listDue = assignment.dueDate;
-    final due =
-        approvedUntil != null &&
-            (listDue == null || approvedUntil.isAfter(listDue))
-        ? approvedUntil
-        : listDue;
-    final extended = assignment.hasExtension || approvedUntil != null;
+    final effective = approvedUntil != null
+        ? assignment.withEffectiveDeadline(approvedUntil)
+        : assignment;
+    final status = effective.statusAt(current);
+    final color = assignmentStatusColor(cs, status);
+    final due = effective.dueDate;
+    final extended = effective.hasExtension;
 
     return Scaffold(
       backgroundColor: context.surfaceBg,
@@ -102,7 +99,9 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
             children: [
               _Chip(
                 key: const Key('assignment_detail_status'),
-                label: l10n.assignmentStatus(status),
+                label: effective.closedForSubmissionsAt(current)
+                    ? l10n.teacherAssignmentsClosed
+                    : l10n.assignmentStatus(status),
                 color: color,
               ),
               _Chip(
@@ -140,7 +139,7 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
           if (latest != null) _ExtensionStatusRow(request: latest),
           AppSpacing.vGap16,
           _StatusCard(
-            assignment: assignment,
+            assignment: effective,
             status: status,
             color: color,
             now: current,
@@ -166,7 +165,7 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
         ],
       ),
       // "Làm bài" (bài code) + "Mở khoá học" dính đáy
-      bottomNavigationBar: _footer(context, status, current, ext),
+      bottomNavigationBar: _footer(context, effective, current, ext),
     );
   }
 
@@ -191,7 +190,7 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
 
   Widget? _footer(
     BuildContext context,
-    StudentAssignmentStatus status,
+    StudentAssignment assignment,
     DateTime now,
     StudentExtensionState? ext,
   ) {
@@ -199,10 +198,7 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final code = assignment.isCode;
     // Quá hạn mà hết cửa sổ nộp muộn → server từ chối, ẩn "Làm bài"
-    final canWork =
-        code &&
-        (status != StudentAssignmentStatus.overdue ||
-            assignment.acceptsLateAt(now));
+    final canWork = code && assignment.acceptsSubmissionAt(now);
     final buttons = <Widget>[
       if (ext != null && ext.canRequest)
         AppButton(
@@ -228,7 +224,7 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
               context,
               assignmentId: assignment.id,
             );
-            if (picked == null || !context.mounted) return;
+            if (picked == null || !context.mounted || !canWork) return;
             await openAssignmentCodeEditor(
               context,
               assignment,
@@ -297,6 +293,7 @@ class _StatusCard extends StatelessWidget {
     final submittedAt = sub?.submittedAt;
 
     final lines = <String>[
+      if (assignment.closedForSubmissionsAt(now)) l10n.teacherManageErrClosed,
       switch (status) {
         // Bài code nộp trên app → bỏ chữ "trên web"
         StudentAssignmentStatus.graded || StudentAssignmentStatus.submitted
