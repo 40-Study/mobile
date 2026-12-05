@@ -253,3 +253,108 @@ Future<bool> teacherRemoveMember(
     return false;
   }
 }
+
+/// Thao tác trong menu ⋮ của một giáo viên trong lớp.
+enum TeacherMemberAction { makePrimary, remove }
+
+/// Menu ⋮ của trợ giảng: đặt làm GV chính (chỉ lớp tổ chức) + gỡ khỏi lớp.
+Future<TeacherMemberAction?> teacherMemberMenu(
+  BuildContext context, {
+  required String name,
+  String? primaryName,
+}) {
+  final l10n = AppLocalizations.of(context)!;
+  return showModalBottomSheet<TeacherMemberAction>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) {
+      final cs = Theme.of(context).colorScheme;
+      final tt = Theme.of(context).textTheme;
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: Text(
+                name,
+                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+            ListTile(
+              key: const Key('teacher_member_make_primary'),
+              leading: const Icon(Icons.star_outline_rounded),
+              title: Text(l10n.teacherRoleMakePrimary),
+              subtitle: (primaryName ?? '').isEmpty
+                  ? null
+                  : Text(l10n.teacherRoleMakePrimaryHint(primaryName!)),
+              onTap: () =>
+                  Navigator.pop(context, TeacherMemberAction.makePrimary),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              key: const Key('teacher_member_remove'),
+              leading: Icon(Icons.logout_rounded, color: cs.error),
+              title: Text(
+                l10n.teacherRoleRemove,
+                style: TextStyle(color: cs.error),
+              ),
+              onTap: () => Navigator.pop(context, TeacherMemberAction.remove),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// Hỏi lại rồi đặt GV làm giáo viên chính — PUT /classes/:id/teachers/:tid
+/// {role: primary}; BE đổi GV chính cũ thành trợ giảng. true khi đã đổi.
+/// Lỗi quyền/lớp cá nhân trả qua [onDenied] để màn hiện ghi chú tại chỗ.
+Future<bool> teacherMakePrimary(
+  BuildContext context, {
+  required TeacherApi api,
+  required String classId,
+  required String className,
+  required String memberId,
+  required String name,
+  String? primaryName,
+  required ValueChanged<String> onDenied,
+}) async {
+  final l10n = AppLocalizations.of(context)!;
+  final ok = await teacherConfirmSheet(
+    context,
+    title: l10n.teacherRoleConfirmTitle(name),
+    message: (primaryName ?? '').isEmpty
+        ? l10n.teacherRoleConfirmNoPrimary(className)
+        : l10n.teacherRoleConfirmMessage(primaryName!, className),
+    confirmLabel: l10n.teacherRoleConfirm,
+    cancelLabel: l10n.cancel,
+  );
+  if (!ok || !context.mounted) return false;
+  try {
+    await api.put(
+      '/classes/$classId/teachers/$memberId',
+      data: {'role': 'primary'},
+    );
+    if (context.mounted) teacherClassSnack(context, l10n.teacherRolePromoted);
+    return true;
+  } catch (e) {
+    if (!context.mounted) return false;
+    switch (teacherErrorCode(e)) {
+      case 'PRIMARY_TEACHER_FORBIDDEN':
+        onDenied(l10n.teacherRoleForbidden);
+      case 'PERSONAL_CLASS_ASSISTANT_ONLY':
+        onDenied(l10n.teacherRolePersonalOnly);
+      default:
+        teacherClassSnack(context, teacherErrorMessage(e, l10n: l10n));
+    }
+    return false;
+  }
+}
