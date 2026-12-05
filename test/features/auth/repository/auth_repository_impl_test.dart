@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:retrofit/retrofit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/data/bookmark_storage.dart';
 import 'package:study/data/daily_goals_storage.dart';
@@ -121,6 +122,65 @@ void main() {
         verifyNever(() => goals.clear());
       },
     );
+
+    group('saveSession local data owner', () {
+      AuthResponse session(String id) => AuthResponse.fromJson({
+        'user': {..._user, 'id': id},
+      });
+
+      setUp(() {
+        registerFallbackValue(UserModel.fromJson(_user));
+        when(() => authStorage.saveUser(any())).thenAnswer((_) async {});
+        when(() => authStorage.saveActiveOrg(any())).thenAnswer((_) async {});
+      });
+
+      test(
+        'should keep local data when the same user signs in again',
+        () async {
+          SharedPreferences.setMockInitialValues({
+            'local_data_owner_id': 'u-1',
+          });
+
+          await repo.saveSession(session('u-1'));
+
+          verifyNever(() => goals.clear());
+          verifyNever(() => lastAccessed.clear());
+        },
+      );
+
+      test('should clear previous owner data for a different user', () async {
+        SharedPreferences.setMockInitialValues({'local_data_owner_id': 'u-1'});
+
+        await repo.saveSession(session('u-2'));
+
+        verify(() => goals.clear()).called(1);
+        verify(() => lastAccessed.clear()).called(1);
+        verify(() => bookmarks.clear()).called(1);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getString('local_data_owner_id'), 'u-2');
+      });
+
+      test('should keep old owner when a clear step fails', () async {
+        SharedPreferences.setMockInitialValues({'local_data_owner_id': 'u-1'});
+        when(() => bookmarks.clear()).thenThrow(Exception('io'));
+
+        await repo.saveSession(session('u-2'));
+
+        verify(() => goals.clear()).called(1);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getString('local_data_owner_id'), 'u-1');
+      });
+
+      test('should keep legacy data when no owner was recorded', () async {
+        SharedPreferences.setMockInitialValues({});
+
+        await repo.saveSession(session('u-1'));
+
+        verifyNever(() => goals.clear());
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getString('local_data_owner_id'), 'u-1');
+      });
+    });
 
     test('clearSession clears quiz even when auth clear fails', () async {
       when(() => authStorage.clearAll()).thenThrow(Exception('io'));
