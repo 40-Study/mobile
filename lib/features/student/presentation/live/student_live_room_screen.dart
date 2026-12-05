@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:study/core/orientation/orientation_scope.dart';
+import 'package:study/features/live_ai/bloc/live_ai_ask_cubit.dart';
+import 'package:study/features/live_ai/data/live_ai_repository.dart';
+import 'package:study/features/live_ai/presentation/live_ai_ask_panel.dart';
 import 'package:study/features/student/bloc/live/student_live_room_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_room_state.dart';
 import 'package:study/features/student/data/live/student_live_connector.dart';
@@ -22,7 +25,10 @@ import 'package:study/ui/components/components.dart';
 /// Cần các cubit của `StudentLiveRoomScope` phía trên (`openStudentLiveRoom`).
 /// Xoay màn chỉ đổi layout; kết nối nằm trong cubit nên không bị dựng lại.
 class StudentLiveRoomScreen extends StatefulWidget {
-  const StudentLiveRoomScreen({super.key});
+  const StudentLiveRoomScreen({super.key, this.liveAiRepository});
+
+  /// Repository tab Hỏi AI; null → bản dùng Dio của app.
+  final LiveAiRepository? liveAiRepository;
 
   @override
   State<StudentLiveRoomScreen> createState() => _StudentLiveRoomScreenState();
@@ -79,6 +85,17 @@ class _StudentLiveRoomScreenState extends State<StudentLiveRoomScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // Hội thoại Hỏi AI sống theo phòng (giữ khi đổi tab/xoay); tạo khi mở tab
+    return BlocProvider(
+      create: (context) => LiveAiAskCubit(
+        widget.liveAiRepository ?? liveAiRepository(),
+        sessionId: context.read<StudentLiveRoomCubit>().sessionId ?? '',
+      ),
+      child: _buildListeners(context, l10n),
+    );
+  }
+
+  Widget _buildListeners(BuildContext context, AppLocalizations l10n) {
     return BlocListener<StudentLiveRoomCubit, StudentLiveRoomState>(
       listenWhen: (prev, next) =>
           prev.publishNoticeId != next.publishNoticeId &&
@@ -561,7 +578,7 @@ class _PortraitRoom extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         // Màn tập trung: ✕ · tên buổi · chấm LIVE; điều khiển nằm dưới video
         appBar: AppBar(
@@ -609,6 +626,7 @@ class _PortraitRoom extends StatelessWidget {
                   TabBar(
                     tabs: [
                       Tab(text: l10n.studentLiveTabChat),
+                      Tab(text: l10n.liveAiTab),
                       Tab(text: l10n.studentLiveTabWhiteboard),
                       Tab(text: l10n.studentLiveTabParticipants),
                     ],
@@ -619,6 +637,7 @@ class _PortraitRoom extends StatelessWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       children: [
                         StudentLiveChatPanel(controller: draft),
+                        const LiveAiAskPanel(),
                         StudentLiveWhiteboardPanel(
                           onFullscreen: onBoardFullscreen,
                         ),
@@ -812,28 +831,38 @@ class _LandscapeRoomState extends State<_LandscapeRoom> {
                 color: theme.colorScheme.surface,
                 child: SafeArea(
                   left: false,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Text(
-                              l10n.studentLiveTabChat,
-                              style: theme.textTheme.titleSmall,
+                  // Khung bên: Chat | Hỏi AI
+                  child: DefaultTabController(
+                    length: 2,
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TabBar(
+                                tabs: [
+                                  Tab(text: l10n.studentLiveTabChat),
+                                  Tab(text: l10n.liveAiTab),
+                                ],
+                              ),
                             ),
+                            IconButton(
+                              tooltip: l10n.studentLiveCloseChat,
+                              onPressed: () => _setChat(false),
+                              icon: const Icon(Icons.close),
+                            ),
+                          ],
+                        ),
+                        Expanded(
+                          child: TabBarView(
+                            children: [
+                              StudentLiveChatPanel(controller: widget.draft),
+                              const LiveAiAskPanel(),
+                            ],
                           ),
-                          IconButton(
-                            tooltip: l10n.studentLiveCloseChat,
-                            onPressed: () => _setChat(false),
-                            icon: const Icon(Icons.close),
-                          ),
-                        ],
-                      ),
-                      Expanded(
-                        child: StudentLiveChatPanel(controller: widget.draft),
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

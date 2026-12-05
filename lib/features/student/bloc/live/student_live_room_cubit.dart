@@ -17,6 +17,9 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
   final StudentLiveConnector _connector;
   StreamSubscription<StudentLiveRoomSnapshot>? _subscription;
   String? _sessionId;
+
+  /// UUID buổi live đang vào (null trước [start]); dùng cho tab Hỏi AI.
+  String? get sessionId => _sessionId;
   bool _joined = false;
 
   // Request token: bỏ kết quả của lần vào phòng cũ về muộn

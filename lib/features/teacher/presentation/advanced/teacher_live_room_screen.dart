@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/live_ai/data/live_ai_repository.dart';
+import 'package:study/features/live_ai/presentation/live_ai_host_panel.dart';
 import 'package:study/features/teacher/data/live_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
@@ -24,10 +26,14 @@ class TeacherLiveRoomScreen extends StatefulWidget {
     required this.sessionId,
     required this.joinData,
     this.api,
+    this.liveAi,
   });
   final String sessionId;
   final Map<String, dynamic> joinData;
   final TeacherApi? api;
+
+  /// Repository tab AI; null → dùng Dio của [api].
+  final LiveAiRepository? liveAi;
   @override
   State<TeacherLiveRoomScreen> createState() => _TeacherLiveRoomScreenState();
 }
@@ -49,6 +55,18 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
 
   bool get moderator =>
       const ['teacher', 'host', 'instructor'].contains(widget.joinData['role']);
+
+  /// Chủ phòng (backend chỉ cho host đưa học liệu cho AI): `is_host` khi vào
+  /// phòng, dự phòng so `host_id` với người dùng hiện tại.
+  bool isHost(String? myId) {
+    if (widget.joinData['is_host'] == true) return true;
+    final hostId = '${widget.joinData['host_id'] ?? session['host_id'] ?? ''}';
+    return myId != null && hostId.isNotEmpty && hostId == myId;
+  }
+
+  late final LiveAiRepository liveAi =
+      widget.liveAi ?? LiveAiRepositoryImpl(api.dio);
+
   bool get reconnecting =>
       room?.connectionState == lk.ConnectionState.reconnecting;
 
@@ -489,12 +507,14 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
 
   Widget _tabs(BuildContext context, String? myId) {
     final l10n = AppLocalizations.of(context)!;
+    final host = isHost(myId);
     return Column(
       children: [
         TabBar(
           tabs: [
             Tab(text: l10n.teacherLiveTabChat),
             Tab(text: l10n.teacherLiveTabWhiteboard),
+            if (host) Tab(text: l10n.liveAiHostTab),
           ],
         ),
         Expanded(
@@ -513,6 +533,11 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
                 revision: whiteboardRevision,
                 canManage: moderator,
               ),
+              if (host)
+                LiveAiHostPanel(
+                  sessionId: widget.sessionId,
+                  repository: liveAi,
+                ),
             ],
           ),
         ),
@@ -531,8 +556,11 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
       _stats(context),
       ?_recordingLine(context),
     ];
+    final host = isHost(myId);
     return DefaultTabController(
-      length: 2,
+      // host_id có thể đến sau (GET /livestream/:id); đổi length thì
+      // DefaultTabController tự tạo controller mới
+      length: host ? 3 : 2,
       child: Scaffold(
         appBar: AppBar(
           title: Text(title.isEmpty ? l10n.teacherLiveRoomTitle : title),
