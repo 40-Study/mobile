@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/app/keyboard_dismissal.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/bloc/init/init_bloc.dart';
 import 'package:study/bloc/locale/locale_cubit.dart';
@@ -68,9 +69,11 @@ class _AppState extends State<App> {
                 themeMode: themeMode,
                 navigatorKey: navigator.navigatorKey,
                 onGenerateRoute: navigator.onGenerateRoute,
-                builder: (_, child) => _AppListeners(
-                  navigator: navigator,
-                  child: child ?? const SizedBox.shrink(),
+                builder: (_, child) => AppKeyboardDismissal(
+                  child: _AppListeners(
+                    navigator: navigator,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               );
             },
