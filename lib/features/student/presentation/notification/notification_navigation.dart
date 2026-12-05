@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/core/error/result.dart';
@@ -16,6 +17,7 @@ import 'package:study/features/parent/presentation/schedule/parent_schedule_scre
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
+import 'package:study/features/personal_event/data/personal_event_repository.dart';
 import 'package:study/features/student/bloc/assignments/student_assignments_cubit.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
@@ -140,6 +142,16 @@ Future<void> openNotificationDestination(
       organizationId: null,
       workplaceLabel: AppLocalizations.of(context)!.teacherWorkplacePersonal,
     ),
+    NotificationPersonalEventDestination(
+      :final eventId,
+      :final notifiedAt,
+      :final teacher,
+    ) =>
+      _PersonalEventReminderPage(
+        eventId: eventId,
+        notifiedAt: notifiedAt,
+        teacher: teacher,
+      ),
     NotificationTeacherSessionDestination(:final referenceId) =>
       _TeacherReminderPage(api: TeacherApi(), referenceId: referenceId),
     NotificationTeacherWalletDestination() => TeacherEarningsScreen(
@@ -373,6 +385,80 @@ matchTeacherReminder(
 
 /// Mở thẳng chi tiết buổi của nhắc giờ dạy; không tìm thấy → lịch dạy đúng
 /// nơi làm việc của lớp (không ép phạm vi cá nhân).
+/// Nhắc lịch riêng: tìm ngày của sự kiện quanh lúc nhắc rồi mở lịch học
+/// (học viên) / lịch dạy (giáo viên) đúng ngày; không thấy (đã xoá) → hôm nay.
+class _PersonalEventReminderPage extends StatefulWidget {
+  const _PersonalEventReminderPage({
+    required this.eventId,
+    required this.notifiedAt,
+    required this.teacher,
+  });
+
+  final String eventId;
+  final DateTime notifiedAt;
+  final bool teacher;
+
+  @override
+  State<_PersonalEventReminderPage> createState() =>
+      _PersonalEventReminderPageState();
+}
+
+class _PersonalEventReminderPageState
+    extends State<_PersonalEventReminderPage> {
+  late final Future<DateTime?> _future = _findDay();
+
+  // BE nhắc trước 0 phút–7 ngày → sự kiện bắt đầu trong ~8 ngày sau lúc nhắc
+  Future<DateTime?> _findDay() async {
+    final at = widget.notifiedAt.toLocal();
+    final result = await PersonalEventRepository(diContainer<Dio>()).list(
+      at.subtract(const Duration(days: 1)),
+      at.add(const Duration(days: 8)),
+    );
+    final event = result.valueOrNull
+        ?.where((e) => e.id == widget.eventId)
+        .firstOrNull;
+    return event?.start;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final title = widget.teacher
+        ? l10n.teacherNavSchedule
+        : l10n.studentNavSchedule;
+    return FutureBuilder<DateTime?>(
+      future: _future,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return Scaffold(
+            appBar: AppBar(title: Text(title)),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+        final day = snap.data;
+        if (widget.teacher) {
+          return Scaffold(
+            appBar: AppBar(title: Text(title)),
+            body: TeacherScheduleScreen(
+              api: TeacherApi(),
+              organizationId: null,
+              workplaceLabel: l10n.teacherWorkplacePersonal,
+              initialDate: day,
+            ),
+          );
+        }
+        return BlocProvider(
+          create: (_) => diContainer<ScheduleBloc>(),
+          child: Scaffold(
+            appBar: AppBar(title: Text(title)),
+            body: ScheduleScreen(initialDate: day),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _TeacherReminderPage extends StatefulWidget {
   const _TeacherReminderPage({required this.api, required this.referenceId});
 

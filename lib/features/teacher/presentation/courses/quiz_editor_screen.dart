@@ -31,6 +31,12 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
   int _revision = 0;
   Object? _error;
   bool _busy = false;
+
+  // Tên quiz lần tải gần nhất, dùng cho hộp xác nhận xoá.
+  String _title = '';
+
+  // Lỗi nhân bản / xoá: hiện thành ghi chú "Không ... được" trên danh sách.
+  (String, String)? _manageError;
   Future<void> _configure(Map<String, dynamic>? quiz) async {
     final result = await Navigator.push<dynamic>(
       context,
@@ -84,6 +90,119 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
     }
   }
 
+  Future<void> _openMenu() async {
+    final l10n = AppLocalizations.of(context)!;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppListRow(
+              key: const Key('teacher_quiz_duplicate'),
+              leading: const Icon(Icons.copy_outlined),
+              title: l10n.teacherQuizManageDuplicate,
+              subtitle: l10n.teacherQuizManageDuplicateHint,
+              onTap: () => Navigator.pop(sheet, 'duplicate'),
+            ),
+            const Divider(height: 1),
+            AppListRow(
+              key: const Key('teacher_quiz_delete'),
+              leading: Icon(
+                Icons.delete_outline,
+                color: Theme.of(sheet).colorScheme.error,
+              ),
+              title: l10n.teacherQuizManageDelete,
+              subtitle: l10n.teacherQuizManageDeleteHint,
+              subtitleColor: Theme.of(sheet).colorScheme.error,
+              onTap: () => Navigator.pop(sheet, 'delete'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (action == 'duplicate') await _duplicate();
+    if (action == 'delete') await _delete();
+  }
+
+  // POST /quizzes/:id/duplicate → mở luôn bản sao (BE thêm " (Copy)" vào tên).
+  Future<void> _duplicate() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() {
+      _busy = true;
+      _manageError = null;
+    });
+    try {
+      final copy = teacherMap(await widget.api.post('/quizzes/$_id/duplicate'));
+      if (!mounted) return;
+      final id = copy['id'];
+      if (id != null) {
+        setState(() {
+          _id = '$id';
+          _revision++;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.teacherQuizManageDuplicated)),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => _manageError = (
+            l10n.teacherQuizManageDuplicateFailed,
+            teacherQuizManageError(error, l10n),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  // DELETE /quizzes/:id: BE gỡ quiz khỏi bài học và không chặn khi đã có lượt làm,
+  // nên hỏi lại kèm số lượt sẽ mất (lấy từ /statistics, lỗi thì bỏ qua).
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context)!;
+    final id = _id!;
+    setState(() {
+      _busy = true;
+      _manageError = null;
+    });
+    int? attempts;
+    try {
+      final stats = teacherMap(await widget.api.get('/quizzes/$id/statistics'));
+      attempts = (stats['total_attempts'] as num?)?.toInt();
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => _busy = false);
+    final ok = await courseConfirm(
+      context,
+      l10n.teacherQuizManageDeleteTitle(_title),
+      attempts != null && attempts > 0
+          ? l10n.teacherQuizManageDeleteBodyAttempts(attempts)
+          : l10n.teacherQuizManageDeleteBody,
+      confirm: l10n.teacherDelete,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await widget.api.delete('/quizzes/$id');
+      if (mounted) Navigator.pop(context, {'deleted': id});
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _manageError = (
+            l10n.teacherQuizManageDeleteFailed,
+            teacherQuizManageError(error, l10n),
+          );
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -95,6 +214,13 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
             TextButton(
               onPressed: () => Navigator.pop(context, {'id': _id}),
               child: Text(l10n.teacherQuizPick),
+            ),
+          if (_id != null)
+            IconButton(
+              key: const Key('teacher_quiz_more'),
+              tooltip: l10n.teacherQuizManageMore,
+              onPressed: _busy ? null : _openMenu,
+              icon: const Icon(Icons.more_vert),
             ),
         ],
       ),
@@ -118,6 +244,7 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
               load: () => widget.api.get('/quizzes/$_id'),
               builder: (context, raw) {
                 final quiz = teacherMap(raw);
+                _title = '${quiz['title'] ?? ''}';
                 final questions = teacherList(quiz['questions']);
                 return ListView(
                   padding: AppSpacing.paddingScreenAll,
@@ -156,6 +283,13 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
                       child: Text(l10n.teacherQuizEditSettings),
                     ),
                     if (_busy) const LinearProgressIndicator(),
+                    if (_manageError case (final title, final text))
+                      TeacherNote(
+                        title: title,
+                        text: text,
+                        tone: TeacherTone.warning,
+                        icon: Icons.lock_outline,
+                      ),
                     if (_error != null)
                       TeacherErrorView(
                         error: _error!,
@@ -278,3 +412,14 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
     );
   }
 }
+
+/// Câu báo lỗi nhân bản / xoá quiz theo mã BE (quiz_handler.go, course_edit_lock.go).
+String teacherQuizManageError(Object error, AppLocalizations l10n) =>
+    switch (teacherErrorCode(error)) {
+      'COURSE_PENDING_REVIEW' => l10n.teacherQuizManageErrPendingReview,
+      'CONTEST_QUIZ_LOCKED' ||
+      'QUIZ_LOCKED_BY_CONTEST' => l10n.teacherQuizManageErrContest,
+      'QUIZ_FORBIDDEN' => l10n.teacherQuizManageErrForbidden,
+      'LESSON_LOCKED' => l10n.teacherQuizManageErrLessonLocked,
+      _ => teacherErrorMessage(error, l10n: l10n),
+    };

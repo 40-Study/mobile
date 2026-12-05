@@ -76,6 +76,56 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
     if (saved && mounted) setState(() => revision++);
   }
 
+  // PUT /assignments/:id/testcases/:tcId: chỉ gửi trường đã đổi; đổi
+  // input/output/ẩn thì BE chấm lại bài đã nộp nên báo trước trong form.
+  Future<void> _editTest(Map<String, dynamic> row, int index) async {
+    final l10n = AppLocalizations.of(context)!;
+    final hiddenLabel = l10n.teacherTestcaseFieldHidden;
+    final inputLabel = l10n.teacherTestcaseFieldInput;
+    final outputLabel = l10n.teacherTestcaseFieldExpectedOutput;
+    final input = '${row['input'] ?? ''}';
+    final output = '${row['expected_output'] ?? ''}';
+    final hidden = row['is_hidden'] == true;
+    var changed = false;
+    final saved = await teacherToolForm(
+      context,
+      title: l10n.teacherExerciseManageEditTest(index + 1),
+      note: l10n.teacherExerciseManageRegradeNote,
+      sheet: true,
+      choices: {
+        hiddenLabel: {
+          'true': l10n.teacherTestcaseHidden,
+          'false': l10n.teacherTestcasePublic,
+        },
+      },
+      fields: {inputLabel: input, outputLabel: output, hiddenLabel: '$hidden'},
+      multilineFields: {inputLabel, outputLabel},
+      validate: (v) =>
+          v[inputLabel]!.isEmpty ||
+              v[outputLabel]!.isEmpty ||
+              !['true', 'false'].contains(v[hiddenLabel])
+          ? l10n.teacherTestcaseInvalid
+          : null,
+      save: (v) async {
+        // Form trim giá trị → so với bản gốc đã trim để không gửi nhầm
+        final body = <String, dynamic>{
+          if (v[inputLabel] != input.trim()) 'input': v[inputLabel],
+          if (v[outputLabel] != output.trim())
+            'expected_output': v[outputLabel],
+          if ((v[hiddenLabel] == 'true') != hidden)
+            'is_hidden': v[hiddenLabel] == 'true',
+        };
+        if (body.isEmpty) return;
+        await widget.api.put(
+          '/assignments/${widget.id}/testcases/${row['id']}',
+          data: body,
+        );
+        changed = true;
+      },
+    );
+    if (saved && changed && mounted) setState(() => revision++);
+  }
+
   Future<void> _deleteTest(Map<String, dynamic> row) async {
     final l10n = AppLocalizations.of(context)!;
     final ok = await teacherConfirmSheet(
@@ -218,11 +268,27 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
                   '${rows[i]['input']}',
                   '${rows[i]['expected_output'] ?? l10n.teacherTestcaseOutputNotProvided}',
                 ),
+                onTap: widget.canWrite && !busy
+                    ? () => _editTest(rows[i], i)
+                    : null,
                 trailing: widget.canWrite
-                    ? IconButton(
-                        tooltip: l10n.teacherTestcaseDelete,
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: busy ? null : () => _deleteTest(rows[i]),
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            key: Key('teacher_assignment_test_edit_$i'),
+                            tooltip: l10n.teacherExerciseManageEditTest(i + 1),
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: busy
+                                ? null
+                                : () => _editTest(rows[i], i),
+                          ),
+                          IconButton(
+                            tooltip: l10n.teacherTestcaseDelete,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: busy ? null : () => _deleteTest(rows[i]),
+                          ),
+                        ],
                       )
                     : null,
               ),

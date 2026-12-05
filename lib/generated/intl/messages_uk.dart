@@ -36,11 +36,11 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m6(mission) => "Місія: ${mission}";
 
-  static String m54(count) => "${count} місій";
+  static String m62(count) => "${count} місій";
 
-  static String m55(query) => "Ядра за запитом \"${query}\" не знайдено";
+  static String m63(query) => "Ядра за запитом \"${query}\" не знайдено";
 
-  static String m181(count) => "${count} повторів";
+  static String m196(count) => "${count} повторів";
 
   static String m7(rocketName, rocketType) =>
       "Ракета: ${rocketName} (${rocketType})";
@@ -216,11 +216,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "missionSuccessful": MessageLookupByLibrary.simpleMessage("Місія успішна"),
     "missionTimeline": MessageLookupByLibrary.simpleMessage("Хронологія місії"),
     "missionTitle": m6,
-    "missions": m54,
+    "missions": m62,
     "na": MessageLookupByLibrary.simpleMessage("Н/Д"),
     "nationality": MessageLookupByLibrary.simpleMessage("Національність"),
     "newsScreen": MessageLookupByLibrary.simpleMessage("Новини"),
-    "noCoresFound": m55,
+    "noCoresFound": m63,
     "noDetails": MessageLookupByLibrary.simpleMessage("Деталі відсутні"),
     "notAvailable": MessageLookupByLibrary.simpleMessage("Н/Д"),
     "numberLabel": MessageLookupByLibrary.simpleMessage("Кількість"),
@@ -254,7 +254,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "retry": MessageLookupByLibrary.simpleMessage("Повторити"),
     "reused": MessageLookupByLibrary.simpleMessage("Повторне використання"),
-    "reuses": m181,
+    "reuses": m196,
     "roadsterDescription": MessageLookupByLibrary.simpleMessage(
       "Tesla Roadster Ілона Маска",
     ),

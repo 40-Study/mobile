@@ -1194,6 +1194,29 @@ class StudentRepositoryImpl implements StudentRepository {
     }
   }
 
+  @override
+  Future<ApiResult<LinkedParentModel>> updateParentPermissions(
+    String parentId, {
+    bool? canViewProgress,
+    bool? canViewGrades,
+    bool? canViewAttendance,
+  }) async {
+    try {
+      final response = await _studentApi.updateParentPermissions(parentId, {
+        'can_view_progress': ?canViewProgress,
+        'can_view_grades': ?canViewGrades,
+        'can_view_attendance': ?canViewAttendance,
+      });
+      final data = _familyLinkData(response.data);
+      if (data is! Map<String, dynamic>) {
+        return const Result.failure(UnknownFailure());
+      }
+      return Result.success(LinkedParentModel.fromJson(data));
+    } catch (e) {
+      return Result.failure(familyLinkFailureFrom(e));
+    }
+  }
+
   // Envelope {"message","data"}; data null khi list rỗng
   dynamic _familyLinkData(dynamic body) => body is Map ? body['data'] : body;
 }

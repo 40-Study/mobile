@@ -17809,5 +17809,577 @@
   "teacherAiSentCancelled": "Session cancelled",
   "@teacherAiSentCancelled": {"description": "Done card label"},
   "teacherAiSentStarted": "Live class started",
-  "@teacherAiSentStarted": {"description": "Done card label"}
+  "@teacherAiSentStarted": {"description": "Done card label"},
+  "teacherLiveEditAction": "Edit",
+  "@teacherLiveEditAction": {"description": "Live session detail: edit button"},
+  "teacherLiveEditTextOnly": "Edit title, description",
+  "@teacherLiveEditTextOnly": {"description": "Live session detail: edit button once started/ended"},
+  "teacherLiveEditTitle": "Edit live session",
+  "@teacherLiveEditTitle": {"description": "Live session form title in edit mode"},
+  "teacherLiveEditLockedNote": "This session has started or ended: only the title and description can be changed",
+  "@teacherLiveEditLockedNote": {"description": "Live edit form note when time is locked"},
+  "teacherLiveEditDescription": "Description",
+  "@teacherLiveEditDescription": {"description": "Live edit form description field"},
+  "teacherLiveEditSaved": "Changes saved",
+  "@teacherLiveEditSaved": {"description": "Live edit success snackbar"},
+  "lessonCodeHistoryEmptyText": "Your submissions for this exercise will show up here.",
+  "@lessonCodeHistoryEmptyText": {
+    "description": "Lesson code submission history"
+  },
+  "lessonCodeHistoryPassRule": "passes at {percent}% of tests",
+  "@lessonCodeHistoryPassRule": {
+    "description": "Lesson code submission history",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonCodeHistoryResult": "Result",
+  "@lessonCodeHistoryResult": {
+    "description": "Lesson code submission history"
+  },
+  "lessonCodeHistoryResultValue": "{verdict} · {passed}/{total} tests ({percent}%)",
+  "@lessonCodeHistoryResultValue": {
+    "description": "Lesson code submission history",
+    "placeholders": {
+      "verdict": {
+        "type": "String"
+      },
+      "passed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonCodeHistoryRunTime": "Run time",
+  "@lessonCodeHistoryRunTime": {
+    "description": "Lesson code submission history"
+  },
+  "lessonCodeHistorySubmittedAt": "Submitted",
+  "@lessonCodeHistorySubmittedAt": {
+    "description": "Lesson code submission history"
+  },
+  "lessonCodeHistoryError": "Error",
+  "@lessonCodeHistoryError": {
+    "description": "Lesson code submission history"
+  },
+  "lessonCodeHistoryReopen": "Reopen this code in the editor",
+  "@lessonCodeHistoryReopen": {
+    "description": "Lesson code submission history"
+  },
+  "liveAiTab": "Ask AI",
+  "@liveAiTab": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiHostTab": "AI",
+  "@liveAiHostTab": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiFollowing": "Following {count} lecture segments (up to {time})",
+  "@liveAiFollowing": {
+    "description": "Live AI Q&A",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "liveAiWithMaterials": "with materials",
+  "@liveAiWithMaterials": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiMaterialsOnly": "Teacher materials are available",
+  "@liveAiMaterialsOnly": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiWaiting": "Waiting for the teacher to turn on transcription…",
+  "@liveAiWaiting": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiRefresh": "Refresh lecture content",
+  "@liveAiRefresh": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiSummaryTitle": "This session is about",
+  "@liveAiSummaryTitle": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiSuggestionsTitle": "Suggested questions",
+  "@liveAiSuggestionsTitle": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiSuggestion1": "Quickly summarize what the teacher just covered",
+  "@liveAiSuggestion1": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiSuggestion2": "Explain the last main point again with an example",
+  "@liveAiSuggestion2": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiSuggestion3": "Any common mistakes in the part just covered?",
+  "@liveAiSuggestion3": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiEmptyHint": "Ask about what the teacher just covered. AI follows this session's lecture and materials.",
+  "@liveAiEmptyHint": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiInputHint": "Ask about the lecture…",
+  "@liveAiInputHint": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiReading": "Reading the live lecture…",
+  "@liveAiReading": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiQuestionInvalid": "Questions must be 1 to 2000 characters.",
+  "@liveAiQuestionInvalid": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiHostOnly": "Only the room host can update AI content.",
+  "@liveAiHostOnly": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiBusy": "AI is busy with this session. Try again in a few minutes.",
+  "@liveAiBusy": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiContextTitle": "Content AI is using",
+  "@liveAiContextTitle": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiTranscriptLabel": "Lecture",
+  "@liveAiTranscriptLabel": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiTranscriptValue": "{count} segments (up to {time})",
+  "@liveAiTranscriptValue": {
+    "description": "Live AI Q&A",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "liveAiTranscriptNone": "None yet (mic transcription is web only)",
+  "@liveAiTranscriptNone": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiMaterialsLabel": "Materials",
+  "@liveAiMaterialsLabel": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiMaterialsValue": "{name} · {count} characters",
+  "@liveAiMaterialsValue": {
+    "description": "Live AI Q&A",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "liveAiMaterialsSet": "Added",
+  "@liveAiMaterialsSet": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiMaterialsNone": "None yet",
+  "@liveAiMaterialsNone": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiMaterialsEmpty": "No materials yet. Add an outline or document so AI answers students closer to the lesson.",
+  "@liveAiMaterialsEmpty": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiMaterialsGiven": "Given to AI · {count} characters",
+  "@liveAiMaterialsGiven": {
+    "description": "Live AI Q&A",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "liveAiMaterialsEarlier": "Materials added earlier",
+  "@liveAiMaterialsEarlier": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiMaterialsReplaceHint": "New materials replace the old ones.",
+  "@liveAiMaterialsReplaceHint": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiPastedName": "Pasted content",
+  "@liveAiPastedName": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiUpload": "Upload file",
+  "@liveAiUpload": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiPaste": "Paste content",
+  "@liveAiPaste": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiFileHint": "Text PDF, DOCX, PPTX, TXT, MD · up to 3 MB",
+  "@liveAiFileHint": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiFileTooLarge": "The file is larger than 3 MB.",
+  "@liveAiFileTooLarge": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiFileType": "Only PDF, DOCX, PPTX, TXT or MD files.",
+  "@liveAiFileType": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiFileUnreadableTitle": "Couldn't read text in the file",
+  "@liveAiFileUnreadableTitle": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiFileUnreadable": "{name} has no readable text. Use a text PDF, DOCX or paste the content.",
+  "@liveAiFileUnreadable": {
+    "description": "Live AI Q&A",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "liveAiFileEmpty": "The file has no text.",
+  "@liveAiFileEmpty": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiTruncated": "Long document: AI only uses the first 12,000 characters.",
+  "@liveAiTruncated": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiSaved": "Materials given to AI",
+  "@liveAiSaved": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiSaving": "Giving to AI…",
+  "@liveAiSaving": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiPasteTitle": "Paste content for AI",
+  "@liveAiPasteTitle": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiPasteSubtitle": "Outline, lecture notes, exercises…",
+  "@liveAiPasteSubtitle": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiPasteLabel": "Content",
+  "@liveAiPasteLabel": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiPasteCounter": "{count} / 12,000 characters",
+  "@liveAiPasteCounter": {
+    "description": "Live AI Q&A",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "liveAiPasteTooLong": "Up to 12,000 characters.",
+  "@liveAiPasteTooLong": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiPasteSubmit": "Give to AI",
+  "@liveAiPasteSubmit": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiCancel": "Cancel",
+  "@liveAiCancel": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiWebOnlyTitle": "Web only",
+  "@liveAiWebOnlyTitle": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiWebOnlyBody": "Mic transcription, preparing review questions and viewing quiz results.",
+  "@liveAiWebOnlyBody": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiLoadFailed": "Couldn't load AI status.",
+  "@liveAiLoadFailed": {
+    "description": "Live AI Q&A"
+  },
+  "liveAiRetry": "Retry",
+  "@liveAiRetry": {
+    "description": "Live AI Q&A"
+  },
+  "personalEventLabel": "Personal",
+  "@personalEventLabel": {"description": "Personal events in student/teacher schedules"},
+  "personalEventOnlyYou": "Personal · only you can see it",
+  "@personalEventOnlyYou": {"description": "Personal events in student/teacher schedules"},
+  "personalEventAddTitle": "Add personal event",
+  "@personalEventAddTitle": {"description": "Personal events in student/teacher schedules"},
+  "personalEventEditTitle": "Edit personal event",
+  "@personalEventEditTitle": {"description": "Personal events in student/teacher schedules"},
+  "personalEventFieldTitle": "Title",
+  "@personalEventFieldTitle": {"description": "Personal events in student/teacher schedules"},
+  "personalEventFieldDate": "Date",
+  "@personalEventFieldDate": {"description": "Personal events in student/teacher schedules"},
+  "personalEventAllDay": "All day",
+  "@personalEventAllDay": {"description": "Personal events in student/teacher schedules"},
+  "personalEventFieldStart": "Starts",
+  "@personalEventFieldStart": {"description": "Personal events in student/teacher schedules"},
+  "personalEventFieldEnd": "Ends",
+  "@personalEventFieldEnd": {"description": "Personal events in student/teacher schedules"},
+  "personalEventFieldLocation": "Location",
+  "@personalEventFieldLocation": {"description": "Personal events in student/teacher schedules"},
+  "personalEventFieldReminder": "Remind before",
+  "@personalEventFieldReminder": {"description": "Personal events in student/teacher schedules"},
+  "personalEventFieldNote": "Note",
+  "@personalEventFieldNote": {"description": "Personal events in student/teacher schedules"},
+  "personalEventFieldTime": "Time",
+  "@personalEventFieldTime": {"description": "Personal events in student/teacher schedules"},
+  "personalEventReminderNone": "No reminder",
+  "@personalEventReminderNone": {"description": "Personal events in student/teacher schedules"},
+  "personalEventReminderMinutes": "{count} min",
+  "@personalEventReminderMinutes": {"description": "Personal events in student/teacher schedules", "placeholders": {"count": {"type": "int"}}},
+  "personalEventReminderHours": "{count} h",
+  "@personalEventReminderHours": {"description": "Personal events in student/teacher schedules", "placeholders": {"count": {"type": "int"}}},
+  "personalEventReminderDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@personalEventReminderDays": {"description": "Personal events in student/teacher schedules", "placeholders": {"count": {"type": "int"}}},
+  "personalEventRemindBefore": "reminder {value} before",
+  "@personalEventRemindBefore": {"description": "Personal events in student/teacher schedules", "placeholders": {"value": {"type": "String"}}},
+  "personalEventTitleRequired": "Enter a title",
+  "@personalEventTitleRequired": {"description": "Personal events in student/teacher schedules"},
+  "personalEventEndBeforeStart": "Must be after the start time",
+  "@personalEventEndBeforeStart": {"description": "Personal events in student/teacher schedules"},
+  "personalEventSave": "Save",
+  "@personalEventSave": {"description": "Personal events in student/teacher schedules"},
+  "personalEventCancel": "Cancel",
+  "@personalEventCancel": {"description": "Personal events in student/teacher schedules"},
+  "personalEventDelete": "Delete",
+  "@personalEventDelete": {"description": "Personal events in student/teacher schedules"},
+  "personalEventEditAction": "Edit",
+  "@personalEventEditAction": {"description": "Personal events in student/teacher schedules"},
+  "personalEventDeleteTitle": "Delete \"{title}\"?",
+  "@personalEventDeleteTitle": {"description": "Personal events in student/teacher schedules", "placeholders": {"title": {"type": "String"}}},
+  "personalEventDeleteMessage": "This personal event will be removed from your calendar.",
+  "@personalEventDeleteMessage": {"description": "Personal events in student/teacher schedules"},
+  "personalEventSavedMessage": "Personal event saved",
+  "@personalEventSavedMessage": {"description": "Personal events in student/teacher schedules"},
+  "personalEventDeletedMessage": "Personal event deleted",
+  "@personalEventDeletedMessage": {"description": "Personal events in student/teacher schedules"},
+  "personalEventSaveError": "Couldn't save the personal event. Please try again.",
+  "@personalEventSaveError": {"description": "Personal events in student/teacher schedules"},
+  "personalEventDeleteError": "Couldn't delete the personal event. Please try again.",
+  "@personalEventDeleteError": {"description": "Personal events in student/teacher schedules"},
+  "personalEventGone": "This personal event no longer exists.",
+  "@personalEventGone": {"description": "Personal events in student/teacher schedules"},
+  "teacherQuizManageMore": "Quiz actions",
+  "@teacherQuizManageMore": {"description": "Teacher quiz/exercise manage: teacherQuizManageMore"},
+  "teacherQuizManageDuplicate": "Duplicate",
+  "@teacherQuizManageDuplicate": {"description": "Teacher quiz/exercise manage: teacherQuizManageDuplicate"},
+  "teacherQuizManageDuplicateHint": "Create a copy to edit separately",
+  "@teacherQuizManageDuplicateHint": {"description": "Teacher quiz/exercise manage: teacherQuizManageDuplicateHint"},
+  "teacherQuizManageDelete": "Delete quiz",
+  "@teacherQuizManageDelete": {"description": "Teacher quiz/exercise manage: teacherQuizManageDelete"},
+  "teacherQuizManageDeleteHint": "Removes it from lessons, attempts are lost",
+  "@teacherQuizManageDeleteHint": {"description": "Teacher quiz/exercise manage: teacherQuizManageDeleteHint"},
+  "teacherQuizManageDuplicated": "Copy created. You are now editing the copy.",
+  "@teacherQuizManageDuplicated": {"description": "Teacher quiz/exercise manage: teacherQuizManageDuplicated"},
+  "teacherQuizManageDuplicateFailed": "Couldn't duplicate",
+  "@teacherQuizManageDuplicateFailed": {"description": "Teacher quiz/exercise manage: teacherQuizManageDuplicateFailed"},
+  "teacherQuizManageDeleteFailed": "Couldn't delete",
+  "@teacherQuizManageDeleteFailed": {"description": "Teacher quiz/exercise manage: teacherQuizManageDeleteFailed"},
+  "teacherQuizManageDeleteTitle": "Delete \"{title}\"?",
+  "@teacherQuizManageDeleteTitle": {"description": "Teacher quiz/exercise manage: teacherQuizManageDeleteTitle", "placeholders": {"title": {"type": "String"}}},
+  "teacherQuizManageDeleteBody": "The quiz will be removed from the lessons using it. This can't be undone.",
+  "@teacherQuizManageDeleteBody": {"description": "Teacher quiz/exercise manage: teacherQuizManageDeleteBody"},
+  "teacherQuizManageDeleteBodyAttempts": "The quiz will be removed from the lessons using it and students won't be able to review {count} attempts anymore.",
+  "@teacherQuizManageDeleteBodyAttempts": {"description": "Teacher quiz/exercise manage: teacherQuizManageDeleteBodyAttempts", "placeholders": {"count": {"type": "int"}}},
+  "teacherQuizManageErrPendingReview": "The course is pending review. Withdraw the review request on the web and try again.",
+  "@teacherQuizManageErrPendingReview": {"description": "Teacher quiz/exercise manage: teacherQuizManageErrPendingReview"},
+  "teacherQuizManageErrContest": "This quiz is used by a contest that is pending review, published or cancelled.",
+  "@teacherQuizManageErrContest": {"description": "Teacher quiz/exercise manage: teacherQuizManageErrContest"},
+  "teacherQuizManageErrForbidden": "Only the quiz creator, the course instructor or an admin can do this.",
+  "@teacherQuizManageErrForbidden": {"description": "Teacher quiz/exercise manage: teacherQuizManageErrForbidden"},
+  "teacherQuizManageErrLessonLocked": "The lesson is locked, so the quiz can't be changed yet.",
+  "@teacherQuizManageErrLessonLocked": {"description": "Teacher quiz/exercise manage: teacherQuizManageErrLessonLocked"},
+  "teacherExerciseManageMore": "Exercise actions",
+  "@teacherExerciseManageMore": {"description": "Teacher quiz/exercise manage: teacherExerciseManageMore"},
+  "teacherExerciseManageDelete": "Delete exercise",
+  "@teacherExerciseManageDelete": {"description": "Teacher quiz/exercise manage: teacherExerciseManageDelete"},
+  "teacherExerciseManageDeleteHint": "Students can no longer open it",
+  "@teacherExerciseManageDeleteHint": {"description": "Teacher quiz/exercise manage: teacherExerciseManageDeleteHint"},
+  "teacherExerciseManageDeleteTitle": "Delete \"{title}\"?",
+  "@teacherExerciseManageDeleteTitle": {"description": "Teacher quiz/exercise manage: teacherExerciseManageDeleteTitle", "placeholders": {"title": {"type": "String"}}},
+  "teacherExerciseManageDeleteBody": "Students won't be able to open this exercise in the lessons using it. Submissions are kept on the system.",
+  "@teacherExerciseManageDeleteBody": {"description": "Teacher quiz/exercise manage: teacherExerciseManageDeleteBody"},
+  "teacherExerciseManageDeleteFailed": "Couldn't delete the exercise",
+  "@teacherExerciseManageDeleteFailed": {"description": "Teacher quiz/exercise manage: teacherExerciseManageDeleteFailed"},
+  "teacherExerciseManageEditTest": "Edit test {number}",
+  "@teacherExerciseManageEditTest": {"description": "Teacher quiz/exercise manage: teacherExerciseManageEditTest", "placeholders": {"number": {"type": "int"}}},
+  "teacherExerciseManageRegradeNote": "Editing a test regrades submitted work.",
+  "@teacherExerciseManageRegradeNote": {"description": "Teacher quiz/exercise manage: teacherExerciseManageRegradeNote"},
+  "teacherExerciseManageSubmissionsTab": "Submissions",
+  "@teacherExerciseManageSubmissionsTab": {"description": "Teacher quiz/exercise manage: teacherExerciseManageSubmissionsTab"},
+  "teacherExerciseManageNoSubmissions": "No student has submitted this exercise yet.",
+  "@teacherExerciseManageNoSubmissions": {"description": "Teacher quiz/exercise manage: teacherExerciseManageNoSubmissions"},
+  "teacherExerciseManageSubmissionCount": "{count} submissions · newest first",
+  "@teacherExerciseManageSubmissionCount": {"description": "Teacher quiz/exercise manage: teacherExerciseManageSubmissionCount", "placeholders": {"count": {"type": "int"}}},
+  "teacherExerciseManageTests": "{passed}/{total} tests",
+  "@teacherExerciseManageTests": {"description": "Teacher quiz/exercise manage: teacherExerciseManageTests", "placeholders": {"passed": {"type": "int"}, "total": {"type": "int"}}},
+  "teacherExerciseManageSubmissionTitle": "Submission · {name}",
+  "@teacherExerciseManageSubmissionTitle": {"description": "Teacher quiz/exercise manage: teacherExerciseManageSubmissionTitle", "placeholders": {"name": {"type": "String"}}},
+  "teacherExerciseManageStudent": "Student",
+  "@teacherExerciseManageStudent": {"description": "Teacher quiz/exercise manage: teacherExerciseManageStudent"},
+  "teacherExerciseManageResult": "Result",
+  "@teacherExerciseManageResult": {"description": "Teacher quiz/exercise manage: teacherExerciseManageResult"},
+  "teacherExerciseManageRun": "Run",
+  "@teacherExerciseManageRun": {"description": "Teacher quiz/exercise manage: teacherExerciseManageRun"},
+  "teacherExerciseManageLanguage": "Language",
+  "@teacherExerciseManageLanguage": {"description": "Teacher quiz/exercise manage: teacherExerciseManageLanguage"},
+  "teacherExerciseManageSubmittedAt": "Submitted at",
+  "@teacherExerciseManageSubmittedAt": {"description": "Teacher quiz/exercise manage: teacherExerciseManageSubmittedAt"},
+  "teacherExerciseManageErrorOutput": "Error message",
+  "@teacherExerciseManageErrorOutput": {"description": "Teacher quiz/exercise manage: teacherExerciseManageErrorOutput"},
+  "teacherExerciseManageVerdictAccepted": "Accepted",
+  "@teacherExerciseManageVerdictAccepted": {"description": "Teacher quiz/exercise manage: teacherExerciseManageVerdictAccepted"},
+  "teacherExerciseManageVerdictWrong": "Wrong answer",
+  "@teacherExerciseManageVerdictWrong": {"description": "Teacher quiz/exercise manage: teacherExerciseManageVerdictWrong"},
+  "teacherExerciseManageVerdictTime": "Time limit",
+  "@teacherExerciseManageVerdictTime": {"description": "Teacher quiz/exercise manage: teacherExerciseManageVerdictTime"},
+  "teacherExerciseManageVerdictMemory": "Memory limit",
+  "@teacherExerciseManageVerdictMemory": {"description": "Teacher quiz/exercise manage: teacherExerciseManageVerdictMemory"},
+  "teacherExerciseManageVerdictCompile": "Compile error",
+  "@teacherExerciseManageVerdictCompile": {"description": "Teacher quiz/exercise manage: teacherExerciseManageVerdictCompile"},
+  "teacherExerciseManageVerdictRuntime": "Runtime error",
+  "@teacherExerciseManageVerdictRuntime": {"description": "Teacher quiz/exercise manage: teacherExerciseManageVerdictRuntime"},
+  "teacherExerciseManageVerdictPending": "Grading",
+  "@teacherExerciseManageVerdictPending": {"description": "Teacher quiz/exercise manage: teacherExerciseManageVerdictPending"},
+  "teacherExerciseManageVerdictSystem": "Judge unavailable",
+  "@teacherExerciseManageVerdictSystem": {"description": "Teacher quiz/exercise manage: teacherExerciseManageVerdictSystem"},
+  "teacherExerciseManageVerdictOther": "Unknown",
+  "@teacherExerciseManageVerdictOther": {"description": "Teacher quiz/exercise manage: teacherExerciseManageVerdictOther"},
+  "studentExtensionRequestButton": "Request extension",
+  "@studentExtensionRequestButton": {"description": "Student assignment extension"},
+  "studentExtensionSheetTitle": "Request an extension",
+  "@studentExtensionSheetTitle": {"description": "Student assignment extension"},
+  "studentExtensionCurrentDue": "Current due date: {date}",
+  "@studentExtensionCurrentDue": {"description": "Student assignment extension", "placeholders": {"date": {"type": "String"}}},
+  "studentExtensionUntilLabel": "Extend until",
+  "@studentExtensionUntilLabel": {"description": "Student assignment extension"},
+  "studentExtensionUntilHint": "Up to 30 days after the current due date",
+  "@studentExtensionUntilHint": {"description": "Student assignment extension"},
+  "studentExtensionReasonLabel": "Reason",
+  "@studentExtensionReasonLabel": {"description": "Student assignment extension"},
+  "studentExtensionReasonRequired": "Enter a reason for the extension",
+  "@studentExtensionReasonRequired": {"description": "Student assignment extension"},
+  "studentExtensionReviewNote": "Your teacher reviews it in their to-do list. You'll be notified of the result.",
+  "@studentExtensionReviewNote": {"description": "Student assignment extension"},
+  "studentExtensionSend": "Send",
+  "@studentExtensionSend": {"description": "Student assignment extension"},
+  "studentExtensionSent": "Extension request sent",
+  "@studentExtensionSent": {"description": "Student assignment extension"},
+  "studentExtensionPendingTitle": "Extension pending review",
+  "@studentExtensionPendingTitle": {"description": "Student assignment extension"},
+  "studentExtensionPendingDetail": "Until {until} · sent {sent}",
+  "@studentExtensionPendingDetail": {"description": "Student assignment extension", "placeholders": {"until": {"type": "String"}, "sent": {"type": "String"}}},
+  "studentExtensionApprovedTitle": "Extension approved",
+  "@studentExtensionApprovedTitle": {"description": "Student assignment extension"},
+  "studentExtensionApprovedDetail": "Approved until {date}",
+  "@studentExtensionApprovedDetail": {"description": "Student assignment extension", "placeholders": {"date": {"type": "String"}}},
+  "studentExtensionRejectedTitle": "Extension declined",
+  "@studentExtensionRejectedTitle": {"description": "Student assignment extension"},
+  "studentExtensionRejectedNote": "\"{note}\" · You can request again.",
+  "@studentExtensionRejectedNote": {"description": "Student assignment extension", "placeholders": {"note": {"type": "String"}}},
+  "studentExtensionRejectedNoNote": "No note from your teacher. You can request again.",
+  "@studentExtensionRejectedNoNote": {"description": "Student assignment extension"},
+  "studentExtensionExtendedChip": "Extended",
+  "@studentExtensionExtendedChip": {"description": "Student assignment extension"},
+  "studentExtensionErrorTooLong": "You can extend at most 30 days after the current due date",
+  "@studentExtensionErrorTooLong": {"description": "Student assignment extension"},
+  "studentExtensionErrorUntil": "The new date must be after the current due date and in the future",
+  "@studentExtensionErrorUntil": {"description": "Student assignment extension"},
+  "studentExtensionErrorExists": "You already have a pending request for this assignment",
+  "@studentExtensionErrorExists": {"description": "Student assignment extension"},
+  "studentExtensionErrorNoDeadline": "This assignment has no due date, so no extension is needed",
+  "@studentExtensionErrorNoDeadline": {"description": "Student assignment extension"},
+  "studentExtensionErrorArchived": "The class is archived, so requests are closed",
+  "@studentExtensionErrorArchived": {"description": "Student assignment extension"},
+  "studentExtensionErrorForbidden": "Only students in this class can request an extension",
+  "@studentExtensionErrorForbidden": {"description": "Student assignment extension"},
+  "studentExtensionErrorGeneric": "Couldn't send the request. Try again later.",
+  "@studentExtensionErrorGeneric": {"description": "Student assignment extension"},
+  "parentPermSummary": "can see {items}",
+  "@parentPermSummary": {"description": "Student parent permissions", "placeholders": {"items": {"type": "String"}}},
+  "parentPermSummaryNone": "can't see your data",
+  "@parentPermSummaryNone": {"description": "Student parent permissions"},
+  "parentPermItemProgress": "progress",
+  "@parentPermItemProgress": {"description": "Student parent permissions"},
+  "parentPermItemGrades": "grades",
+  "@parentPermItemGrades": {"description": "Student parent permissions"},
+  "parentPermItemAttendance": "attendance",
+  "@parentPermItemAttendance": {"description": "Student parent permissions"},
+  "parentPermLinkedSince": "linked since {date}",
+  "@parentPermLinkedSince": {"description": "Student parent permissions", "placeholders": {"date": {"type": "String"}}},
+  "parentPermProgressTitle": "See learning progress",
+  "@parentPermProgressTitle": {"description": "Student parent permissions"},
+  "parentPermProgressSub": "Lessons completed, streak, study time",
+  "@parentPermProgressSub": {"description": "Student parent permissions"},
+  "parentPermGradesTitle": "See grades",
+  "@parentPermGradesTitle": {"description": "Student parent permissions"},
+  "parentPermGradesSub": "Assignment, quiz and final grades",
+  "@parentPermGradesSub": {"description": "Student parent permissions"},
+  "parentPermAttendanceTitle": "See attendance",
+  "@parentPermAttendanceTitle": {"description": "Student parent permissions"},
+  "parentPermAttendanceSub": "Present, absent or late in each class",
+  "@parentPermAttendanceSub": {"description": "Student parent permissions"},
+  "parentPermMinorTitle": "Your parent manages this account",
+  "@parentPermMinorTitle": {"description": "Student parent permissions"},
+  "parentPermMinorText": "You're under 18, so you can only turn permissions on, not off.",
+  "@parentPermMinorText": {"description": "Student parent permissions"},
+  "parentPermSaved": "Parent's access saved.",
+  "@parentPermSaved": {"description": "Student parent permissions"},
+  "parentPermSaveFailed": "Couldn't save the permissions. Try again later.",
+  "@parentPermSaveFailed": {"description": "Student parent permissions"},
+  "teacherSubstituteSearchHint": "Search teachers",
+  "@teacherSubstituteSearchHint": {"description": "Leave review: substitute search hint"},
+  "teacherSubstituteBusy": "Busy at this time",
+  "@teacherSubstituteBusy": {"description": "Leave review: candidate has another session at the same time"},
+  "teacherSubstituteNoResults": "No matching teachers",
+  "@teacherSubstituteNoResults": {"description": "Leave review: substitute search empty"},
+  "teacherRoleMakePrimary": "Make primary teacher",
+  "@teacherRoleMakePrimary": {"description": "Class teachers menu: promote assistant"},
+  "teacherRoleMakePrimaryHint": "{name} will become an assistant",
+  "@teacherRoleMakePrimaryHint": {"description": "Class teachers menu: subtitle naming the current primary teacher", "placeholders": {"name": {"type": "String"}}},
+  "teacherRoleRemove": "Remove from class",
+  "@teacherRoleRemove": {"description": "Class teachers menu: remove teacher"},
+  "teacherRoleConfirmTitle": "Make {name} the primary teacher?",
+  "@teacherRoleConfirmTitle": {"description": "Confirm promoting a teacher", "placeholders": {"name": {"type": "String"}}},
+  "teacherRoleConfirmMessage": "{name} will become an assistant of {className}.",
+  "@teacherRoleConfirmMessage": {"description": "Confirm promoting a teacher: body", "placeholders": {"name": {"type": "String"}, "className": {"type": "String"}}},
+  "teacherRoleConfirmNoPrimary": "This teacher will become the primary teacher of {className}.",
+  "@teacherRoleConfirmNoPrimary": {"description": "Confirm promoting when class has no primary teacher", "placeholders": {"className": {"type": "String"}}},
+  "teacherRoleConfirm": "Confirm",
+  "@teacherRoleConfirm": {"description": "Confirm promoting a teacher: button"},
+  "teacherRolePromoted": "Primary teacher updated",
+  "@teacherRolePromoted": {"description": "Snackbar after promoting"},
+  "teacherRoleForbidden": "Only organization admins can change the primary teacher.",
+  "@teacherRoleForbidden": {"description": "Error PRIMARY_TEACHER_FORBIDDEN"},
+  "teacherRolePersonalOnly": "Personal classes cannot change the primary teacher.",
+  "@teacherRolePersonalOnly": {"description": "Error PERSONAL_CLASS_ASSISTANT_ONLY"},
+  "codeWebRecommendation": "For a more comfortable coding experience on a larger screen, use the web version.",
+  "@codeWebRecommendation": {"description": "Nonblocking recommendation to use a larger screen for code exercises"}
 }

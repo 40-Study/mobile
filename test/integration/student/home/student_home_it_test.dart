@@ -14,6 +14,7 @@ import 'package:study/features/student/presentation/home/widgets/assignment_list
 import 'package:study/features/student/presentation/home/widgets/explore_courses_card.dart';
 import 'package:study/features/student/presentation/home/widgets/today_summary.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/ui/components/state_views.dart';
 
 import '../course_detail/t3_fixtures.dart' as t3;
 import '../support/student_it_harness.dart';
@@ -74,16 +75,26 @@ void main() {
           (bloc.state is HomeSuccess || bloc.state is HomeFailure) &&
           (achievement.state is AchievementSuccess ||
               achievement.state is AchievementFailure);
-      // Máy tải nặng: chờ thêm tới khi hết spinner (request phụ chưa xong)
+      // Chờ frame nhận state mới và hết cả spinner lẫn skeleton lặp.
       bool idle() =>
-          done() && find.byType(CircularProgressIndicator).evaluate().isEmpty;
-      for (var i = 0; i < 1000 && !idle(); i++) {
+          done() &&
+          find.byType(CircularProgressIndicator).evaluate().isEmpty &&
+          find.byType(AppSkeleton).evaluate().isEmpty;
+      for (var i = 0; i < 1000; i++) {
         await tester.pump(const Duration(milliseconds: 16));
         if (idle()) break;
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
       }
+      expect(
+        idle(),
+        isTrue,
+        reason:
+            'Home did not finish loading: home=${bloc.state.runtimeType}, '
+            'achievement=${achievement.state.runtimeType}, '
+            'skeletons=${find.byType(AppSkeleton).evaluate().length}',
+      );
       await tester.pumpAndSettle();
     }
 

@@ -10,16 +10,21 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Lên lịch buổi live cho lớp — POST /livestream (như live-session-modal web).
+/// Truyền [session] để sửa buổi đã có — PUT /livestream/:id.
 class TeacherLiveSessionFormScreen extends StatefulWidget {
   const TeacherLiveSessionFormScreen({
     super.key,
     TeacherApi? api,
     this.organizationId,
     this.classId,
+    this.session,
   }) : _api = api;
   final TeacherApi? _api;
   final String? organizationId;
   final String? classId;
+
+  /// Buổi đang sửa (GET /livestream/:id); null = tạo mới.
+  final Map<String, dynamic>? session;
   @override
   State<TeacherLiveSessionFormScreen> createState() =>
       _TeacherLiveSessionFormScreenState();
@@ -28,15 +33,29 @@ class TeacherLiveSessionFormScreen extends StatefulWidget {
 class _TeacherLiveSessionFormScreenState
     extends State<TeacherLiveSessionFormScreen> {
   late final TeacherApi _api = widget._api ?? TeacherApi();
-  late final Future<List<TeacherClassData>> _classes = _loadClasses();
+  late final Future<List<TeacherClassData>> _classes = _editing
+      ? Future.value(const <TeacherClassData>[])
+      : _loadClasses();
   final _title = TextEditingController();
   final _location = TextEditingController();
+  final _description = TextEditingController();
   String? _classId;
   late DateTime _date;
   TimeOfDay _start = const TimeOfDay(hour: 20, minute: 0);
   TimeOfDay _end = const TimeOfDay(hour: 21, minute: 0);
+  int _endDayOffset = 0;
   bool _saving = false;
   String? _error;
+
+  // Giá trị ban đầu khi sửa, để chỉ gửi trường đã đổi
+  late DateTime _origDate;
+  late TimeOfDay _origStart;
+  late TimeOfDay _origEnd;
+
+  bool get _editing => widget.session != null;
+
+  /// BE chỉ cho dời giờ/địa điểm khi buổi chưa bắt đầu.
+  bool get _timeLocked => _editing && widget.session!['status'] != 'scheduled';
 
   @override
   void initState() {
@@ -44,6 +63,33 @@ class _TeacherLiveSessionFormScreenState
     _classId = widget.classId;
     // Ngày/giờ nhập là giờ VN như lịch BE, không theo múi máy
     _date = teacherVnToday();
+    final s = widget.session;
+    if (s != null) {
+      _classId = s['class_id']?.toString();
+      _title.text = '${s['title'] ?? ''}';
+      _location.text = '${s['location'] ?? ''}';
+      _description.text = '${s['description'] ?? ''}';
+      final start = DateTime.tryParse('${s['scheduled_at']}');
+      final end = DateTime.tryParse('${s['scheduled_end_at']}');
+      if (start != null) {
+        final vn = start.toUtc().add(teacherVnOffset);
+        _date = DateTime(vn.year, vn.month, vn.day);
+        _start = TimeOfDay(hour: vn.hour, minute: vn.minute);
+        final vnEnd = (end ?? start.add(const Duration(hours: 1))).toUtc().add(
+          teacherVnOffset,
+        );
+        _end = TimeOfDay.fromDateTime(vnEnd);
+        // Giữ số ngày chênh của buổi qua đêm khi dời ngày bắt đầu.
+        _endDayOffset = DateTime.utc(
+          vnEnd.year,
+          vnEnd.month,
+          vnEnd.day,
+        ).difference(DateTime.utc(vn.year, vn.month, vn.day)).inDays;
+      }
+    }
+    _origDate = _date;
+    _origStart = _start;
+    _origEnd = _end;
   }
 
   Future<List<TeacherClassData>> _loadClasses() async {
@@ -57,6 +103,7 @@ class _TeacherLiveSessionFormScreenState
   void dispose() {
     _title.dispose();
     _location.dispose();
+    _description.dispose();
     super.dispose();
   }
 
@@ -64,7 +111,77 @@ class _TeacherLiveSessionFormScreenState
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   /// Mốc UTC của giờ VN đã chọn (như teacherAt).
-  DateTime _at(TimeOfDay t) => teacherAt(_date, _hhmm(t));
+  DateTime _at(TimeOfDay t, {int dayOffset = 0}) => teacherAt(
+    DateTime(_date.year, _date.month, _date.day + dayOffset),
+    _hhmm(t),
+  );
+
+  DateTime get _endDate =>
+      DateTime(_date.year, _date.month, _date.day + _endDayOffset);
+
+  /// Lưu khi sửa: chỉ gửi trường đổi, kiểm giờ ngay trên máy như BE.
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
+    final s = widget.session!;
+    final title = _title.text.trim();
+    final description = _description.text.trim();
+    final location = _location.text.trim();
+    final dateChanged = _date != _origDate;
+    final sendStart = !_timeLocked && (dateChanged || _start != _origStart);
+    final sendEnd = !_timeLocked && (dateChanged || _end != _origEnd);
+    String? error;
+    if (title.length < 3) {
+      error = l10n.teacherSchedTitleInvalid;
+    } else if ((sendStart || sendEnd) &&
+        !_at(_end, dayOffset: _endDayOffset).isAfter(_at(_start))) {
+      error = l10n.teacherSchedEndAfterStart;
+    } else if (sendStart && !_at(_start).isAfter(DateTime.now())) {
+      error = l10n.teacherSchedFutureOnly;
+    }
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
+    final titleChanged = title != '${s['title'] ?? ''}'.trim();
+    final descChanged = description != '${s['description'] ?? ''}'.trim();
+    final locChanged =
+        !_timeLocked && location != '${s['location'] ?? ''}'.trim();
+    if (!titleChanged &&
+        !descChanged &&
+        !locChanged &&
+        !sendStart &&
+        !sendEnd) {
+      Navigator.pop(context, false);
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await teacherUpdateLive(
+        _api,
+        '${s['id']}',
+        title: titleChanged ? title : null,
+        description: descChanged ? description : null,
+        start: sendStart ? _at(_start) : null,
+        end: sendEnd ? _at(_end, dayOffset: _endDayOffset) : null,
+        location: locChanged ? location : null,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.teacherLiveEditSaved)));
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = teacherErrorMessage(e, l10n: l10n);
+        });
+      }
+    }
+  }
 
   Future<void> _submit({required bool startNow}) async {
     final l10n = AppLocalizations.of(context)!;
@@ -148,7 +265,11 @@ class _TeacherLiveSessionFormScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.teacherSchedLiveNewTitle)),
+      appBar: AppBar(
+        title: Text(
+          _editing ? l10n.teacherLiveEditTitle : l10n.teacherSchedLiveNewTitle,
+        ),
+      ),
       body: FutureBuilder<List<TeacherClassData>>(
         future: _classes,
         builder: (context, snapshot) {
@@ -168,21 +289,33 @@ class _TeacherLiveSessionFormScreenState
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
-              DropdownButtonFormField<String>(
-                initialValue: _classId,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.teacherSchedClass),
-                items: [
-                  for (final c in classes)
-                    DropdownMenuItem(
-                      value: c.id,
-                      child: Text(c.name, overflow: TextOverflow.ellipsis),
-                    ),
-                ],
-                onChanged: _saving ? null : (v) => setState(() => _classId = v),
-              ),
-              const SizedBox(height: AppSpacing.md),
+              if (_timeLocked)
+                TeacherNote(
+                  key: const Key('teacher_live_edit_locked'),
+                  text: l10n.teacherLiveEditLockedNote,
+                ),
+              if (!_editing) ...[
+                DropdownButtonFormField<String>(
+                  initialValue: _classId,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: l10n.teacherSchedClass,
+                  ),
+                  items: [
+                    for (final c in classes)
+                      DropdownMenuItem(
+                        value: c.id,
+                        child: Text(c.name, overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  onChanged: _saving
+                      ? null
+                      : (v) => setState(() => _classId = v),
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
               TextField(
+                key: const Key('teacher_live_form_title'),
                 controller: _title,
                 enabled: !_saving,
                 maxLength: 255,
@@ -191,42 +324,60 @@ class _TeacherLiveSessionFormScreenState
                   counterText: '',
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: _PickField(
-                      label: l10n.teacherSchedDate,
-                      value: DateFormat('dd/MM/yyyy').format(_date),
-                      onTap: _saving ? null : _pickDate,
+              if (!_timeLocked) ...[
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _PickField(
+                        label: l10n.teacherSchedDate,
+                        value: DateFormat('dd/MM/yyyy').format(_date),
+                        onTap: _saving ? null : _pickDate,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: _PickField(
-                      label: l10n.teacherSchedStartTime,
-                      value: _hhmm(_start),
-                      onTap: _saving ? null : () => _pickTime(false),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: _PickField(
+                        label: l10n.teacherSchedStartTime,
+                        value: _hhmm(_start),
+                        onTap: _saving ? null : () => _pickTime(false),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _PickField(
-                label: l10n.teacherSchedEndTime,
-                value: _hhmm(_end),
-                onTap: _saving ? null : () => _pickTime(true),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: _location,
-                enabled: !_saving,
-                maxLength: 255,
-                decoration: InputDecoration(
-                  labelText: l10n.teacherSchedLocation,
-                  counterText: '',
+                  ],
                 ),
-              ),
+                const SizedBox(height: AppSpacing.md),
+                _PickField(
+                  label: l10n.teacherSchedEndTime,
+                  value: _endDayOffset == 0
+                      ? _hhmm(_end)
+                      : '${_hhmm(_end)} · '
+                            '${DateFormat('dd/MM/yyyy').format(_endDate)}',
+                  onTap: _saving ? null : () => _pickTime(true),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: _location,
+                  enabled: !_saving,
+                  maxLength: 255,
+                  decoration: InputDecoration(
+                    labelText: l10n.teacherSchedLocation,
+                    counterText: '',
+                  ),
+                ),
+              ],
+              if (_editing) ...[
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  key: const Key('teacher_live_form_description'),
+                  controller: _description,
+                  enabled: !_saving,
+                  minLines: 2,
+                  maxLines: 5,
+                  decoration: InputDecoration(
+                    labelText: l10n.teacherLiveEditDescription,
+                  ),
+                ),
+              ],
               if (_error != null)
                 TeacherNote(text: _error!, tone: TeacherTone.danger),
             ],
@@ -236,27 +387,54 @@ class _TeacherLiveSessionFormScreenState
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  key: const Key('teacher_live_new_start_now'),
-                  onPressed: _saving ? null : () => _submit(startNow: true),
-                  child: Text(l10n.teacherSchedStartNow),
+          child: _editing
+              ? Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _saving
+                            ? null
+                            : () => Navigator.pop(context, false),
+                        child: Text(l10n.cancel),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: FilledButton(
+                        key: const Key('teacher_live_edit_save'),
+                        onPressed: _saving ? null : _save,
+                        child: Text(_saving ? l10n.teacherSaving : l10n.save),
+                      ),
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        key: const Key('teacher_live_new_start_now'),
+                        onPressed: _saving
+                            ? null
+                            : () => _submit(startNow: true),
+                        child: Text(l10n.teacherSchedStartNow),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: FilledButton(
+                        key: const Key('teacher_live_new_schedule'),
+                        onPressed: _saving
+                            ? null
+                            : () => _submit(startNow: false),
+                        child: Text(
+                          _saving
+                              ? l10n.teacherSaving
+                              : l10n.teacherSchedSchedule,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: FilledButton(
-                  key: const Key('teacher_live_new_schedule'),
-                  onPressed: _saving ? null : () => _submit(startNow: false),
-                  child: Text(
-                    _saving ? l10n.teacherSaving : l10n.teacherSchedSchedule,
-                  ),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

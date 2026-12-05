@@ -53,6 +53,8 @@ class StudentAssignment extends Equatable {
     this.description,
     this.classId,
     this.dueDate,
+    this.endTime,
+    this.hasExtension = false,
     this.allowLateSubmission = false,
     this.gracePeriod = Duration.zero,
     this.maxLateDays = 0,
@@ -73,7 +75,16 @@ class StudentAssignment extends Equatable {
   final String type;
   final String? description;
   final String? classId;
+
+  /// Hạn nộp CỦA HỌC VIÊN (`effective_end_time`): đã được duyệt gia hạn riêng
+  /// thì là hạn mới, không thì bằng [endTime].
   final DateTime? dueDate;
+
+  /// Hạn gốc của bài (`end_time`); server so hạn xin gia hạn với mốc này.
+  final DateTime? endTime;
+
+  /// Học viên đang có gia hạn riêng đã duyệt (`has_extension`).
+  final bool hasExtension;
   final bool allowLateSubmission;
 
   /// Nộp trong `grace_period_minutes` sau hạn vẫn tính đúng hạn.
@@ -113,6 +124,7 @@ class StudentAssignment extends Equatable {
     final title = raw['title']?.toString() ?? '';
     if (id.isEmpty || title.isEmpty) return null;
     final description = raw['description']?.toString().trim();
+    final endTime = DateTime.tryParse(raw['end_time']?.toString() ?? '');
     return StudentAssignment(
       id: id,
       title: title,
@@ -121,7 +133,11 @@ class StudentAssignment extends Equatable {
           ? null
           : description,
       classId: raw['class_id']?.toString(),
-      dueDate: DateTime.tryParse(raw['end_time']?.toString() ?? ''),
+      dueDate:
+          DateTime.tryParse(raw['effective_end_time']?.toString() ?? '') ??
+          endTime,
+      endTime: endTime,
+      hasExtension: raw['has_extension'] == true,
       allowLateSubmission: raw['allow_late_submission'] == true,
       gracePeriod: Duration(minutes: _nonNegative(raw['grace_period_minutes'])),
       maxLateDays: _nonNegative(raw['max_late_days']),
@@ -180,6 +196,8 @@ class StudentAssignment extends Equatable {
         description: description,
         classId: classId,
         dueDate: dueDate,
+        endTime: endTime,
+        hasExtension: hasExtension,
         allowLateSubmission: allowLateSubmission,
         gracePeriod: gracePeriod,
         maxLateDays: maxLateDays,
@@ -203,6 +221,8 @@ class StudentAssignment extends Equatable {
     description,
     classId,
     dueDate,
+    endTime,
+    hasExtension,
     allowLateSubmission,
     gracePeriod,
     maxLateDays,

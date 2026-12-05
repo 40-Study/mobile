@@ -180,6 +180,33 @@ final class NotificationTeacherScheduleDestination
   int get hashCode => 3;
 }
 
+/// Học viên / giáo viên: nhắc lịch riêng [eventId] (event_reminder, ref
+/// personal_event). Thông báo chỉ có id → mở lịch rồi tìm ngày quanh
+/// [notifiedAt] (BE nhắc trước tối đa 7 ngày).
+final class NotificationPersonalEventDestination
+    extends NotificationDestination {
+  const NotificationPersonalEventDestination(
+    this.eventId,
+    this.notifiedAt, {
+    this.teacher = false,
+  });
+
+  final String eventId;
+  final DateTime notifiedAt;
+
+  /// true = lịch dạy giáo viên, false = lịch học học viên.
+  final bool teacher;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationPersonalEventDestination &&
+      other.eventId == eventId &&
+      other.teacher == teacher;
+
+  @override
+  int get hashCode => Object.hash('personal_event', eventId, teacher);
+}
+
 /// Phụ huynh: lịch học của con [childId] (lesson_reminder ref child_schedule,
 /// gồm cả "Buổi học đã huỷ").
 final class NotificationParentScheduleDestination
@@ -450,6 +477,9 @@ NotificationDestination? resolveNotificationDestination(
     case NotificationType.absenceRequestApproved ||
         NotificationType.absenceRequestRejected:
       return NotificationStudentAbsenceDestination(_absenceRequestIdOf(n));
+    // Nhắc lịch riêng → lịch học mở đúng ngày của sự kiện
+    case NotificationType.eventReminder:
+      return _personalEventDestination(n);
     default:
       break;
   }
@@ -460,8 +490,6 @@ NotificationDestination? resolveNotificationDestination(
         : null;
   }
 
-  // event_reminder (ref personal_event): mobile chưa hiển thị sự kiện cá nhân
-  // trên lịch → mở nội dung thay vì lịch trống
   if (refType == 'course' &&
       _studentCourseTypes.contains(n.type) &&
       refId != null &&
@@ -549,6 +577,18 @@ String? _absenceRequestIdOf(NotificationModel n) {
       : null;
 }
 
+// event_reminder chỉ hợp lệ khi ref personal_event có id
+NotificationDestination? _personalEventDestination(
+  NotificationModel n, {
+  bool teacher = false,
+}) => n.referenceType == 'personal_event' && _isUuid(n.referenceId)
+    ? NotificationPersonalEventDestination(
+        n.referenceId!,
+        n.createdAt,
+        teacher: teacher,
+      )
+    : null;
+
 bool _isUuid(String? id) => id != null && _uuidPattern.hasMatch(id);
 
 // live_room_opened / lesson_reminder trỏ tới phiên live (ref livestream)
@@ -563,6 +603,9 @@ bool _isLiveRef(NotificationModel n) =>
 // phí nền tảng, đơn xin nghỉ / dạy thay
 NotificationDestination? _teacherDestination(NotificationModel n) {
   if (_isLiveRef(n)) return NotificationTeacherLiveDestination(n.referenceId!);
+  if (n.type == NotificationType.eventReminder) {
+    return _personalEventDestination(n, teacher: true);
+  }
   if (n.type == NotificationType.lessonReminder &&
       n.referenceType == 'teacher_schedule') {
     // Có id → tìm buổi trong lịch để mở thẳng chi tiết buổi

@@ -17,6 +17,8 @@ Future<bool> teacherToolForm(
   Set<String> multilineFields = const {},
   // Bottom sheet thay vì dialog (vd rút tiền, ngân hàng); logic lưu giữ nguyên
   bool sheet = false,
+  // Dòng báo trước hiện trên các field (vd "sửa test sẽ chấm lại")
+  String? note,
 }) async {
   final l10n = AppLocalizations.of(context)!;
   final controllers = fields.map(
@@ -46,6 +48,16 @@ Future<bool> teacherToolForm(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (note != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      note,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
                 for (final field in controllers.entries)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),

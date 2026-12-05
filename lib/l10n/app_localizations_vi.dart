@@ -18412,4 +18412,691 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get teacherAiSentStarted => 'Đã mở buổi Dạy ngay';
+
+  @override
+  String get teacherLiveEditAction => 'Sửa';
+
+  @override
+  String get teacherLiveEditTextOnly => 'Sửa tên, mô tả';
+
+  @override
+  String get teacherLiveEditTitle => 'Sửa buổi live';
+
+  @override
+  String get teacherLiveEditLockedNote =>
+      'Buổi đã bắt đầu hoặc kết thúc: chỉ sửa được tên và mô tả';
+
+  @override
+  String get teacherLiveEditDescription => 'Mô tả';
+
+  @override
+  String get teacherLiveEditSaved => 'Đã lưu thay đổi';
+
+  @override
+  String get lessonCodeHistoryEmptyText => 'Các lần nộp bài này sẽ hiện ở đây.';
+
+  @override
+  String lessonCodeHistoryPassRule(int percent) {
+    return 'đạt khi đúng từ $percent% test';
+  }
+
+  @override
+  String get lessonCodeHistoryResult => 'Kết quả';
+
+  @override
+  String lessonCodeHistoryResultValue(
+    String verdict,
+    int passed,
+    int total,
+    int percent,
+  ) {
+    return '$verdict · $passed/$total test ($percent%)';
+  }
+
+  @override
+  String get lessonCodeHistoryRunTime => 'Thời gian chạy';
+
+  @override
+  String get lessonCodeHistorySubmittedAt => 'Nộp lúc';
+
+  @override
+  String get lessonCodeHistoryError => 'Lỗi';
+
+  @override
+  String get lessonCodeHistoryReopen => 'Mở lại code này trong editor';
+
+  @override
+  String get liveAiTab => 'Hỏi AI';
+
+  @override
+  String get liveAiHostTab => 'AI';
+
+  @override
+  String liveAiFollowing(int count, String time) {
+    return 'Bám sát $count đoạn lời giảng (đến $time)';
+  }
+
+  @override
+  String get liveAiWithMaterials => 'có học liệu';
+
+  @override
+  String get liveAiMaterialsOnly => 'Đã có học liệu của giáo viên';
+
+  @override
+  String get liveAiWaiting => 'Chờ giáo viên bật chép lời…';
+
+  @override
+  String get liveAiRefresh => 'Cập nhật nội dung bài giảng';
+
+  @override
+  String get liveAiSummaryTitle => 'Buổi này đang nói về';
+
+  @override
+  String get liveAiSuggestionsTitle => 'Gợi ý câu hỏi';
+
+  @override
+  String get liveAiSuggestion1 => 'Tóm tắt nhanh phần thầy/cô vừa giảng';
+
+  @override
+  String get liveAiSuggestion2 => 'Giải thích lại ý chính vừa rồi kèm ví dụ';
+
+  @override
+  String get liveAiSuggestion3 =>
+      'Có lỗi nào dễ gặp trong đoạn vừa giảng không?';
+
+  @override
+  String get liveAiEmptyHint =>
+      'Hỏi về đoạn thầy/cô vừa giảng. AI bám sát lời giảng và học liệu của buổi này.';
+
+  @override
+  String get liveAiInputHint => 'Hỏi về bài giảng…';
+
+  @override
+  String get liveAiReading => 'Đang đọc nội dung bài giảng live…';
+
+  @override
+  String get liveAiQuestionInvalid => 'Câu hỏi phải từ 1 đến 2000 ký tự.';
+
+  @override
+  String get liveAiHostOnly =>
+      'Chỉ giáo viên chủ phòng được cập nhật nội dung cho AI.';
+
+  @override
+  String get liveAiBusy => 'AI đang bận với buổi này. Thử lại sau ít phút.';
+
+  @override
+  String get liveAiContextTitle => 'Nội dung AI đang dùng';
+
+  @override
+  String get liveAiTranscriptLabel => 'Lời giảng';
+
+  @override
+  String liveAiTranscriptValue(int count, String time) {
+    return '$count đoạn (đến $time)';
+  }
+
+  @override
+  String get liveAiTranscriptNone =>
+      'Chưa có (chép lời bằng mic chỉ có trên web)';
+
+  @override
+  String get liveAiMaterialsLabel => 'Học liệu';
+
+  @override
+  String liveAiMaterialsValue(String name, String count) {
+    return '$name · $count ký tự';
+  }
+
+  @override
+  String get liveAiMaterialsSet => 'Đã có';
+
+  @override
+  String get liveAiMaterialsNone => 'Chưa có';
+
+  @override
+  String get liveAiMaterialsEmpty =>
+      'Chưa có học liệu. Thêm dàn ý hoặc tài liệu để AI trả lời học viên sát bài hơn.';
+
+  @override
+  String liveAiMaterialsGiven(String count) {
+    return 'Đã đưa cho AI · $count ký tự';
+  }
+
+  @override
+  String get liveAiMaterialsEarlier => 'Học liệu đã đưa trước đó';
+
+  @override
+  String get liveAiMaterialsReplaceHint => 'Học liệu mới sẽ thay học liệu cũ.';
+
+  @override
+  String get liveAiPastedName => 'Nội dung đã dán';
+
+  @override
+  String get liveAiUpload => 'Tải tệp lên';
+
+  @override
+  String get liveAiPaste => 'Dán nội dung';
+
+  @override
+  String get liveAiFileHint => 'PDF có chữ, DOCX, PPTX, TXT, MD · tối đa 3 MB';
+
+  @override
+  String get liveAiFileTooLarge => 'Tệp vượt quá 3 MB.';
+
+  @override
+  String get liveAiFileType => 'Chỉ nhận PDF, DOCX, PPTX, TXT hoặc MD.';
+
+  @override
+  String get liveAiFileUnreadableTitle => 'Không đọc được chữ trong tệp';
+
+  @override
+  String liveAiFileUnreadable(String name) {
+    return '$name không có chữ đọc được. Dùng PDF có chữ, DOCX hoặc dán nội dung.';
+  }
+
+  @override
+  String get liveAiFileEmpty => 'Tệp không có nội dung chữ.';
+
+  @override
+  String get liveAiTruncated => 'Tài liệu dài, AI chỉ dùng 12.000 ký tự đầu.';
+
+  @override
+  String get liveAiSaved => 'Đã đưa học liệu cho AI';
+
+  @override
+  String get liveAiSaving => 'Đang đưa cho AI…';
+
+  @override
+  String get liveAiPasteTitle => 'Dán nội dung cho AI';
+
+  @override
+  String get liveAiPasteSubtitle => 'Dàn ý, ghi chú bài giảng, đề bài…';
+
+  @override
+  String get liveAiPasteLabel => 'Nội dung';
+
+  @override
+  String liveAiPasteCounter(String count) {
+    return '$count / 12.000 ký tự';
+  }
+
+  @override
+  String get liveAiPasteTooLong => 'Tối đa 12.000 ký tự.';
+
+  @override
+  String get liveAiPasteSubmit => 'Đưa cho AI';
+
+  @override
+  String get liveAiCancel => 'Huỷ';
+
+  @override
+  String get liveAiWebOnlyTitle => 'Chỉ có trên web';
+
+  @override
+  String get liveAiWebOnlyBody =>
+      'Chép lời bằng mic, chuẩn bị câu hỏi ôn tập và xem kết quả quiz.';
+
+  @override
+  String get liveAiLoadFailed => 'Chưa tải được trạng thái AI.';
+
+  @override
+  String get liveAiRetry => 'Thử lại';
+
+  @override
+  String get personalEventLabel => 'Lịch riêng';
+
+  @override
+  String get personalEventOnlyYou => 'Lịch riêng · chỉ bạn thấy';
+
+  @override
+  String get personalEventAddTitle => 'Thêm lịch riêng';
+
+  @override
+  String get personalEventEditTitle => 'Sửa lịch riêng';
+
+  @override
+  String get personalEventFieldTitle => 'Tên';
+
+  @override
+  String get personalEventFieldDate => 'Ngày';
+
+  @override
+  String get personalEventAllDay => 'Cả ngày';
+
+  @override
+  String get personalEventFieldStart => 'Bắt đầu';
+
+  @override
+  String get personalEventFieldEnd => 'Kết thúc';
+
+  @override
+  String get personalEventFieldLocation => 'Địa điểm';
+
+  @override
+  String get personalEventFieldReminder => 'Nhắc trước';
+
+  @override
+  String get personalEventFieldNote => 'Ghi chú';
+
+  @override
+  String get personalEventFieldTime => 'Thời gian';
+
+  @override
+  String get personalEventReminderNone => 'Không nhắc';
+
+  @override
+  String personalEventReminderMinutes(int count) {
+    return '$count phút';
+  }
+
+  @override
+  String personalEventReminderHours(int count) {
+    return '$count giờ';
+  }
+
+  @override
+  String personalEventReminderDays(int count) {
+    return '$count ngày';
+  }
+
+  @override
+  String personalEventRemindBefore(String value) {
+    return 'nhắc trước $value';
+  }
+
+  @override
+  String get personalEventTitleRequired => 'Nhập tên lịch';
+
+  @override
+  String get personalEventEndBeforeStart => 'Phải sau giờ bắt đầu';
+
+  @override
+  String get personalEventSave => 'Lưu';
+
+  @override
+  String get personalEventCancel => 'Huỷ';
+
+  @override
+  String get personalEventDelete => 'Xoá';
+
+  @override
+  String get personalEventEditAction => 'Sửa';
+
+  @override
+  String personalEventDeleteTitle(String title) {
+    return 'Xoá \"$title\"?';
+  }
+
+  @override
+  String get personalEventDeleteMessage =>
+      'Lịch riêng này sẽ bị xoá khỏi lịch của bạn.';
+
+  @override
+  String get personalEventSavedMessage => 'Đã lưu lịch riêng';
+
+  @override
+  String get personalEventDeletedMessage => 'Đã xoá lịch riêng';
+
+  @override
+  String get personalEventSaveError =>
+      'Không lưu được lịch riêng. Vui lòng thử lại.';
+
+  @override
+  String get personalEventDeleteError =>
+      'Không xoá được lịch riêng. Vui lòng thử lại.';
+
+  @override
+  String get personalEventGone => 'Lịch riêng này không còn nữa.';
+
+  @override
+  String get teacherQuizManageMore => 'Thao tác quiz';
+
+  @override
+  String get teacherQuizManageDuplicate => 'Nhân bản';
+
+  @override
+  String get teacherQuizManageDuplicateHint => 'Tạo bản sao để sửa riêng';
+
+  @override
+  String get teacherQuizManageDelete => 'Xoá quiz';
+
+  @override
+  String get teacherQuizManageDeleteHint => 'Gỡ khỏi bài học, mất các lượt làm';
+
+  @override
+  String get teacherQuizManageDuplicated =>
+      'Đã tạo bản sao. Bạn đang sửa bản sao.';
+
+  @override
+  String get teacherQuizManageDuplicateFailed => 'Không nhân bản được';
+
+  @override
+  String get teacherQuizManageDeleteFailed => 'Không xoá được';
+
+  @override
+  String teacherQuizManageDeleteTitle(String title) {
+    return 'Xoá \"$title\"?';
+  }
+
+  @override
+  String get teacherQuizManageDeleteBody =>
+      'Quiz sẽ bị gỡ khỏi các bài học đang dùng. Thao tác này không hoàn tác được.';
+
+  @override
+  String teacherQuizManageDeleteBodyAttempts(int count) {
+    return 'Quiz sẽ bị gỡ khỏi các bài học đang dùng và $count lượt làm của học viên không xem lại được nữa.';
+  }
+
+  @override
+  String get teacherQuizManageErrPendingReview =>
+      'Khoá học đang chờ duyệt. Rút yêu cầu duyệt trên web rồi thử lại.';
+
+  @override
+  String get teacherQuizManageErrContest =>
+      'Quiz đang được dùng cho một cuộc thi đang chờ duyệt, đã công bố hoặc đã huỷ.';
+
+  @override
+  String get teacherQuizManageErrForbidden =>
+      'Chỉ người tạo quiz, giảng viên của khoá học hoặc admin được thao tác.';
+
+  @override
+  String get teacherQuizManageErrLessonLocked =>
+      'Bài học đang bị khoá nên chưa thay đổi được quiz.';
+
+  @override
+  String get teacherExerciseManageMore => 'Thao tác bài code';
+
+  @override
+  String get teacherExerciseManageDelete => 'Xoá bài code';
+
+  @override
+  String get teacherExerciseManageDeleteHint =>
+      'Học viên không mở được bài này nữa';
+
+  @override
+  String teacherExerciseManageDeleteTitle(String title) {
+    return 'Xoá \"$title\"?';
+  }
+
+  @override
+  String get teacherExerciseManageDeleteBody =>
+      'Học viên sẽ không mở được bài code này trong các bài học đang dùng. Các lượt nộp vẫn được giữ trên hệ thống.';
+
+  @override
+  String get teacherExerciseManageDeleteFailed => 'Không xoá được bài code';
+
+  @override
+  String teacherExerciseManageEditTest(int number) {
+    return 'Sửa test $number';
+  }
+
+  @override
+  String get teacherExerciseManageRegradeNote =>
+      'Sửa test sẽ chấm lại các bài đã nộp.';
+
+  @override
+  String get teacherExerciseManageSubmissionsTab => 'Bài nộp';
+
+  @override
+  String get teacherExerciseManageNoSubmissions =>
+      'Chưa có học viên nào nộp bài này.';
+
+  @override
+  String teacherExerciseManageSubmissionCount(int count) {
+    return '$count lượt nộp · mới nhất trước';
+  }
+
+  @override
+  String teacherExerciseManageTests(int passed, int total) {
+    return '$passed/$total test';
+  }
+
+  @override
+  String teacherExerciseManageSubmissionTitle(String name) {
+    return 'Lượt nộp · $name';
+  }
+
+  @override
+  String get teacherExerciseManageStudent => 'Học viên';
+
+  @override
+  String get teacherExerciseManageResult => 'Kết quả';
+
+  @override
+  String get teacherExerciseManageRun => 'Chạy';
+
+  @override
+  String get teacherExerciseManageLanguage => 'Ngôn ngữ';
+
+  @override
+  String get teacherExerciseManageSubmittedAt => 'Nộp lúc';
+
+  @override
+  String get teacherExerciseManageErrorOutput => 'Thông báo lỗi';
+
+  @override
+  String get teacherExerciseManageVerdictAccepted => 'Đúng';
+
+  @override
+  String get teacherExerciseManageVerdictWrong => 'Sai kết quả';
+
+  @override
+  String get teacherExerciseManageVerdictTime => 'Quá thời gian';
+
+  @override
+  String get teacherExerciseManageVerdictMemory => 'Quá bộ nhớ';
+
+  @override
+  String get teacherExerciseManageVerdictCompile => 'Lỗi biên dịch';
+
+  @override
+  String get teacherExerciseManageVerdictRuntime => 'Lỗi khi chạy';
+
+  @override
+  String get teacherExerciseManageVerdictPending => 'Đang chấm';
+
+  @override
+  String get teacherExerciseManageVerdictSystem => 'Lỗi hệ thống chấm';
+
+  @override
+  String get teacherExerciseManageVerdictOther => 'Chưa rõ';
+
+  @override
+  String get studentExtensionRequestButton => 'Xin gia hạn';
+
+  @override
+  String get studentExtensionSheetTitle => 'Xin gia hạn';
+
+  @override
+  String studentExtensionCurrentDue(String date) {
+    return 'Hạn hiện tại: $date';
+  }
+
+  @override
+  String get studentExtensionUntilLabel => 'Gia hạn đến';
+
+  @override
+  String get studentExtensionUntilHint => 'Tối đa 30 ngày sau hạn hiện tại';
+
+  @override
+  String get studentExtensionReasonLabel => 'Lý do';
+
+  @override
+  String get studentExtensionReasonRequired => 'Nhập lý do xin gia hạn';
+
+  @override
+  String get studentExtensionReviewNote =>
+      'Giáo viên sẽ duyệt trong mục việc cần làm. Bạn được báo khi có kết quả.';
+
+  @override
+  String get studentExtensionSend => 'Gửi';
+
+  @override
+  String get studentExtensionSent => 'Đã gửi yêu cầu gia hạn';
+
+  @override
+  String get studentExtensionPendingTitle => 'Đang chờ duyệt gia hạn';
+
+  @override
+  String studentExtensionPendingDetail(String until, String sent) {
+    return 'Xin đến $until · gửi lúc $sent';
+  }
+
+  @override
+  String get studentExtensionApprovedTitle => 'Đã được gia hạn';
+
+  @override
+  String studentExtensionApprovedDetail(String date) {
+    return 'Được duyệt đến $date';
+  }
+
+  @override
+  String get studentExtensionRejectedTitle => 'Không được gia hạn';
+
+  @override
+  String studentExtensionRejectedNote(String note) {
+    return '\"$note\" · Bạn có thể gửi lại.';
+  }
+
+  @override
+  String get studentExtensionRejectedNoNote =>
+      'Giáo viên không ghi chú. Bạn có thể gửi lại.';
+
+  @override
+  String get studentExtensionExtendedChip => 'Đã gia hạn';
+
+  @override
+  String get studentExtensionErrorTooLong =>
+      'Chỉ được gia hạn tối đa 30 ngày sau hạn hiện tại';
+
+  @override
+  String get studentExtensionErrorUntil =>
+      'Hạn mới phải sau hạn hiện tại và ở tương lai';
+
+  @override
+  String get studentExtensionErrorExists =>
+      'Bạn đã có một yêu cầu đang chờ duyệt cho bài này';
+
+  @override
+  String get studentExtensionErrorNoDeadline =>
+      'Bài tập không có hạn nộp nên không cần gia hạn';
+
+  @override
+  String get studentExtensionErrorArchived =>
+      'Lớp đã lưu trữ, không gửi được yêu cầu';
+
+  @override
+  String get studentExtensionErrorForbidden =>
+      'Chỉ học viên đang học lớp mới xin gia hạn được';
+
+  @override
+  String get studentExtensionErrorGeneric =>
+      'Không gửi được yêu cầu. Thử lại sau.';
+
+  @override
+  String parentPermSummary(String items) {
+    return 'xem $items';
+  }
+
+  @override
+  String get parentPermSummaryNone => 'không xem được gì';
+
+  @override
+  String get parentPermItemProgress => 'tiến độ';
+
+  @override
+  String get parentPermItemGrades => 'điểm';
+
+  @override
+  String get parentPermItemAttendance => 'điểm danh';
+
+  @override
+  String parentPermLinkedSince(String date) {
+    return 'liên kết từ $date';
+  }
+
+  @override
+  String get parentPermProgressTitle => 'Xem tiến độ học';
+
+  @override
+  String get parentPermProgressSub =>
+      'Bài đã học, chuỗi ngày học, thời gian học';
+
+  @override
+  String get parentPermGradesTitle => 'Xem điểm';
+
+  @override
+  String get parentPermGradesSub => 'Điểm bài tập, quiz, điểm tổng kết';
+
+  @override
+  String get parentPermAttendanceTitle => 'Xem điểm danh';
+
+  @override
+  String get parentPermAttendanceSub => 'Có mặt, vắng, đi muộn ở các buổi học';
+
+  @override
+  String get parentPermMinorTitle => 'Phụ huynh đang quản lý tài khoản';
+
+  @override
+  String get parentPermMinorText =>
+      'Bạn dưới 18 tuổi nên chỉ bật thêm được quyền, không tắt được.';
+
+  @override
+  String get parentPermSaved => 'Đã lưu quyền xem của phụ huynh.';
+
+  @override
+  String get parentPermSaveFailed => 'Không lưu được quyền xem. Thử lại sau.';
+
+  @override
+  String get teacherSubstituteSearchHint => 'Tìm giáo viên';
+
+  @override
+  String get teacherSubstituteBusy => 'Bận giờ này';
+
+  @override
+  String get teacherSubstituteNoResults => 'Không tìm thấy giáo viên phù hợp';
+
+  @override
+  String get teacherRoleMakePrimary => 'Đặt làm giáo viên chính';
+
+  @override
+  String teacherRoleMakePrimaryHint(String name) {
+    return '$name sẽ thành trợ giảng';
+  }
+
+  @override
+  String get teacherRoleRemove => 'Gỡ khỏi lớp';
+
+  @override
+  String teacherRoleConfirmTitle(String name) {
+    return 'Đặt $name làm giáo viên chính?';
+  }
+
+  @override
+  String teacherRoleConfirmMessage(String name, String className) {
+    return '$name sẽ chuyển thành trợ giảng của lớp $className.';
+  }
+
+  @override
+  String teacherRoleConfirmNoPrimary(String className) {
+    return 'Giáo viên này sẽ thành giáo viên chính của lớp $className.';
+  }
+
+  @override
+  String get teacherRoleConfirm => 'Đồng ý';
+
+  @override
+  String get teacherRolePromoted => 'Đã đổi giáo viên chính';
+
+  @override
+  String get teacherRoleForbidden =>
+      'Chỉ quản trị tổ chức mới đổi được giáo viên chính.';
+
+  @override
+  String get teacherRolePersonalOnly =>
+      'Lớp cá nhân không đổi được giáo viên chính.';
+
+  @override
+  String get codeWebRecommendation =>
+      'Để làm việc với bài code thuận tiện hơn trên màn hình lớn, bạn nên dùng bản web.';
 }

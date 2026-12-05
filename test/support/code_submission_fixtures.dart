@@ -7,6 +7,7 @@ import 'package:study/features/student/data/submissions/code_submission_models.d
 import 'package:study/features/student/data/submissions/code_submission_repository.dart';
 import 'package:study/features/student/presentation/code_editor/code_contest_room_screen.dart';
 import 'package:study/features/student/presentation/code_editor/code_editor_screen.dart';
+import 'package:study/features/student/presentation/code_editor/lesson_submission_detail_screen.dart';
 import 'package:study/features/student/presentation/code_editor/submission_code_screen.dart';
 import 'package:study/features/student/presentation/code_editor/submission_history_screen.dart';
 import 'package:study/features/student/presentation/code_editor/submission_result_screen.dart';
@@ -75,6 +76,31 @@ class FakeCodeSubmissionRepository implements CodeSubmissionRepository {
   @override
   Future<ApiResult<List<CodeJudgeResult>>> history(String assignmentId) async =>
       Result.success(historyItems);
+
+  /// Trang lịch sử bài học đã gọi (kiểm phân trang).
+  final lessonHistoryCalls = <({String exerciseId, int page})>[];
+
+  /// Trang trả cho [lessonHistory] theo số trang; thiếu → trang rỗng.
+  Map<int, CodeHistoryPage> lessonPages = const {};
+
+  @override
+  Future<ApiResult<CodeHistoryPage>> lessonHistory(
+    String exerciseId, {
+    int page = 1,
+    int pageSize = lessonHistoryPageSize,
+    int? passPercentage,
+  }) async {
+    lessonHistoryCalls.add((exerciseId: exerciseId, page: page));
+    return Result.success(
+      lessonPages[page] ??
+          CodeHistoryPage(
+            items: const [],
+            total: 0,
+            page: page,
+            pageSize: pageSize,
+          ),
+    );
+  }
 
   @override
   Future<ApiResult<List<CodeSample>>> assignmentSamples(
@@ -193,12 +219,23 @@ final sampleCodingContest = ContestSummary(
   durationMinutes: 90,
 );
 
+const lessonHistoryFixtureKey = ValueKey('lesson-code-history-fixture');
+
 /// Màn code cho all_screens_test.
 List<Widget> createCodeSubmissionScreenFixtures() {
-  final repo = FakeCodeSubmissionRepository(
-    historyItems: [sampleJudgeResult],
-    session: sampleContestSession(),
-  );
+  final repo =
+      FakeCodeSubmissionRepository(
+          historyItems: [sampleJudgeResult],
+          session: sampleContestSession(),
+        )
+        ..lessonPages = {
+          1: CodeHistoryPage(
+            items: [sampleJudgeResult],
+            total: 1,
+            page: 1,
+            pageSize: lessonHistoryPageSize,
+          ),
+        };
   return [
     CodeEditorScreen(
       target: const AssignmentCodeTarget('a1'),
@@ -213,6 +250,14 @@ List<Widget> createCodeSubmissionScreenFixtures() {
       assignmentId: 'a1',
     ),
     SubmissionHistoryScreen(assignmentId: 'a1', repository: repo),
+    SubmissionHistoryScreen(
+      key: lessonHistoryFixtureKey,
+      target: const LessonCodeTarget(lessonId: 'l1', exerciseId: 'e1'),
+      exerciseTitle: sampleProblem.title,
+      passPercentage: 80,
+      repository: repo,
+    ),
+    LessonSubmissionDetailScreen(result: sampleJudgeResult),
     SubmissionCodeScreen(result: sampleJudgeResult, repository: repo),
     CodeContestRoomScreen(contest: sampleCodingContest, repository: repo),
   ];

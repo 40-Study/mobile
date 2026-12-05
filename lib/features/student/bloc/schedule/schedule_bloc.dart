@@ -1,11 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/personal_event/data/personal_event.dart';
+import 'package:study/features/personal_event/data/personal_event_repository.dart';
 import 'package:study/features/student/bloc/schedule/schedule_event.dart';
 import 'package:study/features/student/bloc/schedule/schedule_state.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 
 class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
-  ScheduleBloc(this._repository) : super(const ScheduleInitial()) {
+  ScheduleBloc(this._repository, {PersonalEventRepository? personalEvents})
+    : _personalEvents = personalEvents,
+      super(const ScheduleInitial()) {
     on<ScheduleStarted>(_onStarted);
+    on<SchedulePersonalEventsChanged>(_onPersonalEventsChanged);
     on<ScheduleDateSelected>(_onDateSelected);
     on<ScheduleMonthChanged>(_onMonthChanged);
     on<ScheduleNoteSaved>(_onNoteSaved);
@@ -15,6 +20,12 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
   }
 
   final StudentRepository _repository;
+
+  /// Null = không trộn lịch riêng (test/preview cũ).
+  final PersonalEventRepository? _personalEvents;
+
+  /// Màn lịch dùng để mở form thêm/sửa lịch riêng.
+  PersonalEventRepository? get personalEvents => _personalEvents;
 
   /// Tăng mỗi lần chọn ngày; chỉ response của lần chọn mới nhất được áp dụng.
   int _dayRequest = 0;
@@ -35,13 +46,19 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
     _monthRequest++;
     emit(const ScheduleInProgress());
 
-    final now = DateTime.now();
+    final now = event.date ?? DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final currentMonth = DateTime(now.year, now.month);
 
-    // Load today's schedule and event dates
-    final scheduleResult = await _repository.getTodaySchedule();
+    // Lịch riêng tải song song, lỗi không chặn lịch học
+    final personalFuture = _personalEventsOn(today);
+    final personalDaysFuture = _personalEventDays(currentMonth);
+    final scheduleResult = event.date == null
+        ? await _repository.getTodaySchedule()
+        : await _repository.getScheduleByDate(today);
     final eventDatesResult = await _repository.getEventDates(currentMonth);
+    final personal = await personalFuture;
+    final personalDays = await personalDaysFuture;
     if (request != _startRequest) return;
 
     scheduleResult.when(
@@ -51,12 +68,15 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
           failure: (_) => <DateTime>{},
         );
 
-        emit(ScheduleSuccess(
-          currentMonth: currentMonth,
-          selectedDate: today,
-          eventDates: eventDates,
-          selectedDateItems: items,
-        ));
+        emit(
+          ScheduleSuccess(
+            currentMonth: currentMonth,
+            selectedDate: today,
+            eventDates: {...eventDates, ...personalDays},
+            selectedDateItems: items,
+            selectedDateEvents: personal,
+          ),
+        );
       },
       failure: (error) {
         emit(ScheduleFailure(error.message ?? 'Loi khong xac dinh'));
@@ -80,13 +100,12 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
     final request = ++_dayRequest;
 
     // Show loading
-    emit(currentState.copyWith(
-      selectedDate: selectedDate,
-      isLoadingDay: true,
-    ));
+    emit(currentState.copyWith(selectedDate: selectedDate, isLoadingDay: true));
 
     // Load schedule for selected date
+    final personalFuture = _personalEventsOn(selectedDate);
     final result = await _repository.getScheduleByDate(selectedDate);
+    final personal = await personalFuture;
     if (request != _dayRequest) return;
 
     // Get fresh state after async
@@ -95,18 +114,24 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
 
     result.when(
       success: (items) {
-        emit(freshState.copyWith(
-          selectedDate: selectedDate,
-          selectedDateItems: items,
-          isLoadingDay: false,
-        ));
+        emit(
+          freshState.copyWith(
+            selectedDate: selectedDate,
+            selectedDateItems: items,
+            selectedDateEvents: personal,
+            isLoadingDay: false,
+          ),
+        );
       },
       failure: (error) {
-        emit(freshState.copyWith(
-          selectedDate: selectedDate,
-          selectedDateItems: const [],
-          isLoadingDay: false,
-        ));
+        emit(
+          freshState.copyWith(
+            selectedDate: selectedDate,
+            selectedDateItems: const [],
+            selectedDateEvents: personal,
+            isLoadingDay: false,
+          ),
+        );
       },
     );
   }
@@ -122,26 +147,60 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
     final request = ++_monthRequest;
 
     // Fetch event dates from API
+    final personalDaysFuture = _personalEventDays(newMonth);
     final result = await _repository.getEventDates(newMonth);
+    final personalDays = await personalDaysFuture;
     if (request != _monthRequest) return;
-    final eventDates = result.when(
-      success: (dates) => dates,
-      failure: (_) => <DateTime>{},
-    );
+    final eventDates = {
+      ...result.when(success: (dates) => dates, failure: (_) => <DateTime>{}),
+      ...personalDays,
+    };
 
     // Merge vào state hiện tại để không hoàn tác ngày đã chọn trong lúc chờ
     final freshState = state;
     if (freshState is! ScheduleSuccess) return;
-    emit(freshState.copyWith(
-      currentMonth: newMonth,
-      eventDates: eventDates,
-    ));
+    emit(freshState.copyWith(currentMonth: newMonth, eventDates: eventDates));
   }
 
-  void _onNoteSaved(
-    ScheduleNoteSaved event,
+  void _onPersonalEventsChanged(
+    SchedulePersonalEventsChanged event,
     Emitter<ScheduleState> emit,
   ) {
+    if (state is! ScheduleSuccess) return;
+    add(ScheduleMonthChanged(DateTime(event.date.year, event.date.month)));
+    add(ScheduleDateSelected(event.date));
+  }
+
+  /// Lịch riêng của một ngày; lỗi → rỗng (lịch học vẫn hiện).
+  Future<List<PersonalEvent>> _personalEventsOn(DateTime day) async {
+    final repository = _personalEvents;
+    if (repository == null) return const [];
+    final result = await repository.list(
+      day,
+      DateTime(day.year, day.month, day.day + 1),
+    );
+    return [...?result.valueOrNull?.where((e) => e.occursOn(day))];
+  }
+
+  /// Ngày trong tháng có lịch riêng (chấm trên lịch tháng).
+  Future<Set<DateTime>> _personalEventDays(DateTime month) async {
+    final repository = _personalEvents;
+    if (repository == null) return const {};
+    final first = DateTime(month.year, month.month);
+    final next = DateTime(month.year, month.month + 1);
+    final events = (await repository.list(first, next)).valueOrNull ?? [];
+    final days = <DateTime>{};
+    for (
+      var d = first;
+      d.isBefore(next);
+      d = DateTime(d.year, d.month, d.day + 1)
+    ) {
+      if (events.any((e) => e.occursOn(d))) days.add(d);
+    }
+    return days;
+  }
+
+  void _onNoteSaved(ScheduleNoteSaved event, Emitter<ScheduleState> emit) {
     final currentState = state;
     if (currentState is! ScheduleSuccess) return;
 
@@ -157,10 +216,7 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
     emit(currentState.copyWith(dailyNotes: updatedNotes));
   }
 
-  void _onNoteDeleted(
-    ScheduleNoteDeleted event,
-    Emitter<ScheduleState> emit,
-  ) {
+  void _onNoteDeleted(ScheduleNoteDeleted event, Emitter<ScheduleState> emit) {
     final currentState = state;
     if (currentState is! ScheduleSuccess) return;
 
@@ -178,32 +234,48 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
     final currentState = state;
     if (currentState is! ScheduleSuccess) return;
 
-    emit(currentState.copyWith(
-      classCourseNavigation: const ScheduleClassCourseNavigationLoading(),
-    ));
+    emit(
+      currentState.copyWith(
+        classCourseNavigation: const ScheduleClassCourseNavigationLoading(),
+      ),
+    );
 
     final classResult = await _repository.getCourseIdFromClass(event.classId);
     final courseId = classResult.valueOrNull;
 
     if (courseId == null) {
-      emit(currentState.copyWith(
-        classCourseNavigation: const ScheduleClassCourseNavigationError('course_not_found'),
-      ));
+      emit(
+        currentState.copyWith(
+          classCourseNavigation: const ScheduleClassCourseNavigationError(
+            'course_not_found',
+          ),
+        ),
+      );
       return;
     }
 
     final enrollmentsResult = await _repository.getActiveEnrollments();
     final enrollments = enrollmentsResult.valueOrNull ?? [];
-    final enrollment = enrollments.where((e) => e.courseId == courseId).firstOrNull;
+    final enrollment = enrollments
+        .where((e) => e.courseId == courseId)
+        .firstOrNull;
 
     if (enrollment != null) {
-      emit(currentState.copyWith(
-        classCourseNavigation: ScheduleClassCourseNavigationSuccess(enrollment),
-      ));
+      emit(
+        currentState.copyWith(
+          classCourseNavigation: ScheduleClassCourseNavigationSuccess(
+            enrollment,
+          ),
+        ),
+      );
     } else {
-      emit(currentState.copyWith(
-        classCourseNavigation: const ScheduleClassCourseNavigationError('not_enrolled'),
-      ));
+      emit(
+        currentState.copyWith(
+          classCourseNavigation: const ScheduleClassCourseNavigationError(
+            'not_enrolled',
+          ),
+        ),
+      );
     }
   }
 

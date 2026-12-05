@@ -7,6 +7,7 @@ import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_recording_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_room_screen.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_live_session_form_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -540,6 +541,15 @@ class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
     }
   }
 
+  /// Mở form ở chế độ sửa; tải lại chi tiết khi đã lưu.
+  Future<void> _edit(Map<String, dynamic> item) async {
+    final saved = await teacherPush<Object?>(
+      context,
+      TeacherLiveSessionFormScreen(api: api, session: item),
+    );
+    if (saved == true && mounted) setState(() => revision++);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -603,9 +613,24 @@ class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
                         label: Text(l10n.teacherLiveJoin),
                       ),
                     if (own && item['status'] == 'scheduled') ...[
-                      FilledButton(
-                        onPressed: busy ? null : () => action('start'),
-                        child: Text(l10n.teacherLiveStart),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              key: const Key('teacher_live_edit'),
+                              onPressed: busy ? null : () => _edit(item),
+                              icon: const Icon(Icons.edit_outlined),
+                              label: Text(l10n.teacherLiveEditAction),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: busy ? null : () => action('start'),
+                              child: Text(l10n.teacherLiveStart),
+                            ),
+                          ),
+                        ],
                       ),
                       TextButton(
                         style: TextButton.styleFrom(foregroundColor: cs.error),
@@ -621,6 +646,15 @@ class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
                         ),
                         onPressed: busy ? null : () => action('end'),
                         child: Text(l10n.teacherLiveEnd),
+                      ),
+                    // Buổi đã bắt đầu/kết thúc: BE chỉ cho sửa tên, mô tả
+                    if (own &&
+                        (item['status'] == 'live' || item['status'] == 'ended'))
+                      OutlinedButton.icon(
+                        key: const Key('teacher_live_edit'),
+                        onPressed: busy ? null : () => _edit(item),
+                        icon: const Icon(Icons.edit_outlined),
+                        label: Text(l10n.teacherLiveEditTextOnly),
                       ),
                     if (item['status'] == 'ended')
                       OutlinedButton(

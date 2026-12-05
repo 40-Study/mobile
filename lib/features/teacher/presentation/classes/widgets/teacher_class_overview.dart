@@ -43,6 +43,9 @@ class TeacherClassOverview extends StatefulWidget {
 class _TeacherClassOverviewState extends State<TeacherClassOverview>
     with AutomaticKeepAliveClientMixin {
   int _revision = 0;
+
+  // Lỗi đổi giáo viên chính (không có quyền) hiện ngay dưới danh sách GV
+  String? _roleError;
   @override
   bool get wantKeepAlive => true;
   String get _id => widget.detail.id;
@@ -223,7 +226,14 @@ class _TeacherClassOverviewState extends State<TeacherClassOverview>
                     ),
                   for (final row
                       in o.teachers ?? const <Map<String, dynamic>>[])
-                    _teacherRow(context, row),
+                    _teacherRow(context, row, o.teachers!),
+                  if (_roleError != null)
+                    TeacherNote(
+                      key: const Key('teacher_role_error'),
+                      text: _roleError!,
+                      tone: TeacherTone.danger,
+                      icon: Icons.lock_outline_rounded,
+                    ),
                   if (detail.canAssignTeachers)
                     TeacherAddRow(
                       label: l10n.teacherClassAddTeacher,
@@ -248,11 +258,76 @@ class _TeacherClassOverviewState extends State<TeacherClassOverview>
     );
   }
 
-  Widget _teacherRow(BuildContext context, Map<String, dynamic> row) {
+  String _teacherName(Map<String, dynamic> row, AppLocalizations l10n) {
+    final teacher = teacherMap(row['teacher']);
+    return '${teacher['full_name'] ?? teacher['user_name'] ?? teacher['username'] ?? l10n.teacherTeacherFallbackName}';
+  }
+
+  Future<void> _remove(String memberId, String name) async {
+    if (await teacherRemoveMember(
+          context,
+          api: widget.api,
+          classId: _id,
+          teachers: true,
+          memberId: memberId,
+          name: name,
+        ) &&
+        mounted) {
+      setState(() => _revision++);
+    }
+  }
+
+  /// Lớp tổ chức: menu đặt GV chính + gỡ; lớp cá nhân chỉ gỡ được (BE 409).
+  Future<void> _more(
+    String memberId,
+    String name,
+    List<Map<String, dynamic>> all,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (widget.detail.organizationId == null) {
+      await _remove(memberId, name);
+      return;
+    }
+    final current = all.where((r) => r['role'] == 'primary').firstOrNull;
+    final primaryName = current == null ? null : _teacherName(current, l10n);
+    final action = await teacherMemberMenu(
+      context,
+      name: name,
+      primaryName: primaryName,
+    );
+    if (!mounted || action == null) return;
+    if (action == TeacherMemberAction.remove) {
+      await _remove(memberId, name);
+      return;
+    }
+    final done = await teacherMakePrimary(
+      context,
+      api: widget.api,
+      classId: _id,
+      className: widget.detail.name,
+      memberId: memberId,
+      name: name,
+      primaryName: primaryName,
+      onDenied: (message) {
+        if (mounted) setState(() => _roleError = message);
+      },
+    );
+    if (done && mounted) {
+      setState(() {
+        _roleError = null;
+        _revision++;
+      });
+    }
+  }
+
+  Widget _teacherRow(
+    BuildContext context,
+    Map<String, dynamic> row,
+    List<Map<String, dynamic>> all,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final teacher = teacherMap(row['teacher']);
-    final name =
-        '${teacher['full_name'] ?? teacher['user_name'] ?? teacher['username'] ?? l10n.teacherTeacherFallbackName}';
+    final name = _teacherName(row, l10n);
     final primary = row['role'] == 'primary';
     // Chỉ chủ lớp (can_assign_teachers) mới xoá được trợ giảng
     final removable = widget.detail.canAssignTeachers && !primary;
@@ -264,19 +339,8 @@ class _TeacherClassOverviewState extends State<TeacherClassOverview>
       trailing: removable
           ? TeacherRowMore(
               tooltip: l10n.teacherClassMoreActions,
-              onPressed: () async {
-                if (await teacherRemoveMember(
-                      context,
-                      api: widget.api,
-                      classId: _id,
-                      teachers: true,
-                      memberId: '${row['teacher_id'] ?? teacher['id']}',
-                      name: name,
-                    ) &&
-                    mounted) {
-                  setState(() => _revision++);
-                }
-              },
+              onPressed: () =>
+                  _more('${row['teacher_id'] ?? teacher['id']}', name, all),
             )
           : null,
     );

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/student/data/assignment_extension/assignment_extension_repository.dart';
 import 'package:study/features/student/data/models/models.dart';
 import 'package:study/features/student/presentation/assignments/assignment_text.dart';
+import 'package:study/features/student/presentation/assignments/student_extension_cubit.dart';
+import 'package:study/features/student/presentation/assignments/student_extension_sheet.dart';
 import 'package:study/features/student/presentation/code_editor/open_code_editor.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -8,12 +12,14 @@ import 'package:study/ui/components/components.dart';
 
 /// Chi tiết bài tập lớp. Bài code làm ngay trên app (editor); bài khác
 /// (tự luận, trắc nghiệm) vẫn nộp trên web nên chỉ hiển thị trạng thái.
+/// Bài có hạn mà chưa nộp: xin gia hạn + xem trạng thái đơn (wireframe g1-ext).
 class StudentAssignmentDetailScreen extends StatelessWidget {
   const StudentAssignmentDetailScreen({
     super.key,
     required this.assignment,
     this.now,
     this.onOpenCourse,
+    this.extensionRepository,
   });
 
   final StudentAssignment assignment;
@@ -24,15 +30,54 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
   /// Mở khoá học chứa bài (chỉ khi biết enrollment).
   final VoidCallback? onOpenCourse;
 
+  /// null = dựng từ DI; DI chưa có Dio thì ẩn phần gia hạn.
+  final AssignmentExtensionRepository? extensionRepository;
+
+  /// Hạn gốc server dùng để so đơn gia hạn.
+  DateTime? get _baseDue => assignment.endTime ?? assignment.dueDate;
+
   @override
   Widget build(BuildContext context) {
+    final current = now ?? DateTime.now();
+    final base = _baseDue;
+    // Chưa nộp, có hạn, còn trong cửa sổ 30 ngày → mới cần biết đơn gia hạn
+    final repo =
+        assignment.submission == null &&
+            base != null &&
+            extensionWindowOpen(base, current)
+        ? extensionRepository ?? assignmentExtensionRepositoryOrNull()
+        : null;
+    if (repo == null) return _scaffold(context, current, null);
+    return BlocProvider(
+      create: (_) => StudentExtensionCubit(repo, assignment.id)..load(),
+      child: BlocBuilder<StudentExtensionCubit, StudentExtensionState>(
+        builder: (context, ext) => _scaffold(context, current, ext),
+      ),
+    );
+  }
+
+  Widget _scaffold(
+    BuildContext context,
+    DateTime current,
+    StudentExtensionState? ext,
+  ) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
-    final current = now ?? DateTime.now();
     final status = assignment.statusAt(current);
     final color = assignmentStatusColor(cs, status);
-    final due = assignment.dueDate;
+    final latest = ext?.latest;
+    final approvedUntil = latest?.status == ExtensionRequestStatus.approved
+        ? latest?.approvedUntil
+        : null;
+    // Vừa được duyệt mà danh sách chưa tải lại → lấy hạn đã duyệt
+    final listDue = assignment.dueDate;
+    final due =
+        approvedUntil != null &&
+            (listDue == null || approvedUntil.isAfter(listDue))
+        ? approvedUntil
+        : listDue;
+    final extended = assignment.hasExtension || approvedUntil != null;
 
     return Scaffold(
       backgroundColor: context.surfaceBg,
@@ -73,6 +118,13 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
             text: due == null
                 ? l10n.studentAssignmentNoDue
                 : l10n.studentAssignmentDueAt(formatAssignmentDateTime(due)),
+            trailing: extended && due != null
+                ? _Chip(
+                    key: const Key('assignment_detail_extended'),
+                    label: l10n.studentExtensionExtendedChip,
+                    color: context.tokens.success,
+                  )
+                : null,
           ),
           if (assignment.courseName != null)
             _InfoRow(
@@ -85,6 +137,7 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
               icon: Icons.groups_outlined,
               text: assignment.className!,
             ),
+          if (latest != null) _ExtensionStatusRow(request: latest),
           AppSpacing.vGap16,
           _StatusCard(
             assignment: assignment,
@@ -113,14 +166,34 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
         ],
       ),
       // "Làm bài" (bài code) + "Mở khoá học" dính đáy
-      bottomNavigationBar: _footer(context, status, current),
+      bottomNavigationBar: _footer(context, status, current, ext),
     );
+  }
+
+  Future<void> _requestExtension(BuildContext context) async {
+    final base = _baseDue;
+    if (base == null) return;
+    final sent = await showStudentExtensionSheet(
+      context,
+      cubit: context.read<StudentExtensionCubit>(),
+      due: base,
+      now: now,
+    );
+    if (sent != true || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.studentExtensionSent),
+        ),
+      );
   }
 
   Widget? _footer(
     BuildContext context,
     StudentAssignmentStatus status,
     DateTime now,
+    StudentExtensionState? ext,
   ) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
@@ -131,6 +204,13 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
         (status != StudentAssignmentStatus.overdue ||
             assignment.acceptsLateAt(now));
     final buttons = <Widget>[
+      if (ext != null && ext.canRequest)
+        AppButton(
+          key: const Key('assignment_detail_request_extension'),
+          label: l10n.studentExtensionRequestButton,
+          variant: AppButtonVariant.secondary,
+          onPressed: () => _requestExtension(context),
+        ),
       if (canWork)
         AppButton(
           key: const Key('assignment_detail_solve'),
@@ -326,10 +406,16 @@ class _Chip extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({super.key, required this.icon, required this.text});
+  const _InfoRow({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.trailing,
+  });
 
   final IconData icon;
   final String text;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -352,8 +438,90 @@ class _InfoRow extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
+              if (trailing != null) ...[AppSpacing.hGap8, trailing!],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Trạng thái đơn gia hạn mới nhất: dòng phẳng có icon màu, không thẻ.
+class _ExtensionStatusRow extends StatelessWidget {
+  const _ExtensionStatusRow({required this.request});
+
+  final StudentExtensionRequest request;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    String fmt(DateTime? t) => t == null ? '' : formatAssignmentDateTime(t);
+    final note = request.reviewNote;
+    final (icon, color, title, detail) = switch (request.status) {
+      ExtensionRequestStatus.pending => (
+        Icons.schedule_rounded,
+        cs.tertiary,
+        l10n.studentExtensionPendingTitle,
+        l10n.studentExtensionPendingDetail(
+          fmt(request.requestedUntil),
+          fmt(request.createdAt),
+        ),
+      ),
+      ExtensionRequestStatus.approved => (
+        Icons.check_circle_outline_rounded,
+        context.tokens.success,
+        l10n.studentExtensionApprovedTitle,
+        [
+          l10n.studentExtensionApprovedDetail(
+            fmt(request.approvedUntil ?? request.requestedUntil),
+          ),
+          ?note,
+        ].join(' · '),
+      ),
+      ExtensionRequestStatus.rejected => (
+        Icons.info_outline_rounded,
+        cs.error,
+        l10n.studentExtensionRejectedTitle,
+        note == null
+            ? l10n.studentExtensionRejectedNoNote
+            : l10n.studentExtensionRejectedNote(note),
+      ),
+    };
+    return DecoratedBox(
+      key: const Key('assignment_detail_extension_status'),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 20, color: color),
+            AppSpacing.hGap12,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: tt.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
+                  ),
+                  AppSpacing.vGap4,
+                  Text(
+                    detail,
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/schedule_api.dart';
@@ -142,18 +144,52 @@ class TeacherLeaveReviewDetailScreen extends StatefulWidget {
 }
 
 /// Một lựa chọn dạy thay; id rỗng = không giao người dạy thay.
-typedef _Option = ({String id, String name, String? sub});
+/// busy = trùng giờ (không chọn được, trừ người đã đề xuất).
+typedef _Option = ({String id, String name, String? sub, bool busy});
+
+/// Dữ liệu ô chọn: candidates từ BE; null = BE từ chối (403) nên dùng
+/// danh sách GV của lớp teachers như cũ.
+typedef _Data = ({
+  String self,
+  List<(String, String)> teachers,
+  List<TeacherSubstituteCandidate>? candidates,
+});
 
 class _TeacherLeaveReviewDetailScreenState
     extends State<TeacherLeaveReviewDetailScreen> {
   late final TeacherApi _api = widget._api ?? TeacherApi();
-  late final Future<(String, List<(String, String)>)> _candidates = _load();
+  late final Future<_Data> _candidates = _load();
   late String _selected = widget.request.substituteId ?? '';
   bool _busy = false;
 
-  Future<(String, List<(String, String)>)> _load() async {
+  // Tìm theo tên: gõ xong 400 ms mới gọi, bỏ kết quả của lượt tìm cũ
+  Timer? _debounce;
+  int _searchSeq = 0;
+  String _query = '';
+  List<TeacherSubstituteCandidate>? _results;
+
+  // Tên của mọi người đã thấy, để câu xác nhận vẫn có tên khi đang lọc
+  final _names = <String, String>{};
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  Future<_Data> _load() async {
     final self = await (widget.currentUserId ?? teacherCurrentUserId)();
     final r = widget.request;
+    try {
+      final candidates = await teacherLeaveSubstituteCandidates(_api, r.id);
+      return (
+        self: self,
+        teachers: const <(String, String)>[],
+        candidates: candidates,
+      );
+    } catch (_) {
+      // 403 lớp cá nhân (không phải chủ lớp) hoặc lỗi khác → danh sách cũ
+    }
     List<(String, String)> teachers;
     try {
       // GV của lớp, bỏ người xin nghỉ (BE từ chối họ)
@@ -167,7 +203,87 @@ class _TeacherLeaveReviewDetailScreenState
     } catch (_) {
       teachers = const [];
     }
-    return (self, teachers);
+    return (self: self, teachers: teachers, candidates: null);
+  }
+
+  void _onQuery(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(
+      const Duration(milliseconds: 400),
+      () => _search(value.trim()),
+    );
+  }
+
+  Future<void> _search(String keyword) async {
+    final seq = ++_searchSeq;
+    if (keyword.isEmpty) {
+      setState(() {
+        _query = '';
+        _results = null;
+      });
+      return;
+    }
+    List<TeacherSubstituteCandidate> found;
+    try {
+      found = await teacherLeaveSubstituteCandidates(
+        _api,
+        widget.request.id,
+        keyword: keyword,
+      );
+    } catch (_) {
+      found = const [];
+    }
+    if (!mounted || seq != _searchSeq) return;
+    setState(() {
+      _query = keyword;
+      _results = found;
+    });
+  }
+
+  /// Lựa chọn từ ứng viên BE: người đề xuất (hoặc "không giao") đứng đầu.
+  List<_Option> _serverOptions(
+    AppLocalizations l10n,
+    String self,
+    List<TeacherSubstituteCandidate> candidates,
+  ) {
+    final r = widget.request;
+    final proposed = r.substituteId;
+    for (final c in [...candidates, ...?_results]) {
+      _names[c.id] = c.id == self ? l10n.teacherLeaveReviewYou : c.name;
+    }
+    final busyOf = {for (final c in candidates) c.id: c.busy};
+    _Option fromCandidate(TeacherSubstituteCandidate c) => (
+      id: c.id,
+      name: _names[c.id]!,
+      sub: c.busy
+          ? l10n.teacherSubstituteBusy
+          : (c.id == proposed ? l10n.teacherLeaveReviewProposedSub : null),
+      // BE giữ người đã đề xuất nên vẫn để chọn được, chỉ báo bận
+      busy: c.busy && c.id != proposed,
+    );
+    if (_results != null) return [for (final c in _results!) fromCandidate(c)];
+    final proposedName = _names[proposed] ?? r.substituteName ?? proposed ?? '';
+    if (proposed != null) _names[proposed] = proposedName;
+    return [
+      if (proposed == null)
+        (
+          id: '',
+          name: l10n.teacherLeaveReviewNoSubstitute,
+          sub: null,
+          busy: false,
+        )
+      else
+        (
+          id: proposed,
+          name: proposedName,
+          sub: busyOf[proposed] == true
+              ? l10n.teacherSubstituteBusy
+              : l10n.teacherLeaveReviewProposedSub,
+          busy: false,
+        ),
+      for (final c in candidates)
+        if (c.id != proposed) fromCandidate(c),
+    ];
   }
 
   List<_Option> _options(
@@ -183,7 +299,12 @@ class _TeacherLeaveReviewDetailScreenState
     final options = <_Option>[
       // BE không gỡ được người đã đề xuất → "không giao" chỉ khi chưa có
       if (proposed == null)
-        (id: '', name: l10n.teacherLeaveReviewNoSubstitute, sub: null)
+        (
+          id: '',
+          name: l10n.teacherLeaveReviewNoSubstitute,
+          sub: null,
+          busy: false,
+        )
       else
         (
           id: proposed,
@@ -191,11 +312,13 @@ class _TeacherLeaveReviewDetailScreenState
               ? label(proposed)
               : (r.substituteName ?? proposed),
           sub: l10n.teacherLeaveReviewProposedSub,
+          busy: false,
         ),
       if (self.isNotEmpty && self != r.teacherId && self != proposed)
-        (id: self, name: l10n.teacherLeaveReviewYou, sub: null),
+        (id: self, name: l10n.teacherLeaveReviewYou, sub: null, busy: false),
       for (final (id, name) in teachers)
-        if (id != proposed && id != self) (id: id, name: name, sub: null),
+        if (id != proposed && id != self)
+          (id: id, name: name, sub: null, busy: false),
     ];
     return options;
   }
@@ -284,17 +407,25 @@ class _TeacherLeaveReviewDetailScreenState
     final tt = Theme.of(context).textTheme;
     final r = widget.request;
     final (label, tone) = _status(l10n, r.status);
-    return FutureBuilder<(String, List<(String, String)>)>(
+    return FutureBuilder<_Data>(
       future: _candidates,
       builder: (context, snapshot) {
-        final self = snapshot.data?.$1 ?? '';
-        final loaded = snapshot.hasData;
+        final data = snapshot.data;
+        final self = data?.self ?? '';
+        final loaded = data != null;
         final isSelf = self.isNotEmpty && self == r.teacherId;
-        final options = loaded
-            ? _options(l10n, self, snapshot.data!.$2)
-            : const <_Option>[];
+        final server = data?.candidates;
+        final options = data == null
+            ? const <_Option>[]
+            : server != null
+            ? _serverOptions(l10n, self, server)
+            : _options(l10n, self, data.teachers);
         final canReview = r.pending && loaded && !isSelf;
-        final chosen = options.where((o) => o.id == _selected).firstOrNull;
+        final chosenName =
+            options.where((o) => o.id == _selected).firstOrNull?.name ??
+            _names[_selected] ??
+            '';
+        final warn = teacherToneColor(context, TeacherTone.warning);
         return Scaffold(
           appBar: AppBar(title: Text(l10n.teacherLeaveTitle)),
           body: ListView(
@@ -338,6 +469,30 @@ class _TeacherLeaveReviewDetailScreenState
                 TeacherSection(
                   title: l10n.teacherLeaveReviewSubstituteTitle,
                   children: [
+                    if (server != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: TextField(
+                          key: const Key('teacher_leave_review_search'),
+                          enabled: !_busy,
+                          onChanged: _onQuery,
+                          textInputAction: TextInputAction.search,
+                          decoration: InputDecoration(
+                            hintText: l10n.teacherSubstituteSearchHint,
+                            prefixIcon: const Icon(Icons.search_rounded),
+                          ),
+                        ),
+                      ),
+                    if (_query.isNotEmpty && options.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.md,
+                        ),
+                        child: Text(
+                          l10n.teacherSubstituteNoResults,
+                          style: tt.bodyMedium,
+                        ),
+                      ),
                     RadioGroup<String>(
                       groupValue: _selected,
                       onChanged: (v) {
@@ -349,10 +504,20 @@ class _TeacherLeaveReviewDetailScreenState
                             RadioListTile<String>(
                               key: Key('teacher_leave_review_sub_${o.id}'),
                               value: o.id,
-                              enabled: !_busy,
+                              enabled: !_busy && !o.busy,
                               contentPadding: EdgeInsets.zero,
                               title: Text(o.name),
-                              subtitle: o.sub == null ? null : Text(o.sub!),
+                              subtitle: o.sub == null
+                                  ? null
+                                  : Text(
+                                      o.sub!,
+                                      style: o.sub == l10n.teacherSubstituteBusy
+                                          ? TextStyle(
+                                              color: warn,
+                                              fontWeight: FontWeight.w700,
+                                            )
+                                          : null,
+                                    ),
                             ),
                         ],
                       ),
@@ -393,7 +558,7 @@ class _TeacherLeaveReviewDetailScreenState
                             key: const Key('teacher_leave_review_approve'),
                             onPressed: _busy
                                 ? null
-                                : () => _approve(chosen?.name ?? ''),
+                                : () => _approve(chosenName),
                             style: FilledButton.styleFrom(
                               minimumSize: const Size.fromHeight(48),
                             ),

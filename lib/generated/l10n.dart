@@ -52920,6 +52920,1966 @@ class S {
       args: [],
     );
   }
+
+  /// `Edit`
+  String get teacherLiveEditAction {
+    return Intl.message(
+      'Edit',
+      name: 'teacherLiveEditAction',
+      desc: 'Live session detail: edit button',
+      args: [],
+    );
+  }
+
+  /// `Edit title, description`
+  String get teacherLiveEditTextOnly {
+    return Intl.message(
+      'Edit title, description',
+      name: 'teacherLiveEditTextOnly',
+      desc: 'Live session detail: edit button once started/ended',
+      args: [],
+    );
+  }
+
+  /// `Edit live session`
+  String get teacherLiveEditTitle {
+    return Intl.message(
+      'Edit live session',
+      name: 'teacherLiveEditTitle',
+      desc: 'Live session form title in edit mode',
+      args: [],
+    );
+  }
+
+  /// `This session has started or ended: only the title and description can be changed`
+  String get teacherLiveEditLockedNote {
+    return Intl.message(
+      'This session has started or ended: only the title and description can be changed',
+      name: 'teacherLiveEditLockedNote',
+      desc: 'Live edit form note when time is locked',
+      args: [],
+    );
+  }
+
+  /// `Description`
+  String get teacherLiveEditDescription {
+    return Intl.message(
+      'Description',
+      name: 'teacherLiveEditDescription',
+      desc: 'Live edit form description field',
+      args: [],
+    );
+  }
+
+  /// `Changes saved`
+  String get teacherLiveEditSaved {
+    return Intl.message(
+      'Changes saved',
+      name: 'teacherLiveEditSaved',
+      desc: 'Live edit success snackbar',
+      args: [],
+    );
+  }
+
+  /// `Your submissions for this exercise will show up here.`
+  String get lessonCodeHistoryEmptyText {
+    return Intl.message(
+      'Your submissions for this exercise will show up here.',
+      name: 'lessonCodeHistoryEmptyText',
+      desc: 'Lesson code submission history',
+      args: [],
+    );
+  }
+
+  /// `passes at {percent}% of tests`
+  String lessonCodeHistoryPassRule(int percent) {
+    return Intl.message(
+      'passes at $percent% of tests',
+      name: 'lessonCodeHistoryPassRule',
+      desc: 'Lesson code submission history',
+      args: [percent],
+    );
+  }
+
+  /// `Result`
+  String get lessonCodeHistoryResult {
+    return Intl.message(
+      'Result',
+      name: 'lessonCodeHistoryResult',
+      desc: 'Lesson code submission history',
+      args: [],
+    );
+  }
+
+  /// `{verdict} · {passed}/{total} tests ({percent}%)`
+  String lessonCodeHistoryResultValue(
+    String verdict,
+    int passed,
+    int total,
+    int percent,
+  ) {
+    return Intl.message(
+      '$verdict · $passed/$total tests ($percent%)',
+      name: 'lessonCodeHistoryResultValue',
+      desc: 'Lesson code submission history',
+      args: [verdict, passed, total, percent],
+    );
+  }
+
+  /// `Run time`
+  String get lessonCodeHistoryRunTime {
+    return Intl.message(
+      'Run time',
+      name: 'lessonCodeHistoryRunTime',
+      desc: 'Lesson code submission history',
+      args: [],
+    );
+  }
+
+  /// `Submitted`
+  String get lessonCodeHistorySubmittedAt {
+    return Intl.message(
+      'Submitted',
+      name: 'lessonCodeHistorySubmittedAt',
+      desc: 'Lesson code submission history',
+      args: [],
+    );
+  }
+
+  /// `Error`
+  String get lessonCodeHistoryError {
+    return Intl.message(
+      'Error',
+      name: 'lessonCodeHistoryError',
+      desc: 'Lesson code submission history',
+      args: [],
+    );
+  }
+
+  /// `Reopen this code in the editor`
+  String get lessonCodeHistoryReopen {
+    return Intl.message(
+      'Reopen this code in the editor',
+      name: 'lessonCodeHistoryReopen',
+      desc: 'Lesson code submission history',
+      args: [],
+    );
+  }
+
+  /// `Ask AI`
+  String get liveAiTab {
+    return Intl.message(
+      'Ask AI',
+      name: 'liveAiTab',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `AI`
+  String get liveAiHostTab {
+    return Intl.message(
+      'AI',
+      name: 'liveAiHostTab',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Following {count} lecture segments (up to {time})`
+  String liveAiFollowing(int count, String time) {
+    return Intl.message(
+      'Following $count lecture segments (up to $time)',
+      name: 'liveAiFollowing',
+      desc: 'Live AI Q&A',
+      args: [count, time],
+    );
+  }
+
+  /// `with materials`
+  String get liveAiWithMaterials {
+    return Intl.message(
+      'with materials',
+      name: 'liveAiWithMaterials',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Teacher materials are available`
+  String get liveAiMaterialsOnly {
+    return Intl.message(
+      'Teacher materials are available',
+      name: 'liveAiMaterialsOnly',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Waiting for the teacher to turn on transcription…`
+  String get liveAiWaiting {
+    return Intl.message(
+      'Waiting for the teacher to turn on transcription…',
+      name: 'liveAiWaiting',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Refresh lecture content`
+  String get liveAiRefresh {
+    return Intl.message(
+      'Refresh lecture content',
+      name: 'liveAiRefresh',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `This session is about`
+  String get liveAiSummaryTitle {
+    return Intl.message(
+      'This session is about',
+      name: 'liveAiSummaryTitle',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Suggested questions`
+  String get liveAiSuggestionsTitle {
+    return Intl.message(
+      'Suggested questions',
+      name: 'liveAiSuggestionsTitle',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Quickly summarize what the teacher just covered`
+  String get liveAiSuggestion1 {
+    return Intl.message(
+      'Quickly summarize what the teacher just covered',
+      name: 'liveAiSuggestion1',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Explain the last main point again with an example`
+  String get liveAiSuggestion2 {
+    return Intl.message(
+      'Explain the last main point again with an example',
+      name: 'liveAiSuggestion2',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Any common mistakes in the part just covered?`
+  String get liveAiSuggestion3 {
+    return Intl.message(
+      'Any common mistakes in the part just covered?',
+      name: 'liveAiSuggestion3',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Ask about what the teacher just covered. AI follows this session's lecture and materials.`
+  String get liveAiEmptyHint {
+    return Intl.message(
+      'Ask about what the teacher just covered. AI follows this session\'s lecture and materials.',
+      name: 'liveAiEmptyHint',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Ask about the lecture…`
+  String get liveAiInputHint {
+    return Intl.message(
+      'Ask about the lecture…',
+      name: 'liveAiInputHint',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Reading the live lecture…`
+  String get liveAiReading {
+    return Intl.message(
+      'Reading the live lecture…',
+      name: 'liveAiReading',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Questions must be 1 to 2000 characters.`
+  String get liveAiQuestionInvalid {
+    return Intl.message(
+      'Questions must be 1 to 2000 characters.',
+      name: 'liveAiQuestionInvalid',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Only the room host can update AI content.`
+  String get liveAiHostOnly {
+    return Intl.message(
+      'Only the room host can update AI content.',
+      name: 'liveAiHostOnly',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `AI is busy with this session. Try again in a few minutes.`
+  String get liveAiBusy {
+    return Intl.message(
+      'AI is busy with this session. Try again in a few minutes.',
+      name: 'liveAiBusy',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Content AI is using`
+  String get liveAiContextTitle {
+    return Intl.message(
+      'Content AI is using',
+      name: 'liveAiContextTitle',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Lecture`
+  String get liveAiTranscriptLabel {
+    return Intl.message(
+      'Lecture',
+      name: 'liveAiTranscriptLabel',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `{count} segments (up to {time})`
+  String liveAiTranscriptValue(int count, String time) {
+    return Intl.message(
+      '$count segments (up to $time)',
+      name: 'liveAiTranscriptValue',
+      desc: 'Live AI Q&A',
+      args: [count, time],
+    );
+  }
+
+  /// `None yet (mic transcription is web only)`
+  String get liveAiTranscriptNone {
+    return Intl.message(
+      'None yet (mic transcription is web only)',
+      name: 'liveAiTranscriptNone',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Materials`
+  String get liveAiMaterialsLabel {
+    return Intl.message(
+      'Materials',
+      name: 'liveAiMaterialsLabel',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `{name} · {count} characters`
+  String liveAiMaterialsValue(String name, String count) {
+    return Intl.message(
+      '$name · $count characters',
+      name: 'liveAiMaterialsValue',
+      desc: 'Live AI Q&A',
+      args: [name, count],
+    );
+  }
+
+  /// `Added`
+  String get liveAiMaterialsSet {
+    return Intl.message(
+      'Added',
+      name: 'liveAiMaterialsSet',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `None yet`
+  String get liveAiMaterialsNone {
+    return Intl.message(
+      'None yet',
+      name: 'liveAiMaterialsNone',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `No materials yet. Add an outline or document so AI answers students closer to the lesson.`
+  String get liveAiMaterialsEmpty {
+    return Intl.message(
+      'No materials yet. Add an outline or document so AI answers students closer to the lesson.',
+      name: 'liveAiMaterialsEmpty',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Given to AI · {count} characters`
+  String liveAiMaterialsGiven(String count) {
+    return Intl.message(
+      'Given to AI · $count characters',
+      name: 'liveAiMaterialsGiven',
+      desc: 'Live AI Q&A',
+      args: [count],
+    );
+  }
+
+  /// `Materials added earlier`
+  String get liveAiMaterialsEarlier {
+    return Intl.message(
+      'Materials added earlier',
+      name: 'liveAiMaterialsEarlier',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `New materials replace the old ones.`
+  String get liveAiMaterialsReplaceHint {
+    return Intl.message(
+      'New materials replace the old ones.',
+      name: 'liveAiMaterialsReplaceHint',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Pasted content`
+  String get liveAiPastedName {
+    return Intl.message(
+      'Pasted content',
+      name: 'liveAiPastedName',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Upload file`
+  String get liveAiUpload {
+    return Intl.message(
+      'Upload file',
+      name: 'liveAiUpload',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Paste content`
+  String get liveAiPaste {
+    return Intl.message(
+      'Paste content',
+      name: 'liveAiPaste',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Text PDF, DOCX, PPTX, TXT, MD · up to 3 MB`
+  String get liveAiFileHint {
+    return Intl.message(
+      'Text PDF, DOCX, PPTX, TXT, MD · up to 3 MB',
+      name: 'liveAiFileHint',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `The file is larger than 3 MB.`
+  String get liveAiFileTooLarge {
+    return Intl.message(
+      'The file is larger than 3 MB.',
+      name: 'liveAiFileTooLarge',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Only PDF, DOCX, PPTX, TXT or MD files.`
+  String get liveAiFileType {
+    return Intl.message(
+      'Only PDF, DOCX, PPTX, TXT or MD files.',
+      name: 'liveAiFileType',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Couldn't read text in the file`
+  String get liveAiFileUnreadableTitle {
+    return Intl.message(
+      'Couldn\'t read text in the file',
+      name: 'liveAiFileUnreadableTitle',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `{name} has no readable text. Use a text PDF, DOCX or paste the content.`
+  String liveAiFileUnreadable(String name) {
+    return Intl.message(
+      '$name has no readable text. Use a text PDF, DOCX or paste the content.',
+      name: 'liveAiFileUnreadable',
+      desc: 'Live AI Q&A',
+      args: [name],
+    );
+  }
+
+  /// `The file has no text.`
+  String get liveAiFileEmpty {
+    return Intl.message(
+      'The file has no text.',
+      name: 'liveAiFileEmpty',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Long document: AI only uses the first 12,000 characters.`
+  String get liveAiTruncated {
+    return Intl.message(
+      'Long document: AI only uses the first 12,000 characters.',
+      name: 'liveAiTruncated',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Materials given to AI`
+  String get liveAiSaved {
+    return Intl.message(
+      'Materials given to AI',
+      name: 'liveAiSaved',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Giving to AI…`
+  String get liveAiSaving {
+    return Intl.message(
+      'Giving to AI…',
+      name: 'liveAiSaving',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Paste content for AI`
+  String get liveAiPasteTitle {
+    return Intl.message(
+      'Paste content for AI',
+      name: 'liveAiPasteTitle',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Outline, lecture notes, exercises…`
+  String get liveAiPasteSubtitle {
+    return Intl.message(
+      'Outline, lecture notes, exercises…',
+      name: 'liveAiPasteSubtitle',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Content`
+  String get liveAiPasteLabel {
+    return Intl.message(
+      'Content',
+      name: 'liveAiPasteLabel',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `{count} / 12,000 characters`
+  String liveAiPasteCounter(String count) {
+    return Intl.message(
+      '$count / 12,000 characters',
+      name: 'liveAiPasteCounter',
+      desc: 'Live AI Q&A',
+      args: [count],
+    );
+  }
+
+  /// `Up to 12,000 characters.`
+  String get liveAiPasteTooLong {
+    return Intl.message(
+      'Up to 12,000 characters.',
+      name: 'liveAiPasteTooLong',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Give to AI`
+  String get liveAiPasteSubmit {
+    return Intl.message(
+      'Give to AI',
+      name: 'liveAiPasteSubmit',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Cancel`
+  String get liveAiCancel {
+    return Intl.message(
+      'Cancel',
+      name: 'liveAiCancel',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Web only`
+  String get liveAiWebOnlyTitle {
+    return Intl.message(
+      'Web only',
+      name: 'liveAiWebOnlyTitle',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Mic transcription, preparing review questions and viewing quiz results.`
+  String get liveAiWebOnlyBody {
+    return Intl.message(
+      'Mic transcription, preparing review questions and viewing quiz results.',
+      name: 'liveAiWebOnlyBody',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Couldn't load AI status.`
+  String get liveAiLoadFailed {
+    return Intl.message(
+      'Couldn\'t load AI status.',
+      name: 'liveAiLoadFailed',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Retry`
+  String get liveAiRetry {
+    return Intl.message(
+      'Retry',
+      name: 'liveAiRetry',
+      desc: 'Live AI Q&A',
+      args: [],
+    );
+  }
+
+  /// `Personal`
+  String get personalEventLabel {
+    return Intl.message(
+      'Personal',
+      name: 'personalEventLabel',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Personal · only you can see it`
+  String get personalEventOnlyYou {
+    return Intl.message(
+      'Personal · only you can see it',
+      name: 'personalEventOnlyYou',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Add personal event`
+  String get personalEventAddTitle {
+    return Intl.message(
+      'Add personal event',
+      name: 'personalEventAddTitle',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Edit personal event`
+  String get personalEventEditTitle {
+    return Intl.message(
+      'Edit personal event',
+      name: 'personalEventEditTitle',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Title`
+  String get personalEventFieldTitle {
+    return Intl.message(
+      'Title',
+      name: 'personalEventFieldTitle',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Date`
+  String get personalEventFieldDate {
+    return Intl.message(
+      'Date',
+      name: 'personalEventFieldDate',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `All day`
+  String get personalEventAllDay {
+    return Intl.message(
+      'All day',
+      name: 'personalEventAllDay',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Starts`
+  String get personalEventFieldStart {
+    return Intl.message(
+      'Starts',
+      name: 'personalEventFieldStart',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Ends`
+  String get personalEventFieldEnd {
+    return Intl.message(
+      'Ends',
+      name: 'personalEventFieldEnd',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Location`
+  String get personalEventFieldLocation {
+    return Intl.message(
+      'Location',
+      name: 'personalEventFieldLocation',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Remind before`
+  String get personalEventFieldReminder {
+    return Intl.message(
+      'Remind before',
+      name: 'personalEventFieldReminder',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Note`
+  String get personalEventFieldNote {
+    return Intl.message(
+      'Note',
+      name: 'personalEventFieldNote',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Time`
+  String get personalEventFieldTime {
+    return Intl.message(
+      'Time',
+      name: 'personalEventFieldTime',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `No reminder`
+  String get personalEventReminderNone {
+    return Intl.message(
+      'No reminder',
+      name: 'personalEventReminderNone',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `{count} min`
+  String personalEventReminderMinutes(int count) {
+    return Intl.message(
+      '$count min',
+      name: 'personalEventReminderMinutes',
+      desc: 'Personal events in student/teacher schedules',
+      args: [count],
+    );
+  }
+
+  /// `{count} h`
+  String personalEventReminderHours(int count) {
+    return Intl.message(
+      '$count h',
+      name: 'personalEventReminderHours',
+      desc: 'Personal events in student/teacher schedules',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 day} other{{count} days}}`
+  String personalEventReminderDays(int count) {
+    return Intl.plural(
+      count,
+      one: '1 day',
+      other: '$count days',
+      name: 'personalEventReminderDays',
+      desc: 'Personal events in student/teacher schedules',
+      args: [count],
+    );
+  }
+
+  /// `reminder {value} before`
+  String personalEventRemindBefore(String value) {
+    return Intl.message(
+      'reminder $value before',
+      name: 'personalEventRemindBefore',
+      desc: 'Personal events in student/teacher schedules',
+      args: [value],
+    );
+  }
+
+  /// `Enter a title`
+  String get personalEventTitleRequired {
+    return Intl.message(
+      'Enter a title',
+      name: 'personalEventTitleRequired',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Must be after the start time`
+  String get personalEventEndBeforeStart {
+    return Intl.message(
+      'Must be after the start time',
+      name: 'personalEventEndBeforeStart',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Save`
+  String get personalEventSave {
+    return Intl.message(
+      'Save',
+      name: 'personalEventSave',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Cancel`
+  String get personalEventCancel {
+    return Intl.message(
+      'Cancel',
+      name: 'personalEventCancel',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Delete`
+  String get personalEventDelete {
+    return Intl.message(
+      'Delete',
+      name: 'personalEventDelete',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Edit`
+  String get personalEventEditAction {
+    return Intl.message(
+      'Edit',
+      name: 'personalEventEditAction',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Delete "{title}"?`
+  String personalEventDeleteTitle(String title) {
+    return Intl.message(
+      'Delete "$title"?',
+      name: 'personalEventDeleteTitle',
+      desc: 'Personal events in student/teacher schedules',
+      args: [title],
+    );
+  }
+
+  /// `This personal event will be removed from your calendar.`
+  String get personalEventDeleteMessage {
+    return Intl.message(
+      'This personal event will be removed from your calendar.',
+      name: 'personalEventDeleteMessage',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Personal event saved`
+  String get personalEventSavedMessage {
+    return Intl.message(
+      'Personal event saved',
+      name: 'personalEventSavedMessage',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Personal event deleted`
+  String get personalEventDeletedMessage {
+    return Intl.message(
+      'Personal event deleted',
+      name: 'personalEventDeletedMessage',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Couldn't save the personal event. Please try again.`
+  String get personalEventSaveError {
+    return Intl.message(
+      'Couldn\'t save the personal event. Please try again.',
+      name: 'personalEventSaveError',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Couldn't delete the personal event. Please try again.`
+  String get personalEventDeleteError {
+    return Intl.message(
+      'Couldn\'t delete the personal event. Please try again.',
+      name: 'personalEventDeleteError',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `This personal event no longer exists.`
+  String get personalEventGone {
+    return Intl.message(
+      'This personal event no longer exists.',
+      name: 'personalEventGone',
+      desc: 'Personal events in student/teacher schedules',
+      args: [],
+    );
+  }
+
+  /// `Quiz actions`
+  String get teacherQuizManageMore {
+    return Intl.message(
+      'Quiz actions',
+      name: 'teacherQuizManageMore',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageMore',
+      args: [],
+    );
+  }
+
+  /// `Duplicate`
+  String get teacherQuizManageDuplicate {
+    return Intl.message(
+      'Duplicate',
+      name: 'teacherQuizManageDuplicate',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageDuplicate',
+      args: [],
+    );
+  }
+
+  /// `Create a copy to edit separately`
+  String get teacherQuizManageDuplicateHint {
+    return Intl.message(
+      'Create a copy to edit separately',
+      name: 'teacherQuizManageDuplicateHint',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageDuplicateHint',
+      args: [],
+    );
+  }
+
+  /// `Delete quiz`
+  String get teacherQuizManageDelete {
+    return Intl.message(
+      'Delete quiz',
+      name: 'teacherQuizManageDelete',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageDelete',
+      args: [],
+    );
+  }
+
+  /// `Removes it from lessons, attempts are lost`
+  String get teacherQuizManageDeleteHint {
+    return Intl.message(
+      'Removes it from lessons, attempts are lost',
+      name: 'teacherQuizManageDeleteHint',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageDeleteHint',
+      args: [],
+    );
+  }
+
+  /// `Copy created. You are now editing the copy.`
+  String get teacherQuizManageDuplicated {
+    return Intl.message(
+      'Copy created. You are now editing the copy.',
+      name: 'teacherQuizManageDuplicated',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageDuplicated',
+      args: [],
+    );
+  }
+
+  /// `Couldn't duplicate`
+  String get teacherQuizManageDuplicateFailed {
+    return Intl.message(
+      'Couldn\'t duplicate',
+      name: 'teacherQuizManageDuplicateFailed',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageDuplicateFailed',
+      args: [],
+    );
+  }
+
+  /// `Couldn't delete`
+  String get teacherQuizManageDeleteFailed {
+    return Intl.message(
+      'Couldn\'t delete',
+      name: 'teacherQuizManageDeleteFailed',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageDeleteFailed',
+      args: [],
+    );
+  }
+
+  /// `Delete "{title}"?`
+  String teacherQuizManageDeleteTitle(String title) {
+    return Intl.message(
+      'Delete "$title"?',
+      name: 'teacherQuizManageDeleteTitle',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageDeleteTitle',
+      args: [title],
+    );
+  }
+
+  /// `The quiz will be removed from the lessons using it. This can't be undone.`
+  String get teacherQuizManageDeleteBody {
+    return Intl.message(
+      'The quiz will be removed from the lessons using it. This can\'t be undone.',
+      name: 'teacherQuizManageDeleteBody',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageDeleteBody',
+      args: [],
+    );
+  }
+
+  /// `The quiz will be removed from the lessons using it and students won't be able to review {count} attempts anymore.`
+  String teacherQuizManageDeleteBodyAttempts(int count) {
+    return Intl.message(
+      'The quiz will be removed from the lessons using it and students won\'t be able to review $count attempts anymore.',
+      name: 'teacherQuizManageDeleteBodyAttempts',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageDeleteBodyAttempts',
+      args: [count],
+    );
+  }
+
+  /// `The course is pending review. Withdraw the review request on the web and try again.`
+  String get teacherQuizManageErrPendingReview {
+    return Intl.message(
+      'The course is pending review. Withdraw the review request on the web and try again.',
+      name: 'teacherQuizManageErrPendingReview',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageErrPendingReview',
+      args: [],
+    );
+  }
+
+  /// `This quiz is used by a contest that is pending review, published or cancelled.`
+  String get teacherQuizManageErrContest {
+    return Intl.message(
+      'This quiz is used by a contest that is pending review, published or cancelled.',
+      name: 'teacherQuizManageErrContest',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageErrContest',
+      args: [],
+    );
+  }
+
+  /// `Only the quiz creator, the course instructor or an admin can do this.`
+  String get teacherQuizManageErrForbidden {
+    return Intl.message(
+      'Only the quiz creator, the course instructor or an admin can do this.',
+      name: 'teacherQuizManageErrForbidden',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageErrForbidden',
+      args: [],
+    );
+  }
+
+  /// `The lesson is locked, so the quiz can't be changed yet.`
+  String get teacherQuizManageErrLessonLocked {
+    return Intl.message(
+      'The lesson is locked, so the quiz can\'t be changed yet.',
+      name: 'teacherQuizManageErrLessonLocked',
+      desc: 'Teacher quiz/exercise manage: teacherQuizManageErrLessonLocked',
+      args: [],
+    );
+  }
+
+  /// `Exercise actions`
+  String get teacherExerciseManageMore {
+    return Intl.message(
+      'Exercise actions',
+      name: 'teacherExerciseManageMore',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageMore',
+      args: [],
+    );
+  }
+
+  /// `Delete exercise`
+  String get teacherExerciseManageDelete {
+    return Intl.message(
+      'Delete exercise',
+      name: 'teacherExerciseManageDelete',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageDelete',
+      args: [],
+    );
+  }
+
+  /// `Students can no longer open it`
+  String get teacherExerciseManageDeleteHint {
+    return Intl.message(
+      'Students can no longer open it',
+      name: 'teacherExerciseManageDeleteHint',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageDeleteHint',
+      args: [],
+    );
+  }
+
+  /// `Delete "{title}"?`
+  String teacherExerciseManageDeleteTitle(String title) {
+    return Intl.message(
+      'Delete "$title"?',
+      name: 'teacherExerciseManageDeleteTitle',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageDeleteTitle',
+      args: [title],
+    );
+  }
+
+  /// `Students won't be able to open this exercise in the lessons using it. Submissions are kept on the system.`
+  String get teacherExerciseManageDeleteBody {
+    return Intl.message(
+      'Students won\'t be able to open this exercise in the lessons using it. Submissions are kept on the system.',
+      name: 'teacherExerciseManageDeleteBody',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageDeleteBody',
+      args: [],
+    );
+  }
+
+  /// `Couldn't delete the exercise`
+  String get teacherExerciseManageDeleteFailed {
+    return Intl.message(
+      'Couldn\'t delete the exercise',
+      name: 'teacherExerciseManageDeleteFailed',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageDeleteFailed',
+      args: [],
+    );
+  }
+
+  /// `Edit test {number}`
+  String teacherExerciseManageEditTest(int number) {
+    return Intl.message(
+      'Edit test $number',
+      name: 'teacherExerciseManageEditTest',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageEditTest',
+      args: [number],
+    );
+  }
+
+  /// `Editing a test regrades submitted work.`
+  String get teacherExerciseManageRegradeNote {
+    return Intl.message(
+      'Editing a test regrades submitted work.',
+      name: 'teacherExerciseManageRegradeNote',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageRegradeNote',
+      args: [],
+    );
+  }
+
+  /// `Submissions`
+  String get teacherExerciseManageSubmissionsTab {
+    return Intl.message(
+      'Submissions',
+      name: 'teacherExerciseManageSubmissionsTab',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageSubmissionsTab',
+      args: [],
+    );
+  }
+
+  /// `No student has submitted this exercise yet.`
+  String get teacherExerciseManageNoSubmissions {
+    return Intl.message(
+      'No student has submitted this exercise yet.',
+      name: 'teacherExerciseManageNoSubmissions',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageNoSubmissions',
+      args: [],
+    );
+  }
+
+  /// `{count} submissions · newest first`
+  String teacherExerciseManageSubmissionCount(int count) {
+    return Intl.message(
+      '$count submissions · newest first',
+      name: 'teacherExerciseManageSubmissionCount',
+      desc:
+          'Teacher quiz/exercise manage: teacherExerciseManageSubmissionCount',
+      args: [count],
+    );
+  }
+
+  /// `{passed}/{total} tests`
+  String teacherExerciseManageTests(int passed, int total) {
+    return Intl.message(
+      '$passed/$total tests',
+      name: 'teacherExerciseManageTests',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageTests',
+      args: [passed, total],
+    );
+  }
+
+  /// `Submission · {name}`
+  String teacherExerciseManageSubmissionTitle(String name) {
+    return Intl.message(
+      'Submission · $name',
+      name: 'teacherExerciseManageSubmissionTitle',
+      desc:
+          'Teacher quiz/exercise manage: teacherExerciseManageSubmissionTitle',
+      args: [name],
+    );
+  }
+
+  /// `Student`
+  String get teacherExerciseManageStudent {
+    return Intl.message(
+      'Student',
+      name: 'teacherExerciseManageStudent',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageStudent',
+      args: [],
+    );
+  }
+
+  /// `Result`
+  String get teacherExerciseManageResult {
+    return Intl.message(
+      'Result',
+      name: 'teacherExerciseManageResult',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageResult',
+      args: [],
+    );
+  }
+
+  /// `Run`
+  String get teacherExerciseManageRun {
+    return Intl.message(
+      'Run',
+      name: 'teacherExerciseManageRun',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageRun',
+      args: [],
+    );
+  }
+
+  /// `Language`
+  String get teacherExerciseManageLanguage {
+    return Intl.message(
+      'Language',
+      name: 'teacherExerciseManageLanguage',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageLanguage',
+      args: [],
+    );
+  }
+
+  /// `Submitted at`
+  String get teacherExerciseManageSubmittedAt {
+    return Intl.message(
+      'Submitted at',
+      name: 'teacherExerciseManageSubmittedAt',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageSubmittedAt',
+      args: [],
+    );
+  }
+
+  /// `Error message`
+  String get teacherExerciseManageErrorOutput {
+    return Intl.message(
+      'Error message',
+      name: 'teacherExerciseManageErrorOutput',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageErrorOutput',
+      args: [],
+    );
+  }
+
+  /// `Accepted`
+  String get teacherExerciseManageVerdictAccepted {
+    return Intl.message(
+      'Accepted',
+      name: 'teacherExerciseManageVerdictAccepted',
+      desc:
+          'Teacher quiz/exercise manage: teacherExerciseManageVerdictAccepted',
+      args: [],
+    );
+  }
+
+  /// `Wrong answer`
+  String get teacherExerciseManageVerdictWrong {
+    return Intl.message(
+      'Wrong answer',
+      name: 'teacherExerciseManageVerdictWrong',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageVerdictWrong',
+      args: [],
+    );
+  }
+
+  /// `Time limit`
+  String get teacherExerciseManageVerdictTime {
+    return Intl.message(
+      'Time limit',
+      name: 'teacherExerciseManageVerdictTime',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageVerdictTime',
+      args: [],
+    );
+  }
+
+  /// `Memory limit`
+  String get teacherExerciseManageVerdictMemory {
+    return Intl.message(
+      'Memory limit',
+      name: 'teacherExerciseManageVerdictMemory',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageVerdictMemory',
+      args: [],
+    );
+  }
+
+  /// `Compile error`
+  String get teacherExerciseManageVerdictCompile {
+    return Intl.message(
+      'Compile error',
+      name: 'teacherExerciseManageVerdictCompile',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageVerdictCompile',
+      args: [],
+    );
+  }
+
+  /// `Runtime error`
+  String get teacherExerciseManageVerdictRuntime {
+    return Intl.message(
+      'Runtime error',
+      name: 'teacherExerciseManageVerdictRuntime',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageVerdictRuntime',
+      args: [],
+    );
+  }
+
+  /// `Grading`
+  String get teacherExerciseManageVerdictPending {
+    return Intl.message(
+      'Grading',
+      name: 'teacherExerciseManageVerdictPending',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageVerdictPending',
+      args: [],
+    );
+  }
+
+  /// `Judge unavailable`
+  String get teacherExerciseManageVerdictSystem {
+    return Intl.message(
+      'Judge unavailable',
+      name: 'teacherExerciseManageVerdictSystem',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageVerdictSystem',
+      args: [],
+    );
+  }
+
+  /// `Unknown`
+  String get teacherExerciseManageVerdictOther {
+    return Intl.message(
+      'Unknown',
+      name: 'teacherExerciseManageVerdictOther',
+      desc: 'Teacher quiz/exercise manage: teacherExerciseManageVerdictOther',
+      args: [],
+    );
+  }
+
+  /// `Request extension`
+  String get studentExtensionRequestButton {
+    return Intl.message(
+      'Request extension',
+      name: 'studentExtensionRequestButton',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Request an extension`
+  String get studentExtensionSheetTitle {
+    return Intl.message(
+      'Request an extension',
+      name: 'studentExtensionSheetTitle',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Current due date: {date}`
+  String studentExtensionCurrentDue(String date) {
+    return Intl.message(
+      'Current due date: $date',
+      name: 'studentExtensionCurrentDue',
+      desc: 'Student assignment extension',
+      args: [date],
+    );
+  }
+
+  /// `Extend until`
+  String get studentExtensionUntilLabel {
+    return Intl.message(
+      'Extend until',
+      name: 'studentExtensionUntilLabel',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Up to 30 days after the current due date`
+  String get studentExtensionUntilHint {
+    return Intl.message(
+      'Up to 30 days after the current due date',
+      name: 'studentExtensionUntilHint',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Reason`
+  String get studentExtensionReasonLabel {
+    return Intl.message(
+      'Reason',
+      name: 'studentExtensionReasonLabel',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Enter a reason for the extension`
+  String get studentExtensionReasonRequired {
+    return Intl.message(
+      'Enter a reason for the extension',
+      name: 'studentExtensionReasonRequired',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Your teacher reviews it in their to-do list. You'll be notified of the result.`
+  String get studentExtensionReviewNote {
+    return Intl.message(
+      'Your teacher reviews it in their to-do list. You\'ll be notified of the result.',
+      name: 'studentExtensionReviewNote',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Send`
+  String get studentExtensionSend {
+    return Intl.message(
+      'Send',
+      name: 'studentExtensionSend',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Extension request sent`
+  String get studentExtensionSent {
+    return Intl.message(
+      'Extension request sent',
+      name: 'studentExtensionSent',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Extension pending review`
+  String get studentExtensionPendingTitle {
+    return Intl.message(
+      'Extension pending review',
+      name: 'studentExtensionPendingTitle',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Until {until} · sent {sent}`
+  String studentExtensionPendingDetail(String until, String sent) {
+    return Intl.message(
+      'Until $until · sent $sent',
+      name: 'studentExtensionPendingDetail',
+      desc: 'Student assignment extension',
+      args: [until, sent],
+    );
+  }
+
+  /// `Extension approved`
+  String get studentExtensionApprovedTitle {
+    return Intl.message(
+      'Extension approved',
+      name: 'studentExtensionApprovedTitle',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Approved until {date}`
+  String studentExtensionApprovedDetail(String date) {
+    return Intl.message(
+      'Approved until $date',
+      name: 'studentExtensionApprovedDetail',
+      desc: 'Student assignment extension',
+      args: [date],
+    );
+  }
+
+  /// `Extension declined`
+  String get studentExtensionRejectedTitle {
+    return Intl.message(
+      'Extension declined',
+      name: 'studentExtensionRejectedTitle',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `"{note}" · You can request again.`
+  String studentExtensionRejectedNote(String note) {
+    return Intl.message(
+      '"$note" · You can request again.',
+      name: 'studentExtensionRejectedNote',
+      desc: 'Student assignment extension',
+      args: [note],
+    );
+  }
+
+  /// `No note from your teacher. You can request again.`
+  String get studentExtensionRejectedNoNote {
+    return Intl.message(
+      'No note from your teacher. You can request again.',
+      name: 'studentExtensionRejectedNoNote',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Extended`
+  String get studentExtensionExtendedChip {
+    return Intl.message(
+      'Extended',
+      name: 'studentExtensionExtendedChip',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `You can extend at most 30 days after the current due date`
+  String get studentExtensionErrorTooLong {
+    return Intl.message(
+      'You can extend at most 30 days after the current due date',
+      name: 'studentExtensionErrorTooLong',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `The new date must be after the current due date and in the future`
+  String get studentExtensionErrorUntil {
+    return Intl.message(
+      'The new date must be after the current due date and in the future',
+      name: 'studentExtensionErrorUntil',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `You already have a pending request for this assignment`
+  String get studentExtensionErrorExists {
+    return Intl.message(
+      'You already have a pending request for this assignment',
+      name: 'studentExtensionErrorExists',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `This assignment has no due date, so no extension is needed`
+  String get studentExtensionErrorNoDeadline {
+    return Intl.message(
+      'This assignment has no due date, so no extension is needed',
+      name: 'studentExtensionErrorNoDeadline',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `The class is archived, so requests are closed`
+  String get studentExtensionErrorArchived {
+    return Intl.message(
+      'The class is archived, so requests are closed',
+      name: 'studentExtensionErrorArchived',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Only students in this class can request an extension`
+  String get studentExtensionErrorForbidden {
+    return Intl.message(
+      'Only students in this class can request an extension',
+      name: 'studentExtensionErrorForbidden',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `Couldn't send the request. Try again later.`
+  String get studentExtensionErrorGeneric {
+    return Intl.message(
+      'Couldn\'t send the request. Try again later.',
+      name: 'studentExtensionErrorGeneric',
+      desc: 'Student assignment extension',
+      args: [],
+    );
+  }
+
+  /// `can see {items}`
+  String parentPermSummary(String items) {
+    return Intl.message(
+      'can see $items',
+      name: 'parentPermSummary',
+      desc: 'Student parent permissions',
+      args: [items],
+    );
+  }
+
+  /// `can't see your data`
+  String get parentPermSummaryNone {
+    return Intl.message(
+      'can\'t see your data',
+      name: 'parentPermSummaryNone',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `progress`
+  String get parentPermItemProgress {
+    return Intl.message(
+      'progress',
+      name: 'parentPermItemProgress',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `grades`
+  String get parentPermItemGrades {
+    return Intl.message(
+      'grades',
+      name: 'parentPermItemGrades',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `attendance`
+  String get parentPermItemAttendance {
+    return Intl.message(
+      'attendance',
+      name: 'parentPermItemAttendance',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `linked since {date}`
+  String parentPermLinkedSince(String date) {
+    return Intl.message(
+      'linked since $date',
+      name: 'parentPermLinkedSince',
+      desc: 'Student parent permissions',
+      args: [date],
+    );
+  }
+
+  /// `See learning progress`
+  String get parentPermProgressTitle {
+    return Intl.message(
+      'See learning progress',
+      name: 'parentPermProgressTitle',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `Lessons completed, streak, study time`
+  String get parentPermProgressSub {
+    return Intl.message(
+      'Lessons completed, streak, study time',
+      name: 'parentPermProgressSub',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `See grades`
+  String get parentPermGradesTitle {
+    return Intl.message(
+      'See grades',
+      name: 'parentPermGradesTitle',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `Assignment, quiz and final grades`
+  String get parentPermGradesSub {
+    return Intl.message(
+      'Assignment, quiz and final grades',
+      name: 'parentPermGradesSub',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `See attendance`
+  String get parentPermAttendanceTitle {
+    return Intl.message(
+      'See attendance',
+      name: 'parentPermAttendanceTitle',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `Present, absent or late in each class`
+  String get parentPermAttendanceSub {
+    return Intl.message(
+      'Present, absent or late in each class',
+      name: 'parentPermAttendanceSub',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `Your parent manages this account`
+  String get parentPermMinorTitle {
+    return Intl.message(
+      'Your parent manages this account',
+      name: 'parentPermMinorTitle',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `You're under 18, so you can only turn permissions on, not off.`
+  String get parentPermMinorText {
+    return Intl.message(
+      'You\'re under 18, so you can only turn permissions on, not off.',
+      name: 'parentPermMinorText',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `Parent's access saved.`
+  String get parentPermSaved {
+    return Intl.message(
+      'Parent\'s access saved.',
+      name: 'parentPermSaved',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `Couldn't save the permissions. Try again later.`
+  String get parentPermSaveFailed {
+    return Intl.message(
+      'Couldn\'t save the permissions. Try again later.',
+      name: 'parentPermSaveFailed',
+      desc: 'Student parent permissions',
+      args: [],
+    );
+  }
+
+  /// `Search teachers`
+  String get teacherSubstituteSearchHint {
+    return Intl.message(
+      'Search teachers',
+      name: 'teacherSubstituteSearchHint',
+      desc: 'Leave review: substitute search hint',
+      args: [],
+    );
+  }
+
+  /// `Busy at this time`
+  String get teacherSubstituteBusy {
+    return Intl.message(
+      'Busy at this time',
+      name: 'teacherSubstituteBusy',
+      desc: 'Leave review: candidate has another session at the same time',
+      args: [],
+    );
+  }
+
+  /// `No matching teachers`
+  String get teacherSubstituteNoResults {
+    return Intl.message(
+      'No matching teachers',
+      name: 'teacherSubstituteNoResults',
+      desc: 'Leave review: substitute search empty',
+      args: [],
+    );
+  }
+
+  /// `Make primary teacher`
+  String get teacherRoleMakePrimary {
+    return Intl.message(
+      'Make primary teacher',
+      name: 'teacherRoleMakePrimary',
+      desc: 'Class teachers menu: promote assistant',
+      args: [],
+    );
+  }
+
+  /// `{name} will become an assistant`
+  String teacherRoleMakePrimaryHint(String name) {
+    return Intl.message(
+      '$name will become an assistant',
+      name: 'teacherRoleMakePrimaryHint',
+      desc: 'Class teachers menu: subtitle naming the current primary teacher',
+      args: [name],
+    );
+  }
+
+  /// `Remove from class`
+  String get teacherRoleRemove {
+    return Intl.message(
+      'Remove from class',
+      name: 'teacherRoleRemove',
+      desc: 'Class teachers menu: remove teacher',
+      args: [],
+    );
+  }
+
+  /// `Make {name} the primary teacher?`
+  String teacherRoleConfirmTitle(String name) {
+    return Intl.message(
+      'Make $name the primary teacher?',
+      name: 'teacherRoleConfirmTitle',
+      desc: 'Confirm promoting a teacher',
+      args: [name],
+    );
+  }
+
+  /// `{name} will become an assistant of {className}.`
+  String teacherRoleConfirmMessage(String name, String className) {
+    return Intl.message(
+      '$name will become an assistant of $className.',
+      name: 'teacherRoleConfirmMessage',
+      desc: 'Confirm promoting a teacher: body',
+      args: [name, className],
+    );
+  }
+
+  /// `This teacher will become the primary teacher of {className}.`
+  String teacherRoleConfirmNoPrimary(String className) {
+    return Intl.message(
+      'This teacher will become the primary teacher of $className.',
+      name: 'teacherRoleConfirmNoPrimary',
+      desc: 'Confirm promoting when class has no primary teacher',
+      args: [className],
+    );
+  }
+
+  /// `Confirm`
+  String get teacherRoleConfirm {
+    return Intl.message(
+      'Confirm',
+      name: 'teacherRoleConfirm',
+      desc: 'Confirm promoting a teacher: button',
+      args: [],
+    );
+  }
+
+  /// `Primary teacher updated`
+  String get teacherRolePromoted {
+    return Intl.message(
+      'Primary teacher updated',
+      name: 'teacherRolePromoted',
+      desc: 'Snackbar after promoting',
+      args: [],
+    );
+  }
+
+  /// `Only organization admins can change the primary teacher.`
+  String get teacherRoleForbidden {
+    return Intl.message(
+      'Only organization admins can change the primary teacher.',
+      name: 'teacherRoleForbidden',
+      desc: 'Error PRIMARY_TEACHER_FORBIDDEN',
+      args: [],
+    );
+  }
+
+  /// `Personal classes cannot change the primary teacher.`
+  String get teacherRolePersonalOnly {
+    return Intl.message(
+      'Personal classes cannot change the primary teacher.',
+      name: 'teacherRolePersonalOnly',
+      desc: 'Error PERSONAL_CLASS_ASSISTANT_ONLY',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

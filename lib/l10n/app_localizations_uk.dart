@@ -18993,4 +18993,707 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get teacherAiSentStarted => 'Live class started';
+
+  @override
+  String get teacherLiveEditAction => 'Edit';
+
+  @override
+  String get teacherLiveEditTextOnly => 'Edit title, description';
+
+  @override
+  String get teacherLiveEditTitle => 'Edit live session';
+
+  @override
+  String get teacherLiveEditLockedNote =>
+      'This session has started or ended: only the title and description can be changed';
+
+  @override
+  String get teacherLiveEditDescription => 'Description';
+
+  @override
+  String get teacherLiveEditSaved => 'Changes saved';
+
+  @override
+  String get lessonCodeHistoryEmptyText =>
+      'Your submissions for this exercise will show up here.';
+
+  @override
+  String lessonCodeHistoryPassRule(int percent) {
+    return 'passes at $percent% of tests';
+  }
+
+  @override
+  String get lessonCodeHistoryResult => 'Result';
+
+  @override
+  String lessonCodeHistoryResultValue(
+    String verdict,
+    int passed,
+    int total,
+    int percent,
+  ) {
+    return '$verdict · $passed/$total tests ($percent%)';
+  }
+
+  @override
+  String get lessonCodeHistoryRunTime => 'Run time';
+
+  @override
+  String get lessonCodeHistorySubmittedAt => 'Submitted';
+
+  @override
+  String get lessonCodeHistoryError => 'Error';
+
+  @override
+  String get lessonCodeHistoryReopen => 'Reopen this code in the editor';
+
+  @override
+  String get liveAiTab => 'Ask AI';
+
+  @override
+  String get liveAiHostTab => 'AI';
+
+  @override
+  String liveAiFollowing(int count, String time) {
+    return 'Following $count lecture segments (up to $time)';
+  }
+
+  @override
+  String get liveAiWithMaterials => 'with materials';
+
+  @override
+  String get liveAiMaterialsOnly => 'Teacher materials are available';
+
+  @override
+  String get liveAiWaiting =>
+      'Waiting for the teacher to turn on transcription…';
+
+  @override
+  String get liveAiRefresh => 'Refresh lecture content';
+
+  @override
+  String get liveAiSummaryTitle => 'This session is about';
+
+  @override
+  String get liveAiSuggestionsTitle => 'Suggested questions';
+
+  @override
+  String get liveAiSuggestion1 =>
+      'Quickly summarize what the teacher just covered';
+
+  @override
+  String get liveAiSuggestion2 =>
+      'Explain the last main point again with an example';
+
+  @override
+  String get liveAiSuggestion3 =>
+      'Any common mistakes in the part just covered?';
+
+  @override
+  String get liveAiEmptyHint =>
+      'Ask about what the teacher just covered. AI follows this session\'s lecture and materials.';
+
+  @override
+  String get liveAiInputHint => 'Ask about the lecture…';
+
+  @override
+  String get liveAiReading => 'Reading the live lecture…';
+
+  @override
+  String get liveAiQuestionInvalid => 'Questions must be 1 to 2000 characters.';
+
+  @override
+  String get liveAiHostOnly => 'Only the room host can update AI content.';
+
+  @override
+  String get liveAiBusy =>
+      'AI is busy with this session. Try again in a few minutes.';
+
+  @override
+  String get liveAiContextTitle => 'Content AI is using';
+
+  @override
+  String get liveAiTranscriptLabel => 'Lecture';
+
+  @override
+  String liveAiTranscriptValue(int count, String time) {
+    return '$count segments (up to $time)';
+  }
+
+  @override
+  String get liveAiTranscriptNone => 'None yet (mic transcription is web only)';
+
+  @override
+  String get liveAiMaterialsLabel => 'Materials';
+
+  @override
+  String liveAiMaterialsValue(String name, String count) {
+    return '$name · $count characters';
+  }
+
+  @override
+  String get liveAiMaterialsSet => 'Added';
+
+  @override
+  String get liveAiMaterialsNone => 'None yet';
+
+  @override
+  String get liveAiMaterialsEmpty =>
+      'No materials yet. Add an outline or document so AI answers students closer to the lesson.';
+
+  @override
+  String liveAiMaterialsGiven(String count) {
+    return 'Given to AI · $count characters';
+  }
+
+  @override
+  String get liveAiMaterialsEarlier => 'Materials added earlier';
+
+  @override
+  String get liveAiMaterialsReplaceHint =>
+      'New materials replace the old ones.';
+
+  @override
+  String get liveAiPastedName => 'Pasted content';
+
+  @override
+  String get liveAiUpload => 'Upload file';
+
+  @override
+  String get liveAiPaste => 'Paste content';
+
+  @override
+  String get liveAiFileHint => 'Text PDF, DOCX, PPTX, TXT, MD · up to 3 MB';
+
+  @override
+  String get liveAiFileTooLarge => 'The file is larger than 3 MB.';
+
+  @override
+  String get liveAiFileType => 'Only PDF, DOCX, PPTX, TXT or MD files.';
+
+  @override
+  String get liveAiFileUnreadableTitle => 'Couldn\'t read text in the file';
+
+  @override
+  String liveAiFileUnreadable(String name) {
+    return '$name has no readable text. Use a text PDF, DOCX or paste the content.';
+  }
+
+  @override
+  String get liveAiFileEmpty => 'The file has no text.';
+
+  @override
+  String get liveAiTruncated =>
+      'Long document: AI only uses the first 12,000 characters.';
+
+  @override
+  String get liveAiSaved => 'Materials given to AI';
+
+  @override
+  String get liveAiSaving => 'Giving to AI…';
+
+  @override
+  String get liveAiPasteTitle => 'Paste content for AI';
+
+  @override
+  String get liveAiPasteSubtitle => 'Outline, lecture notes, exercises…';
+
+  @override
+  String get liveAiPasteLabel => 'Content';
+
+  @override
+  String liveAiPasteCounter(String count) {
+    return '$count / 12,000 characters';
+  }
+
+  @override
+  String get liveAiPasteTooLong => 'Up to 12,000 characters.';
+
+  @override
+  String get liveAiPasteSubmit => 'Give to AI';
+
+  @override
+  String get liveAiCancel => 'Cancel';
+
+  @override
+  String get liveAiWebOnlyTitle => 'Web only';
+
+  @override
+  String get liveAiWebOnlyBody =>
+      'Mic transcription, preparing review questions and viewing quiz results.';
+
+  @override
+  String get liveAiLoadFailed => 'Couldn\'t load AI status.';
+
+  @override
+  String get liveAiRetry => 'Retry';
+
+  @override
+  String get personalEventLabel => 'Personal';
+
+  @override
+  String get personalEventOnlyYou => 'Personal · only you can see it';
+
+  @override
+  String get personalEventAddTitle => 'Add personal event';
+
+  @override
+  String get personalEventEditTitle => 'Edit personal event';
+
+  @override
+  String get personalEventFieldTitle => 'Title';
+
+  @override
+  String get personalEventFieldDate => 'Date';
+
+  @override
+  String get personalEventAllDay => 'All day';
+
+  @override
+  String get personalEventFieldStart => 'Starts';
+
+  @override
+  String get personalEventFieldEnd => 'Ends';
+
+  @override
+  String get personalEventFieldLocation => 'Location';
+
+  @override
+  String get personalEventFieldReminder => 'Remind before';
+
+  @override
+  String get personalEventFieldNote => 'Note';
+
+  @override
+  String get personalEventFieldTime => 'Time';
+
+  @override
+  String get personalEventReminderNone => 'No reminder';
+
+  @override
+  String personalEventReminderMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String personalEventReminderHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String personalEventReminderDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String personalEventRemindBefore(String value) {
+    return 'reminder $value before';
+  }
+
+  @override
+  String get personalEventTitleRequired => 'Enter a title';
+
+  @override
+  String get personalEventEndBeforeStart => 'Must be after the start time';
+
+  @override
+  String get personalEventSave => 'Save';
+
+  @override
+  String get personalEventCancel => 'Cancel';
+
+  @override
+  String get personalEventDelete => 'Delete';
+
+  @override
+  String get personalEventEditAction => 'Edit';
+
+  @override
+  String personalEventDeleteTitle(String title) {
+    return 'Delete \"$title\"?';
+  }
+
+  @override
+  String get personalEventDeleteMessage =>
+      'This personal event will be removed from your calendar.';
+
+  @override
+  String get personalEventSavedMessage => 'Personal event saved';
+
+  @override
+  String get personalEventDeletedMessage => 'Personal event deleted';
+
+  @override
+  String get personalEventSaveError =>
+      'Couldn\'t save the personal event. Please try again.';
+
+  @override
+  String get personalEventDeleteError =>
+      'Couldn\'t delete the personal event. Please try again.';
+
+  @override
+  String get personalEventGone => 'This personal event no longer exists.';
+
+  @override
+  String get teacherQuizManageMore => 'Quiz actions';
+
+  @override
+  String get teacherQuizManageDuplicate => 'Duplicate';
+
+  @override
+  String get teacherQuizManageDuplicateHint =>
+      'Create a copy to edit separately';
+
+  @override
+  String get teacherQuizManageDelete => 'Delete quiz';
+
+  @override
+  String get teacherQuizManageDeleteHint =>
+      'Removes it from lessons, attempts are lost';
+
+  @override
+  String get teacherQuizManageDuplicated =>
+      'Copy created. You are now editing the copy.';
+
+  @override
+  String get teacherQuizManageDuplicateFailed => 'Couldn\'t duplicate';
+
+  @override
+  String get teacherQuizManageDeleteFailed => 'Couldn\'t delete';
+
+  @override
+  String teacherQuizManageDeleteTitle(String title) {
+    return 'Delete \"$title\"?';
+  }
+
+  @override
+  String get teacherQuizManageDeleteBody =>
+      'The quiz will be removed from the lessons using it. This can\'t be undone.';
+
+  @override
+  String teacherQuizManageDeleteBodyAttempts(int count) {
+    return 'The quiz will be removed from the lessons using it and students won\'t be able to review $count attempts anymore.';
+  }
+
+  @override
+  String get teacherQuizManageErrPendingReview =>
+      'The course is pending review. Withdraw the review request on the web and try again.';
+
+  @override
+  String get teacherQuizManageErrContest =>
+      'This quiz is used by a contest that is pending review, published or cancelled.';
+
+  @override
+  String get teacherQuizManageErrForbidden =>
+      'Only the quiz creator, the course instructor or an admin can do this.';
+
+  @override
+  String get teacherQuizManageErrLessonLocked =>
+      'The lesson is locked, so the quiz can\'t be changed yet.';
+
+  @override
+  String get teacherExerciseManageMore => 'Exercise actions';
+
+  @override
+  String get teacherExerciseManageDelete => 'Delete exercise';
+
+  @override
+  String get teacherExerciseManageDeleteHint =>
+      'Students can no longer open it';
+
+  @override
+  String teacherExerciseManageDeleteTitle(String title) {
+    return 'Delete \"$title\"?';
+  }
+
+  @override
+  String get teacherExerciseManageDeleteBody =>
+      'Students won\'t be able to open this exercise in the lessons using it. Submissions are kept on the system.';
+
+  @override
+  String get teacherExerciseManageDeleteFailed =>
+      'Couldn\'t delete the exercise';
+
+  @override
+  String teacherExerciseManageEditTest(int number) {
+    return 'Edit test $number';
+  }
+
+  @override
+  String get teacherExerciseManageRegradeNote =>
+      'Editing a test regrades submitted work.';
+
+  @override
+  String get teacherExerciseManageSubmissionsTab => 'Submissions';
+
+  @override
+  String get teacherExerciseManageNoSubmissions =>
+      'No student has submitted this exercise yet.';
+
+  @override
+  String teacherExerciseManageSubmissionCount(int count) {
+    return '$count submissions · newest first';
+  }
+
+  @override
+  String teacherExerciseManageTests(int passed, int total) {
+    return '$passed/$total tests';
+  }
+
+  @override
+  String teacherExerciseManageSubmissionTitle(String name) {
+    return 'Submission · $name';
+  }
+
+  @override
+  String get teacherExerciseManageStudent => 'Student';
+
+  @override
+  String get teacherExerciseManageResult => 'Result';
+
+  @override
+  String get teacherExerciseManageRun => 'Run';
+
+  @override
+  String get teacherExerciseManageLanguage => 'Language';
+
+  @override
+  String get teacherExerciseManageSubmittedAt => 'Submitted at';
+
+  @override
+  String get teacherExerciseManageErrorOutput => 'Error message';
+
+  @override
+  String get teacherExerciseManageVerdictAccepted => 'Accepted';
+
+  @override
+  String get teacherExerciseManageVerdictWrong => 'Wrong answer';
+
+  @override
+  String get teacherExerciseManageVerdictTime => 'Time limit';
+
+  @override
+  String get teacherExerciseManageVerdictMemory => 'Memory limit';
+
+  @override
+  String get teacherExerciseManageVerdictCompile => 'Compile error';
+
+  @override
+  String get teacherExerciseManageVerdictRuntime => 'Runtime error';
+
+  @override
+  String get teacherExerciseManageVerdictPending => 'Grading';
+
+  @override
+  String get teacherExerciseManageVerdictSystem => 'Judge unavailable';
+
+  @override
+  String get teacherExerciseManageVerdictOther => 'Unknown';
+
+  @override
+  String get studentExtensionRequestButton => 'Request extension';
+
+  @override
+  String get studentExtensionSheetTitle => 'Request an extension';
+
+  @override
+  String studentExtensionCurrentDue(String date) {
+    return 'Current due date: $date';
+  }
+
+  @override
+  String get studentExtensionUntilLabel => 'Extend until';
+
+  @override
+  String get studentExtensionUntilHint =>
+      'Up to 30 days after the current due date';
+
+  @override
+  String get studentExtensionReasonLabel => 'Reason';
+
+  @override
+  String get studentExtensionReasonRequired =>
+      'Enter a reason for the extension';
+
+  @override
+  String get studentExtensionReviewNote =>
+      'Your teacher reviews it in their to-do list. You\'ll be notified of the result.';
+
+  @override
+  String get studentExtensionSend => 'Send';
+
+  @override
+  String get studentExtensionSent => 'Extension request sent';
+
+  @override
+  String get studentExtensionPendingTitle => 'Extension pending review';
+
+  @override
+  String studentExtensionPendingDetail(String until, String sent) {
+    return 'Until $until · sent $sent';
+  }
+
+  @override
+  String get studentExtensionApprovedTitle => 'Extension approved';
+
+  @override
+  String studentExtensionApprovedDetail(String date) {
+    return 'Approved until $date';
+  }
+
+  @override
+  String get studentExtensionRejectedTitle => 'Extension declined';
+
+  @override
+  String studentExtensionRejectedNote(String note) {
+    return '\"$note\" · You can request again.';
+  }
+
+  @override
+  String get studentExtensionRejectedNoNote =>
+      'No note from your teacher. You can request again.';
+
+  @override
+  String get studentExtensionExtendedChip => 'Extended';
+
+  @override
+  String get studentExtensionErrorTooLong =>
+      'You can extend at most 30 days after the current due date';
+
+  @override
+  String get studentExtensionErrorUntil =>
+      'The new date must be after the current due date and in the future';
+
+  @override
+  String get studentExtensionErrorExists =>
+      'You already have a pending request for this assignment';
+
+  @override
+  String get studentExtensionErrorNoDeadline =>
+      'This assignment has no due date, so no extension is needed';
+
+  @override
+  String get studentExtensionErrorArchived =>
+      'The class is archived, so requests are closed';
+
+  @override
+  String get studentExtensionErrorForbidden =>
+      'Only students in this class can request an extension';
+
+  @override
+  String get studentExtensionErrorGeneric =>
+      'Couldn\'t send the request. Try again later.';
+
+  @override
+  String parentPermSummary(String items) {
+    return 'can see $items';
+  }
+
+  @override
+  String get parentPermSummaryNone => 'can\'t see your data';
+
+  @override
+  String get parentPermItemProgress => 'progress';
+
+  @override
+  String get parentPermItemGrades => 'grades';
+
+  @override
+  String get parentPermItemAttendance => 'attendance';
+
+  @override
+  String parentPermLinkedSince(String date) {
+    return 'linked since $date';
+  }
+
+  @override
+  String get parentPermProgressTitle => 'See learning progress';
+
+  @override
+  String get parentPermProgressSub => 'Lessons completed, streak, study time';
+
+  @override
+  String get parentPermGradesTitle => 'See grades';
+
+  @override
+  String get parentPermGradesSub => 'Assignment, quiz and final grades';
+
+  @override
+  String get parentPermAttendanceTitle => 'See attendance';
+
+  @override
+  String get parentPermAttendanceSub => 'Present, absent or late in each class';
+
+  @override
+  String get parentPermMinorTitle => 'Your parent manages this account';
+
+  @override
+  String get parentPermMinorText =>
+      'You\'re under 18, so you can only turn permissions on, not off.';
+
+  @override
+  String get parentPermSaved => 'Parent\'s access saved.';
+
+  @override
+  String get parentPermSaveFailed =>
+      'Couldn\'t save the permissions. Try again later.';
+
+  @override
+  String get teacherSubstituteSearchHint => 'Search teachers';
+
+  @override
+  String get teacherSubstituteBusy => 'Busy at this time';
+
+  @override
+  String get teacherSubstituteNoResults => 'No matching teachers';
+
+  @override
+  String get teacherRoleMakePrimary => 'Make primary teacher';
+
+  @override
+  String teacherRoleMakePrimaryHint(String name) {
+    return '$name will become an assistant';
+  }
+
+  @override
+  String get teacherRoleRemove => 'Remove from class';
+
+  @override
+  String teacherRoleConfirmTitle(String name) {
+    return 'Make $name the primary teacher?';
+  }
+
+  @override
+  String teacherRoleConfirmMessage(String name, String className) {
+    return '$name will become an assistant of $className.';
+  }
+
+  @override
+  String teacherRoleConfirmNoPrimary(String className) {
+    return 'This teacher will become the primary teacher of $className.';
+  }
+
+  @override
+  String get teacherRoleConfirm => 'Confirm';
+
+  @override
+  String get teacherRolePromoted => 'Primary teacher updated';
+
+  @override
+  String get teacherRoleForbidden =>
+      'Only organization admins can change the primary teacher.';
+
+  @override
+  String get teacherRolePersonalOnly =>
+      'Personal classes cannot change the primary teacher.';
+
+  @override
+  String get codeWebRecommendation =>
+      'Для зручнішої роботи із завданнями з програмування на великому екрані радимо вебверсію.';
 }

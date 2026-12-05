@@ -174,6 +174,36 @@ Future<TeacherLeaveRequest> teacherApproveLeaveRequest(
   ),
 );
 
+/// Ứng viên dạy thay của một đơn; busy = trùng giờ buổi khác (duyệt sẽ 409).
+typedef TeacherSubstituteCandidate = ({String id, String name, bool busy});
+
+/// GET /leave-requests/:id/substitute-candidates?keyword= — tối đa 20 người,
+/// BE đã bỏ người xin nghỉ. Lớp cá nhân mà người gọi không phải chủ lớp → 403.
+Future<List<TeacherSubstituteCandidate>> teacherLeaveSubstituteCandidates(
+  TeacherApi api,
+  String requestId, {
+  String keyword = '',
+}) async {
+  final q = keyword.trim();
+  final data = teacherPayload(
+    await api.get(
+      '/leave-requests/$requestId/substitute-candidates',
+      query: q.isEmpty ? null : {'keyword': q},
+    ),
+  );
+  return [
+    for (final r in teacherList(data['items']))
+      if ('${r['id'] ?? ''}'.isNotEmpty)
+        (
+          id: '${r['id']}',
+          name: '${r['full_name'] ?? ''}'.trim().isNotEmpty
+              ? '${r['full_name']}'.trim()
+              : '${r['user_name'] ?? r['id']}',
+          busy: r['busy'] == true,
+        ),
+  ];
+}
+
 /// POST /leave-requests/:id/reject {note} — BE bắt buộc lý do.
 Future<TeacherLeaveRequest> teacherRejectLeaveRequest(
   TeacherApi api,

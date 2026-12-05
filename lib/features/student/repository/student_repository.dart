@@ -130,4 +130,12 @@ abstract class StudentRepository {
   Future<ApiResult<void>> respondLinkRequest(String id, {required bool accept});
   Future<ApiResult<List<LinkedParentModel>>> getLinkedParents();
   Future<ApiResult<void>> unlinkParent(String id);
+
+  /// PATCH quyền xem; chỉ gửi cờ khác null. Trả phụ huynh sau khi đổi.
+  Future<ApiResult<LinkedParentModel>> updateParentPermissions(
+    String parentId, {
+    bool? canViewProgress,
+    bool? canViewGrades,
+    bool? canViewAttendance,
+  });
 }

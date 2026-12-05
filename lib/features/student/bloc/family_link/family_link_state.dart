@@ -10,6 +10,8 @@ enum FamilyLinkNoticeType {
   unlinked,
   respondFailed,
   unlinkFailed,
+  permissionsSaved,
+  permissionsFailed,
 }
 
 /// Thông báo one-shot cho SnackBar; [id] tăng dần để state luôn khác nhau.
@@ -51,6 +53,7 @@ class FamilyLinkSuccess extends FamilyLinkState {
     required this.linkedParents,
     this.respondingRequestId,
     this.unlinkingParentId,
+    this.updatingParentId,
     this.pendingRequestsFailure,
     this.linkedParentsFailure,
     this.notice,
@@ -65,6 +68,9 @@ class FamilyLinkSuccess extends FamilyLinkState {
   /// Parent đang chờ server hủy liên kết.
   final String? unlinkingParentId;
 
+  /// Parent đang chờ server lưu quyền xem.
+  final String? updatingParentId;
+
   /// Lỗi tải riêng từng list; list giữ data cũ (hoặc rỗng) khi có lỗi.
   final Failure? pendingRequestsFailure;
   final Failure? linkedParentsFailure;
@@ -72,7 +78,9 @@ class FamilyLinkSuccess extends FamilyLinkState {
 
   // Một thao tác ghi tại một thời điểm, khóa mọi nút ghi
   bool get isResponding =>
-      respondingRequestId != null || unlinkingParentId != null;
+      respondingRequestId != null ||
+      unlinkingParentId != null ||
+      updatingParentId != null;
 
   @override
   List<Object?> get props => [
@@ -80,6 +88,7 @@ class FamilyLinkSuccess extends FamilyLinkState {
     linkedParents,
     respondingRequestId,
     unlinkingParentId,
+    updatingParentId,
     pendingRequestsFailure,
     linkedParentsFailure,
     notice,
@@ -90,6 +99,7 @@ class FamilyLinkSuccess extends FamilyLinkState {
     List<LinkedParentModel>? linkedParents,
     String? Function()? respondingRequestId,
     String? Function()? unlinkingParentId,
+    String? Function()? updatingParentId,
     Failure? Function()? pendingRequestsFailure,
     Failure? Function()? linkedParentsFailure,
     FamilyLinkNotice? Function()? notice,
@@ -107,6 +117,9 @@ class FamilyLinkSuccess extends FamilyLinkState {
       unlinkingParentId: unlinkingParentId != null
           ? unlinkingParentId()
           : this.unlinkingParentId,
+      updatingParentId: updatingParentId != null
+          ? updatingParentId()
+          : this.updatingParentId,
       pendingRequestsFailure: pendingRequestsFailure != null
           ? pendingRequestsFailure()
           : this.pendingRequestsFailure,

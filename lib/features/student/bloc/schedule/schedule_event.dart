@@ -8,7 +8,23 @@ sealed class ScheduleEvent extends Equatable {
 }
 
 final class ScheduleStarted extends ScheduleEvent {
-  const ScheduleStarted();
+  const ScheduleStarted({this.date});
+
+  /// Ngày mở sẵn (vd thông báo nhắc lịch riêng); null = hôm nay.
+  final DateTime? date;
+
+  @override
+  List<Object?> get props => [date];
+}
+
+/// Lịch riêng vừa thêm/sửa/xoá: chọn [date] và tải lại ngày + chấm tháng.
+final class SchedulePersonalEventsChanged extends ScheduleEvent {
+  const SchedulePersonalEventsChanged(this.date);
+
+  final DateTime date;
+
+  @override
+  List<Object?> get props => [date];
 }
 
 final class ScheduleDateSelected extends ScheduleEvent {

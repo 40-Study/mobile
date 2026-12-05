@@ -17,6 +17,7 @@ import 'package:study/features/student/presentation/code_editor/widgets/run_outp
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
+import 'package:study/widgets/code_web_recommendation.dart';
 
 /// Editor làm bài code dùng chung: bài tập lớp, bài học, cuộc thi.
 class CodeEditorScreen extends StatefulWidget {
@@ -193,10 +194,13 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
     await _cubit.saveDraft(code);
   }
 
-  Future<void> _openHistory(String assignmentId) async {
+  Future<void> _openHistory() async {
+    final problem = _cubit.state.problem;
     final picked = await openSubmissionHistory(
       context,
-      assignmentId: assignmentId,
+      target: widget.target,
+      exerciseTitle: widget.target is LessonCodeTarget ? widget.title : null,
+      passPercentage: problem?.passPercentage,
       repository: _repo,
     );
     if (picked != null && mounted) await _openSubmission(picked);
@@ -311,13 +315,13 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
                         ),
                       ),
                     ),
-                  if (widget.target case AssignmentCodeTarget(
-                    :final assignmentId,
-                  ))
+                  // Cuộc thi không có lịch sử nộp
+                  if (widget.target
+                      case AssignmentCodeTarget() || LessonCodeTarget())
                     IconButton(
                       key: const Key('code_open_history'),
                       tooltip: l10n.studentCodeHistoryTitle,
-                      onPressed: () => _openHistory(assignmentId),
+                      onPressed: _openHistory,
                       icon: const Icon(Icons.history_rounded),
                     ),
                 ],
@@ -403,6 +407,8 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (!keyboard && constraints.maxHeight >= 360)
+              const CodeWebRecommendation(),
             if (!wide)
               _Tabs(index: _tab, onChanged: (i) => setState(() => _tab = i)),
             Expanded(

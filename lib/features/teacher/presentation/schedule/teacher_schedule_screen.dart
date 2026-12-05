@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:study/features/personal_event/data/personal_event.dart';
+import 'package:study/features/personal_event/data/personal_event_repository.dart';
+import 'package:study/features/personal_event/presentation/personal_event_sheets.dart';
+import 'package:study/features/personal_event/presentation/personal_event_widgets.dart';
 import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
@@ -17,10 +21,18 @@ class TeacherScheduleScreen extends StatefulWidget {
     required this.api,
     required this.organizationId,
     required this.workplaceLabel,
+    this.initialDate,
+    this.personalEvents,
   });
   final TeacherApi api;
   final String? organizationId;
   final String workplaceLabel;
+
+  /// Ngày mở sẵn (thông báo nhắc lịch riêng); null = hôm nay.
+  final DateTime? initialDate;
+
+  /// Mặc định dùng Dio của [api]; test truyền repository giả.
+  final PersonalEventRepository? personalEvents;
   @override
   State<TeacherScheduleScreen> createState() => _TeacherScheduleScreenState();
 }
@@ -33,10 +45,18 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
   // Giữ danh sách lớp lần tải trước để hàng chip không nhấp nháy khi đổi tuần
   List<TeacherClassData> _classes = const [];
 
+  /// Lịch riêng trong khoảng đang xem (GET /me/events), trộn vào lịch dạy.
+  List<PersonalEvent> _events = const [];
+  late final PersonalEventRepository _personal =
+      widget.personalEvents ?? PersonalEventRepository(widget.api.dio);
+
   @override
   void initState() {
     super.initState();
-    _selected = teacherVnToday();
+    final initial = widget.initialDate;
+    _selected = initial == null
+        ? teacherVnToday()
+        : DateTime(initial.year, initial.month, initial.day);
     _future = _load();
   }
 
@@ -53,14 +73,71 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
     final to = _month
         ? DateTime(_selected.year, _selected.month + 1, 0)
         : DateTime(_weekStart.year, _weekStart.month, _weekStart.day + 6);
+    // Lịch riêng tải song song; lỗi chỉ làm trống phần lịch riêng
+    final eventsFuture = _personal.list(
+      from,
+      DateTime(to.year, to.month, to.day + 1),
+    );
     final result = await teacherScheduleLoad(
       widget.api,
       widget.organizationId,
       from,
       to,
     );
-    if (mounted) setState(() => _classes = result.$1);
+    final events = (await eventsFuture).valueOrNull ?? const [];
+    if (mounted) {
+      setState(() {
+        _classes = result.$1;
+        _events = events;
+      });
+    }
     return result;
+  }
+
+  /// Sau khi thêm/sửa/xoá: nhảy tới ngày của lịch riêng rồi tải lại.
+  void _applyChange(PersonalEventChange? change) {
+    if (change == null || !mounted) return;
+    setState(() {
+      if (change case PersonalEventSaved(:final event)) {
+        _selected = DateTime(
+          event.start.year,
+          event.start.month,
+          event.start.day,
+        );
+      }
+      _future = _load();
+    });
+  }
+
+  Future<void> _newEvent() async => _applyChange(
+    await openPersonalEventCreate(context, _personal, date: _selected),
+  );
+
+  Future<void> _openEvent(PersonalEvent event) async =>
+      _applyChange(await openPersonalEventDetail(context, _personal, event));
+
+  /// Lịch riêng chỉ hiện khi xem "Tất cả lớp".
+  List<PersonalEvent> get _visibleEvents =>
+      _classId == null ? _events : const [];
+
+  Set<String> _busyDays(List<TeacherOccurrence>? sessions) {
+    final days = {
+      for (final s in sessions ?? const <TeacherOccurrence>[])
+        if (s.status != 'cancelled') teacherDate(s.date),
+    };
+    final events = _visibleEvents;
+    if (events.isEmpty) return days;
+    final from = _month
+        ? DateTime(_selected.year, _selected.month)
+        : _weekStart;
+    final count = _month
+        ? DateTime(_selected.year, _selected.month + 1, 0).day
+        : 7;
+    for (var i = 0; i < count; i++) {
+      final d = DateTime(from.year, from.month, from.day + i);
+      if (events.any((e) => e.occursOn(d))) days.add(teacherDate(d));
+    }
+    return days;
   }
 
   void _reload() => setState(() {
@@ -101,7 +178,24 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Stack(
+    children: [
+      _buildSchedule(context),
+      Positioned(
+        right: AppSpacing.lg,
+        bottom: AppSpacing.lg,
+        child: FloatingActionButton(
+          key: const Key('teacher_schedule_new_event'),
+          heroTag: 'teacher_schedule_new_event',
+          tooltip: AppLocalizations.of(context)!.personalEventAddTitle,
+          onPressed: _newEvent,
+          child: const Icon(Icons.add_rounded),
+        ),
+      ),
+    ],
+  );
+
+  Widget _buildSchedule(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final classIds = [for (final c in _classes) c.id];
     return Column(
@@ -176,11 +270,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                       ? _MonthGrid(
                           month: DateTime(_selected.year, _selected.month),
                           selected: _selected,
-                          busy: {
-                            for (final s
-                                in sessions ?? const <TeacherOccurrence>[])
-                              if (s.status != 'cancelled') teacherDate(s.date),
-                          },
+                          busy: _busyDays(sessions),
                           onSelect: (d) => setState(() => _selected = d),
                           onSwipe: _onSwipe,
                           onMove: _move,
@@ -188,11 +278,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                       : _WeekStrip(
                           start: _weekStart,
                           selected: _selected,
-                          busy: {
-                            for (final s
-                                in sessions ?? const <TeacherOccurrence>[])
-                              if (s.status != 'cancelled') teacherDate(s.date),
-                          },
+                          busy: _busyDays(sessions),
                           onSelect: (d) => setState(() => _selected = d),
                           onSwipe: _onSwipe,
                           onMove: _move,
@@ -214,6 +300,8 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                   } else {
                     body = _Agenda(
                       sessions: sessions,
+                      events: _visibleEvents,
+                      onOpenEvent: _openEvent,
                       from: _selected,
                       // Tuần: từ ngày chọn tới hết tuần; Tháng: chỉ ngày chọn
                       to: _month
@@ -235,7 +323,10 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                     },
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                      // Chừa chỗ cho nút + lịch riêng
+                      padding: const EdgeInsets.only(
+                        bottom: AppSpacing.xl + AppSpacing.hero,
+                      ),
                       children: [header, body],
                     ),
                   );
@@ -251,6 +342,8 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
 class _Agenda extends StatelessWidget {
   const _Agenda({
     required this.sessions,
+    required this.events,
+    required this.onOpenEvent,
     required this.from,
     required this.to,
     required this.api,
@@ -258,6 +351,8 @@ class _Agenda extends StatelessWidget {
     required this.onChanged,
   });
   final List<TeacherOccurrence> sessions;
+  final List<PersonalEvent> events;
+  final ValueChanged<PersonalEvent> onOpenEvent;
   final DateTime from;
   final DateTime to;
   final TeacherApi api;
@@ -271,10 +366,32 @@ class _Agenda extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final conflicts = teacherSessionConflicts(sessions);
     final today = teacherDate(teacherVnToday());
-    final days = <String, List<TeacherOccurrence>>{};
+    // Mỗi ngày: (mốc sắp xếp, dòng); lịch riêng cả ngày lên đầu
+    final days = <String, List<(DateTime, Widget)>>{};
     for (final s in sessions) {
       if (s.date.isBefore(from) || s.date.isAfter(to)) continue;
-      days.putIfAbsent(teacherDate(s.date), () => []).add(s);
+      days.putIfAbsent(teacherDate(s.date), () => []).add((
+        teacherOccurrenceStart(s),
+        TeacherSessionRow(
+          session: s,
+          api: api,
+          workplaceLabel: workplaceLabel,
+          conflict: conflicts.contains(s),
+          onChanged: onChanged,
+        ),
+      ));
+    }
+    for (
+      var d = DateTime(from.year, from.month, from.day);
+      !d.isAfter(to);
+      d = DateTime(d.year, d.month, d.day + 1)
+    ) {
+      for (final e in events.where((e) => e.occursOn(d))) {
+        days.putIfAbsent(teacherDate(d), () => []).add((
+          e.isAllDay || e.start.isBefore(d) ? d : e.start,
+          PersonalEventRow(event: e, onTap: () => onOpenEvent(e)),
+        ));
+      }
     }
     if (days.isEmpty) {
       return Padding(
@@ -293,7 +410,9 @@ class _Agenda extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final entry in days.entries) ...[
+          for (final entry
+              in days.entries.toList()
+                ..sort((a, b) => a.key.compareTo(b.key))) ...[
             Padding(
               padding: const EdgeInsets.only(
                 top: AppSpacing.lg,
@@ -302,7 +421,7 @@ class _Agenda extends StatelessWidget {
               child: Text(
                 entry.key == today
                     ? l10n.teacherScheduleToday
-                    : teacherShortDay(entry.value.first.date),
+                    : teacherShortDay(DateTime.parse(entry.key)),
                 style: tt.labelLarge?.copyWith(
                   color: cs.onSurfaceVariant,
                   fontWeight: FontWeight.w800,
@@ -310,14 +429,9 @@ class _Agenda extends StatelessWidget {
               ),
             ),
             ...teacherDivided(context, [
-              for (final s in entry.value)
-                TeacherSessionRow(
-                  session: s,
-                  api: api,
-                  workplaceLabel: workplaceLabel,
-                  conflict: conflicts.contains(s),
-                  onChanged: onChanged,
-                ),
+              for (final (_, row)
+                  in entry.value.toList()..sort((a, b) => a.$1.compareTo(b.$1)))
+                row,
             ]),
           ],
         ],
