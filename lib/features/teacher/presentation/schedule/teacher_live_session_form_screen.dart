@@ -43,6 +43,7 @@ class _TeacherLiveSessionFormScreenState
   late DateTime _date;
   TimeOfDay _start = const TimeOfDay(hour: 20, minute: 0);
   TimeOfDay _end = const TimeOfDay(hour: 21, minute: 0);
+  int _endDayOffset = 0;
   bool _saving = false;
   String? _error;
 
@@ -74,9 +75,16 @@ class _TeacherLiveSessionFormScreenState
         final vn = start.toUtc().add(teacherVnOffset);
         _date = DateTime(vn.year, vn.month, vn.day);
         _start = TimeOfDay(hour: vn.hour, minute: vn.minute);
-        _end = end == null
-            ? TimeOfDay(hour: (vn.hour + 1) % 24, minute: vn.minute)
-            : TimeOfDay.fromDateTime(end.toUtc().add(teacherVnOffset));
+        final vnEnd = (end ?? start.add(const Duration(hours: 1))).toUtc().add(
+          teacherVnOffset,
+        );
+        _end = TimeOfDay.fromDateTime(vnEnd);
+        // Giữ số ngày chênh của buổi qua đêm khi dời ngày bắt đầu.
+        _endDayOffset = DateTime.utc(
+          vnEnd.year,
+          vnEnd.month,
+          vnEnd.day,
+        ).difference(DateTime.utc(vn.year, vn.month, vn.day)).inDays;
       }
     }
     _origDate = _date;
@@ -103,7 +111,13 @@ class _TeacherLiveSessionFormScreenState
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   /// Mốc UTC của giờ VN đã chọn (như teacherAt).
-  DateTime _at(TimeOfDay t) => teacherAt(_date, _hhmm(t));
+  DateTime _at(TimeOfDay t, {int dayOffset = 0}) => teacherAt(
+    DateTime(_date.year, _date.month, _date.day + dayOffset),
+    _hhmm(t),
+  );
+
+  DateTime get _endDate =>
+      DateTime(_date.year, _date.month, _date.day + _endDayOffset);
 
   /// Lưu khi sửa: chỉ gửi trường đổi, kiểm giờ ngay trên máy như BE.
   Future<void> _save() async {
@@ -118,7 +132,8 @@ class _TeacherLiveSessionFormScreenState
     String? error;
     if (title.length < 3) {
       error = l10n.teacherSchedTitleInvalid;
-    } else if ((sendStart || sendEnd) && !_at(_end).isAfter(_at(_start))) {
+    } else if ((sendStart || sendEnd) &&
+        !_at(_end, dayOffset: _endDayOffset).isAfter(_at(_start))) {
       error = l10n.teacherSchedEndAfterStart;
     } else if (sendStart && !_at(_start).isAfter(DateTime.now())) {
       error = l10n.teacherSchedFutureOnly;
@@ -150,7 +165,7 @@ class _TeacherLiveSessionFormScreenState
         title: titleChanged ? title : null,
         description: descChanged ? description : null,
         start: sendStart ? _at(_start) : null,
-        end: sendEnd ? _at(_end) : null,
+        end: sendEnd ? _at(_end, dayOffset: _endDayOffset) : null,
         location: locChanged ? location : null,
       );
       if (!mounted) return;
@@ -333,7 +348,10 @@ class _TeacherLiveSessionFormScreenState
                 const SizedBox(height: AppSpacing.md),
                 _PickField(
                   label: l10n.teacherSchedEndTime,
-                  value: _hhmm(_end),
+                  value: _endDayOffset == 0
+                      ? _hhmm(_end)
+                      : '${_hhmm(_end)} · '
+                            '${DateFormat('dd/MM/yyyy').format(_endDate)}',
                   onTap: _saving ? null : () => _pickTime(true),
                 ),
                 const SizedBox(height: AppSpacing.md),

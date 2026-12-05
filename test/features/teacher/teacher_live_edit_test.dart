@@ -146,6 +146,53 @@ void main() {
       expect(body.containsKey('title'), isFalse);
     });
 
+    for (final endDayOffset in [1, 2]) {
+      testWidgets(
+        'moving a live session preserves end day offset $endDayOffset',
+        (tester) async {
+          final api = _Api({});
+          final tomorrow = teacherVnToday().add(const Duration(days: 1));
+          final start = DateTime.utc(
+            tomorrow.year,
+            tomorrow.month,
+            tomorrow.day,
+            16,
+          );
+          final duration = Duration(hours: 2 + (endDayOffset - 1) * 24);
+          final session = _session()
+            ..['scheduled_at'] = start.toIso8601String()
+            ..['scheduled_end_at'] = start.add(duration).toIso8601String();
+          await tester.pumpWidget(
+            _app(TeacherLiveSessionFormScreen(api: api, session: session)),
+          );
+          await tester.pumpAndSettle();
+
+          final target = DateTime(tomorrow.year + 1, 3, 10);
+          await _pickDate(
+            tester,
+            DateFormat('dd/MM/yyyy').format(tomorrow),
+            target,
+          );
+          await tester.tap(find.byKey(const Key('teacher_live_edit_save')));
+          await tester.pumpAndSettle();
+
+          expect(api.puts, hasLength(1));
+          final body = api.puts.single.$2;
+          final movedStart = DateTime.utc(
+            target.year,
+            target.month,
+            target.day,
+            16,
+          );
+          expect(DateTime.parse(body['scheduled_at'] as String), movedStart);
+          expect(
+            DateTime.parse(body['scheduled_end_at'] as String),
+            movedStart.add(duration),
+          );
+        },
+      );
+    }
+
     testWidgets('blocks a time window that ends before it starts', (
       tester,
     ) async {
