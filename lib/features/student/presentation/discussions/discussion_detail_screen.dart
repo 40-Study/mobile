@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/discussions/discussion_detail_cubit.dart';
@@ -264,22 +266,25 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
-        for (final (i, c) in detail.comments.indexed) ...[
-          if (i > 0) const CommunityRowDivider(indent: 56),
-          _buildComment(context, state, c),
-          // Trả lời lùi lề
-          for (final r in c.replies)
-            Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.xxl + 8),
-              child: _buildComment(context, state, r),
+        for (final (c, depth) in flattenDiscussionComments(
+          detail.comments,
+        )) ...[
+          if (depth == 0 && !identical(c, detail.comments.first))
+            const CommunityRowDivider(indent: 56),
+          // Trả lời lùi lề theo cấp, tối đa 2 nấc cho màn hẹp
+          Padding(
+            padding: EdgeInsets.only(
+              left: (AppSpacing.xxl + 8) * math.min(depth, 2),
             ),
+            child: _buildComment(context, state, c),
+          ),
         ],
       ],
     );
   }
 
   int _countComments(List<DiscussionComment> comments) =>
-      comments.fold(0, (sum, c) => sum + 1 + c.replies.length);
+      flattenDiscussionComments(comments).length;
 
   Widget _buildComment(
     BuildContext context,
