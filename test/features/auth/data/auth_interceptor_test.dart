@@ -234,5 +234,51 @@ void main() {
       expect(e, isA<DioException>());
       expect((e! as DioException).error, isA<Failure>());
     });
+
+    test('should attach Bearer only to the API origin', () async {
+      await dio.get<dynamic>('/same');
+      await dio.get<dynamic>('https://files.other.test/foreign');
+      await dio.get<dynamic>('http://api.test/downgrade');
+
+      expect(adapter.lastHeaders('/same')['authorization'], 'Bearer old');
+      expect(
+        adapter.lastHeaders('/foreign'),
+        isNot(contains('authorization')),
+      );
+      expect(
+        adapter.lastHeaders('/downgrade'),
+        isNot(contains('authorization')),
+      );
+    });
+
+    test('should treat default port and host case as the API origin', () async {
+      await dio.get<dynamic>('https://api.test:443/port');
+      await dio.get<dynamic>('https://API.Test/upper');
+
+      expect(adapter.lastHeaders('/port')['authorization'], 'Bearer old');
+      expect(adapter.lastHeaders('/upper')['authorization'], 'Bearer old');
+    });
+
+    test('should attach Bearer when baseUrl has a path prefix', () async {
+      dio.options.baseUrl = 'https://api.test/v1';
+
+      await dio.get<dynamic>('/prefixed');
+
+      expect(
+        adapter.lastHeaders('/v1/prefixed')['authorization'],
+        'Bearer old',
+      );
+    });
+
+    test('should not refresh on 401 from another origin', () async {
+      adapter.statuses['/foreign'] = [401];
+
+      await expectLater(
+        dio.get<dynamic>('https://files.other.test/foreign'),
+        throwsA(isA<DioException>()),
+      );
+      expect(adapter.calls('/api/auth/refresh-token'), 0);
+      verifyNever(() => storage.clearAll());
+    });
   });
 }

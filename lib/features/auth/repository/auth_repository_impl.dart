@@ -6,6 +6,7 @@ import 'package:study/core/realtime/realtime_session_cleanup.dart';
 import 'package:study/data/bookmark_storage.dart';
 import 'package:study/data/daily_goals_storage.dart';
 import 'package:study/data/last_accessed_course_storage.dart';
+import 'package:study/data/local_data_owner.dart';
 import 'package:study/features/auth/data/auth_api_client.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/auth/data/dto/dto.dart';
@@ -80,6 +81,35 @@ class AuthRepositoryImpl implements AuthRepository {
         AppLogger.w('Clear ${step.key} storage failed', e);
       }
     }
+  }
+
+  // Người đăng nhập khác chủ dữ liệu cục bộ → xoá phần không gắn user id
+  // (hết phiên không xoá phần này để chính chủ đăng nhập lại không mất)
+  Future<void> _clearPreviousOwnerData(String userId) async {
+    try {
+      await LocalDataOwner.claim(userId, _clearOwnerScopedData);
+    } catch (e) {
+      AppLogger.w('Claim local data owner failed', e);
+    }
+  }
+
+  // true khi mọi bước xoá thành công
+  Future<bool> _clearOwnerScopedData() async {
+    final steps = <String, Future<void> Function()>{
+      'bookmarks': _bookmarkStorage.clear,
+      'lastAccessed': _lastAccessedStorage.clear,
+      'dailyGoals': _dailyGoalsStorage.clear,
+    };
+    var ok = true;
+    for (final step in steps.entries) {
+      try {
+        await step.value();
+      } catch (e) {
+        ok = false;
+        AppLogger.w('Clear previous owner ${step.key} failed', e);
+      }
+    }
+    return ok;
   }
 
   // API có thể trả về { data: {...} } hoặc trực tiếp {...}
@@ -746,6 +776,7 @@ class AuthRepositoryImpl implements AuthRepository {
     }
     if (response.user != null) {
       await _storage.saveUser(response.user!);
+      await _clearPreviousOwnerData(response.user!.id);
     }
     if (response.activeRole != null) {
       await _storage.saveActiveRole(response.activeRole!);

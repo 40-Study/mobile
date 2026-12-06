@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/utils/server_file_url.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/bloc/schedule/parent_session_actions_cubit.dart';
@@ -223,7 +224,7 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen> {
   List<Widget> _content(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final materials = _detail.materials
-        .where((m) => Uri.tryParse(m.downloadUrl ?? '')?.hasScheme ?? false)
+        .where((m) => safeServerFileUri(m.downloadUrl) != null)
         .toList();
     final guidance = _detail.hasGuidance ? _detail.parentGuidance : null;
     final rows = <Widget>[
@@ -261,9 +262,10 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen> {
   Future<void> _openMaterial(SessionMaterial m) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final uri = Uri.tryParse(m.downloadUrl ?? '');
+    // Chỉ https (http khi không phải release), chặn intent:/tel:/deep link lạ
+    final uri = safeServerFileUri(m.downloadUrl);
     var opened = false;
-    if (uri != null && uri.hasScheme) {
+    if (uri != null) {
       try {
         opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
       } catch (_) {

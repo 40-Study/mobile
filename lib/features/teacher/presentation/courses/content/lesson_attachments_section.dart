@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/bloc/courses/lesson_attachments_cubit.dart';
+import 'package:study/core/utils/server_file_url.dart';
 import 'package:study/features/teacher/data/lesson_attachments_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
@@ -44,10 +45,9 @@ class TeacherLessonAttachmentsSection extends StatelessWidget {
   Future<void> _open(BuildContext context, TeacherLessonAttachment a) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final uri = Uri.tryParse(a.url ?? '');
+    final uri = safeServerFileUri(a.url);
     final ok =
         uri != null &&
-        (uri.scheme == 'https' || uri.scheme == 'http') &&
         await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok) {
       messenger.showSnackBar(
