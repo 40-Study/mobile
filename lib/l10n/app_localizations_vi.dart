@@ -18704,4 +18704,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pushForegroundView => 'Xem';
+
+  @override
+  String get deviceIntegrityWarningTitle => 'Cảnh báo bảo mật thiết bị';
+
+  @override
+  String get deviceIntegrityWarningMessage =>
+      'Thiết bị này có dấu hiệu đã root/jailbreak hoặc đang chạy công cụ can thiệp ứng dụng. Ứng dụng khác có thể đọc dữ liệu tài khoản, dữ liệu học tập của bạn hoặc sửa đổi ForteX. Bạn vẫn có thể tiếp tục sử dụng, nhưng nên dùng thiết bị chạy phần mềm gốc của nhà sản xuất.';
+
+  @override
+  String get deviceIntegrityWarningAcknowledge => 'Tôi đã hiểu';
 }

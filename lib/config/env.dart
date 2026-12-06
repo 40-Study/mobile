@@ -10,6 +10,11 @@ abstract final class Env {
   /// URL backend API.
   static const String baseUrl = String.fromEnvironment('BASE_URL');
 
+  /// Certificate pinning cho host của [baseUrl]: danh sách SHA-256 (base64)
+  /// của SPKI, phân tách dấu phẩy, nên có ≥ 2 pin (hiện tại + dự phòng) để
+  /// xoay khoá. Rỗng ⇒ tắt pinning. Cách lấy pin: xem `.env.example`.
+  static const String certPins = String.fromEnvironment('CERT_PINS');
+
   /// URL web public (https) cho link verify chứng chỉ.
   static const String webUrl = String.fromEnvironment('WEB_URL');
 

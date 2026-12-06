@@ -19299,4 +19299,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushForegroundView => 'View';
+
+  @override
+  String get deviceIntegrityWarningTitle => 'Device security warning';
+
+  @override
+  String get deviceIntegrityWarningMessage =>
+      'This device appears to be rooted or jailbroken, or is running tools that can modify apps. Other apps could read your account and learning data, or tamper with ForteX. You can keep using the app, but we recommend using a device with the manufacturer\'s original software.';
+
+  @override
+  String get deviceIntegrityWarningAcknowledge => 'I understand';
 }

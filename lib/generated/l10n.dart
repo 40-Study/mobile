@@ -53776,6 +53776,37 @@ class S {
   String get pushForegroundView {
     return Intl.message('View', name: 'pushForegroundView', desc: '', args: []);
   }
+
+  /// `Device security warning`
+  String get deviceIntegrityWarningTitle {
+    return Intl.message(
+      'Device security warning',
+      name: 'deviceIntegrityWarningTitle',
+      desc:
+          'Title of the warning shown when the device appears rooted/jailbroken',
+      args: [],
+    );
+  }
+
+  /// `This device appears to be rooted or jailbroken, or is running tools that can modify apps. Other apps could read your account and learning data, or tamper with ForteX. You can keep using the app, but we recommend using a device with the manufacturer's original software.`
+  String get deviceIntegrityWarningMessage {
+    return Intl.message(
+      'This device appears to be rooted or jailbroken, or is running tools that can modify apps. Other apps could read your account and learning data, or tamper with ForteX. You can keep using the app, but we recommend using a device with the manufacturer\'s original software.',
+      name: 'deviceIntegrityWarningMessage',
+      desc: 'Body explaining the risk of using a rooted/jailbroken device',
+      args: [],
+    );
+  }
+
+  /// `I understand`
+  String get deviceIntegrityWarningAcknowledge {
+    return Intl.message(
+      'I understand',
+      name: 'deviceIntegrityWarningAcknowledge',
+      desc: 'Dismiss button of the device security warning',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

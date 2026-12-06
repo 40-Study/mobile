@@ -51,6 +51,9 @@ dependencies:
   firebase_messaging: ^17.1.0
   flutter_web_auth_2: ^6.1.0
   crypto: ^3.0.8
+  # Ghim phiên bản: chuỗi tín hiệu lạ được tính là bị can thiệp
+  # (lib/core/security/device_integrity_checker.dart) — xem lại khi nâng.
+  jailbreak_root_detection: 1.2.3
 
 dev_dependencies:
   flutter_test:

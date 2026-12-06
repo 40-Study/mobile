@@ -2268,6 +2268,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "deleteAccount": MessageLookupByLibrary.simpleMessage("Xóa tài khoản"),
     "design": MessageLookupByLibrary.simpleMessage("Thiết kế"),
     "details": MessageLookupByLibrary.simpleMessage("Chi tiết"),
+    "deviceIntegrityWarningAcknowledge": MessageLookupByLibrary.simpleMessage(
+      "Tôi đã hiểu",
+    ),
+    "deviceIntegrityWarningMessage": MessageLookupByLibrary.simpleMessage(
+      "Thiết bị này có dấu hiệu đã root/jailbreak hoặc đang chạy công cụ can thiệp ứng dụng. Ứng dụng khác có thể đọc dữ liệu tài khoản, dữ liệu học tập của bạn hoặc sửa đổi ForteX. Bạn vẫn có thể tiếp tục sử dụng, nhưng nên dùng thiết bị chạy phần mềm gốc của nhà sản xuất.",
+    ),
+    "deviceIntegrityWarningTitle": MessageLookupByLibrary.simpleMessage(
+      "Cảnh báo bảo mật thiết bị",
+    ),
     "devices": MessageLookupByLibrary.simpleMessage("Thiết bị đăng nhập"),
     "done": MessageLookupByLibrary.simpleMessage("Xong"),
     "dontHaveAccount": MessageLookupByLibrary.simpleMessage(

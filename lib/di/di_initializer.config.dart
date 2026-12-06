@@ -14,6 +14,7 @@ import 'package:flutter/material.dart' as _i409;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:study/core/realtime/realtime_client.dart' as _i533;
+import 'package:study/core/security/device_integrity_checker.dart' as _i541;
 import 'package:study/data/bookmark_storage.dart' as _i830;
 import 'package:study/data/last_accessed_course_storage.dart' as _i340;
 import 'package:study/data/locale_storage.dart' as _i351;
@@ -27,6 +28,7 @@ import 'package:study/di/di_repository_module.dart' as _i169;
 import 'package:study/di/modules/ai_module.dart' as _i46;
 import 'package:study/di/modules/content_search_module.dart' as _i705;
 import 'package:study/di/modules/contests_module.dart' as _i330;
+import 'package:study/di/modules/device_integrity_module.dart' as _i490;
 import 'package:study/di/modules/discussions_module.dart' as _i1062;
 import 'package:study/di/modules/friends_module.dart' as _i488;
 import 'package:study/di/modules/groups_module.dart' as _i266;
@@ -298,6 +300,7 @@ extension GetItInjectableX on _i174.GetIt {
     final dIDataModule = _$DIDataModule();
     final networkModule = _$NetworkModule();
     final repositoryModule = _$RepositoryModule();
+    final deviceIntegrityModule = _$DeviceIntegrityModule();
     final messagesModule = _$MessagesModule();
     final realtimeModule = _$RealtimeModule();
     final friendsModule = _$FriendsModule();
@@ -355,6 +358,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i235.FamilyInsightsRepository>(
       () => repositoryModule.provideFamilyInsightsRepository(),
+    );
+    gh.lazySingleton<_i541.DeviceIntegrityChecker>(
+      () => deviceIntegrityModule.provideDeviceIntegrityChecker(),
     );
     gh.lazySingleton<_i1053.ChatDraftStore>(
       () => messagesModule.provideChatDraftStore(),
@@ -895,6 +901,8 @@ class _$DIDataModule extends _i207.DIDataModule {}
 class _$NetworkModule extends _i541.NetworkModule {}
 
 class _$RepositoryModule extends _i169.RepositoryModule {}
+
+class _$DeviceIntegrityModule extends _i490.DeviceIntegrityModule {}
 
 class _$MessagesModule extends _i128.MessagesModule {}
 

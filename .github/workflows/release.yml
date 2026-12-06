@@ -63,6 +63,12 @@ jobs:
             echo "::error::BASE_URL trong ENV_PROD_FILE phải là https://<host>"
             exit 1
           fi
+          # Certificate pinning: thiếu CERT_PINS thì bản release tắt pinning.
+          # Chỉ đếm số pin, không in giá trị.
+          pins=$(grep -E '^CERT_PINS=' .env.prod | tail -1 | cut -d= -f2- | tr -d "\"' " | tr ',' '\n' | grep -c . || true)
+          if [ "${pins:-0}" -lt 2 ]; then
+            echo "::warning::CERT_PINS trong ENV_PROD_FILE có ${pins:-0} pin (nên >= 2: khoá đang dùng + khoá dự phòng). Thiếu pin thì release tắt certificate pinning."
+          fi
 
         #7 Building APK
       - name: Build APK

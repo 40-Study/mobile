@@ -32,3 +32,7 @@ String? withdrawalError(
   if (value > number('available_balance')) return t.teacherWithdrawInsufficient;
   return null;
 }
+
+/// Che số tiền khi đang ẩn (nút 👁).
+String teacherMaskMoney(String formatted, {required bool hidden}) =>
+    hidden ? '•••••• đ' : formatted;

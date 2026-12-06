@@ -32866,6 +32866,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View'**
   String get pushForegroundView;
+
+  /// Title of the warning shown when the device appears rooted/jailbroken
+  ///
+  /// In en, this message translates to:
+  /// **'Device security warning'**
+  String get deviceIntegrityWarningTitle;
+
+  /// Body explaining the risk of using a rooted/jailbroken device
+  ///
+  /// In en, this message translates to:
+  /// **'This device appears to be rooted or jailbroken, or is running tools that can modify apps. Other apps could read your account and learning data, or tamper with ForteX. You can keep using the app, but we recommend using a device with the manufacturer\'s original software.'**
+  String get deviceIntegrityWarningMessage;
+
+  /// Dismiss button of the device security warning
+  ///
+  /// In en, this message translates to:
+  /// **'I understand'**
+  String get deviceIntegrityWarningAcknowledge;
 }
 
 class _AppLocalizationsDelegate

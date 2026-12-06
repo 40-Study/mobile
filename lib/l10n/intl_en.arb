@@ -18041,5 +18041,11 @@
   "appErrorTitle": "Something went wrong",
   "appErrorMessage": "This part of the screen could not be displayed. Please go back and try again.",
   "pushForegroundFallbackTitle": "New notification",
-  "pushForegroundView": "View"
+  "pushForegroundView": "View",
+  "deviceIntegrityWarningTitle": "Device security warning",
+  "@deviceIntegrityWarningTitle": {"description": "Title of the warning shown when the device appears rooted/jailbroken"},
+  "deviceIntegrityWarningMessage": "This device appears to be rooted or jailbroken, or is running tools that can modify apps. Other apps could read your account and learning data, or tamper with ForteX. You can keep using the app, but we recommend using a device with the manufacturer's original software.",
+  "@deviceIntegrityWarningMessage": {"description": "Body explaining the risk of using a rooted/jailbroken device"},
+  "deviceIntegrityWarningAcknowledge": "I understand",
+  "@deviceIntegrityWarningAcknowledge": {"description": "Dismiss button of the device security warning"}
 }

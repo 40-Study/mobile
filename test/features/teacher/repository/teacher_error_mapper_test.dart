@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
+import 'package:study/core/network/certificate_pinning.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_error_mapper.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
@@ -117,6 +118,20 @@ void main() {
   }
 
   group('teacherFailureOf', () {
+    test('should map certificate pin mismatch to badCertificate', () {
+      final failure = teacherFailureOf(
+        DioException(
+          requestOptions: RequestOptions(path: '/classes'),
+          error: const CertificatePinningException('api.example.com'),
+        ),
+      );
+      expect(failure, isA<NetworkFailure>());
+      expect(
+        (failure as NetworkFailure).kind,
+        NetworkFailureKind.badCertificate,
+      );
+    });
+
     test('should map dio response to ServerFailure with backend code', () {
       final failure = teacherFailureOf(
         _dio(409, {'code': 'CLASS_ARCHIVED', 'error': 'archived'}),

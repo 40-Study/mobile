@@ -1,7 +1,6 @@
+import 'package:study/features/teacher/data/models/teacher_attendance_mark.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart'
-    show TeacherAttendanceMark, TeacherAttendanceMarkX;
 
 // ---------- Sổ điểm ----------
 

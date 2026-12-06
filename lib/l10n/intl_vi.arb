@@ -5920,5 +5920,8 @@
   "appErrorTitle": "Đã có lỗi xảy ra",
   "appErrorMessage": "Không hiển thị được phần này. Vui lòng quay lại và thử lại.",
   "pushForegroundFallbackTitle": "Bạn có thông báo mới",
-  "pushForegroundView": "Xem"
+  "pushForegroundView": "Xem",
+  "deviceIntegrityWarningTitle": "Cảnh báo bảo mật thiết bị",
+  "deviceIntegrityWarningMessage": "Thiết bị này có dấu hiệu đã root/jailbreak hoặc đang chạy công cụ can thiệp ứng dụng. Ứng dụng khác có thể đọc dữ liệu tài khoản, dữ liệu học tập của bạn hoặc sửa đổi ForteX. Bạn vẫn có thể tiếp tục sử dụng, nhưng nên dùng thiết bị chạy phần mềm gốc của nhà sản xuất.",
+  "deviceIntegrityWarningAcknowledge": "Tôi đã hiểu"
 }

@@ -79,6 +79,7 @@ Biến môi trường (`.env.*`, đầy đủ trong `.env.example`):
 |---|---|
 | `ENV` | `dev` / `qa` / `prod` (Makefile truyền thêm `--dart-define=ENV=...`) |
 | `BASE_URL` | URL của backend API. Bản `prod` (ENV=prod hoặc flavor prod) bắt buộc `https://<host>`, sai thì app dừng khi khởi động |
+| `CERT_PINS` | Certificate pinning cho host của `BASE_URL`: SHA-256 base64 của SPKI, cách nhau bằng dấu phẩy, nên ≥ 2 pin (hiện tại + dự phòng). Để trống = tắt. Pin sai ⇒ mọi request tới API bị từ chối. Lệnh `openssl` lấy pin ở `.env.example` |
 | `FORCE_SHOW_ONBOARDING` | `true` để luôn hiện onboarding (bị bỏ qua ở bản prod) |
 | `WEB_URL` | URL web public (https) cho link verify chứng chỉ |
 | `FIREBASE_*` | Cấu hình push FCM; để trống thì tắt push |

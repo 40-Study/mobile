@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:study/core/network/certificate_pinning.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/core/logger/app_logger.dart';
@@ -80,6 +81,11 @@ Failure _dioFailure(DioException error) {
   if (!known && validation == null && human == null) {
     if (teacherIsTimeout(error.type)) return const NetworkFailure.timeout();
     if (response == null) {
+      // Sai certificate pin: Dio bọc thành `unknown` với error là
+      // CertificatePinningException — báo đúng "chứng chỉ không hợp lệ".
+      if (error.error is CertificatePinningException) {
+        return const NetworkFailure.badCertificate();
+      }
       switch (error.type) {
         case DioExceptionType.connectionError:
           return const NetworkFailure();

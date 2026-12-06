@@ -6,8 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:study/app/app.dart';
 import 'package:study/config/app_config.dart';
+import 'package:study/config/env.dart';
 import 'package:study/config/environment.dart';
 import 'package:study/core/logger/app_logger.dart';
+import 'package:study/core/network/certificate_pinning.dart';
 import 'package:study/core/push/push_notification_service.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/di/di_initializer.dart';
@@ -32,6 +34,15 @@ Future<void> run([
   );
 
   installGlobalErrorHandlers(showFriendlyErrorWidget: !kDebugMode);
+
+  // Pin SPKI cho host API (Dio + WebSocket); CERT_PINS rỗng ⇒ tắt. Gắn trước
+  // initDI để mọi HttpClient đều đi qua override.
+  installCertificatePinning(
+    CertificatePinningPolicy.fromConfig(
+      baseUrl: environment.config.url,
+      rawPins: Env.certPins,
+    ),
+  );
 
   await SystemChrome.setPreferredOrientations(orientations);
 

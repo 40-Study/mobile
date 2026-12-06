@@ -2359,6 +2359,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "deleteAccount": MessageLookupByLibrary.simpleMessage("Delete Account"),
     "design": MessageLookupByLibrary.simpleMessage("Design"),
     "details": MessageLookupByLibrary.simpleMessage("Details"),
+    "deviceIntegrityWarningAcknowledge": MessageLookupByLibrary.simpleMessage(
+      "I understand",
+    ),
+    "deviceIntegrityWarningMessage": MessageLookupByLibrary.simpleMessage(
+      "This device appears to be rooted or jailbroken, or is running tools that can modify apps. Other apps could read your account and learning data, or tamper with ForteX. You can keep using the app, but we recommend using a device with the manufacturer\'s original software.",
+    ),
+    "deviceIntegrityWarningTitle": MessageLookupByLibrary.simpleMessage(
+      "Device security warning",
+    ),
     "devices": MessageLookupByLibrary.simpleMessage("Logged In Devices"),
     "done": MessageLookupByLibrary.simpleMessage("Done"),
     "dontHaveAccount": MessageLookupByLibrary.simpleMessage(
