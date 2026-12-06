@@ -250,6 +250,7 @@ void main() {
         'substitute_assigned': NotificationType.substituteAssigned,
         'child_absence_requested': NotificationType.childAbsenceRequested,
         'child_inactive': NotificationType.childInactive,
+        'child_distracted': NotificationType.childDistracted,
         'streak': NotificationType.streak,
         'assignment_reminder': NotificationType.assignmentReminder,
         'assignment_deadline_changed':
@@ -413,6 +414,28 @@ void main() {
           role: 'PARENT',
         ),
         const NotificationParentProgressDestination(_childId),
+      );
+    });
+
+    test('should open child focus insights for child_distracted', () {
+      expect(
+        resolveNotificationDestination(
+          _n(
+            NotificationType.childDistracted,
+            refType: 'user',
+            refId: _childId,
+          ),
+          role: 'PARENT',
+        ),
+        const NotificationParentFocusDestination(_childId),
+      );
+      // Không đọc được id con → chỉ đọc nội dung
+      expect(
+        resolveNotificationDestination(
+          _n(NotificationType.childDistracted),
+          role: 'PARENT',
+        ),
+        isNull,
       );
     });
 

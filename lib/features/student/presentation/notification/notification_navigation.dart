@@ -68,7 +68,9 @@ NotificationDestination? notificationDestinationOf(
     notification,
     role: currentNotificationRole(context),
   );
-  if (destination case NotificationParentGradesDestination(:final childId)) {
+  if (destination
+      case NotificationParentGradesDestination(:final childId) ||
+          NotificationParentFocusDestination(:final childId)) {
     final scope = context.read<ParentChildScopeCubit?>();
     if (scope != null && scope.state.childById(childId) == null) return null;
   }
@@ -101,6 +103,16 @@ Future<void> openNotificationDestination(
         context,
         childId: childId,
         initialTab: ParentInsightsTab.scores,
+      );
+    case NotificationParentFocusDestination(:final childId):
+      final scope = context.read<ParentChildScopeCubit?>();
+      if (scope != null && scope.state.childById(childId) == null) {
+        return Future.value();
+      }
+      return openParentInsights(
+        context,
+        childId: childId,
+        initialTab: ParentInsightsTab.time,
       );
     case NotificationConversationDestination(:final conversationId):
       return openConversation(context, conversationId);
@@ -233,6 +245,7 @@ Future<void> openNotificationDestination(
         ),
       ),
     NotificationParentGradesDestination() ||
+    NotificationParentFocusDestination() ||
     NotificationStudentLiveDestination() ||
     NotificationConversationDestination() ||
     NotificationStudentEvaluationDestination() ||

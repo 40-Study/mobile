@@ -444,6 +444,18 @@ final class NotificationParentGradesDestination
   int get hashCode => Object.hash('parent_grades', childId);
 }
 
+/// Phụ huynh: Phân tích của con [childId], tab Thời gian (biểu đồ tập trung)
+/// — child_distracted.
+final class NotificationParentFocusDestination extends NotificationDestination {
+  const NotificationParentFocusDestination(this.childId);
+  final String childId;
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationParentFocusDestination && other.childId == childId;
+  @override
+  int get hashCode => Object.hash('parent_focus', childId);
+}
+
 final class NotificationTeacherExtensionDestination
     extends NotificationDestination {
   const NotificationTeacherExtensionDestination(this.assignmentId);
@@ -584,6 +596,10 @@ NotificationDestination? _parentDestination(NotificationModel n) {
       return childId == null
           ? null
           : NotificationParentAttendanceDestination(childId);
+    case NotificationType.childDistracted:
+      return childId == null
+          ? null
+          : NotificationParentFocusDestination(childId);
     // Có id phiếu (ref session_evaluation) → mở chi tiết đánh giá
     case NotificationType.childSessionEvaluated
         when childId != null &&
