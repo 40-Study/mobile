@@ -76,7 +76,10 @@ class SettingsScreen extends StatelessWidget {
             ] else if (diContainer.isRegistered<NotificationSettingsCubit>())
               BlocProvider(
                 create: (_) => diContainer<NotificationSettingsCubit>()..load(),
-                child: _NotificationSection(teacher: teacher),
+                child: _NotificationSection(
+                  teacher: teacher,
+                  parent: _isParent(context),
+                ),
               ),
 
             // Gia đình: học sinh liên kết phụ huynh, phụ huynh quản lý con
@@ -188,7 +191,10 @@ class NotificationSettingsScreen extends StatelessWidget {
             if (diContainer.isRegistered<NotificationSettingsCubit>())
               BlocProvider(
                 create: (_) => diContainer<NotificationSettingsCubit>()..load(),
-                child: _NotificationSection(teacher: _isTeacher(context)),
+                child: _NotificationSection(
+                  teacher: _isTeacher(context),
+                  parent: _isParent(context),
+                ),
               ),
           ],
         ),
@@ -352,10 +358,21 @@ class _SettingsTile extends StatelessWidget {
 
 // Công tắc push_* theo server; lỗi lưu → cubit đã hoàn tác, báo snackbar
 class _NotificationSection extends StatelessWidget {
-  const _NotificationSection({this.teacher = false});
+  const _NotificationSection({this.teacher = false, this.parent = false});
 
   // Giáo viên chỉ nhận loại course_update (kết quả duyệt khoá)
   final bool teacher;
+
+  // Cảnh báo con mất tập trung chỉ phụ huynh có
+  final bool parent;
+
+  List<NotificationPushSetting> get _visible {
+    if (teacher) return const [NotificationPushSetting.courseUpdates];
+    return [
+      for (final s in NotificationPushSetting.values)
+        if (parent || s != NotificationPushSetting.childFocusAlerts) s,
+    ];
+  }
 
   static String _label(
     AppLocalizations l10n,
@@ -367,6 +384,8 @@ class _NotificationSection extends StatelessWidget {
     NotificationPushSetting.achievements => l10n.settingsNotifAchievements,
     NotificationPushSetting.streakReminders =>
       l10n.settingsNotifStreakReminders,
+    NotificationPushSetting.childFocusAlerts =>
+      l10n.settingsNotifChildFocusAlerts,
   };
 
   static IconData _icon(NotificationPushSetting s) => switch (s) {
@@ -376,6 +395,7 @@ class _NotificationSection extends StatelessWidget {
     NotificationPushSetting.achievements => Icons.emoji_events_outlined,
     NotificationPushSetting.streakReminders =>
       Icons.local_fire_department_outlined,
+    NotificationPushSetting.childFocusAlerts => Icons.visibility_off_outlined,
   };
 
   @override
@@ -446,11 +466,7 @@ class _NotificationSection extends StatelessWidget {
           final cubit = context.read<NotificationSettingsCubit>();
           body = _SettingsCard(
             children: [
-              for (final (i, s)
-                  in (teacher
-                          ? const [NotificationPushSetting.courseUpdates]
-                          : NotificationPushSetting.values)
-                      .indexed) ...[
+              for (final (i, s) in _visible.indexed) ...[
                 if (i > 0) const _RowDivider(),
                 ListTile(
                   key: Key('settings_notif_${s.apiKey}'),
@@ -462,6 +478,14 @@ class _NotificationSection extends StatelessWidget {
                         : _label(l10n, s),
                     style: tt.titleSmall,
                   ),
+                  subtitle: s == NotificationPushSetting.childFocusAlerts
+                      ? Text(
+                          l10n.settingsNotifChildFocusAlertsHint,
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        )
+                      : null,
                   trailing: Switch.adaptive(
                     value: settings[s],
                     onChanged: (v) => cubit.toggle(s, v),

@@ -11177,6 +11177,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsNotifStreakReminders => 'Streak reminders';
 
   @override
+  String get settingsNotifChildFocusAlerts => 'Alert when my child loses focus';
+
+  @override
+  String get settingsNotifChildFocusAlertsHint =>
+      'When your child switches apps or leaves the screen a lot during a video lesson';
+
+  @override
   String get settingsNotifNote =>
       'Turning an item off stops instant alerts for it, but those notifications still appear in your notification list. Account, payment, security and schedule reminder notifications are always sent.';
 

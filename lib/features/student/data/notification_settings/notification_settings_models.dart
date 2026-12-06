@@ -8,7 +8,9 @@ enum NotificationPushSetting {
   quizReminders('push_quiz_reminders'),
   promotions('push_promotions'),
   achievements('push_achievements'),
-  streakReminders('push_streak_reminders');
+  streakReminders('push_streak_reminders'),
+  // Phụ huynh: con mất tập trung khi học video (child_distracted)
+  childFocusAlerts('push_child_focus_alerts');
 
   const NotificationPushSetting(this.apiKey);
 

@@ -18803,6 +18803,18 @@ abstract class AppLocalizations {
   /// **'Streak reminders'**
   String get settingsNotifStreakReminders;
 
+  /// Parent switch: push_child_focus_alerts (child_distracted)
+  ///
+  /// In en, this message translates to:
+  /// **'Alert when my child loses focus'**
+  String get settingsNotifChildFocusAlerts;
+
+  /// Subtitle under the child focus alert switch
+  ///
+  /// In en, this message translates to:
+  /// **'When your child switches apps or leaves the screen a lot during a video lesson'**
+  String get settingsNotifChildFocusAlertsHint;
+
   /// Note under notification switches
   ///
   /// In en, this message translates to:

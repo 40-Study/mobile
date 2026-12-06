@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:chewie/chewie.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:study/config/preview_flags.dart';
 import 'package:study/core/network/api_origin.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
+import 'package:study/features/student/data/learning_sessions/learning_idle_watcher.dart';
 import 'package:study/features/student/data/learning_sessions/learning_session_api.dart';
 import 'package:study/features/student/data/learning_sessions/learning_session_tracker.dart';
 import 'package:study/features/student/data/learning_sessions/video_event_detector.dart';
@@ -89,6 +91,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer>
   // Learning session: điểm tập trung khi xem video bài học
   LearningSessionTracker? _tracker;
   VideoEventDetector? _detector;
+  LearningIdleWatcher? _idleWatcher;
   bool _appHidden = false;
 
   // Fallback video khi URL chính lỗi
@@ -145,6 +148,23 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer>
         isPlaying: controller.value.isPlaying,
         rate: controller.value.playbackSpeed,
       );
+    // Mọi lần chạm/cuộn trong app (kể cả ngoài khung video) là "còn ở đó";
+    // route toàn cục nên không phải bọc thêm widget.
+    _idleWatcher = LearningIdleWatcher(tracker, position: _positionSeconds);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onGlobalPointer);
+  }
+
+  void _onGlobalPointer(PointerEvent event) {
+    if (event is PointerDownEvent || event is PointerScrollEvent) {
+      _idleWatcher?.onActivity();
+    }
+  }
+
+  void _stopIdleWatch() {
+    if (_idleWatcher == null) return;
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onGlobalPointer);
+    _idleWatcher?.dispose();
+    _idleWatcher = null;
   }
 
   @override
@@ -273,6 +293,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer>
       isPlaying: isPlaying,
       rate: controller.value.playbackSpeed,
     );
+    _idleWatcher?.setPlaying(isPlaying);
 
     // Track play/pause để build played ranges
     if (isPlaying && !_wasPlaying) {
@@ -353,6 +374,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer>
       _tracker = null;
       _detector = null;
     }
+    _stopIdleWatch();
     _resumeTimer?.cancel();
     final controller = _videoController;
     // Lưu vị trí để lần sau xem tiếp (chỉ video bài học thật)

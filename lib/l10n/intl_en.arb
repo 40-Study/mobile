@@ -12895,6 +12895,14 @@
   "@settingsNotifStreakReminders": {
     "description": "Switch: push_streak_reminders"
   },
+  "settingsNotifChildFocusAlerts": "Alert when my child loses focus",
+  "@settingsNotifChildFocusAlerts": {
+    "description": "Parent switch: push_child_focus_alerts (child_distracted)"
+  },
+  "settingsNotifChildFocusAlertsHint": "When your child switches apps or leaves the screen a lot during a video lesson",
+  "@settingsNotifChildFocusAlertsHint": {
+    "description": "Subtitle under the child focus alert switch"
+  },
   "settingsNotifNote": "Turning an item off stops instant alerts for it, but those notifications still appear in your notification list. Account, payment, security and schedule reminder notifications are always sent.",
   "@settingsNotifNote": {
     "description": "Note under notification switches"

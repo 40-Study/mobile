@@ -202,6 +202,7 @@ class NotificationTile extends StatelessWidget {
       NotificationType.sessionSubstituteChanged ||
       NotificationType.childSubstituteChanged => Icons.swap_horiz_rounded,
       NotificationType.childInactive => Icons.hourglass_empty_rounded,
+      NotificationType.childDistracted => Icons.visibility_off_rounded,
       NotificationType.assignmentPublished ||
       NotificationType.assignmentExtensionRequested ||
       NotificationType.assignmentReminder ||
@@ -232,6 +233,7 @@ class NotificationTile extends StatelessWidget {
       NotificationType.paymentFailed => cs.error,
       NotificationType.childLate ||
       NotificationType.childInactive ||
+      NotificationType.childDistracted ||
       NotificationType.assignmentPublished ||
       NotificationType.assignmentExtensionRequested ||
       NotificationType.assignmentReminder ||

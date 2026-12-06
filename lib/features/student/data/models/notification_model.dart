@@ -86,6 +86,10 @@ enum NotificationType {
   // Phụ huynh: con không học nhiều ngày (ref user = id con)
   @JsonValue('child_inactive')
   childInactive,
+  // Phụ huynh: con mất tập trung khi học video (ref user = id con, data
+  // {child_id, focus_score, tab_switches, away_minutes...})
+  @JsonValue('child_distracted')
+  childDistracted,
   // Bài tập: nhắc nộp / đổi hạn (ref assignment), kết quả gia hạn
   // (ref extension_request) → học viên; con quá hạn → phụ huynh
   @JsonValue('assignment_reminder')

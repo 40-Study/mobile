@@ -3473,6 +3473,8 @@
   "settingsNotifPromotions": "Khuyến mãi",
   "settingsNotifAchievements": "Thành tích, chứng chỉ và điểm",
   "settingsNotifStreakReminders": "Nhắc giữ chuỗi ngày học",
+  "settingsNotifChildFocusAlerts": "Cảnh báo con mất tập trung",
+  "settingsNotifChildFocusAlertsHint": "Khi con chuyển ứng dụng, rời màn hình nhiều lúc học video",
   "settingsNotifNote": "Tắt một mục thì app không báo ngay khi có thông báo loại đó, nhưng thông báo vẫn có trong danh sách thông báo. Thông báo về tài khoản, giao dịch, bảo mật và nhắc lịch luôn được gửi.",
   "settingsNotifSaveFailed": "Không lưu được cài đặt thông báo, đã khôi phục giá trị cũ.",
   "settingsNotifLoadFailed": "Không tải được cài đặt thông báo. {reason}",

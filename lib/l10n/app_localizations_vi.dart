@@ -10688,6 +10688,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsNotifStreakReminders => 'Nhắc giữ chuỗi ngày học';
 
   @override
+  String get settingsNotifChildFocusAlerts => 'Cảnh báo con mất tập trung';
+
+  @override
+  String get settingsNotifChildFocusAlertsHint =>
+      'Khi con chuyển ứng dụng, rời màn hình nhiều lúc học video';
+
+  @override
   String get settingsNotifNote =>
       'Tắt một mục thì app không báo ngay khi có thông báo loại đó, nhưng thông báo vẫn có trong danh sách thông báo. Thông báo về tài khoản, giao dịch, bảo mật và nhắc lịch luôn được gửi.';
 

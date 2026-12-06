@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study/bloc/locale/locale_cubit.dart';
@@ -12,6 +14,8 @@ import 'package:study/core/error/result.dart';
 import 'package:study/data/locale_storage.dart';
 import 'package:study/data/theme_storage.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/student/bloc/notification_settings/notification_settings_cubit.dart';
 import 'package:study/features/student/data/notification_settings/notification_settings_models.dart';
 import 'package:study/features/student/data/notification_settings/notification_settings_repository.dart';
@@ -42,6 +46,25 @@ class _Repo implements NotificationSettingsRepository {
     return updateResults.removeAt(0);
   }
 }
+
+class _AuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
+
+_AuthBloc _authAs(String role) {
+  final auth = _AuthBloc();
+  when(() => auth.state).thenReturn(
+    AuthAuthenticated(
+      user: const UserModel(id: 'u'),
+      activeProfile: ProfileModel(id: 'p', roleName: role),
+    ),
+  );
+  return auth;
+}
+
+/// Học viên không có cảnh báo con mất tập trung (chỉ phụ huynh).
+final _learnerSettings = [
+  for (final s in NotificationPushSetting.values)
+    if (s != NotificationPushSetting.childFocusAlerts) s,
+];
 
 NotificationSettings _settings({bool promotions = false}) =>
     NotificationSettings({
@@ -75,10 +98,13 @@ void main() {
     Future<AppLocalizations> pump(
       WidgetTester tester, {
       Locale locale = const Locale('vi'),
+      String? role,
     }) async {
       await tester.pumpWidget(
         MultiBlocProvider(
           providers: [
+            if (role != null)
+              BlocProvider<AuthBloc>.value(value: _authAs(role)),
             BlocProvider(
               create: (_) => LocaleCubit(SharedPreferencesLocaleStorage(prefs)),
             ),
@@ -110,7 +136,7 @@ void main() {
       final l10n = await pump(tester);
 
       expect(find.text(l10n.settingsNotifications), findsOneWidget);
-      for (final s in NotificationPushSetting.values) {
+      for (final s in _learnerSettings) {
         expect(
           switchOf(tester, s).value,
           s != NotificationPushSetting.promotions,
@@ -118,8 +144,47 @@ void main() {
         );
       }
       expect(find.text(l10n.settingsNotifNote), findsOneWidget);
+      expect(
+        find.byKey(const Key('settings_notif_push_child_focus_alerts')),
+        findsNothing,
+      );
       // email_* chưa có nơi gửi → không hiện
       expect(find.text(l10n.settingsEmailNotifications), findsNothing);
+      expectNoRenderErrors(tester);
+    });
+
+    testWidgets('parent: shows child focus alert switch with hint and saves', (
+      tester,
+    ) async {
+      repo.fetchResults.add(Result.success(_settings()));
+      repo.updateResults.add(
+        Result.success(
+          _settings().withValue(
+            NotificationPushSetting.childFocusAlerts,
+            false,
+          ),
+        ),
+      );
+      final l10n = await pump(tester, role: 'PARENT');
+
+      const key = Key('settings_notif_push_child_focus_alerts');
+      await tester.scrollUntilVisible(find.byKey(key), 200);
+      expect(find.text(l10n.settingsNotifChildFocusAlerts), findsOneWidget);
+      expect(find.text(l10n.settingsNotifChildFocusAlertsHint), findsOneWidget);
+      expect(
+        switchOf(tester, NotificationPushSetting.childFocusAlerts).value,
+        isTrue,
+      );
+
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+      expect(repo.updates, [
+        {NotificationPushSetting.childFocusAlerts: false},
+      ]);
+      expect(
+        switchOf(tester, NotificationPushSetting.childFocusAlerts).value,
+        isFalse,
+      );
       expectNoRenderErrors(tester);
     });
 

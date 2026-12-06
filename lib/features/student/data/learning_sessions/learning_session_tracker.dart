@@ -5,14 +5,18 @@ import 'package:dio/dio.dart';
 import 'package:study/features/student/data/learning_sessions/learning_session_api.dart';
 
 /// Sự kiện mobile gửi (tập con `model.LearningEventTypes`).
-/// App vào nền = `tab_hidden`.
+/// App vào nền = `tab_hidden`; không chạm màn hình khi video phát =
+/// `idle_start` (xem [LearningIdleWatcher]).
 enum LearningEventType {
   play('play'),
   pause('pause'),
   seek('seek'),
   rateChange('rate_change'),
   tabHidden('tab_hidden'),
-  tabVisible('tab_visible');
+  tabVisible('tab_visible'),
+  idleStart('idle_start'),
+  idleEnd('idle_end'),
+  interaction('interaction');
 
   const LearningEventType(this.apiValue);
 

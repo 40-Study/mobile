@@ -43,6 +43,7 @@ NotificationSettings _settings({
   _p: promotions,
   _a: achievements,
   NotificationPushSetting.streakReminders: true,
+  NotificationPushSetting.childFocusAlerts: true,
 });
 
 ApiResult<NotificationSettings> _ok(NotificationSettings s) =>

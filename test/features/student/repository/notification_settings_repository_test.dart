@@ -14,6 +14,7 @@ Map<String, Object?> _dto({bool promotions = false}) => {
   'push_promotions': promotions,
   'push_achievements': true,
   'push_streak_reminders': false,
+  'push_child_focus_alerts': true,
 };
 
 void main() {
@@ -83,6 +84,7 @@ void main() {
       expect(settings[NotificationPushSetting.promotions], isFalse);
       expect(settings[NotificationPushSetting.achievements], isTrue);
       expect(settings[NotificationPushSetting.streakReminders], isFalse);
+      expect(settings[NotificationPushSetting.childFocusAlerts], isTrue);
     });
 
     test('should send only changed push fields and use server reply', () async {
