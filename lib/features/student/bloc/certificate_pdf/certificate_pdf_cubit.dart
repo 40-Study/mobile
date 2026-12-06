@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:study/core/utils/server_file_url.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/network/dio_error_mapper.dart';
+import 'package:study/core/utils/server_file_url.dart';
 import 'package:study/features/course/data/models/certificate_model.dart';
 import 'package:study/features/course/repository/course_repository.dart';
 import 'package:study/features/student/bloc/certificate_pdf/certificate_pdf_state.dart';

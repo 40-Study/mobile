@@ -120,7 +120,7 @@ Future<void> openNotificationDestination(
     default:
       break;
   }
-  final Widget page = switch (destination) {
+  final page = switch (destination) {
     NotificationCourseDestination(:final courseId) => BlocProvider(
       create: (_) =>
           diContainer<CourseDetailBloc>()

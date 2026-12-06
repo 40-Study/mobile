@@ -15,7 +15,7 @@ Nguồn: `MANUAL_TEST_TONIGHT.csv` (ca không có test tự động hoặc cần
 ## 1. Smoke trước (15 phút) — dừng lại báo bug nếu fail
 
 Đăng nhập HS1 → Trang chủ → mở 1 khoá → mở bài học → quay lại → drawer: Diễn đàn, Bảng xếp hạng, Cuộc thi, Xu, Voucher, Xác thực chứng chỉ → Cài đặt → English → về Tiếng Việt → Đăng xuất.
-Có thể chạy tự động trên thiết bị: `flutter test integration_test/student/student_smoke_e2e_test.dart --flavor dev --dart-define=ENV=qa --dart-define=QA_STUDENT_PASSWORD=<mật khẩu QA> -d <device>`
+Có thể chạy tự động trên thiết bị: `flutter test integration_test/student/student_smoke_e2e_test.dart --flavor qa --dart-define-from-file=.env.qa --dart-define=ENV=qa --dart-define=QA_STUDENT_PASSWORD=<mật khẩu QA> -d <device>`
 
 ## 2. Ca P0 theo thứ tự (tích cột Đạt, ghi bug theo mẫu ở cuối)
 

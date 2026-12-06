@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/common/teacher_load_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
+import 'package:study/features/teacher/repository/teacher_course_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 
 class CourseTagPicker extends StatefulWidget {
@@ -17,11 +22,25 @@ class _CourseTagPickerState extends State<CourseTagPicker> {
   };
   final _search = TextEditingController();
   int _page = 1;
-  int _revision = 0;
+  String _keyword = '';
+  late final _cubit = TeacherLoadCubit<TeacherCoursePage>(
+    () => teacherRepo<TeacherCourseRepository>(
+      widget.api,
+      TeacherCourseRepositoryImpl.new,
+    ).tags(page: _page, keyword: _keyword),
+  )..load();
   @override
   void dispose() {
+    _cubit.close();
     _search.dispose();
     super.dispose();
+  }
+
+  // Trang/từ khoá đổi → tải lại (cubit bỏ response của trang cũ)
+  void _go(int page) {
+    _page = page;
+    _keyword = _search.text.trim();
+    _cubit.load();
   }
 
   @override
@@ -48,80 +67,72 @@ class _CourseTagPickerState extends State<CourseTagPicker> {
                 labelText: l10n.teacherTagSearch,
                 border: const OutlineInputBorder(),
               ),
-              onSubmitted: (_) => setState(() {
-                _page = 1;
-                _revision++;
-              }),
+              onSubmitted: (_) => _go(1),
             ),
           ),
           Text(l10n.teacherTagSelectedCount(_selected.length)),
           Expanded(
-            child: TeacherAsyncView<dynamic>(
-              key: ValueKey(_revision),
-              load: () => widget.api.get(
-                '/tags/',
-                query: {
-                  'page': _page,
-                  'page_size': 20,
-                  'keyword': _search.text.trim(),
-                },
-              ),
-              builder: (context, raw) {
-                final tags = teacherList(raw, keys: const ['tags']);
-                final total =
-                    int.tryParse('${teacherMap(raw)['total']}') ?? tags.length;
-                return ListView(
-                  children: [
-                    if (tags.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(l10n.teacherTagEmpty),
+            child:
+                BlocBuilder<
+                  TeacherLoadCubit<TeacherCoursePage>,
+                  TeacherLoadState<TeacherCoursePage>
+                >(
+                  bloc: _cubit,
+                  builder: (context, state) =>
+                      TeacherLoadView<TeacherCoursePage>(
+                        state: state,
+                        onRetry: _cubit.load,
+                        builder: _list,
                       ),
-                    for (final tag in tags)
-                      CheckboxListTile(
-                        title: Text('${tag['name']}'),
-                        value: _selected.containsKey('${tag['id']}'),
-                        onChanged: (value) => setState(() {
-                          if (value == true) {
-                            _selected['${tag['id']}'] = tag;
-                          } else {
-                            _selected.remove('${tag['id']}');
-                          }
-                        }),
-                      ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        IconButton(
-                          tooltip: l10n.teacherPreviousPage,
-                          onPressed: _page > 1
-                              ? () => setState(() {
-                                  _page--;
-                                  _revision++;
-                                })
-                              : null,
-                          icon: const Icon(Icons.chevron_left),
-                        ),
-                        Text(l10n.teacherPageNumber(_page)),
-                        IconButton(
-                          tooltip: l10n.teacherNextPage,
-                          onPressed: _page * 20 < total
-                              ? () => setState(() {
-                                  _page++;
-                                  _revision++;
-                                })
-                              : null,
-                          icon: const Icon(Icons.chevron_right),
-                        ),
-                      ],
-                    ),
-                  ],
-                );
-              },
-            ),
+                ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _list(BuildContext context, TeacherCoursePage page) {
+    final l10n = AppLocalizations.of(context)!;
+    final tags = page.items;
+    final total = page.total;
+    return ListView(
+      children: [
+        if (tags.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(l10n.teacherTagEmpty),
+          ),
+        for (final tag in tags)
+          CheckboxListTile(
+            title: Text('${tag['name']}'),
+            value: _selected.containsKey('${tag['id']}'),
+            onChanged: (value) => setState(() {
+              if (value == true) {
+                _selected['${tag['id']}'] = tag;
+              } else {
+                _selected.remove('${tag['id']}');
+              }
+            }),
+          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton(
+              tooltip: l10n.teacherPreviousPage,
+              onPressed: _page > 1 ? () => _go(_page - 1) : null,
+              icon: const Icon(Icons.chevron_left),
+            ),
+            Text(l10n.teacherPageNumber(_page)),
+            IconButton(
+              tooltip: l10n.teacherNextPage,
+              onPressed: _page * TeacherCourseRepository.pageSize < total
+                  ? () => _go(_page + 1)
+                  : null,
+              icon: const Icon(Icons.chevron_right),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

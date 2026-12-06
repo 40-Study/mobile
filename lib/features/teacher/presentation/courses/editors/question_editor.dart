@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import '../course_form_widgets.dart';
 
@@ -210,10 +213,14 @@ class _TeacherQuestionEditorState extends State<TeacherQuestionEditor> {
                     },
                 ],
         };
-        final path = '/quizzes/${widget.quizId}/questions/';
-        return widget.initial == null
-            ? widget.api.post(path, data: data)
-            : widget.api.put('$path${widget.initial!['id']}', data: data);
+        return teacherRepo<TeacherCourseContentRepository>(
+          widget.api,
+          TeacherCourseContentRepositoryImpl.new,
+        ).saveQuestion(
+          widget.quizId,
+          data,
+          questionId: widget.initial?['id']?.toString(),
+        );
       },
     );
   }

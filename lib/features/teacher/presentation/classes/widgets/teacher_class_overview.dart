@@ -1,30 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:study/features/teacher/data/class_api.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/common/teacher_load_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
-import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_attendance_screen.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_gradebook_screen.dart';
-import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_members.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_sessions_panel.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_room_picker.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
-
-class _Overview {
-  List<Map<String, dynamic>>? sessions;
-  List<Map<String, dynamic>>? teachers;
-  int? assignments;
-  int? columns;
-  int pending = 0;
-}
 
 /// Tab Tổng quan: số liệu chữ, Cần làm, Buổi tới, Theo dõi, Giáo viên.
 class TeacherClassOverview extends StatefulWidget {
@@ -43,7 +38,12 @@ class TeacherClassOverview extends StatefulWidget {
 
 class _TeacherClassOverviewState extends State<TeacherClassOverview>
     with AutomaticKeepAliveClientMixin {
-  int _revision = 0;
+  late final _cubit = TeacherLoadCubit<TeacherClassOverviewData>(
+    () => teacherRepo<TeacherClassRepository>(
+      widget.api,
+      TeacherClassRepositoryImpl.new,
+    ).classOverview(_id),
+  )..load();
 
   // Lỗi đổi giáo viên chính (không có quyền) hiện ngay dưới danh sách GV
   String? _roleError;
@@ -51,37 +51,17 @@ class _TeacherClassOverviewState extends State<TeacherClassOverview>
   bool get wantKeepAlive => true;
   String get _id => widget.detail.id;
 
-  // Mỗi nguồn lỗi riêng thì hiện "–", không chặn cả tab
-  Future<T?> _safe<T>(Future<T> Function() load) async {
-    try {
-      return await load();
-    } catch (_) {
-      return null;
-    }
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
-  Future<_Overview> _load() async {
-    final api = widget.api;
-    final o = _Overview();
-    final (sessions, teachers, assignments, columns, pending) = await (
-      _safe(() => teacherAllPages(api, '/classes/$_id/sessions', 'data')),
-      _safe(() => teacherAllPages(api, '/classes/$_id/teachers', 'teachers')),
-      _safe(() => toolPages(api, '/classes/$_id/assignments')),
-      // Đếm cả cột ảo (điểm chưa gắn cột) cho khớp màn Sổ điểm
-      _safe(() async => (await teacherLoadGradebook(api, _id)).columns),
-      _safe(() => teacherAbsenceRequests(api, status: 'pending', classId: _id)),
-    ).wait;
-    o.sessions = sessions;
-    o.teachers = teachers;
-    o.assignments = assignments?.length;
-    o.columns = columns?.length;
-    o.pending = pending?.length ?? 0;
-    return o;
-  }
+  void _reload() => _cubit.refresh();
 
   Future<void> _push(Widget screen) async {
     await teacherPush<Object?>(context, screen);
-    if (mounted) setState(() => _revision++);
+    if (mounted) _reload();
   }
 
   @override
@@ -89,186 +69,193 @@ class _TeacherClassOverviewState extends State<TeacherClassOverview>
     super.build(context);
     final l10n = AppLocalizations.of(context)!;
     final detail = widget.detail;
-    return TeacherAsyncView<_Overview>(
-      refreshToken: _revision,
-      load: _load,
-      builder: (context, o) {
-        final sessions = o.sessions ?? const [];
-        final live = sessions.where((s) => s['status'] != 'cancelled');
-        final taught = live.where((s) => s['status'] == 'completed').length;
-        final next = teacherUpcomingSessions(sessions).firstOrNull;
-        return RefreshIndicator(
-          onRefresh: () async => setState(() => _revision++),
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-            children: [
-              if (detail.organizationId != null &&
-                  detail.json['room_id'] != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
+    return BlocBuilder<
+      TeacherLoadCubit<TeacherClassOverviewData>,
+      TeacherLoadState<TeacherClassOverviewData>
+    >(
+      bloc: _cubit,
+      builder: (context, state) => TeacherLoadView<TeacherClassOverviewData>(
+        state: state,
+        onRetry: _cubit.load,
+        builder: (context, o) {
+          final sessions = o.sessions ?? const [];
+          final live = sessions.where((s) => s['status'] != 'cancelled');
+          final taught = live.where((s) => s['status'] == 'completed').length;
+          final next = teacherUpcomingSessions(sessions).firstOrNull;
+          return RefreshIndicator(
+            onRefresh: _cubit.refresh,
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+              children: [
+                if (detail.organizationId != null &&
+                    detail.json['room_id'] != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                    ),
+                    child: TeacherRoomLabel(
+                      api: widget.api,
+                      organizationId: detail.organizationId!,
+                      roomId: '${detail.json['room_id']}',
+                    ),
                   ),
-                  child: TeacherRoomLabel(
-                    api: widget.api,
-                    organizationId: detail.organizationId!,
-                    roomId: '${detail.json['room_id']}',
-                  ),
-                ),
 
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  0,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    0,
+                  ),
+                  child: TeacherInlineStats(
+                    items: [
+                      (
+                        '${detail.json['student_count'] ?? '–'}',
+                        l10n.teacherClassStatStudents,
+                      ),
+                      (
+                        o.sessions == null ? '–' : '$taught/${live.length}',
+                        l10n.teacherClassStatTaught,
+                      ),
+                      (
+                        '${o.assignments ?? '–'}',
+                        l10n.teacherClassStatAssignments,
+                      ),
+                    ],
+                  ),
                 ),
-                child: TeacherInlineStats(
-                  items: [
-                    (
-                      '${detail.json['student_count'] ?? '–'}',
-                      l10n.teacherClassStatStudents,
-                    ),
-                    (
-                      o.sessions == null ? '–' : '$taught/${live.length}',
-                      l10n.teacherClassStatTaught,
-                    ),
-                    (
-                      '${o.assignments ?? '–'}',
-                      l10n.teacherClassStatAssignments,
-                    ),
-                  ],
-                ),
-              ),
-              if (o.pending > 0)
+                if (o.pending > 0)
+                  TeacherSection(
+                    title: l10n.teacherClassTodo,
+                    children: [
+                      AppListRow(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.md,
+                        ),
+                        title: l10n.teacherAbsenceTitle,
+                        subtitle: l10n.teacherClassAbsencePending(o.pending),
+                        trailing: TeacherStatus(
+                          l10n.teacherClassNew,
+                          tone: TeacherTone.warning,
+                        ),
+                        showChevron: true,
+                        onTap: () => _push(
+                          TeacherAbsenceRequestsScreen(
+                            api: widget.api,
+                            classId: _id,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                if (next != null)
+                  TeacherSection(
+                    title: l10n.teacherClassNextSession,
+                    actionLabel: l10n.all,
+                    onAction: () =>
+                        DefaultTabController.of(context).animateTo(1),
+                    children: [
+                      TeacherClassSessionRow(
+                        session: next,
+                        onTap: () => _push(
+                          TeacherSessionScreen(
+                            api: widget.api,
+                            classId: _id,
+                            sessionId: '${next['id']}',
+                            workplaceLabel: widget.workplaceLabel,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 TeacherSection(
-                  title: l10n.teacherClassTodo,
+                  title: l10n.teacherClassTrack,
                   children: [
                     AppListRow(
+                      key: const Key('teacher_class_gradebook'),
                       padding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.md,
                       ),
-                      title: l10n.teacherAbsenceTitle,
-                      subtitle: l10n.teacherClassAbsencePending(o.pending),
-                      trailing: TeacherStatus(
-                        l10n.teacherClassNew,
-                        tone: TeacherTone.warning,
-                      ),
+                      title: l10n.teacherClassGradebookRow,
+                      subtitle: o.columns == null
+                          ? null
+                          : l10n.teacherClassGradebookSub(o.columns!),
                       showChevron: true,
                       onTap: () => _push(
-                        TeacherAbsenceRequestsScreen(
+                        TeacherGradebookScreen(
                           api: widget.api,
                           classId: _id,
+                          canWrite: detail.canManage,
+                          className: detail.name,
                         ),
                       ),
                     ),
-                  ],
-                ),
-              if (next != null)
-                TeacherSection(
-                  title: l10n.teacherClassNextSession,
-                  actionLabel: l10n.all,
-                  onAction: () => DefaultTabController.of(context).animateTo(1),
-                  children: [
-                    TeacherClassSessionRow(
-                      session: next,
+                    AppListRow(
+                      key: const Key('teacher_class_attendance'),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
+                      title: l10n.teacherClassAttendanceRow,
+                      showChevron: true,
                       onTap: () => _push(
-                        TeacherSessionScreen(
+                        TeacherClassAttendanceScreen(
                           api: widget.api,
                           classId: _id,
-                          sessionId: '${next['id']}',
-                          workplaceLabel: widget.workplaceLabel,
+                          className: detail.name,
                         ),
                       ),
                     ),
                   ],
                 ),
-              TeacherSection(
-                title: l10n.teacherClassTrack,
-                children: [
-                  AppListRow(
-                    key: const Key('teacher_class_gradebook'),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.md,
-                    ),
-                    title: l10n.teacherClassGradebookRow,
-                    subtitle: o.columns == null
-                        ? null
-                        : l10n.teacherClassGradebookSub(o.columns!),
-                    showChevron: true,
-                    onTap: () => _push(
-                      TeacherGradebookScreen(
-                        api: widget.api,
-                        classId: _id,
-                        canWrite: detail.canManage,
-                        className: detail.name,
+                TeacherSection(
+                  title: l10n.teacherClassSummaryTeachers,
+                  children: [
+                    if (o.teachers == null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.md,
+                        ),
+                        child: Text(l10n.teacherErrorGeneric),
+                      )
+                    else if (o.teachers!.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.md,
+                        ),
+                        child: Text(l10n.teacherClassNoTeachers),
                       ),
-                    ),
-                  ),
-                  AppListRow(
-                    key: const Key('teacher_class_attendance'),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.md,
-                    ),
-                    title: l10n.teacherClassAttendanceRow,
-                    showChevron: true,
-                    onTap: () => _push(
-                      TeacherClassAttendanceScreen(
-                        api: widget.api,
-                        classId: _id,
-                        className: detail.name,
+                    for (final row
+                        in o.teachers ?? const <Map<String, dynamic>>[])
+                      _teacherRow(context, row, o.teachers!),
+                    if (_roleError != null)
+                      TeacherNote(
+                        key: const Key('teacher_role_error'),
+                        text: _roleError!,
+                        tone: TeacherTone.danger,
+                        icon: Icons.lock_outline_rounded,
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              TeacherSection(
-                title: l10n.teacherClassSummaryTeachers,
-                children: [
-                  if (o.teachers == null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.md,
+                    if (detail.canAssignTeachers)
+                      TeacherAddRow(
+                        label: l10n.teacherClassAddTeacher,
+                        onTap: () async {
+                          if (await teacherAddMemberSheet(
+                                context,
+                                api: widget.api,
+                                classId: _id,
+                                teachers: true,
+                              ) &&
+                              mounted) {
+                            _reload();
+                          }
+                        },
                       ),
-                      child: Text(l10n.teacherErrorGeneric),
-                    )
-                  else if (o.teachers!.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.md,
-                      ),
-                      child: Text(l10n.teacherClassNoTeachers),
-                    ),
-                  for (final row
-                      in o.teachers ?? const <Map<String, dynamic>>[])
-                    _teacherRow(context, row, o.teachers!),
-                  if (_roleError != null)
-                    TeacherNote(
-                      key: const Key('teacher_role_error'),
-                      text: _roleError!,
-                      tone: TeacherTone.danger,
-                      icon: Icons.lock_outline_rounded,
-                    ),
-                  if (detail.canAssignTeachers)
-                    TeacherAddRow(
-                      label: l10n.teacherClassAddTeacher,
-                      onTap: () async {
-                        if (await teacherAddMemberSheet(
-                              context,
-                              api: widget.api,
-                              classId: _id,
-                              teachers: true,
-                            ) &&
-                            mounted) {
-                          setState(() => _revision++);
-                        }
-                      },
-                    ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -287,7 +274,7 @@ class _TeacherClassOverviewState extends State<TeacherClassOverview>
           name: name,
         ) &&
         mounted) {
-      setState(() => _revision++);
+      _reload();
     }
   }
 
@@ -327,10 +314,8 @@ class _TeacherClassOverviewState extends State<TeacherClassOverview>
       },
     );
     if (done && mounted) {
-      setState(() {
-        _roleError = null;
-        _revision++;
-      });
+      setState(() => _roleError = null);
+      _reload();
     }
   }
 

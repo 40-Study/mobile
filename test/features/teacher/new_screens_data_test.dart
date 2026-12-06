@@ -3,12 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:study/features/teacher/data/article_html.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/lesson_attachments_api.dart';
-import 'package:study/features/teacher/data/lesson_attachments_controller.dart';
+import 'package:study/features/teacher/bloc/courses/lesson_attachments_cubit.dart';
 import 'package:study/features/teacher/data/live_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/wallet_api.dart';
 import 'package:study/features/teacher/presentation/earnings/teacher_wallet_detail_screen.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository_impl.dart';
 
 /// Fake API trả JSON theo đúng shape handler BE.
 class _Api extends TeacherApi {
@@ -116,7 +117,12 @@ void main() {
     });
   });
 
-  group('TeacherAttachmentsController', () {
+  group('LessonAttachmentsCubit', () {
+    LessonAttachmentsCubit cubitOf(_Api api) => LessonAttachmentsCubit(
+      content: TeacherCourseContentRepositoryImpl(api),
+      lessonId: 'l1',
+    );
+
     Map<String, dynamic> dto(String id, String name) => {
       'id': id,
       'file_name': name,
@@ -136,27 +142,27 @@ void main() {
           },
         },
       });
-      final c = TeacherAttachmentsController(api: api, lessonId: 'l1');
+      final c = cubitOf(api);
       await c.load();
-      expect(c.items.single.fileName, 'Slide.pdf');
-      expect(c.items.single.extension, 'pdf');
-      expect(teacherFileSize(c.items.single.fileSize), '2,4 MB');
-      c.dispose();
+      expect(c.state.items.single.fileName, 'Slide.pdf');
+      expect(c.state.items.single.extension, 'pdf');
+      expect(teacherFileSize(c.state.items.single.fileSize), '2,4 MB');
+      await c.close();
     });
 
     test('should reject disallowed type and >4MB before calling API', () async {
       final api = _Api({});
-      final c = TeacherAttachmentsController(api: api, lessonId: 'l1');
+      final c = cubitOf(api);
       await c.upload(path: '/tmp/a.exe', fileName: 'a.exe', size: 10);
       await c.upload(path: '/tmp/b.pdf', fileName: 'b.pdf', size: 5 << 20);
-      expect(c.uploads.map((u) => u.issue), [
+      expect(c.state.uploads.map((u) => u.issue), [
         TeacherAttachmentIssue.type,
         TeacherAttachmentIssue.size,
       ]);
       expect(api.calls, isEmpty);
-      c.dismiss(c.uploads.first);
-      expect(c.uploads, hasLength(1));
-      c.dispose();
+      c.dismiss(c.state.uploads.first);
+      expect(c.state.uploads, hasLength(1));
+      await c.close();
     });
 
     test('should remove the item only after DELETE succeeds', () async {
@@ -168,13 +174,15 @@ void main() {
         },
         'DELETE /lessons/l1/attachments/a2': (_) => {'message': 'ok'},
       });
-      final c = TeacherAttachmentsController(api: api, lessonId: 'l1');
+      final c = cubitOf(api);
       await c.load();
-      expect(await c.delete(c.items[1]), isNull);
-      expect(c.items.map((a) => a.id), ['a1']);
-      expect(await c.delete(c.items[0]), isA<StateError>());
-      expect(c.items.map((a) => a.id), ['a1']);
-      c.dispose();
+      expect(await c.delete(c.state.items[1]), isNull);
+      expect(c.state.items.map((a) => a.id), ['a1']);
+      // Route lạ → fake ném StateError → Failure, tài liệu vẫn còn
+      expect(await c.delete(c.state.items[0]), isNotNull);
+      expect(c.state.items.map((a) => a.id), ['a1']);
+      expect(c.state.deleting, isEmpty);
+      await c.close();
     });
   });
 
@@ -246,7 +254,9 @@ void main() {
 
     test('should post url and part to recordings/external', () async {
       final api = _Api({
-        'POST /livestream/s1/recordings/external': (_) => {'data': <String, dynamic>{}},
+        'POST /livestream/s1/recordings/external': (_) => {
+          'data': <String, dynamic>{},
+        },
       });
       await teacherAddExternalRecording(
         api,

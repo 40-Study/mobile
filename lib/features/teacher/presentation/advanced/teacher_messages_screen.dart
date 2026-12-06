@@ -2,15 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/teacher/bloc/messaging/teacher_messages_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_messaging_repository.dart';
+import 'package:study/features/teacher/repository/teacher_messaging_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
 import 'teacher_contact_picker_screen.dart';
 import 'teacher_conversation_screen.dart';
+
 export 'teacher_contact_picker_screen.dart' show TeacherContactPickerScreen;
 export 'teacher_conversation_screen.dart' show TeacherConversationScreen;
 
@@ -76,21 +82,39 @@ class TeacherInitialsAvatar extends StatelessWidget {
 }
 
 /// Tin nhắn: tìm + dòng phẳng (đậm khi chưa đọc) + nút "Tin nhắn mới" ở đáy.
-class TeacherMessagesScreen extends StatefulWidget {
+class TeacherMessagesScreen extends StatelessWidget {
   const TeacherMessagesScreen({super.key, this.api});
   final TeacherApi? api;
   @override
-  State<TeacherMessagesScreen> createState() => _TeacherMessagesScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherMessagesCubit(
+      messaging: teacherRepo<TeacherMessagingRepository>(
+        api,
+        TeacherMessagingRepositoryImpl.new,
+      ),
+    )..load(),
+    child: _TeacherMessagesView(api: api),
+  );
 }
 
-class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
-  late final api = widget.api ?? TeacherApi();
-  int page = 1, revision = 0;
+class _TeacherMessagesView extends StatefulWidget {
+  const _TeacherMessagesView({this.api});
+  final TeacherApi? api;
+  @override
+  State<_TeacherMessagesView> createState() => _TeacherMessagesScreenState();
+}
+
+class _TeacherMessagesScreenState extends State<_TeacherMessagesView> {
+  // Màn con (danh bạ, hội thoại) nhận TeacherApi; lấy từ DI/tham số
+  late final api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  TeacherMessagesCubit get _cubit => context.read<TeacherMessagesCubit>();
+  // Lọc trong trang đã tải (UI thuần)
   String query = '';
 
   Future<void> _newConversation() async {
+    final cubit = _cubit;
     await teacherPush<void>(context, TeacherContactPickerScreen(api: api));
-    if (mounted) setState(() => revision++);
+    await cubit.refresh();
   }
 
   Widget _row(BuildContext context, Map<String, dynamic> e, String name) {
@@ -103,6 +127,7 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
       l10n,
       DateTime.tryParse('${e['last_message_at'] ?? last['created_at']}'),
     );
+    final cubit = _cubit;
     return InkWell(
       key: Key('teacher_conversation_${e['id']}'),
       onTap: () async {
@@ -114,7 +139,7 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
             title: name,
           ),
         );
-        if (mounted) setState(() => revision++);
+        await cubit.refresh();
       },
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 60),
@@ -174,6 +199,9 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final myId = _myId(context);
+    final state = context.watch<TeacherMessagesCubit>().state;
+    final page = state.page;
+    const size = TeacherMessagingRepository.conversationPageSize;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.teacherAdvancedMessagesTitle)),
       bottomNavigationBar: SafeArea(
@@ -192,15 +220,13 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
           ),
         ),
       ),
-      body: TeacherAsyncView<dynamic>(
-        refreshToken: revision,
+      body: TeacherLoadView<TeacherMessagingPage>(
+        state: state.load,
+        onRetry: _cubit.load,
         loading: const TeacherListPlaceholder(),
-        load: () =>
-            api.get('/conversations', query: {'page': page, 'limit': 20}),
-        builder: (context, raw) {
-          final all = teacherList(raw, keys: const ['conversations']);
-          final total =
-              (teacherMap(raw)['total_count'] as num?)?.toInt() ?? all.length;
+        builder: (context, data) {
+          final all = data.items;
+          final total = data.total;
           final named =
               [
                 for (final e in all)
@@ -217,7 +243,7 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
               ? named.toList()
               : named.where((p) => p.$2.toLowerCase().contains(q)).toList();
           return RefreshIndicator(
-            onRefresh: () async => setState(() => revision++),
+            onRefresh: _cubit.refresh,
             child: ListView(
               padding: const EdgeInsets.only(bottom: AppSpacing.xl),
               children: [
@@ -257,28 +283,22 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
                       for (final (e, name) in items) _row(context, e, name),
                     ],
                   ),
-                if (total > 20)
+                if (total > size)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       IconButton(
                         tooltip: l10n.teacherPrevious,
                         onPressed: page > 1
-                            ? () => setState(() {
-                                page--;
-                                revision++;
-                              })
+                            ? () => _cubit.goTo(page - 1)
                             : null,
                         icon: const Icon(Icons.chevron_left),
                       ),
                       Text(l10n.teacherPage('$page')),
                       IconButton(
                         tooltip: l10n.teacherNext,
-                        onPressed: page * 20 < total
-                            ? () => setState(() {
-                                page++;
-                                revision++;
-                              })
+                        onPressed: page * size < total
+                            ? () => _cubit.goTo(page + 1)
                             : null,
                         icon: const Icon(Icons.chevron_right),
                       ),

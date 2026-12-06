@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
@@ -7,6 +6,7 @@ import 'package:study/features/parent/data/models/parent_course_recommendation_m
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
 import 'package:study/features/parent/data/models/parent_learning_hub_data.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/features/parent/data/models/parent_tone.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 
@@ -26,8 +26,7 @@ ParentHomeworkItem homework(String id, String title, {String? subject}) =>
       subjectCode: 'Σ',
       subjectName: subject,
       teacherName: null,
-      dueTagTextColor: Colors.black,
-      dueTagBgColor: Colors.white,
+      dueTone: ParentItemTone.neutral,
       status: ParentHomeworkStatus.notStarted,
     );
 
@@ -37,8 +36,7 @@ ParentRecommendedCourseItem course(String id, String title) =>
       title: title,
       reasonDescription: '',
       tagLabel: '',
-      tagTextColor: Colors.black,
-      tagBgColor: Colors.white,
+      tagTone: ParentItemTone.blue,
       matchPercent: null,
       sessionInfo: null,
       teacherName: null,

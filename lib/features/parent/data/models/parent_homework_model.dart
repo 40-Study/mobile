@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/parent/data/models/parent_tone.dart';
 
 /// Trạng thái của bài tập về nhà
 enum ParentHomeworkStatus {
@@ -66,8 +67,7 @@ class ParentHomeworkItem {
     required this.teacherName,
     this.dueTagLabel,
     this.dueTag,
-    required this.dueTagTextColor,
-    required this.dueTagBgColor,
+    required this.dueTone,
     this.timeRemainingText,
     this.timeRemaining,
     required this.status,
@@ -95,8 +95,7 @@ class ParentHomeworkItem {
   // Text sẵn chỉ cho dữ liệu preview; item API dùng [dueTag]
   final String? dueTagLabel;
   final ParentHomeworkDueTag? dueTag;
-  final Color dueTagTextColor;
-  final Color dueTagBgColor;
+  final ParentItemTone dueTone;
   // Text sẵn chỉ cho dữ liệu preview; item API dùng [timeRemaining]
   final String? timeRemainingText;
   final ParentHomeworkTime? timeRemaining;
@@ -142,8 +141,7 @@ class RecentGradedItem {
     required this.gradedDateText,
     required this.score,
     required this.iconData,
-    required this.iconColor,
-    required this.iconBgColor,
+    required this.iconTone,
   });
 
   final String id;
@@ -151,8 +149,7 @@ class RecentGradedItem {
   final String gradedDateText;
   final double score;
   final IconData iconData;
-  final Color iconColor;
-  final Color iconBgColor;
+  final ParentItemTone iconTone;
 }
 
 /// Báo cáo tóm tắt kết quả bài tập đã chấm tuần gần nhất (Empty State)

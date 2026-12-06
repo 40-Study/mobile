@@ -1,39 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:study/features/student/presentation/ai/open_ai_assistant.dart';
+import 'package:study/core/push/push_session.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/student/bloc/achievement/achievement_bloc.dart';
 import 'package:study/features/student/bloc/home/home_bloc.dart';
 import 'package:study/features/student/bloc/learning/learning_bloc.dart';
+import 'package:study/features/student/bloc/messages/messages_unread_cubit.dart';
 import 'package:study/features/student/bloc/notification/notification_badge_cubit.dart';
 import 'package:study/features/student/bloc/schedule/schedule_bloc.dart';
+import 'package:study/features/student/presentation/achievement/achievement_screen.dart';
+import 'package:study/features/student/presentation/ai/open_ai_assistant.dart';
+import 'package:study/features/student/presentation/bookmark/bookmark_screen.dart';
 import 'package:study/features/student/presentation/contests/open_contests.dart';
-import 'package:study/features/student/bloc/messages/messages_unread_cubit.dart';
 import 'package:study/features/student/presentation/discussions/open_discussions.dart';
 import 'package:study/features/student/presentation/friends/friend_requests_badge.dart';
 import 'package:study/features/student/presentation/friends/open_friends.dart';
 import 'package:study/features/student/presentation/groups/open_groups.dart';
+import 'package:study/features/student/presentation/home/home_screen.dart';
+import 'package:study/features/student/presentation/leaderboard/open_leaderboard.dart';
+import 'package:study/features/student/presentation/learning/learning_screen.dart';
 import 'package:study/features/student/presentation/messages/messages_unread_badge.dart';
 import 'package:study/features/student/presentation/messages/open_messages.dart';
-import 'package:study/features/student/presentation/leaderboard/open_leaderboard.dart';
-import 'package:study/features/student/presentation/public_profile/open_certificate_verify.dart';
-import 'package:study/features/student/presentation/wallet/open_wallet.dart';
-import 'package:study/features/student/presentation/achievement/achievement_screen.dart';
-import 'package:study/features/student/presentation/bookmark/bookmark_screen.dart';
-import 'package:study/features/student/presentation/home/home_screen.dart';
-import 'package:study/features/student/presentation/learning/learning_screen.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
 import 'package:study/features/student/presentation/profile/profile_screen.dart';
+import 'package:study/features/student/presentation/public_profile/open_certificate_verify.dart';
 import 'package:study/features/student/presentation/schedule/schedule_screen.dart';
-import 'package:study/features/student/presentation/widgets/student_shell_scope.dart';
 import 'package:study/features/student/presentation/search/search_screen.dart';
 import 'package:study/features/student/presentation/settings/help_center_screen.dart';
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
+import 'package:study/features/student/presentation/wallet/open_wallet.dart';
+import 'package:study/features/student/presentation/widgets/student_shell_scope.dart';
 import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/app_drawer.dart';
-import 'package:study/l10n/app_localizations.dart';
 
 enum StudentTab { home, learning, schedule, achievement, profile }
 
@@ -60,8 +61,10 @@ class _StudentShellState extends State<StudentShell>
   void initState() {
     super.initState();
     _currentTab = widget.initialTab;
-    _badgeCubit = NotificationBadgeCubit(diContainer<StudentRepository>())
-      ..refresh();
+    _badgeCubit = NotificationBadgeCubit(
+      diContainer<StudentRepository>(),
+      refreshSignals: pushForegroundSignals(),
+    )..refresh();
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -113,7 +116,7 @@ class _StudentShellState extends State<StudentShell>
         AppDrawerGroup.study,
         Icons.auto_awesome_rounded,
         l10n.studentAiTitle,
-        (ctx) => openAiAssistant(ctx),
+        openAiAssistant,
       ),
       entry(
         AppDrawerGroup.community,
@@ -180,7 +183,7 @@ class _StudentShellState extends State<StudentShell>
         AppDrawerGroup.other,
         Icons.verified_outlined,
         l10n.studentCertVerifyTitle,
-        (ctx) => openCertificateVerify(ctx),
+        openCertificateVerify,
       ),
     ];
   }

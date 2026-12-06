@@ -6,10 +6,9 @@ import 'package:study/features/student/bloc/quiz/quiz_event.dart';
 import 'package:study/features/student/bloc/quiz/quiz_state.dart';
 import 'package:study/features/student/presentation/learning/quiz_result_screen.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
+import 'package:study/features/student/presentation/learning/widgets/quiz/quiz_error_view.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
-
-import 'package:study/features/student/presentation/learning/widgets/quiz/quiz_error_view.dart';
 
 import 'quiz_focus_content.dart';
 

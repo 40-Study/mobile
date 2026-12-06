@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/parent/data/models/parent_tone.dart';
 
 /// Item khóa học gợi ý trong danh sách đề xuất cá nhân hoá
 @immutable
@@ -8,8 +9,7 @@ class ParentRecommendedCourseItem {
     required this.title,
     required this.reasonDescription,
     required this.tagLabel,
-    required this.tagTextColor,
-    required this.tagBgColor,
+    required this.tagTone,
     required this.matchPercent,
     required this.sessionInfo,
     required this.teacherName,
@@ -26,8 +26,7 @@ class ParentRecommendedCourseItem {
   final String title;
   final String reasonDescription;
   final String tagLabel;
-  final Color tagTextColor;
-  final Color tagBgColor;
+  final ParentItemTone tagTone;
   // null = backend không chấm điểm phù hợp (gợi ý theo luật)
   final int? matchPercent;
   // Text sẵn của preview; item API dùng [totalLessons]

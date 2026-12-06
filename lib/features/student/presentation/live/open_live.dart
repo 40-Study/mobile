@@ -28,7 +28,7 @@ Future<void> openStudentLiveRoom(
     MaterialPageRoute<void>(
       builder: (_) => StudentLiveRoomScope(
         sessionId: sessionId,
-        connectorFactory: () => diContainer<StudentLiveConnector>(),
+        connectorFactory: diContainer.call<StudentLiveConnector>,
         repository: diContainer<StudentLiveRepository>(),
         collab: diContainer<StudentLiveCollabRepository>(),
         child: const StudentLiveRoomScreen(),

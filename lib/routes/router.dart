@@ -37,6 +37,10 @@ class NavigationService {
 
   final GlobalKey<NavigatorState> navigatorKey;
 
+  /// ScaffoldMessenger gốc của MaterialApp: hiện banner (vd push foreground)
+  /// trên mọi màn mà không cần context của màn.
+  final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
   final _appRoutes = {
     Routes.app: (_) => const MainScreen(),
     Routes.onboarding: (_) => const OnboardingScreen(),

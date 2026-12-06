@@ -6,156 +6,18 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/l10n/app_localizations.dart';
 
-// Legacy template keys (sample app), not used by 40Study screens.
-// Key mẫu cũ, màn 40Study không dùng nên chưa có bản tiếng Việt.
-const _legacyEnglishOnlyKeys = <String>{
-  'aboutSettingsItemDescription',
-  'activeStatus',
-  'allObjectivesCompleted',
-  'apoapsis',
-  'appearanceSettingsItem',
-  'appearanceSettingsItemDescription',
-  'article',
-  'blockLabel',
-  'borderRadiusButtonTitle',
-  'borderSideButtonTitle',
-  'coreSerial',
-  'core_filter_search_hint',
-  'core_filter_status_active',
-  'core_filter_status_all',
-  'core_filter_status_inactive',
-  'core_filter_status_lost',
-  'core_filter_status_unknown',
-  'core_status_active',
-  'core_status_inactive',
-  'core_status_lost',
-  'core_status_unknown',
-  'coresLabel',
-  'currentSpeed',
-  'customers',
-  'darkGoldThemeTitle',
-  'darkMintThemeTitle',
-  'darkThemeTitle',
-  'daysFromTodayTitle',
-  'daysSinceTodayTitle',
-  'diameterLabel',
-  'disabledButtonTitle',
-  'disabledRoundedButtonTitle',
-  'disabledWithIconButtonTitle',
-  'dynamicColorSettingsItemDescription',
-  'dynamicColorSettingsItemTitle',
-  'earthDistance',
-  'eccentricity',
-  'emailsTitle',
-  'enabledButtonTitle',
-  'engineDetails',
-  'errorLoadingCores',
-  'experimentalThemeTitle',
-  'firstLaunch',
-  'firstStage',
-  'flight',
-  'flightNumber',
-  'gridFins',
-  'heightLabel',
-  'iconAndPaddingButtonTitle',
-  'iconButtonTitle',
-  'id',
-  'inclination',
-  'itemDetailsTitle',
-  'itemTitle',
-  'itemsTitle',
-  'landing',
-  'landingLegs',
-  'landingSuccess',
-  'launch',
-  'launchInformation',
-  'launchMass',
-  'launchSite',
-  'launchVehicle',
-  'launched',
-  'launchedAt',
-  'launchesTitle',
-  'learnMore',
-  'lightGoldThemeTitle',
-  'lightMintThemeTitle',
-  'lightThemeTitle',
-  'linksResources',
-  'longitude',
-  'manufacturer',
-  'marsDistance',
-  'mass',
-  'massLabel',
-  'millionKm',
-  'missionDetails',
-  'missionFailed',
-  'missionOverview',
-  'missionSuccess',
-  'missionSuccessful',
-  'missionTimeline',
-  'missionTitle',
-  'missions',
-  'na',
-  'nationality',
-  'newsScreen',
-  'noCoresFound',
-  'noDetails',
-  'notAvailable',
-  'numberLabel',
-  'objectivesCompleted',
-  'objectivesNotMet',
-  'orbit',
-  'orbitalParameters',
-  'orbitalPeriod',
-  'payload',
-  'payloadCapacity',
-  'payloadTitle',
-  'periapsis',
-  'pressKit',
-  'propellant1Label',
-  'propellant2Label',
-  'recoveryShips',
-  'reddit',
-  'retiredStatus',
-  'retry',
-  'reused',
-  'reuses',
-  'roadsterDescription',
-  'roadsterTitle',
-  'rocket',
-  'rocketBlock',
-  'rocketDetails',
-  'rocketName',
-  'rocketTitle',
-  'rocketType',
-  'rocketsTab',
-  'rocketsTitle',
-  'semiMajorAxis',
-  'siteIdLabel',
-  'spaceXCoresTitle',
-  'specifications',
-  'stagesLabel',
-  'staticFireTest',
-  'successRate',
-  'systemThemeTitle',
-  'tabHome',
-  'tabSettings',
-  'themeTitle',
-  'thrustSeaLevelLabel',
-  'tons',
-  'trackLive',
-  'transparentButtonTitle',
-  'type',
-  'typeLabel',
-  'unitDays',
-  'unitKph',
-  'unknown',
-  'versionLabel',
-  'watchVideo',
-  'wikipedia',
-};
-
 // Giống nhau ở cả 2 ngôn ngữ là đúng (từ mượn, địa chỉ email)
 const _sameInBothLocales = <String>{
+  // Tên riêng / từ mượn chung (brand, Email, Hotline, Streak...)
+  'appTitle',
+  'emailLabel',
+  'helpEmail',
+  'helpHotline',
+  'onboardingAiEngine',
+  'portfolio',
+  'settingsLanguageEnglish',
+  'streak',
+  'websiteLabel',
   'studentLessonContentTypeVideo',
   'studentHelpEmailAddress',
   // Từ mượn / thuật ngữ kỹ thuật giữ nguyên trên UI tiếng Việt
@@ -245,17 +107,22 @@ void main() {
       expect(viKeys.difference(enKeys), isEmpty);
     });
 
-    test('every non-legacy en key should have a vi translation', () {
-      final missing =
-          enKeys.difference(viKeys).difference(_legacyEnglishOnlyKeys).toList()
-            ..sort();
+    test('every en key should have a vi translation', () {
+      final missing = enKeys.difference(viKeys).toList()..sort();
       expect(missing, isEmpty, reason: 'Add these keys to intl_vi.arb');
     });
 
-    test('legacy allowlist should only list keys still missing in vi', () {
-      final stale = _legacyEnglishOnlyKeys.intersection(viKeys).toList()
-        ..sort();
-      expect(stale, isEmpty, reason: 'Remove translated keys from allowlist');
+    // Template locales (de/pt/uk) were removed; only en + vi ship.
+    // Chỉ còn en + vi, không để lại arb của template cũ.
+    test('only en and vi arb files should exist', () {
+      final locales =
+          Directory('lib/l10n')
+              .listSync()
+              .map((f) => f.uri.pathSegments.last)
+              .where((name) => name.endsWith('.arb'))
+              .toList()
+            ..sort();
+      expect(locales, ['intl_en.arb', 'intl_vi.arb']);
     });
 
     test('parity keys should exist in both locales', () {
@@ -288,11 +155,10 @@ void main() {
       expect(leaked, isEmpty);
     });
 
-    test('parity vi messages should not be untranslated copies of en', () {
+    test('vi messages should not be untranslated copies of en', () {
       final copies =
           enKeys
               .intersection(viKeys)
-              .where((k) => _parityPrefixes.any(k.startsWith))
               .where((k) => en[k] == vi[k])
               .where((k) => !_sameInBothLocales.contains(k))
               // Bỏ placeholder {x} trước khi xét: "{label} ({count})" không cần dịch

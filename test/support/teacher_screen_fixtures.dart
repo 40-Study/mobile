@@ -1,11 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
-import 'package:mocktail/mocktail.dart';
-import 'package:study/features/auth/data/auth_storage.dart';
-import 'package:study/features/auth/repository/auth_repository.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/features/auth/data/models/auth_response.dart';
+import 'package:study/features/auth/data/models/organization_model.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
-import 'package:study/features/teacher/data/teacher_workplace_controller.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_advanced_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_contests_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_discussions_screen.dart';
@@ -14,6 +13,7 @@ import 'package:study/features/teacher/presentation/advanced/teacher_live_sessio
 import 'package:study/features/teacher/presentation/advanced/teacher_messages_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
 import 'package:study/features/teacher/presentation/ai/teacher_ai_assistant_screen.dart';
+import 'package:study/features/teacher/repository/teacher_workplace_repository.dart';
 
 import 'teacher_insight_fixtures.dart';
 import 'teacher_phase_a_fixtures.dart';
@@ -26,19 +26,32 @@ import 'teacher_phase_d_fixtures.dart';
 import 'teacher_phase_live_fixtures.dart';
 import 'teacher_phase_sched_fixtures.dart';
 
-class _Storage extends Mock implements AuthStorage {}
+/// Nơi làm việc giả: không gian cá nhân + [organizations]. Đổi tổ chức trả
+/// phiên giả và không ghi gì (không xoay phiên thật).
+class TeacherFixtureWorkplace implements TeacherWorkplaceRepository {
+  TeacherFixtureWorkplace(this.api, {this.organizations = const []});
+  final TeacherApi api;
+  final List<OrganizationModel> organizations;
 
-class _Auth extends Mock implements AuthRepository {}
-
-class TeacherFixtureWorkplace extends TeacherWorkplaceController {
-  TeacherFixtureWorkplace(TeacherApi api)
-    : super(api: api, storage: _Storage(), authRepository: _Auth());
   @override
-  Future<void> initialize() async {
-    initialized = true;
-    error = null;
-    notifyListeners();
-  }
+  Future<ApiResult<TeacherWorkplaceScope>> loadScope() async => Result.success(
+    TeacherWorkplaceScope(savedOrg: null, organizations: organizations),
+  );
+
+  @override
+  Future<ApiResult<AuthResponse>> requestSession(
+    OrganizationModel? org,
+  ) async => Result.success(
+    AuthResponse(
+      accessToken: 'fixture-access',
+      refreshToken: 'fixture-refresh',
+      activeOrg: org,
+    ),
+  );
+
+  @override
+  Future<ApiResult<void>> saveSession(AuthResponse session) async =>
+      const Result.success(null);
 }
 
 /// Strict in-memory API for rendering. Unexpected writes fail instead of

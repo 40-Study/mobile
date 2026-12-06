@@ -1,8 +1,16 @@
 import 'package:dio/dio.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/core/network/certificate_pinning.dart';
 
 abstract final class DioErrorMapper {
   static Failure map(DioException error) {
+    // Pin sai (fail closed) → Dio bọc thành `unknown`; UI dùng chuỗi l10n
+    // errorNetworkBadCertificate qua NetworkFailureKind.badCertificate.
+    if (error.error is CertificatePinningException) {
+      return const NetworkFailure.badCertificate(
+        'Chứng chỉ kết nối không hợp lệ',
+      );
+    }
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:

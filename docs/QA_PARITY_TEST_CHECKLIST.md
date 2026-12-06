@@ -18,9 +18,9 @@
 
 | Bản chạy | Lệnh | Preview (dữ liệu mẫu) | Dùng để |
 |---|---|---|---|
-| QA (chính) | `make runQa` (`flutter run --flavor dev --dart-define=ENV=qa`) | **Tắt** | Kiểm thử với dữ liệu thật |
+| QA (chính) | `make runQa` (`flutter run --flavor qa --dart-define-from-file=.env.qa --dart-define=ENV=qa`) | **Tắt** | Kiểm thử với dữ liệu thật |
 | Dev | `make runDev` | Bật | Kiểm tra nhãn DEMO |
-| QA + ép preview | `flutter run --flavor dev --dart-define=ENV=qa --dart-define=PREVIEW_DATA=true` | Bật | Kiểm tra demo trên QA |
+| QA + ép preview | `flutter run --flavor qa --dart-define-from-file=.env.qa --dart-define=ENV=qa --dart-define=PREVIEW_DATA=true` | Bật | Kiểm tra demo trên QA |
 | Giáo viên API thật | thêm `--dart-define=TEACHER_UI_PREVIEW=false` | Tắt (giáo viên) | P2-5 |
 
 > Mặc định chỉ test bằng **bản QA (preview tắt)**. Không dùng dữ liệu demo làm bằng chứng cho dữ liệu thật.

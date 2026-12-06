@@ -9,6 +9,7 @@ import 'package:study/app/localization.dart';
 import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_course_progress_model.dart';
+import 'package:study/features/parent/data/models/parent_tone.dart';
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 
@@ -19,15 +20,13 @@ ParentCourseProgressItem _course(String name, double progress) =>
       courseId: name,
       courseName: name,
       subjectCode: name[0],
-      subjectColor: const Color(0xFF2563EB),
-      subjectBgColor: const Color(0xFFEFF6FF),
+      subjectTone: ParentItemTone.blue,
       teacherName: 'GV',
       locationText: '',
       statusLabel: 'Đang học',
-      statusTextColor: const Color(0xFF2563EB),
-      statusBgColor: const Color(0xFFEFF6FF),
+      statusTextTone: ParentItemTone.blue,
+      statusBgTone: ParentItemTone.blue,
       progressPercent: progress,
-      progressColor: const Color(0xFF2563EB),
     );
 
 // Màn mở từ shell: con lấy từ ParentChildScopeCubit, đổi con → tải lại

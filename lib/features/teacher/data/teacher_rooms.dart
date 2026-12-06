@@ -37,6 +37,18 @@ Future<List<TeacherRoom>> teacherRooms(TeacherApi api, String orgId) async {
       .toList();
 }
 
+/// Phòng từ GET /organizations/:org/rooms/:id; null khi server trả sai scope
+/// (không hiển thị dữ liệu của tổ chức khác).
+TeacherRoom? teacherRoomOf(dynamic response, String orgId) {
+  final room = teacherMap(response);
+  if (room['organization_id'] != orgId) return null;
+  return TeacherRoom(
+    '${room['id'] ?? ''}',
+    '${room['name'] ?? ''}',
+    '${room['branch_name'] ?? ''}',
+  );
+}
+
 /// Chỉ ghi khi người dùng đổi phòng; clear_room khác room_id bị bỏ trống.
 Map<String, dynamic> teacherRoomUpdate({
   required bool changed,

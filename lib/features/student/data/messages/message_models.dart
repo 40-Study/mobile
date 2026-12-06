@@ -1,5 +1,5 @@
-import 'package:study/core/utils/server_file_url.dart';
 import 'package:equatable/equatable.dart';
+import 'package:study/core/utils/server_file_url.dart';
 
 // isUuid chuyển sang core; re-export để import cũ vẫn chạy
 export 'package:study/core/utils/uuid.dart' show isUuid;

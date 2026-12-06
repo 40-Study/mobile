@@ -9,6 +9,7 @@ import 'package:study/features/teacher/presentation/profile/teacher_reminders_sc
 import 'package:study/features/teacher/presentation/schedule/teacher_leave_requests_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -38,8 +39,8 @@ class _TeachingSection extends StatelessWidget {
   const _TeachingSection({this.api});
   final TeacherApi? api;
 
-  // Tạo TeacherApi lúc bấm để tab không cần DI/network khi render
-  TeacherApi get _api => api ?? TeacherApi();
+  // Lấy TeacherApi lúc bấm để tab không cần DI/network khi render
+  TeacherApi get _api => teacherRepo<TeacherApi>(api, (a) => a);
 
   @override
   Widget build(BuildContext context) {

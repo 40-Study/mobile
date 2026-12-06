@@ -167,7 +167,7 @@ class ContributionGrid extends StatelessWidget {
 
     final now = DateTime.now();
     final result = List.filled(_weeks * 7, 0);
-    final startDate = now.subtract(Duration(days: _weeks * 7 - 1));
+    final startDate = now.subtract(const Duration(days: _weeks * 7 - 1));
 
     for (final item in data) {
       final date = DateTime.tryParse(item.date);

@@ -43,10 +43,7 @@ class TabScreenHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (onMenuTap != null) ...[
-            _HeaderIconButton(
-              icon: Icons.menu_rounded,
-              onPressed: onMenuTap!,
-            ),
+            _HeaderIconButton(icon: Icons.menu_rounded, onPressed: onMenuTap!),
             AppSpacing.hGap12,
           ],
           Expanded(
@@ -86,18 +83,19 @@ class TabScreenHeader extends StatelessWidget {
           if (showNotification) ...[
             _HeaderIconButton(
               icon: Icons.notifications_outlined,
-              onPressed: onNotificationTap ??
+              onPressed:
+                  onNotificationTap ??
                   () => Navigator.push(
-                        context,
-                        MaterialPageRoute<void>(
-                          builder: (_) => const NotificationScreen(),
-                        ),
-                      ),
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const NotificationScreen(),
+                    ),
+                  ),
               showBadge: hasUnreadNotifications,
             ),
             if (trailing != null) AppSpacing.hGap8,
           ],
-          if (trailing != null) trailing!,
+          ?trailing,
         ],
       ),
     );

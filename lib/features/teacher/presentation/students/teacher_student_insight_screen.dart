@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/features/teacher/bloc/students/teacher_student_insight_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_student_insights_api.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/students/teacher_insight_widgets.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_fetch_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_insights_repository.dart';
+import 'package:study/features/teacher/repository/teacher_insights_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -31,34 +38,35 @@ class TeacherStudentInsightScreen extends StatefulWidget {
 
 class _TeacherStudentInsightScreenState
     extends State<TeacherStudentInsightScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
-  late Future<TeacherInsightProfile> _future = _load();
-  // Cảnh báo đã bỏ qua/đã đóng trong phiên này (ẩn khỏi tab)
-  final _closed = <String>{};
-  String? _busyAlert;
+  // Màn hội thoại dùng chung api
+  late final TeacherApi _api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  late final TeacherStudentInsightCubit _cubit = TeacherStudentInsightCubit(
+    insights: teacherRepo<TeacherInsightsRepository>(
+      widget.api,
+      TeacherInsightsRepositoryImpl.new,
+    ),
+    studentId: widget.studentId,
+    classId: widget.classId,
+  )..load();
 
-  Future<TeacherInsightProfile> _load() =>
-      teacherInsightProfile(_api, widget.studentId, classId: widget.classId);
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
 
   Future<void> _dismiss(TeacherStudentAlert alert) async {
-    if (_busyAlert != null) return;
     final l10n = AppLocalizations.of(context)!;
-    setState(() => _busyAlert = alert.id);
-    try {
-      await teacherDismissAlert(_api, alert.id);
-      if (!mounted) return;
-      setState(() => _closed.add(alert.id));
-      teacherInsightSnack(context, l10n.teacherInsightDismissed);
-    } catch (error) {
-      if (!mounted) return;
-      // 409 STUDENT_ALERT_NOT_OPEN: cảnh báo đã đóng ở nơi khác → ẩn luôn
-      if (teacherErrorCode(error) == 'STUDENT_ALERT_NOT_OPEN') {
-        setState(() => _closed.add(alert.id));
-      }
-      teacherInsightSnack(context, teacherInsightError(error, l10n));
-    } finally {
-      if (mounted) setState(() => _busyAlert = null);
-    }
+    final result = await _cubit.dismiss(alert.id);
+    if (result == null || !mounted) return;
+    // 409 STUDENT_ALERT_NOT_OPEN: cubit đã ẩn cảnh báo, chỉ báo câu riêng
+    final failure = result.errorOrNull;
+    teacherInsightSnack(
+      context,
+      failure == null
+          ? l10n.teacherInsightDismissed
+          : teacherInsightFailureText(failure, l10n),
+    );
   }
 
   Future<void> _messageParent(TeacherInsightProfile profile) async {
@@ -104,35 +112,37 @@ class _TeacherStudentInsightScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return FutureBuilder<TeacherInsightProfile>(
-      future: _future,
-      builder: (context, snapshot) {
-        final profile = snapshot.data;
-        final name = profile?.student.name ?? widget.studentName;
-        return DefaultTabController(
-          length: 5,
-          child: Scaffold(
-            appBar: AppBar(
-              title: Text(
-                name.isEmpty ? l10n.teacherStudentFallbackName : name,
-              ),
-            ),
-            body: snapshot.hasError
-                ? TeacherErrorView(
-                    error: snapshot.error!,
-                    onRetry: () => setState(() {
-                      _future = _load();
-                    }),
-                  )
-                : profile == null
-                ? const Center(child: CircularProgressIndicator())
-                : _body(context, l10n, profile),
-            bottomNavigationBar: profile == null
-                ? null
-                : _actions(context, l10n, profile, name),
+    return BlocProvider.value(
+      value: _cubit,
+      child:
+          BlocBuilder<TeacherStudentInsightCubit, TeacherStudentInsightState>(
+            builder: (context, state) {
+              final load = state.load;
+              final profile = load.data;
+              final failure = load.failure;
+              final name = profile?.student.name ?? widget.studentName;
+              return DefaultTabController(
+                length: 5,
+                child: Scaffold(
+                  appBar: AppBar(
+                    title: Text(
+                      name.isEmpty ? l10n.teacherStudentFallbackName : name,
+                    ),
+                  ),
+                  body:
+                      load.status == TeacherLoadStatus.failure &&
+                          failure != null
+                      ? TeacherErrorView(failure: failure, onRetry: _cubit.load)
+                      : profile == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : _body(context, l10n, state, profile),
+                  bottomNavigationBar: profile == null
+                      ? null
+                      : _actions(context, l10n, profile, name),
+                ),
+              );
+            },
           ),
-        );
-      },
     );
   }
 
@@ -183,6 +193,7 @@ class _TeacherStudentInsightScreenState
   Widget _body(
     BuildContext context,
     AppLocalizations l10n,
+    TeacherStudentInsightState state,
     TeacherInsightProfile profile,
   ) {
     final tt = Theme.of(context).textTheme;
@@ -207,7 +218,7 @@ class _TeacherStudentInsightScreenState
     final alerts = [
       for (final c in classes)
         for (final a in c.openAlerts)
-          if (!_closed.contains(a.id)) a,
+          if (!state.closed.contains(a.id)) a,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -262,24 +273,24 @@ class _TeacherStudentInsightScreenState
         Expanded(
           child: TabBarView(
             children: [
-              _alertsTab(context, l10n, alerts),
+              _alertsTab(context, l10n, alerts, state.busyAlert),
               _AssignmentsTab(
-                api: _api,
+                repo: _cubit.repository,
                 studentId: widget.studentId,
                 classId: widget.classId,
               ),
               _AttendanceTab(
-                api: _api,
+                repo: _cubit.repository,
                 studentId: widget.studentId,
                 classId: widget.classId,
               ),
               _GradesTab(
-                api: _api,
+                repo: _cubit.repository,
                 studentId: widget.studentId,
                 classId: widget.classId,
               ),
               _EvaluationsTab(
-                api: _api,
+                repo: _cubit.repository,
                 studentId: widget.studentId,
                 classId: widget.classId,
               ),
@@ -294,6 +305,7 @@ class _TeacherStudentInsightScreenState
     BuildContext context,
     AppLocalizations l10n,
     List<TeacherStudentAlert> alerts,
+    String? busyAlert,
   ) {
     if (alerts.isEmpty) {
       return _EmptyTab(l10n.teacherInsightNoOpenAlerts);
@@ -320,7 +332,7 @@ class _TeacherStudentInsightScreenState
                 subtitle: a.reason,
                 trailing: TextButton(
                   key: Key('teacher_insight_dismiss_${a.id}'),
-                  onPressed: _busyAlert == null ? () => _dismiss(a) : null,
+                  onPressed: busyAlert == null ? () => _dismiss(a) : null,
                   child: Text(l10n.teacherInsightDismiss),
                 ),
               ),
@@ -348,14 +360,14 @@ class _EmptyTab extends StatelessWidget {
 /// Tab tải lười: chỉ gọi API khi tab được mở lần đầu.
 class _ListTab<T> extends StatelessWidget {
   const _ListTab({required this.load, required this.rows});
-  final Future<List<T>> Function() load;
+  final Future<ApiResult<List<T>>> Function() load;
   final List<Widget> Function(BuildContext, List<T>) rows;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return TeacherAsyncView<List<T>>(
-      load: load,
+    return TeacherFetchView<List<T>>(
+      fetch: load,
       builder: (context, items) {
         final children = rows(context, items);
         if (children.isEmpty) return _EmptyTab(l10n.teacherInsightEmptyTab);
@@ -386,11 +398,11 @@ TeacherTone _assignmentTone(String status) => switch (status) {
 
 class _AssignmentsTab extends StatelessWidget {
   const _AssignmentsTab({
-    required this.api,
+    required this.repo,
     required this.studentId,
     this.classId,
   });
-  final TeacherApi api;
+  final TeacherInsightsRepository repo;
   final String studentId;
   final String? classId;
 
@@ -398,7 +410,7 @@ class _AssignmentsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return _ListTab<TeacherProfileAssignment>(
-      load: () => teacherInsightAssignments(api, studentId, classId: classId),
+      load: () => repo.assignments(studentId, classId: classId),
       rows: (context, items) => [
         if (items.isNotEmpty)
           TeacherSection(
@@ -435,11 +447,11 @@ class _AssignmentsTab extends StatelessWidget {
 
 class _AttendanceTab extends StatelessWidget {
   const _AttendanceTab({
-    required this.api,
+    required this.repo,
     required this.studentId,
     this.classId,
   });
-  final TeacherApi api;
+  final TeacherInsightsRepository repo;
   final String studentId;
   final String? classId;
 
@@ -458,7 +470,7 @@ class _AttendanceTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return _ListTab<TeacherProfileSession>(
-      load: () => teacherInsightAttendance(api, studentId, classId: classId),
+      load: () => repo.attendance(studentId, classId: classId),
       rows: (context, items) => [
         if (items.isNotEmpty)
           TeacherSection(
@@ -489,8 +501,8 @@ class _AttendanceTab extends StatelessWidget {
 }
 
 class _GradesTab extends StatelessWidget {
-  const _GradesTab({required this.api, required this.studentId, this.classId});
-  final TeacherApi api;
+  const _GradesTab({required this.repo, required this.studentId, this.classId});
+  final TeacherInsightsRepository repo;
   final String studentId;
   final String? classId;
 
@@ -498,7 +510,7 @@ class _GradesTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return _ListTab<TeacherProfileGradebook>(
-      load: () => teacherInsightGrades(api, studentId, classId: classId),
+      load: () => repo.grades(studentId, classId: classId),
       rows: (context, books) => [
         for (final b in books)
           if (b.grades.isNotEmpty)
@@ -537,11 +549,11 @@ class _GradesTab extends StatelessWidget {
 
 class _EvaluationsTab extends StatelessWidget {
   const _EvaluationsTab({
-    required this.api,
+    required this.repo,
     required this.studentId,
     this.classId,
   });
-  final TeacherApi api;
+  final TeacherInsightsRepository repo;
   final String studentId;
   final String? classId;
 
@@ -561,7 +573,7 @@ class _EvaluationsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return _ListTab<TeacherProfileEvaluation>(
-      load: () => teacherInsightEvaluations(api, studentId, classId: classId),
+      load: () => repo.evaluations(studentId, classId: classId),
       rows: (context, items) => [
         if (items.isNotEmpty)
           TeacherSection(

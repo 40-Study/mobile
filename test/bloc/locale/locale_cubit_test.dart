@@ -26,6 +26,17 @@ void main() {
       expect(LocaleCubit(await _storage({'app_locale': 'de'})).state, isNull);
     });
 
+    // de/pt/uk của template cũ đã bỏ: người đã lưu thì về theo máy
+    for (final code in ['de', 'pt', 'uk']) {
+      test('should clear removed saved language $code', () async {
+        final storage = await _storage({'app_locale': code});
+
+        expect(LocaleCubit(storage).state, isNull);
+        await Future<void>.delayed(Duration.zero);
+        expect(storage.getLanguageCode(), isNull);
+      });
+    }
+
     test('should persist the picked language', () async {
       final storage = await _storage();
       final cubit = LocaleCubit(storage);

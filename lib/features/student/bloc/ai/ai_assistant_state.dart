@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:meta/meta.dart';
+import 'package:flutter/foundation.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/data/ai/ai_models.dart';
 

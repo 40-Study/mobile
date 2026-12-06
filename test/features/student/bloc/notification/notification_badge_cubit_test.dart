@@ -106,5 +106,42 @@ void main() {
 
       expect(mutations.hasListener, isFalse);
     });
+
+    test('should debounce external signals (push foreground)', () async {
+      const debounce = Duration(milliseconds: 200);
+      final signals = StreamController<Object?>.broadcast();
+      var calls = 0;
+      when(() => repository.getUnreadNotificationCount()).thenAnswer((_) async {
+        calls++;
+        return const Result.success(3);
+      });
+      final cubit = NotificationBadgeCubit(
+        repository,
+        refreshSignals: signals.stream,
+        signalDebounce: debounce,
+      );
+
+      // 3 push liền nhau trong cửa sổ gom → chưa gọi API
+      signals
+        ..add('p1')
+        ..add('p2');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      signals.add('p3');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(calls, 0);
+
+      // Hết cửa sổ gom sau push cuối → đúng 1 lần
+      await Future<void>.delayed(debounce * 2);
+      expect(calls, 1);
+      expect(cubit.state, 3);
+
+      // Timer đang chờ lúc close bị huỷ, không gọi API nữa
+      signals.add('p4');
+      await cubit.close();
+      expect(signals.hasListener, isFalse);
+      await Future<void>.delayed(debounce * 2);
+      expect(calls, 1);
+      await signals.close();
+    });
   });
 }

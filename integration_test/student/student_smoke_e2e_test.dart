@@ -1,5 +1,6 @@
 // Run: flutter test integration_test/student/student_smoke_e2e_test.dart
-// --flavor qa --dart-define=ENV=qa --dart-define=QA_STUDENT_PASSWORD=<secret>
+// --flavor qa --dart-define-from-file=.env.qa --dart-define=ENV=qa
+// --dart-define=QA_STUDENT_PASSWORD=<secret>
 // -d <device-id> --timeout 60s
 // QA fixture cần student1 có khóa đang học và ít nhất một lesson mở được.
 import 'package:flutter/material.dart';

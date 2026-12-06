@@ -132,7 +132,6 @@ void main() {
     await hold('phone-home-dark');
     expect(tester.takeException(), isNull, reason: udid);
     await disposeScreenFixture(tester);
-    workplace.dispose();
     theme.dispose();
     await GetIt.instance.reset();
   }, skip: !enabled);

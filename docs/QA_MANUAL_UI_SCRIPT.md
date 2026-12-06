@@ -14,7 +14,7 @@
 |---|---|---|
 | QA (chính) | `make runQa` | Toàn bộ kịch bản, dữ liệu thật, **không** có dữ liệu demo |
 | Dev | `make runDev` | Chỉ mục 7 (nhãn DỮ LIỆU DEMO) |
-| Giáo viên API thật | `flutter run --flavor dev --dart-define=ENV=qa --dart-define=TEACHER_UI_PREVIEW=false` | Mục 8 |
+| Giáo viên API thật | `flutter run --flavor qa --dart-define-from-file=.env.qa --dart-define=ENV=qa --dart-define=TEACHER_UI_PREVIEW=false` | Mục 8 |
 
 - [ ] Backend `main` đang chạy, đã seed (`go run ./cmd/seed` trong `backend/`)
 - [ ] Web chạy cùng backend để đối chiếu

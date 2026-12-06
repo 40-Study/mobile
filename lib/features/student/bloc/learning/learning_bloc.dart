@@ -55,17 +55,19 @@ class LearningBloc extends Bloc<LearningEvent, LearningState> {
 
     enrollmentsResult.when(
       success: (enrollments) {
-        final List<CourseModel> courses = coursesResult.when(
+        final courses = coursesResult.when(
           success: (c) => c,
           failure: (_) => <CourseModel>[],
         );
 
-        emit(LearningSuccess(
-          enrollments: enrollments,
-          recommendedCourses: courses,
-          filter: current?.filter ?? EnrollmentFilter.all,
-          searchQuery: current?.searchQuery ?? '',
-        ));
+        emit(
+          LearningSuccess(
+            enrollments: enrollments,
+            recommendedCourses: courses,
+            filter: current?.filter ?? EnrollmentFilter.all,
+            searchQuery: current?.searchQuery ?? '',
+          ),
+        );
       },
       failure: (error) {
         // Refresh lỗi: giữ danh sách đang hiển thị, chỉ đánh dấu lỗi

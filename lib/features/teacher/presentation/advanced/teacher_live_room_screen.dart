@@ -4,19 +4,26 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
-import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/core/realtime/live_session_events.dart';
 import 'package:study/core/realtime/realtime_client.dart';
 import 'package:study/core/realtime/realtime_event.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/live_ai/data/live_ai_repository.dart';
 import 'package:study/features/live_ai/presentation/live_ai_host_panel.dart';
+import 'package:study/features/teacher/bloc/live/teacher_live_room_cubit.dart';
 import 'package:study/features/teacher/data/live_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_tools.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_live_repository.dart';
+import 'package:study/features/teacher/repository/teacher_live_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -47,7 +54,17 @@ class TeacherLiveRoomScreen extends StatefulWidget {
 }
 
 class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
-  late final api = widget.api ?? TeacherApi();
+  // Tab chat/bảng/AI dùng TeacherApi (Dio cho AI); lấy từ DI/tham số
+  late final api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  // REST (buổi, ghi hình, kết thúc, rời) ở cubit; `lk.Room` + listener chỉ
+  // nằm trong State này và được dọn ở [_disposeRoom]
+  late final TeacherLiveRoomCubit _rest = TeacherLiveRoomCubit(
+    live: teacherRepo<TeacherLiveRepository>(
+      widget.api,
+      TeacherLiveRepositoryImpl.new,
+    ),
+    sessionId: widget.sessionId,
+  );
   lk.Room? room;
   lk.EventsListener<lk.RoomEvent>? listener;
   Object? error;
@@ -55,9 +72,8 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
   // Tách revision để tin chat không làm tải lại bảng và ngược lại
   int chatRevision = 0, whiteboardRevision = 0;
   // Thông tin buổi (tiêu đề, giờ bắt đầu) để hiện thanh trên + thời lượng
-  Map<String, dynamic> session = const <String, dynamic>{};
-  bool recording = false, recordingBusy = false, ending = false;
-  DateTime? recordingSince;
+  Map<String, dynamic> get session => _rest.state.session;
+  bool get ending => _rest.state.ending;
   // Tick mỗi giây chỉ khi đã kết nối để cập nhật thời lượng
   Timer? ticker;
   bool _terminal = false, _exitStarted = false;
@@ -65,6 +81,8 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
   Future<void>? _pendingConnect;
 
   ModalRoute<dynamic>? _ownRoute;
+  // Huỷ trong _disposeRoom (qua biến cục bộ trước khi gán null).
+  // ignore: cancel_subscriptions
   StreamSubscription<RealtimeEvent>? _endedSubscription;
 
   @override
@@ -108,6 +126,7 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
 
   void _remoteEnded() {
     if (!mounted || _terminal) return;
+    _rest.markTerminal();
     setState(() {
       _terminal = true;
       connected = false;
@@ -174,6 +193,7 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
 
   Future<void> _finishEnd(dynamic response) async {
     if (!mounted) return;
+    _rest.markTerminal();
     setState(() {
       _terminal = true;
       connected = false;
@@ -232,7 +252,7 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_loadSession());
+    unawaited(_rest.loadSession(moderator: moderator));
     final realtime =
         widget.realtime ??
         (diContainer.isRegistered<RealtimeClient>()
@@ -249,37 +269,12 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
     realtime?.connect();
   }
 
-  Future<void> _loadSession() async {
-    try {
-      final detail = teacherMap(
-        await api.get('/livestream/${widget.sessionId}'),
-      );
-      if (!mounted || _terminal) return;
-      setState(() => session = detail);
-      if (!moderator) return;
-      final active = (await teacherLiveRecordings(
-        api,
-        widget.sessionId,
-      )).active;
-      if (mounted && !_terminal && active != null) {
-        setState(() {
-          recording = true;
-          recordingSince = active.startedAt?.toLocal();
-        });
-      }
-    } catch (_) {
-      // Thiếu thông tin buổi không chặn phòng live; tiêu đề rơi về mặc định
-    }
-  }
-
   @override
   void dispose() {
     unawaited(_cleanupRoom());
-    unawaited(
-      api
-          .post('/livestream/${widget.sessionId}/leave')
-          .catchError((Object _) => null),
-    );
+    // Rời phòng (bỏ qua lỗi) rồi đóng cubit REST
+    unawaited(_rest.leave());
+    unawaited(_rest.close());
     super.dispose();
   }
 
@@ -357,34 +352,29 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
     }
   }
 
-  /// Bật/tắt ghi hình qua /recording/start|stop; chặn bấm 2 lần.
+  /// Bật/tắt ghi hình qua /recording/start|stop; chặn bấm 2 lần (cubit).
   Future<void> toggleRecording() async {
-    if (recordingBusy || _terminal) return;
+    if (_terminal) return;
     final l10n = AppLocalizations.of(context)!;
-    final start = !recording;
-    setState(() => recordingBusy = true);
-    try {
-      await teacherLiveRecordingToggle(api, widget.sessionId, start: start);
-      if (!mounted || _terminal) return;
-      setState(() {
-        recording = start;
-        recordingSince = start ? DateTime.now() : null;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            start ? l10n.teacherLiveRecStarted : l10n.teacherLiveRecStopped,
-          ),
-        ),
-      );
-    } catch (e) {
-      if (mounted) {
+    final start = !_rest.state.recording;
+    final result = await _rest.toggleRecording();
+    if (!mounted || result == null) return;
+    switch (result) {
+      case Success():
+        if (_terminal) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(teacherLiveRecordingError(e, l10n))),
+          SnackBar(
+            content: Text(
+              start ? l10n.teacherLiveRecStarted : l10n.teacherLiveRecStopped,
+            ),
+          ),
         );
-      }
-    } finally {
-      if (mounted) setState(() => recordingBusy = false);
+      case FailureResult(error: final failure):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(teacherLiveRecordingFailureText(failure, l10n)),
+          ),
+        );
     }
   }
 
@@ -407,21 +397,20 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
       Navigator.pop(context);
       return;
     }
-    setState(() => ending = true);
-    try {
-      final response = await api.post('/livestream/${widget.sessionId}/end');
-      await _finishEnd(response);
-    } catch (e) {
-      if (teacherErrorCode(e) == 'ERR_LIVE_ALREADY_ENDED' || _terminal) {
-        await _finishEnd(const <String, dynamic>{});
+    // Buổi đã kết thúc sẵn / kết thúc từ xa trong lúc chờ → cubit trả
+    // thành công với body rỗng
+    final result = await _rest.end();
+    switch (result) {
+      case null:
         return;
-      }
-      if (mounted) {
-        setState(() => ending = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(teacherErrorMessage(e, l10n: l10n))),
-        );
-      }
+      case Success(:final value):
+        await _finishEnd(value);
+      case FailureResult(error: final failure):
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(teacherFailureMessage(failure, l10n: l10n))),
+          );
+        }
     }
   }
 
@@ -529,9 +518,9 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
   }
 
   Widget? _recordingLine(BuildContext context) {
-    if (!recording) return null;
+    if (!_rest.state.recording) return null;
     final l10n = AppLocalizations.of(context)!;
-    final since = recordingSince;
+    final since = _rest.state.recordingSince;
     return Padding(
       key: const Key('teacher_live_recording_line'),
       padding: const EdgeInsets.fromLTRB(
@@ -557,6 +546,8 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
     final local = room?.localParticipant;
     final mic = local?.isMicrophoneEnabled() == true;
     final cam = local?.isCameraEnabled() == true;
+    final recording = _rest.state.recording;
+    final recordingBusy = _rest.state.recordingBusy;
     return SafeArea(
       top: false,
       child: Padding(
@@ -714,7 +705,13 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherLiveRoomCubit, TeacherLiveRoomState>(
+        bloc: _rest,
+        builder: (context, _) => _room(context),
+      );
+
+  Widget _room(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final auth = context.read<AuthBloc?>()?.state;
     final myId = auth is AuthAuthenticated ? auth.user.id : null;
@@ -824,10 +821,21 @@ class TeacherLiveParticipantsScreen extends StatefulWidget {
 
 class _TeacherLiveParticipantsScreenState
     extends State<TeacherLiveParticipantsScreen> {
-  late final api = widget.api ?? TeacherApi();
-  int revision = 0;
-  bool busy = false;
+  late final _cubit = TeacherLiveParticipantsCubit(
+    live: teacherRepo<TeacherLiveRepository>(
+      widget.api,
+      TeacherLiveRepositoryImpl.new,
+    ),
+    sessionId: widget.sessionId,
+  )..load();
+  // Tìm theo tên trong danh sách đã tải (UI thuần)
   String query = '';
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
 
   Future<void> act(Map<String, dynamic> person, String action) async {
     final camera = action == 'mute_camera';
@@ -849,25 +857,11 @@ class _TeacherLiveParticipantsScreenState
       danger: action == 'kick',
     );
     if (!yes || !mounted) return;
-    setState(() => busy = true);
-    try {
-      await api.post(
-        '/livestream/${widget.sessionId}/${camera ? 'mute' : action}',
-        data: {
-          'user_id': person['user_id'] ?? person['identity'],
-          'action': camera ? 'mute' : action,
-          if (action != 'kick') 'source': camera ? 'camera' : 'microphone',
-        },
+    final failure = (await _cubit.moderate(person, action))?.errorOrNull;
+    if (failure != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(teacherFailureMessage(failure, l10n: l10n))),
       );
-      if (mounted) setState(() => revision++);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(teacherErrorMessage(e, l10n: l10n))),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -877,101 +871,108 @@ class _TeacherLiveParticipantsScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.teacherLiveParticipantsTitle)),
-      body: TeacherAsyncView<List<Map<String, dynamic>>>(
-        refreshToken: revision,
-        loading: const TeacherListPlaceholder(),
-        // BE mặc định 50 người/trang → tải hết các trang
-        load: () => teacherAllPages(
-          api,
-          '/livestream/${widget.sessionId}/participants',
-          'participants',
-        ),
-        builder: (context, raw) {
-          final all = raw.where((e) => e['is_active'] != false).toList();
-          final q = query.trim().toLowerCase();
-          final items = q.isEmpty
-              ? all
-              : all.where((e) => _name(e).toLowerCase().contains(q)).toList();
-          return RefreshIndicator(
-            onRefresh: () async => setState(() => revision++),
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.md,
-                    AppSpacing.lg,
-                    0,
-                  ),
-                  child: TextField(
-                    decoration: InputDecoration(
-                      hintText: l10n.teacherLiveSearchHint,
-                      prefixIcon: const Icon(Icons.search_rounded),
-                    ),
-                    onChanged: (v) => setState(() => query = v),
-                  ),
+    return BlocBuilder<
+      TeacherLiveParticipantsCubit,
+      TeacherLiveParticipantsState
+    >(
+      bloc: _cubit,
+      builder: (context, state) => Scaffold(
+        appBar: AppBar(title: Text(l10n.teacherLiveParticipantsTitle)),
+        body: _body(context, state),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, TeacherLiveParticipantsState state) {
+    final l10n = AppLocalizations.of(context)!;
+    final busy = state.busy;
+    return TeacherLoadView<List<Map<String, dynamic>>>(
+      state: state.load,
+      onRetry: _cubit.load,
+      loading: const TeacherListPlaceholder(),
+      builder: (context, raw) {
+        final all = raw.where((e) => e['is_active'] != false).toList();
+        final q = query.trim().toLowerCase();
+        final items = q.isEmpty
+            ? all
+            : all.where((e) => _name(e).toLowerCase().contains(q)).toList();
+        return RefreshIndicator(
+          onRefresh: _cubit.refresh,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  0,
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.md,
-                    AppSpacing.lg,
-                    0,
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: l10n.teacherLiveSearchHint,
+                    prefixIcon: const Icon(Icons.search_rounded),
                   ),
-                  child: TeacherInlineStats(
-                    items: [('${all.length}', l10n.teacherLiveInRoom)],
-                  ),
+                  onChanged: (v) => setState(() => query = v),
                 ),
-                TeacherSection(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    0,
-                  ),
-                  children: [
-                    for (final e in items)
-                      AppListRow(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.sm,
-                        ),
-                        title: _name(e),
-                        subtitle: teacherLiveRole(l10n, e['role']),
-                        trailing: widget.canManage
-                            ? PopupMenuButton<String>(
-                                tooltip: l10n.teacherLiveMore,
-                                enabled: !busy,
-                                icon: const Icon(Icons.more_horiz_rounded),
-                                onSelected: (v) => act(e, v),
-                                itemBuilder: (_) => [
-                                  if (e['role'] == 'student') ...[
-                                    PopupMenuItem(
-                                      value: 'mute',
-                                      child: Text(l10n.teacherLiveMicOff),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'mute_camera',
-                                      child: Text(l10n.teacherLiveCameraOff),
-                                    ),
-                                  ],
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  0,
+                ),
+                child: TeacherInlineStats(
+                  items: [('${all.length}', l10n.teacherLiveInRoom)],
+                ),
+              ),
+              TeacherSection(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  0,
+                ),
+                children: [
+                  for (final e in items)
+                    AppListRow(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm,
+                      ),
+                      title: _name(e),
+                      subtitle: teacherLiveRole(l10n, e['role']),
+                      trailing: widget.canManage
+                          ? PopupMenuButton<String>(
+                              tooltip: l10n.teacherLiveMore,
+                              enabled: !busy,
+                              icon: const Icon(Icons.more_horiz_rounded),
+                              onSelected: (v) => act(e, v),
+                              itemBuilder: (_) => [
+                                if (e['role'] == 'student') ...[
                                   PopupMenuItem(
-                                    value: 'kick',
-                                    child: Text(l10n.teacherLiveKick),
+                                    value: 'mute',
+                                    child: Text(l10n.teacherLiveMicOff),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'mute_camera',
+                                    child: Text(l10n.teacherLiveCameraOff),
                                   ),
                                 ],
-                              )
-                            : null,
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        },
-      ),
+                                PopupMenuItem(
+                                  value: 'kick',
+                                  child: Text(l10n.teacherLiveKick),
+                                ),
+                              ],
+                            )
+                          : null,
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

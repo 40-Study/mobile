@@ -148,7 +148,6 @@ void main() {
       if (const bool.fromEnvironment('TEACHER_CAPTURE'))
         await _capture(tester, 'preview-$width-courses');
       await disposeScreenFixture(tester);
-      workplace.dispose();
     });
   }
   for (final width in [360, 1024]) {
@@ -177,7 +176,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await disposeScreenFixture(tester);
-      workplace.dispose();
     });
   }
   for (final width in [360, 390]) {
@@ -212,7 +210,6 @@ void main() {
           if (const bool.fromEnvironment('TEACHER_CAPTURE'))
             await _capture(tester, 'phone-$width-${dark ? 'dark' : 'light'}');
           await disposeScreenFixture(tester);
-          workplace.dispose();
         },
       );
     }

@@ -5,6 +5,7 @@ import 'package:study/features/parent/data/models/parent_class_detail_model.dart
 import 'package:study/features/parent/data/models/parent_course_recommendation_models.dart';
 import 'package:study/features/parent/data/models/parent_homework_mapper.dart';
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
+import 'package:study/features/parent/data/models/parent_tone.dart';
 
 /// Map DTO các route mới `/parent/children/:id/*` sang model UI.
 /// Chỉ dùng field backend trả; field không có => null để UI ẩn.
@@ -128,9 +129,6 @@ abstract final class ParentChildApiMapper {
 
   // ===================== RECOMMENDED COURSES =====================
 
-  static const _tagText = Color(0xFF2563EB);
-  static const _tagBg = Color(0xFFEFF6FF);
-
   static ({int price, int? original}) _price(
     Map<String, dynamic> json,
     DateTime now,
@@ -159,8 +157,7 @@ abstract final class ParentChildApiMapper {
       title: ParentJson.string(json['title']) ?? '',
       reasonDescription: ParentJson.string(json['reason']) ?? '',
       tagLabel: ParentJson.string(category['name']) ?? '',
-      tagTextColor: _tagText,
-      tagBgColor: _tagBg,
+      tagTone: ParentItemTone.blue,
       matchPercent: null,
       sessionInfo: null,
       teacherName: ParentJson.string(instructor['name']),
@@ -217,8 +214,7 @@ abstract final class ParentChildApiMapper {
       level: ParentJson.string(json['level']),
       objectives: [
         if (json['objectives'] is List)
-          for (final o in json['objectives'] as List)
-            if (ParentJson.string(o) case final text?) text,
+          for (final o in json['objectives'] as List) ?ParentJson.string(o),
       ],
     );
   }
@@ -259,9 +255,7 @@ abstract final class ParentChildApiMapper {
       description: ParentJson.string(json['description']),
       attachments: [
         for (final a in ParentJson.list(json['attachments']))
-          if (ParentJson.string(a['name']) ?? ParentJson.string(a['url'])
-              case final name?)
-            name,
+          ?ParentJson.string(a['name']) ?? ParentJson.string(a['url']),
       ],
       lastSubmittedAt: item.lastSubmittedAt,
       teacherFeedback: ParentJson.string(submission?['feedback']),

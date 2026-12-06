@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
+import 'package:study/features/parent/data/models/parent_tone.dart';
 
 /// Map response `/parent/children/:id/assignments` sang model UI.
 /// Rule trạng thái khớp web `childAssignmentState`
@@ -12,15 +12,6 @@ class ParentHomeworkMapper {
 
   static final DateFormat _dateTimeFormat = DateFormat('HH:mm dd/MM/yyyy');
   static final DateFormat _shortDateFormat = DateFormat('dd/MM');
-
-  static const _red = Color(0xFFDC2626);
-  static const _redBg = Color(0xFFFEE2E2);
-  static const _green = Color(0xFF15803D);
-  static const _greenBg = Color(0xFFDCFCE7);
-  static const _blue = Color(0xFF2563EB);
-  static const _blueBg = Color(0xFFEFF6FF);
-  static const _grey = Color(0xFF475569);
-  static const _greyBg = Color(0xFFF1F5F9);
 
   static ParentHomeworkItem fromAssignmentJson(
     Map<String, dynamic> json, {
@@ -60,8 +51,7 @@ class ParentHomeworkMapper {
       subjectName: className,
       teacherName: null,
       dueTag: tag.tag,
-      dueTagTextColor: tag.text,
-      dueTagBgColor: tag.bg,
+      dueTone: tag.tone,
       timeRemaining: _time(status, dueDate, now),
       status: status,
       statusLabelKind: statusLabel,
@@ -147,28 +137,28 @@ class ParentHomeworkMapper {
     }
   }
 
-  static ({ParentHomeworkDueTag tag, Color text, Color bg}) _dueTag(
+  static ({ParentHomeworkDueTag tag, ParentItemTone tone}) _dueTag(
     ParentHomeworkStatus status,
     DateTime? due,
     DateTime now, {
     required bool isUrgent,
   }) {
     if (status == ParentHomeworkStatus.completed) {
-      return (tag: ParentHomeworkDueTag.completed, text: _green, bg: _greenBg);
+      return (tag: ParentHomeworkDueTag.completed, tone: ParentItemTone.green);
     }
     if (status == ParentHomeworkStatus.overdue) {
-      return (tag: ParentHomeworkDueTag.overdue, text: _red, bg: _redBg);
+      return (tag: ParentHomeworkDueTag.overdue, tone: ParentItemTone.red);
     }
     if (isUrgent) {
-      return (tag: ParentHomeworkDueTag.urgent, text: _red, bg: _redBg);
+      return (tag: ParentHomeworkDueTag.urgent, tone: ParentItemTone.red);
     }
     if (due == null) {
-      return (tag: ParentHomeworkDueTag.noDue, text: _grey, bg: _greyBg);
+      return (tag: ParentHomeworkDueTag.noDue, tone: ParentItemTone.neutral);
     }
     if (due.isBefore(now)) {
-      return (tag: ParentHomeworkDueTag.expired, text: _grey, bg: _greyBg);
+      return (tag: ParentHomeworkDueTag.expired, tone: ParentItemTone.neutral);
     }
-    return (tag: ParentHomeworkDueTag.dueOn, text: _blue, bg: _blueBg);
+    return (tag: ParentHomeworkDueTag.dueOn, tone: ParentItemTone.blue);
   }
 
   static ParentHomeworkTime _time(
@@ -176,8 +166,9 @@ class ParentHomeworkMapper {
     DateTime? due,
     DateTime now,
   ) {
-    if (due == null)
+    if (due == null) {
       return const ParentHomeworkTime(ParentHomeworkTimeKind.noDue);
+    }
     if (status == ParentHomeworkStatus.completed) {
       return const ParentHomeworkTime(ParentHomeworkTimeKind.dueAt);
     }

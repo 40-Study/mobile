@@ -113,8 +113,12 @@ String? teacherErrorCode(Object error) {
   return null;
 }
 
-// Text mobile cho mã BE đã biết; null = để luồng chung xử lý
-String? _knownCodeText(String? code, AppLocalizations t) => switch (code) {
+/// Text mobile cho mã BE đã biết; null = để luồng chung xử lý.
+/// Dùng chung cho [teacherErrorMessage] và `teacherFailureMessage`.
+String? teacherKnownCodeText(
+  String? code,
+  AppLocalizations t,
+) => switch (code) {
   'PLATFORM_FEE_EXPIRED' => t.teacherErrorPlatformFeeExpired,
   'CLASS_ARCHIVED' => t.teacherErrorClassArchived,
   'LIVESTREAM_STATE_CONFLICT' => t.teacherErrorLiveStateConflict,
@@ -201,49 +205,55 @@ bool _isHumanMessage(String text) {
   return first.toUpperCase() == first && first.toLowerCase() != first;
 }
 
-// Lỗi validate: ưu tiên câu BE đã dịch, không thì báo chung + tên field
-String? _validationText(Map<dynamic, dynamic> body, AppLocalizations t) {
+/// Gợi ý lỗi validate đọc từ body (không phụ thuộc locale): `message` là câu
+/// BE (chỉ hiện khi có dấu tiếng Việt), `field` là tên trường (rỗng = chung).
+typedef TeacherValidationHint = ({String message, String field});
+
+/// Lỗi validate: ưu tiên `errors[0]`, sau đó dump validator ở `error`/`message`.
+TeacherValidationHint? teacherValidationHint(Map<dynamic, dynamic> body) {
   final errors = body['errors'];
   if (errors is List && errors.isNotEmpty && errors.first is Map) {
     final first = errors.first as Map;
-    final message = '${first['message'] ?? ''}';
-    if (message.runes.any((r) => r > 127)) return message;
-    final field = '${first['field'] ?? ''}';
-    return field.isEmpty
-        ? t.teacherErrorValidation
-        : t.teacherErrorValidationField(field);
+    return (
+      message: '${first['message'] ?? ''}',
+      field: '${first['field'] ?? ''}',
+    );
   }
   for (final key in const ['error', 'message']) {
     final match = _validatorDump.firstMatch('${body[key] ?? ''}');
-    if (match != null) return t.teacherErrorValidationField(match.group(1)!);
+    if (match != null) return (message: '', field: match.group(1)!);
   }
   return null;
 }
 
-String teacherErrorMessage(Object error, {AppLocalizations? l10n}) {
-  final t = teacherL10n(l10n);
-  if (error is DioException) {
-    final status = error.response?.statusCode ?? 500;
-    final body = error.response?.data;
-    final known = _knownCodeText(teacherErrorCode(error), t);
-    if (known != null) return known;
-    if (body is Map && status < 500) {
-      final validation = _validationText(body, t);
-      if (validation != null) return validation;
-      // Ưu tiên `message` (cho người dùng) hơn `error` (thường err.Error())
-      for (final key in const ['message', 'error']) {
-        final value = body[key];
-        if (value is String && _isHumanMessage(value)) return value.trim();
-      }
-    }
-    if ([
-      DioExceptionType.connectionTimeout,
-      DioExceptionType.sendTimeout,
-      DioExceptionType.receiveTimeout,
-    ].contains(error.type)) {
-      return t.teacherErrorTimeout;
-    }
-    return switch (error.response?.statusCode) {
+/// Text của [hint]: câu BE đã dịch, không thì báo chung + tên field.
+String teacherValidationText(TeacherValidationHint hint, AppLocalizations t) {
+  if (hint.message.runes.any((r) => r > 127)) return hint.message;
+  return hint.field.isEmpty
+      ? t.teacherErrorValidation
+      : t.teacherErrorValidationField(hint.field);
+}
+
+/// Câu người đọc được trong body: ưu tiên `message` (cho người dùng) hơn
+/// `error` (thường err.Error()).
+String? teacherHumanMessage(Map<dynamic, dynamic> body) {
+  for (final key in const ['message', 'error']) {
+    final value = body[key];
+    if (value is String && _isHumanMessage(value)) return value.trim();
+  }
+  return null;
+}
+
+/// Dio timeout (kết nối/gửi/nhận).
+bool teacherIsTimeout(DioExceptionType type) => const [
+  DioExceptionType.connectionTimeout,
+  DioExceptionType.sendTimeout,
+  DioExceptionType.receiveTimeout,
+].contains(type);
+
+/// Text theo HTTP status khi không còn thông tin nào khác.
+String teacherHttpStatusText(int? statusCode, AppLocalizations t) =>
+    switch (statusCode) {
       400 || 422 => t.teacherErrorValidation,
       401 => t.teacherErrorSessionExpired,
       413 => t.teacherAttachSizeError,
@@ -252,6 +262,22 @@ String teacherErrorMessage(Object error, {AppLocalizations? l10n}) {
       409 => t.teacherErrorConflict,
       _ => t.teacherErrorServerUnavailable,
     };
+
+String teacherErrorMessage(Object error, {AppLocalizations? l10n}) {
+  final t = teacherL10n(l10n);
+  if (error is DioException) {
+    final status = error.response?.statusCode ?? 500;
+    final body = error.response?.data;
+    final known = teacherKnownCodeText(teacherErrorCode(error), t);
+    if (known != null) return known;
+    if (body is Map && status < 500) {
+      final validation = teacherValidationHint(body);
+      if (validation != null) return teacherValidationText(validation, t);
+      final human = teacherHumanMessage(body);
+      if (human != null) return human;
+    }
+    if (teacherIsTimeout(error.type)) return t.teacherErrorTimeout;
+    return teacherHttpStatusText(error.response?.statusCode, t);
   }
   if (error is TeacherFormatException) return error.code.text(t);
   if (error is FormatException) return error.message;

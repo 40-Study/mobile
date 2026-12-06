@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:study/features/teacher/data/course_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_fetch_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_contest_repository.dart';
+import 'package:study/features/teacher/repository/teacher_contest_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/app_list_row.dart';
@@ -20,17 +22,14 @@ class TeacherContestResultScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final client = api ?? TeacherApi();
+    final repo = teacherRepo<TeacherContestRepository>(
+      api,
+      TeacherContestRepositoryImpl.new,
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l10n.teacherCourseResults)),
-      body: TeacherAsyncView<dynamic>(
-        load: () => teacherCoursePages(
-          client,
-          '/contests/$contestId/leaderboard',
-          keys: const ['items'],
-          pageSizeKey: 'limit',
-          totalKey: 'total_count',
-        ),
+      body: TeacherFetchView<Map<String, dynamic>>(
+        fetch: () => repo.leaderboard(contestId),
         builder: (context, raw) {
           final items = teacherList(raw['rows']);
           final scores = items

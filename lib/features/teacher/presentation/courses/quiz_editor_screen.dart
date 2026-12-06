@@ -1,15 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:study/ui/components/app_list_row.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/theme/theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/features/teacher/bloc/courses/teacher_quiz_editor_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
-import 'course_form_widgets.dart';
-import 'editors/quiz_settings.dart';
-import 'editors/question_editor.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/app_list_row.dart';
 
-class TeacherQuizEditorScreen extends StatefulWidget {
+import 'course_form_widgets.dart';
+import 'editors/question_editor.dart';
+import 'editors/quiz_settings.dart';
+
+class TeacherQuizEditorScreen extends StatelessWidget {
   const TeacherQuizEditorScreen({
     super.key,
     required this.api,
@@ -22,21 +31,39 @@ class TeacherQuizEditorScreen extends StatefulWidget {
   final String lessonId;
   final String? quizId;
   @override
-  State<TeacherQuizEditorScreen> createState() =>
-      _TeacherQuizEditorScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherQuizEditorCubit(
+      content: teacherRepo<TeacherCourseContentRepository>(
+        api,
+        TeacherCourseContentRepositoryImpl.new,
+      ),
+      quizId: quizId,
+    )..load(),
+    child: _TeacherQuizEditorView(
+      api: api,
+      courseId: courseId,
+      lessonId: lessonId,
+    ),
+  );
 }
 
-class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
-  late String? _id = widget.quizId;
-  int _revision = 0;
-  Object? _error;
-  bool _busy = false;
+class _TeacherQuizEditorView extends StatefulWidget {
+  const _TeacherQuizEditorView({
+    required this.api,
+    required this.courseId,
+    required this.lessonId,
+  });
+  final TeacherApi api;
+  final String courseId;
+  final String lessonId;
+  @override
+  State<_TeacherQuizEditorView> createState() => _TeacherQuizEditorViewState();
+}
 
-  // Tên quiz lần tải gần nhất, dùng cho hộp xác nhận xoá.
-  String _title = '';
+class _TeacherQuizEditorViewState extends State<_TeacherQuizEditorView> {
+  TeacherQuizEditorCubit get _cubit => context.read<TeacherQuizEditorCubit>();
+  String? get _id => _cubit.quizId;
 
-  // Lỗi nhân bản / xoá: hiện thành ghi chú "Không ... được" trên danh sách.
-  (String, String)? _manageError;
   Future<void> _configure(Map<String, dynamic>? quiz) async {
     final result = await Navigator.push<dynamic>(
       context,
@@ -51,10 +78,7 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
       ),
     );
     if (result != null && mounted) {
-      setState(() {
-        _id = '${teacherMap(result)['id']}';
-        _revision++;
-      });
+      await _cubit.opened('${teacherMap(result)['id']}');
     }
   }
 
@@ -71,23 +95,7 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
         ),
       ),
     );
-    if (mounted) setState(() => _revision++);
-  }
-
-  Future<void> _mutate(Future<dynamic> Function() mutation) async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await mutation();
-      if (mounted) setState(() => _revision++);
-    } catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    if (mounted) await _cubit.refresh();
   }
 
   Future<void> _openMenu() async {
@@ -130,34 +138,11 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
   // POST /quizzes/:id/duplicate → mở luôn bản sao (BE thêm " (Copy)" vào tên).
   Future<void> _duplicate() async {
     final l10n = AppLocalizations.of(context)!;
-    setState(() {
-      _busy = true;
-      _manageError = null;
-    });
-    try {
-      final copy = teacherMap(await widget.api.post('/quizzes/$_id/duplicate'));
-      if (!mounted) return;
-      final id = copy['id'];
-      if (id != null) {
-        setState(() {
-          _id = '$id';
-          _revision++;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.teacherQuizManageDuplicated)),
-        );
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(
-          () => _manageError = (
-            l10n.teacherQuizManageDuplicateFailed,
-            teacherQuizManageError(error, l10n),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
+    final result = await _cubit.duplicate();
+    if (mounted && result?.valueOrNull != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.teacherQuizManageDuplicated)));
     }
   }
 
@@ -166,65 +151,51 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
   Future<void> _delete() async {
     final l10n = AppLocalizations.of(context)!;
     final id = _id!;
-    setState(() {
-      _busy = true;
-      _manageError = null;
-    });
-    int? attempts;
-    try {
-      final stats = teacherMap(await widget.api.get('/quizzes/$id/statistics'));
-      attempts = (stats['total_attempts'] as num?)?.toInt();
-    } catch (_) {}
+    final attempts = await _cubit.deleteAttempts();
     if (!mounted) return;
-    setState(() => _busy = false);
     final ok = await courseConfirm(
       context,
-      l10n.teacherQuizManageDeleteTitle(_title),
+      l10n.teacherQuizManageDeleteTitle('${_cubit.state.data?['title'] ?? ''}'),
       attempts != null && attempts > 0
           ? l10n.teacherQuizManageDeleteBodyAttempts(attempts)
           : l10n.teacherQuizManageDeleteBody,
       confirm: l10n.teacherDelete,
     );
     if (!ok || !mounted) return;
-    setState(() => _busy = true);
-    try {
-      await widget.api.delete('/quizzes/$id');
-      if (mounted) Navigator.pop(context, {'deleted': id});
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _manageError = (
-            l10n.teacherQuizManageDeleteFailed,
-            teacherQuizManageError(error, l10n),
-          );
-        });
-      }
+    final result = await _cubit.deleteQuiz();
+    if (mounted && result != null && result.isSuccess) {
+      Navigator.pop(context, {'deleted': id});
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherQuizEditorCubit, TeacherQuizEditorState>(
+        builder: _scaffold,
+      );
+
+  Widget _scaffold(BuildContext context, TeacherQuizEditorState state) {
     final l10n = AppLocalizations.of(context)!;
+    final id = _cubit.quizId;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.teacherQuizEditorTitle),
         actions: [
-          if (_id != null)
+          if (id != null)
             TextButton(
-              onPressed: () => Navigator.pop(context, {'id': _id}),
+              onPressed: () => Navigator.pop(context, {'id': id}),
               child: Text(l10n.teacherQuizPick),
             ),
-          if (_id != null)
+          if (id != null)
             IconButton(
               key: const Key('teacher_quiz_more'),
               tooltip: l10n.teacherQuizManageMore,
-              onPressed: _busy ? null : _openMenu,
+              onPressed: state.busy ? null : _openMenu,
               icon: const Icon(Icons.more_vert),
             ),
         ],
       ),
-      body: _id == null
+      body: id == null
           ? Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
@@ -239,12 +210,11 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
                 ],
               ),
             )
-          : TeacherAsyncView<dynamic>(
-              key: ValueKey(_revision),
-              load: () => widget.api.get('/quizzes/$_id'),
-              builder: (context, raw) {
-                final quiz = teacherMap(raw);
-                _title = '${quiz['title'] ?? ''}';
+          : TeacherLoadView<Map<String, dynamic>>(
+              state: state.load,
+              onRetry: _cubit.load,
+              builder: (context, quiz) {
+                final busy = state.busy;
                 final questions = teacherList(quiz['questions']);
                 return ListView(
                   padding: AppSpacing.paddingScreenAll,
@@ -272,28 +242,33 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
                       ),
                     ])
                       InkWell(
-                        onTap: _busy ? null : () => _configure(quiz),
+                        onTap: busy ? null : () => _configure(quiz),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 44),
                           child: TeacherKeyValue(setting.$1, setting.$2),
                         ),
                       ),
                     TextButton(
-                      onPressed: _busy ? null : () => _configure(quiz),
+                      onPressed: busy ? null : () => _configure(quiz),
                       child: Text(l10n.teacherQuizEditSettings),
                     ),
-                    if (_busy) const LinearProgressIndicator(),
-                    if (_manageError case (final title, final text))
+                    if (busy) const LinearProgressIndicator(),
+                    if ((state.failure, state.failedCommand) case (
+                      final failure?,
+                      final TeacherQuizManageAction action,
+                    ))
                       TeacherNote(
-                        title: title,
-                        text: text,
+                        title: action == TeacherQuizManageAction.duplicate
+                            ? l10n.teacherQuizManageDuplicateFailed
+                            : l10n.teacherQuizManageDeleteFailed,
+                        text: teacherQuizManageFailureText(failure, l10n),
                         tone: TeacherTone.warning,
                         icon: Icons.lock_outline,
-                      ),
-                    if (_error != null)
+                      )
+                    else if (state.failure case final failure?)
                       TeacherErrorView(
-                        error: _error!,
-                        onRetry: () => setState(() => _revision++),
+                        failure: failure,
+                        onRetry: _cubit.refresh,
                       ),
                     if (questions.isEmpty)
                       Padding(
@@ -319,11 +294,11 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
                                   '${question['points']}',
                                   '${teacherQuestionTypeName(l10n, type?.toString()) ?? type}',
                                 ),
-                                onTap: _busy
+                                onTap: busy
                                     ? null
                                     : () => _question(initial: question),
                                 trailing: PopupMenuButton<String>(
-                                  enabled: !_busy,
+                                  enabled: !busy,
                                   tooltip: l10n.teacherQuizQuestionActions,
                                   itemBuilder: (_) => [
                                     PopupMenuItem(
@@ -358,25 +333,15 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
                                           l10n.teacherQuizDeleteQuestionBody,
                                           confirm: l10n.teacherDelete,
                                         )) {
-                                      await _mutate(
-                                        () => widget.api.delete(
-                                          '/quizzes/$_id/questions/${question['id']}',
-                                        ),
+                                      await _cubit.deleteQuestion(
+                                        '${question['id']}',
                                       );
                                     }
                                     if (v == 'up' || v == 'down') {
-                                      final ids = questions
-                                          .map((q) => '${q['id']}')
-                                          .toList();
-                                      ids.insert(
-                                        index + (v == 'up' ? -1 : 1),
-                                        ids.removeAt(index),
-                                      );
-                                      await _mutate(
-                                        () => widget.api.put(
-                                          '/quizzes/$_id/questions/reorder',
-                                          data: {'question_ids': ids},
-                                        ),
+                                      await _cubit.moveQuestion(
+                                        questions,
+                                        index,
+                                        v == 'up' ? -1 : 1,
                                       );
                                     }
                                   },
@@ -399,7 +364,7 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
                       ),
                     const SizedBox(height: 16),
                     AppListRow(
-                      onTap: _busy
+                      onTap: busy
                           ? null
                           : () => _question(order: questions.length),
                       leading: const Icon(Icons.add),
@@ -414,12 +379,12 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
 }
 
 /// Câu báo lỗi nhân bản / xoá quiz theo mã BE (quiz_handler.go, course_edit_lock.go).
-String teacherQuizManageError(Object error, AppLocalizations l10n) =>
-    switch (teacherErrorCode(error)) {
+String teacherQuizManageFailureText(Failure failure, AppLocalizations l10n) =>
+    switch (failure.code) {
       'COURSE_PENDING_REVIEW' => l10n.teacherQuizManageErrPendingReview,
       'CONTEST_QUIZ_LOCKED' ||
       'QUIZ_LOCKED_BY_CONTEST' => l10n.teacherQuizManageErrContest,
       'QUIZ_FORBIDDEN' => l10n.teacherQuizManageErrForbidden,
       'LESSON_LOCKED' => l10n.teacherQuizManageErrLessonLocked,
-      _ => teacherErrorMessage(error, l10n: l10n),
+      _ => teacherFailureMessage(failure, l10n: l10n),
     };

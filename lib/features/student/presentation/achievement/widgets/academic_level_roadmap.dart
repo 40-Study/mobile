@@ -140,6 +140,7 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = context.learningPalette;
 
     final progress = LevelProgressData.fromStats(widget.stats);
     final badgesCount = widget.earnedBadgesCount ?? 0;
@@ -195,16 +196,9 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF064E3B).withValues(alpha: 0.3)
-                        : const Color(0xFFECFDF5),
+                    color: p.successSurface,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: isDark
-                          ? const Color(0xFF059669).withValues(alpha: 0.5)
-                          : const Color(0xFF6EE7B7),
-                      width: 0.8,
-                    ),
+                    border: Border.all(color: p.successBorder, width: 0.8),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -212,8 +206,8 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
                       Container(
                         width: 6,
                         height: 6,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF059669),
+                        decoration: BoxDecoration(
+                          color: p.success,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -224,9 +218,7 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: tt.labelSmall?.copyWith(
-                            color: isDark
-                                ? const Color(0xFF6EE7B7)
-                                : const Color(0xFF047857),
+                            color: p.successText,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -250,12 +242,12 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
             decoration: BoxDecoration(
               gradient: isDark
                   ? null
-                  : const LinearGradient(
+                  : LinearGradient(
                       colors: [
                         Colors.white,
-                        Color(0xFFFFFDF5),
-                        Color(0xFFFEF3C7),
-                        Color(0xFFF0FDF4),
+                        p.honorCanvasTop,
+                        p.honorCanvasMid,
+                        p.honorCanvasBottom,
                       ],
                       stops: [0.0, 0.40, 0.75, 1.0],
                       begin: Alignment.topCenter,
@@ -263,22 +255,17 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
                     ),
               color: isDark ? cs.slate900.withValues(alpha: 0.35) : null,
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: isDark
-                    ? cs.slate800
-                    : const Color(0xFFFDE68A).withValues(alpha: 0.70),
-                width: 0.8,
-              ),
+              border: Border.all(color: p.honorCanvasBorder, width: 0.8),
               boxShadow: isDark
                   ? null
                   : [
                       BoxShadow(
-                        color: const Color(0xFFD97706).withValues(alpha: 0.05),
+                        color: p.goldDeep.withValues(alpha: 0.05),
                         blurRadius: 24,
                         offset: const Offset(0, 8),
                       ),
                       BoxShadow(
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.03),
+                        color: p.goldAccent.withValues(alpha: 0.03),
                         blurRadius: 10,
                         offset: const Offset(0, 2),
                       ),
@@ -337,7 +324,7 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
     final list = <_RoadmapWaypoint>[];
     final l10n = AppLocalizations.of(context)!;
 
-    for (int i = 0; i < 5; i++) {
+    for (var i = 0; i < 5; i++) {
       final lvl = startLevel + i;
       final isCompleted = lvl < currentLevel;
       final isActive = lvl == currentLevel;
@@ -402,6 +389,7 @@ class _RoadmapPathBar extends StatelessWidget {
                     if (i < waypoints.length - 1)
                       Expanded(
                         child: _buildConnectingTrack(
+                          p: context.learningPalette,
                           isCompleted:
                               waypoints[i].isCompleted &&
                                   waypoints[i + 1].isCompleted ||
@@ -425,11 +413,12 @@ class _RoadmapPathBar extends StatelessWidget {
   Widget _buildWaypointNode(BuildContext context, _RoadmapWaypoint wp) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final p = context.learningPalette;
 
     if (wp.isActive) {
       // MỐC HIỆN TẠI: Squircle Active rực sáng
       return GestureDetector(
-        onTap: () => HapticFeedback.lightImpact(),
+        onTap: HapticFeedback.lightImpact,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -437,16 +426,16 @@ class _RoadmapPathBar extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFFDE68A), Color(0xFFF59E0B)],
+                gradient: LinearGradient(
+                  colors: [p.goldLight, p.goldAccent],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFD97706), width: 1.8),
+                border: Border.all(color: p.goldDeep, width: 1.8),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                    color: p.goldAccent.withValues(alpha: 0.4),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -460,9 +449,7 @@ class _RoadmapPathBar extends StatelessWidget {
             Text(
               'Lv.${wp.level}',
               style: tt.labelSmall?.copyWith(
-                color: isDark
-                    ? const Color(0xFFFBBF24)
-                    : const Color(0xFFB45309),
+                color: p.goldText,
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -482,7 +469,7 @@ class _RoadmapPathBar extends StatelessWidget {
       // MỐC ĐÃ QUA: Huy hiệu mạ vàng nhỏ với Checkmark
       // Color grading đạt chuẩn WCAG AAA trên nền sáng
       return GestureDetector(
-        onTap: () => HapticFeedback.selectionClick(),
+        onTap: HapticFeedback.selectionClick,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -491,36 +478,25 @@ class _RoadmapPathBar extends StatelessWidget {
               height: 26,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark
-                    ? const Color(0xFF78350F).withValues(alpha: 0.3)
-                    : const Color(0xFFFEF3C7),
-                border: Border.all(
-                  color: isDark
-                      ? const Color(0xFFF59E0B)
-                      : const Color(0xFFD97706),
-                  width: 1.4,
-                ),
+                color: p.goldSurface,
+                border: Border.all(color: p.goldBorder, width: 1.4),
               ),
-              child: const Center(
-                child: Icon(
-                  Icons.check_rounded,
-                  color: Color(0xFFB45309),
-                  size: 15,
-                ),
+              child: Center(
+                child: Icon(Icons.check_rounded, color: p.goldText, size: 15),
               ),
             ),
             const SizedBox(height: 5),
             Text(
               'Lv.${wp.level}',
               style: tt.labelSmall?.copyWith(
-                color: isDark ? cs.slate500 : const Color(0xFF92400E),
+                color: p.goldMutedText,
                 fontWeight: FontWeight.w800,
               ),
             ),
             Text(
               wp.title,
               style: tt.labelSmall?.copyWith(
-                color: isDark ? cs.slate500 : const Color(0xFF92400E),
+                color: p.goldMutedText,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -531,7 +507,7 @@ class _RoadmapPathBar extends StatelessWidget {
 
     // MỐC TƯƠNG LAI: Ổ khóa hé mở ánh hào quang huyền bí
     return GestureDetector(
-      onTap: () => HapticFeedback.selectionClick(),
+      onTap: HapticFeedback.selectionClick,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -540,18 +516,16 @@ class _RoadmapPathBar extends StatelessWidget {
             height: 26,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+              color: cs.slate100,
               border: Border.all(
-                color: const Color(
-                  0xFFF59E0B,
-                ).withValues(alpha: 0.2 + (pulseLockValue * 0.4)),
+                color: p.goldAccent.withValues(
+                  alpha: 0.2 + (pulseLockValue * 0.4),
+                ),
                 width: 1.2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(
-                    0xFFF59E0B,
-                  ).withValues(alpha: 0.15 * pulseLockValue),
+                  color: p.goldAccent.withValues(alpha: 0.15 * pulseLockValue),
                   blurRadius: 6,
                 ),
               ],
@@ -559,9 +533,7 @@ class _RoadmapPathBar extends StatelessWidget {
             child: Center(
               child: Icon(
                 Icons.lock_outline_rounded,
-                color: isDark
-                    ? const Color(0xFF94A3B8)
-                    : const Color(0xFF64748B),
+                color: cs.slate500,
                 size: 14,
               ),
             ),
@@ -579,6 +551,7 @@ class _RoadmapPathBar extends StatelessWidget {
 
   /// Đường nối giữa các Node
   Widget _buildConnectingTrack({
+    required LearningPalette p,
     required bool isCompleted,
     required bool isActiveToNext,
   }) {
@@ -590,11 +563,7 @@ class _RoadmapPathBar extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(1.4),
           gradient: LinearGradient(
-            colors: const [
-              Color(0xFFF59E0B),
-              Color(0xFFFEF3C7),
-              Color(0xFFF59E0B),
-            ],
+            colors: [p.goldAccent, p.goldShimmer, p.goldAccent],
             stops: [
               (shimmerValue - 0.25).clamp(0.0, 1.0),
               shimmerValue.clamp(0.0, 1.0),
@@ -603,7 +572,7 @@ class _RoadmapPathBar extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+              color: p.goldAccent.withValues(alpha: 0.35),
               blurRadius: 3,
             ),
           ],
@@ -617,6 +586,7 @@ class _RoadmapPathBar extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final boxWidth = constraints.constrainWidth();
+          final cs = Theme.of(context).colorScheme;
           const dashWidth = 3.5;
           const dashSpace = 2.5;
           // Đoạn nối hẹp hơn 1 nét đứt thì không vẽ (tránh tràn)
@@ -632,9 +602,7 @@ class _RoadmapPathBar extends StatelessWidget {
                 height: 1.8,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF475569)
-                        : const Color(0xFFCBD5E1),
+                    color: cs.slate300,
                     borderRadius: BorderRadius.circular(1),
                   ),
                 ),
@@ -673,6 +641,7 @@ class _HeroZenithEmblem extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final p = context.learningPalette;
 
     final l10n = AppLocalizations.of(context)!;
     final currentTitle = LevelProgressData.resolveAcademicTitle(
@@ -697,7 +666,7 @@ class _HeroZenithEmblem extends StatelessWidget {
                   final glow = glowAnimation.value;
 
                   return GestureDetector(
-                    onTap: () => HapticFeedback.lightImpact(),
+                    onTap: HapticFeedback.lightImpact,
                     child: Stack(
                       alignment: Alignment.center,
                       clipBehavior: Clip.none,
@@ -710,13 +679,11 @@ class _HeroZenithEmblem extends StatelessWidget {
                             height: 88,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isDark
-                                  ? const Color(0xFFFEF3C7).withValues(
-                                      alpha: 0.08 * (1.0 - glow * 0.3),
-                                    )
-                                  : const Color(0xFFF59E0B).withValues(
-                                      alpha: 0.16 * (1.0 - glow * 0.35),
-                                    ),
+                              color: p.goldHalo.withValues(
+                                alpha: isDark
+                                    ? 0.08 * (1.0 - glow * 0.3)
+                                    : 0.16 * (1.0 - glow * 0.35),
+                              ),
                             ),
                           ),
                         ),
@@ -729,9 +696,9 @@ class _HeroZenithEmblem extends StatelessWidget {
                             height: 74,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: const Color(
-                                0xFFF59E0B,
-                              ).withValues(alpha: 0.30 * (1.0 - glow * 0.35)),
+                              color: p.goldAccent.withValues(
+                                alpha: 0.30 * (1.0 - glow * 0.35),
+                              ),
                             ),
                           ),
                         ),
@@ -741,34 +708,25 @@ class _HeroZenithEmblem extends StatelessWidget {
                           width: 64,
                           height: 64,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [
-                                Color(0xFFFDE68A),
-                                Color(0xFFF59E0B),
-                                Color(0xFFD97706),
-                              ],
+                            gradient: LinearGradient(
+                              colors: [p.goldLight, p.goldAccent, p.goldDeep],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: const Color(0xFFFFFBEB),
-                              width: 1.8,
-                            ),
+                            border: Border.all(color: p.onGold, width: 1.8),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(
-                                  0xFFD97706,
-                                ).withValues(alpha: 0.45),
+                                color: p.goldDeep.withValues(alpha: 0.45),
                                 blurRadius: 14,
                                 offset: const Offset(0, 4),
                               ),
                             ],
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Icon(
                               Icons.workspace_premium_rounded,
-                              color: Color(0xFFFFFBEB),
+                              color: p.onGold,
                               size: 38,
                             ),
                           ),
@@ -782,9 +740,9 @@ class _HeroZenithEmblem extends StatelessWidget {
                             angle: glow * math.pi * 0.5,
                             child: Opacity(
                               opacity: sparkleAnimation.value.clamp(0.0, 1.0),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.auto_awesome,
-                                color: Color(0xFFFDE68A),
+                                color: p.goldLight,
                                 size: 16,
                               ),
                             ),
@@ -802,9 +760,9 @@ class _HeroZenithEmblem extends StatelessWidget {
                                 0.0,
                                 1.0,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.auto_awesome,
-                                color: Color(0xFFF59E0B),
+                                color: p.goldAccent,
                                 size: 14,
                               ),
                             ),
@@ -841,16 +799,14 @@ class _HeroZenithEmblem extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF78350F).withValues(alpha: 0.3)
-                    : const Color(0xFFFEF3C7),
+                color: p.goldSurface,
                 borderRadius: BorderRadius.circular(5),
-                border: Border.all(color: const Color(0xFFF59E0B), width: 0.8),
+                border: Border.all(color: p.goldAccent, width: 0.8),
               ),
               child: Text(
                 l10n.studentAchievementLevelBadge(progress.currentLevel),
                 style: tt.labelSmall?.copyWith(
-                  color: const Color(0xFFB45309),
+                  color: p.goldText,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.5,
                 ),
@@ -880,9 +836,7 @@ class _HeroZenithEmblem extends StatelessWidget {
                     _formatNumber(progress.totalXp),
                     overflow: TextOverflow.ellipsis,
                     style: tt.headlineLarge?.copyWith(
-                      color: isDark
-                          ? const Color(0xFFFBBF24)
-                          : const Color(0xFFD97706),
+                      color: p.goldTextStrong,
                       fontWeight: FontWeight.w900,
                       letterSpacing: -0.5,
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -893,9 +847,7 @@ class _HeroZenithEmblem extends StatelessWidget {
                 Text(
                   'XP',
                   style: tt.titleSmall?.copyWith(
-                    color: isDark
-                        ? const Color(0xFFFBBF24)
-                        : const Color(0xFFD97706),
+                    color: p.goldTextStrong,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -969,11 +921,7 @@ class _HeroZenithEmblem extends StatelessWidget {
                         height: 7,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: const [
-                              Color(0xFF2563EB),
-                              Color(0xFF4F46E5),
-                              Color(0xFF38BDF8),
-                            ],
+                            colors: [p.xpStart, p.xpMid, p.xpEnd],
                             stops: [
                               (shimmerAnimation.value - 0.25).clamp(0.0, 1.0),
                               shimmerAnimation.value.clamp(0.0, 1.0),
@@ -995,7 +943,7 @@ class _HeroZenithEmblem extends StatelessWidget {
                             width: 9,
                             height: 9,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF67E8F9),
+                              color: p.xpOrb,
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: Colors.white,
@@ -1003,9 +951,7 @@ class _HeroZenithEmblem extends StatelessWidget {
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(
-                                    0xFF38BDF8,
-                                  ).withValues(alpha: 0.8),
+                                  color: p.xpEnd.withValues(alpha: 0.8),
                                   blurRadius: 6,
                                 ),
                               ],
@@ -1027,16 +973,9 @@ class _HeroZenithEmblem extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: isDark
-                ? const Color(0xFF1E3A8A).withValues(alpha: 0.2)
-                : const Color(0xFFEFF6FF),
+            color: p.infoSurface,
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(
-              color: isDark
-                  ? const Color(0xFF1E40AF).withValues(alpha: 0.4)
-                  : const Color(0xFFBFDBFE),
-              width: 0.8,
-            ),
+            border: Border.all(color: p.infoBorder, width: 0.8),
           ),
           child: Row(
             children: [
@@ -1051,9 +990,7 @@ class _HeroZenithEmblem extends StatelessWidget {
                         )
                       : l10n.studentAchievementLevelProgressComplete,
                   style: tt.labelSmall?.copyWith(
-                    color: isDark
-                        ? const Color(0xFF93C5FD)
-                        : const Color(0xFF1D4ED8),
+                    color: p.infoStrong,
                     fontWeight: FontWeight.w700,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -1086,13 +1023,14 @@ class _SatellitePodsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final p = context.learningPalette;
     return Row(
       children: [
         // Pod 1: Chuỗi kỷ luật (Streak)
         Expanded(
           child: _SatellitePod(
             icon: Icons.local_fire_department_rounded,
-            iconColor: const Color(0xFFEA580C),
+            iconColor: p.streakAccent,
             value: l10n.studentAchievementPodStreakValue(stats.streakDays),
             label: l10n.studentAchievementPodStreakLabel,
             isDark: isDark,
@@ -1104,7 +1042,7 @@ class _SatellitePodsRow extends StatelessWidget {
         Expanded(
           child: _SatellitePod(
             icon: Icons.schedule_rounded,
-            iconColor: const Color(0xFF2563EB),
+            iconColor: p.info,
             value: l10n.studentAchievementPodHoursValue(
               stats.totalStudyHours.toStringAsFixed(
                 stats.totalStudyHours.truncateToDouble() ==
@@ -1123,7 +1061,7 @@ class _SatellitePodsRow extends StatelessWidget {
         Expanded(
           child: _SatellitePod(
             icon: Icons.menu_book_rounded,
-            iconColor: const Color(0xFF059669),
+            iconColor: p.success,
             value: l10n.studentAchievementPodLessonsValue(
               stats.completedLessons,
             ),
@@ -1157,14 +1095,14 @@ class _SatellitePod extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
 
     return GestureDetector(
-      onTap: () => HapticFeedback.selectionClick(),
+      onTap: HapticFeedback.selectionClick,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
         decoration: BoxDecoration(
           color: isDark ? cs.slate800.withValues(alpha: 0.3) : Colors.white,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isDark ? cs.slate800 : const Color(0xFFE2E8F0),
+            color: isDark ? cs.slate800 : cs.slate200,
             width: 0.8,
           ),
           boxShadow: isDark

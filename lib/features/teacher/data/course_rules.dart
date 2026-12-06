@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
-import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart'
+import 'package:study/features/teacher/data/finance_rules.dart'
     show teacherMaskMoney;
+import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/l10n/app_localizations.dart';
 
 /// Backend pricing contract: discounts are optional, positive and below price.

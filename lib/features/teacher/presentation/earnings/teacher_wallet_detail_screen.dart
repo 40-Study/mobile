@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:study/features/teacher/data/account_api.dart';
+import 'package:study/features/teacher/bloc/account/teacher_wallet_detail_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/earnings/teacher_money_visibility.dart';
 import 'package:study/features/teacher/presentation/earnings/wallet_format.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/features/teacher/repository/teacher_account_repository.dart';
+import 'package:study/features/teacher/repository/teacher_account_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -224,11 +229,22 @@ class TeacherWalletDetailScreen extends StatefulWidget {
 }
 
 class _TeacherWalletDetailScreenState extends State<TeacherWalletDetailScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
-  bool _busy = false;
+  late final TeacherWalletDetailCubit _cubit = TeacherWalletDetailCubit(
+    account: teacherRepo<TeacherAccountRepository>(
+      widget.api,
+      TeacherAccountRepositoryImpl.new,
+    ),
+    withdrawalId: '${widget.row['id']}',
+  );
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
 
   Future<void> _cancel() async {
-    if (_busy) return;
+    if (_cubit.state.isSubmitting) return;
     final l10n = AppLocalizations.of(context)!;
     final ok = await teacherConfirmSheet(
       context,
@@ -240,21 +256,24 @@ class _TeacherWalletDetailScreenState extends State<TeacherWalletDetailScreen> {
       danger: true,
     );
     if (!ok || !mounted) return;
-    setState(() => _busy = true);
-    try {
-      await teacherCancelWithdrawal(_api, '${widget.row['id']}');
-      if (!mounted) return;
+    await _cubit.cancel();
+  }
+
+  void _onSubmit(BuildContext context, TeacherSubmitState<void> state) {
+    final l10n = AppLocalizations.of(context)!;
+    final failure = state.failure;
+    if (state.isSuccess) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(l10n.teacherWalletCancelled)));
       Navigator.of(context).pop(true);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _busy = false);
+    } else if (failure != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            l10n.teacherWalletCancelFailed(teacherErrorMessage(e, l10n: l10n)),
+            l10n.teacherWalletCancelFailed(
+              teacherFailureMessage(failure, l10n: l10n),
+            ),
           ),
         ),
       );
@@ -402,17 +421,22 @@ class _TeacherWalletDetailScreenState extends State<TeacherWalletDetailScreen> {
         },
       ),
       bottomNavigationBar: w && status == 'pending'
-          ? SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-                child: OutlinedButton(
-                  key: const Key('teacher_wallet_cancel_request'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                    foregroundColor: cs.error,
+          ? BlocConsumer<TeacherWalletDetailCubit, TeacherSubmitState<void>>(
+              bloc: _cubit,
+              listenWhen: (a, b) => a.status != b.status,
+              listener: _onSubmit,
+              builder: (context, submit) => SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+                  child: OutlinedButton(
+                    key: const Key('teacher_wallet_cancel_request'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      foregroundColor: cs.error,
+                    ),
+                    onPressed: submit.isSubmitting ? null : _cancel,
+                    child: Text(l10n.teacherWalletCancelRequest),
                   ),
-                  onPressed: _busy ? null : _cancel,
-                  child: Text(l10n.teacherWalletCancelRequest),
                 ),
               ),
             )

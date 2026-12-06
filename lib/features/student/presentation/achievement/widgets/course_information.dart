@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/certificate_model.dart';
-import 'package:study/l10n/app_localizations.dart';
 import 'package:study/features/student/presentation/achievement/widgets/certificate_date.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseInformation extends StatelessWidget {

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import '../course_form_widgets.dart';
 
@@ -148,9 +151,10 @@ class _TeacherExerciseSettingsState extends State<TeacherExerciseSettings> {
           'memory_limit': int.parse(_memory.text.trim()),
           'pass_percentage': int.parse(_pass.text),
         };
-        return widget.initial == null
-            ? widget.api.post('/exercises/', data: data)
-            : widget.api.put('/exercises/${widget.initial!['id']}', data: data);
+        return teacherRepo<TeacherCourseContentRepository>(
+          widget.api,
+          TeacherCourseContentRepositoryImpl.new,
+        ).saveExercise(data, exerciseId: widget.initial?['id']?.toString());
       },
     );
   }

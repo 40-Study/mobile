@@ -24,3 +24,10 @@ Future<void> clearPushSession() async {
     AppLogger.w('Clear push session failed', e);
   }
 }
+
+/// Push foreground đã nhận (app sẵn sàng) để badge chưa đọc refresh. Chưa đăng
+/// ký DI (test) → stream rỗng.
+Stream<Object?> pushForegroundSignals() =>
+    diContainer.isRegistered<PushNotificationService>()
+    ? diContainer<PushNotificationService>().foregroundNotifications
+    : const Stream<Object?>.empty();

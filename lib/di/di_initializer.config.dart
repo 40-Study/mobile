@@ -14,6 +14,7 @@ import 'package:flutter/material.dart' as _i409;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:study/core/realtime/realtime_client.dart' as _i533;
+import 'package:study/core/security/device_integrity_checker.dart' as _i541;
 import 'package:study/data/bookmark_storage.dart' as _i830;
 import 'package:study/data/last_accessed_course_storage.dart' as _i340;
 import 'package:study/data/locale_storage.dart' as _i351;
@@ -27,6 +28,7 @@ import 'package:study/di/di_repository_module.dart' as _i169;
 import 'package:study/di/modules/ai_module.dart' as _i46;
 import 'package:study/di/modules/content_search_module.dart' as _i705;
 import 'package:study/di/modules/contests_module.dart' as _i330;
+import 'package:study/di/modules/device_integrity_module.dart' as _i490;
 import 'package:study/di/modules/discussions_module.dart' as _i1062;
 import 'package:study/di/modules/friends_module.dart' as _i488;
 import 'package:study/di/modules/groups_module.dart' as _i266;
@@ -47,7 +49,14 @@ import 'package:study/di/modules/reports_module.dart' as _i471;
 import 'package:study/di/modules/student_absence_module.dart' as _i222;
 import 'package:study/di/modules/student_commerce_module.dart' as _i167;
 import 'package:study/di/modules/student_records_module.dart' as _i551;
+import 'package:study/di/modules/teacher_account_module.dart' as _i191;
+import 'package:study/di/modules/teacher_advanced_module.dart' as _i481;
+import 'package:study/di/modules/teacher_class_tools_module.dart' as _i16;
+import 'package:study/di/modules/teacher_core_module.dart' as _i426;
+import 'package:study/di/modules/teacher_courses_module.dart' as _i351;
 import 'package:study/di/modules/teacher_profile_module.dart' as _i802;
+import 'package:study/di/modules/teacher_schedule_module.dart' as _i637;
+import 'package:study/di/modules/teacher_shell_module.dart' as _i848;
 import 'package:study/di/modules/wallet_module.dart' as _i904;
 import 'package:study/features/account/repository/account_repository.dart'
     as _i146;
@@ -235,6 +244,45 @@ import 'package:study/features/student/repository/teacher_profile_repository.dar
     as _i466;
 import 'package:study/features/student/repository/wishlist_repository.dart'
     as _i691;
+import 'package:study/features/teacher/data/teacher_api.dart' as _i461;
+import 'package:study/features/teacher/repository/teacher_account_repository.dart'
+    as _i387;
+import 'package:study/features/teacher/repository/teacher_ai_action_repository.dart'
+    as _i602;
+import 'package:study/features/teacher/repository/teacher_assignment_repository.dart'
+    as _i166;
+import 'package:study/features/teacher/repository/teacher_assignment_todo_repository.dart'
+    as _i424;
+import 'package:study/features/teacher/repository/teacher_class_repository.dart'
+    as _i936;
+import 'package:study/features/teacher/repository/teacher_contest_repository.dart'
+    as _i351;
+import 'package:study/features/teacher/repository/teacher_course_content_repository.dart'
+    as _i912;
+import 'package:study/features/teacher/repository/teacher_course_repository.dart'
+    as _i767;
+import 'package:study/features/teacher/repository/teacher_gradebook_repository.dart'
+    as _i499;
+import 'package:study/features/teacher/repository/teacher_home_repository.dart'
+    as _i650;
+import 'package:study/features/teacher/repository/teacher_insights_repository.dart'
+    as _i852;
+import 'package:study/features/teacher/repository/teacher_live_repository.dart'
+    as _i302;
+import 'package:study/features/teacher/repository/teacher_messaging_repository.dart'
+    as _i769;
+import 'package:study/features/teacher/repository/teacher_requests_repository.dart'
+    as _i246;
+import 'package:study/features/teacher/repository/teacher_room_repository.dart'
+    as _i58;
+import 'package:study/features/teacher/repository/teacher_schedule_repository.dart'
+    as _i218;
+import 'package:study/features/teacher/repository/teacher_stats_repository.dart'
+    as _i399;
+import 'package:study/features/teacher/repository/teacher_video_upload_repository.dart'
+    as _i227;
+import 'package:study/features/teacher/repository/teacher_workplace_repository.dart'
+    as _i481;
 import 'package:study/repository/onboarding_repository.dart' as _i812;
 import 'package:study/repository/theme_repository.dart' as _i354;
 import 'package:study/widgets/chat/chat_draft_store.dart' as _i1053;
@@ -252,6 +300,7 @@ extension GetItInjectableX on _i174.GetIt {
     final dIDataModule = _$DIDataModule();
     final networkModule = _$NetworkModule();
     final repositoryModule = _$RepositoryModule();
+    final deviceIntegrityModule = _$DeviceIntegrityModule();
     final messagesModule = _$MessagesModule();
     final realtimeModule = _$RealtimeModule();
     final friendsModule = _$FriendsModule();
@@ -266,6 +315,7 @@ extension GetItInjectableX on _i174.GetIt {
     final reportsModule = _$ReportsModule();
     final studentAbsenceModule = _$StudentAbsenceModule();
     final studentCommerceModule = _$StudentCommerceModule();
+    final teacherCoreModule = _$TeacherCoreModule();
     final walletModule = _$WalletModule();
     final contentSearchModule = _$ContentSearchModule();
     final contestsModule = _$ContestsModule();
@@ -276,6 +326,12 @@ extension GetItInjectableX on _i174.GetIt {
     final studentRecordsModule = _$StudentRecordsModule();
     final teacherProfileModule = _$TeacherProfileModule();
     final blocModule = _$BlocModule();
+    final teacherAccountModule = _$TeacherAccountModule();
+    final teacherAdvancedModule = _$TeacherAdvancedModule();
+    final teacherClassToolsModule = _$TeacherClassToolsModule();
+    final teacherCoursesModule = _$TeacherCoursesModule();
+    final teacherScheduleModule = _$TeacherScheduleModule();
+    final teacherShellModule = _$TeacherShellModule();
     final parentPaymentModule = _$ParentPaymentModule();
     gh.factory<_i92.StudentLiveConnector>(
       () => studentLiveModule.provideStudentLiveConnector(),
@@ -302,6 +358,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i235.FamilyInsightsRepository>(
       () => repositoryModule.provideFamilyInsightsRepository(),
+    );
+    gh.lazySingleton<_i541.DeviceIntegrityChecker>(
+      () => deviceIntegrityModule.provideDeviceIntegrityChecker(),
     );
     gh.lazySingleton<_i1053.ChatDraftStore>(
       () => messagesModule.provideChatDraftStore(),
@@ -383,6 +442,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i490.CommerceApiClient>(
       () => studentCommerceModule.commerceApiClient(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i461.TeacherApi>(
+      () => teacherCoreModule.provideTeacherApi(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i125.WalletApi>(
       () => walletModule.walletApi(gh<_i361.Dio>()),
@@ -601,6 +663,96 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i436.PublicProfileRepository>(),
       ),
     );
+    gh.lazySingleton<_i852.TeacherInsightsRepository>(
+      () => teacherAccountModule.provideTeacherInsightsRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i399.TeacherStatsRepository>(
+      () => teacherAccountModule.provideTeacherStatsRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i387.TeacherAccountRepository>(
+      () => teacherAccountModule.provideTeacherAccountRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i302.TeacherLiveRepository>(
+      () => teacherAdvancedModule.provideTeacherLiveRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i351.TeacherContestRepository>(
+      () => teacherAdvancedModule.provideTeacherContestRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i769.TeacherMessagingRepository>(
+      () => teacherAdvancedModule.provideTeacherMessagingRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i227.TeacherVideoUploadRepository>(
+      () => teacherAdvancedModule.provideTeacherVideoUploadRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i602.TeacherAiActionRepository>(
+      () => teacherAdvancedModule.provideTeacherAiActionRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i166.TeacherAssignmentRepository>(
+      () => teacherClassToolsModule.provideTeacherAssignmentRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i499.TeacherGradebookRepository>(
+      () => teacherClassToolsModule.provideTeacherGradebookRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i936.TeacherClassRepository>(
+      () => teacherCoreModule.provideTeacherClassRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i246.TeacherRequestsRepository>(
+      () => teacherCoreModule.provideTeacherRequestsRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i424.TeacherAssignmentTodoRepository>(
+      () => teacherCoreModule.provideTeacherAssignmentTodoRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i767.TeacherCourseRepository>(
+      () => teacherCoursesModule.provideTeacherCourseRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i912.TeacherCourseContentRepository>(
+      () => teacherCoursesModule.provideTeacherCourseContentRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i218.TeacherScheduleRepository>(
+      () => teacherScheduleModule.provideTeacherScheduleRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i58.TeacherRoomRepository>(
+      () => teacherScheduleModule.provideTeacherRoomRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
+    gh.lazySingleton<_i650.TeacherHomeRepository>(
+      () => teacherShellModule.provideTeacherHomeRepository(
+        gh<_i461.TeacherApi>(),
+      ),
+    );
     gh.lazySingleton<_i481.ParentPaymentRepository>(
       () => parentPaymentModule.parentPaymentRepository(
         gh<_i933.ParentHomeApiClient>(),
@@ -665,6 +817,13 @@ extension GetItInjectableX on _i174.GetIt {
       (childId, _) => parentAnalyticsModule.childAiReportCubit(
         gh<_i527.ChildAiReportRepository>(),
         childId,
+      ),
+    );
+    gh.lazySingleton<_i481.TeacherWorkplaceRepository>(
+      () => teacherShellModule.provideTeacherWorkplaceRepository(
+        gh<_i461.TeacherApi>(),
+        gh<_i450.AuthStorage>(),
+        gh<_i584.AuthRepository>(),
       ),
     );
     gh.factory<_i600.BookmarkBloc>(
@@ -743,6 +902,8 @@ class _$NetworkModule extends _i541.NetworkModule {}
 
 class _$RepositoryModule extends _i169.RepositoryModule {}
 
+class _$DeviceIntegrityModule extends _i490.DeviceIntegrityModule {}
+
 class _$MessagesModule extends _i128.MessagesModule {}
 
 class _$RealtimeModule extends _i530.RealtimeModule {}
@@ -771,6 +932,8 @@ class _$StudentAbsenceModule extends _i222.StudentAbsenceModule {}
 
 class _$StudentCommerceModule extends _i167.StudentCommerceModule {}
 
+class _$TeacherCoreModule extends _i426.TeacherCoreModule {}
+
 class _$WalletModule extends _i904.WalletModule {}
 
 class _$ContentSearchModule extends _i705.ContentSearchModule {}
@@ -790,5 +953,17 @@ class _$StudentRecordsModule extends _i551.StudentRecordsModule {}
 class _$TeacherProfileModule extends _i802.TeacherProfileModule {}
 
 class _$BlocModule extends _i125.BlocModule {}
+
+class _$TeacherAccountModule extends _i191.TeacherAccountModule {}
+
+class _$TeacherAdvancedModule extends _i481.TeacherAdvancedModule {}
+
+class _$TeacherClassToolsModule extends _i16.TeacherClassToolsModule {}
+
+class _$TeacherCoursesModule extends _i351.TeacherCoursesModule {}
+
+class _$TeacherScheduleModule extends _i637.TeacherScheduleModule {}
+
+class _$TeacherShellModule extends _i848.TeacherShellModule {}
 
 class _$ParentPaymentModule extends _i318.ParentPaymentModule {}

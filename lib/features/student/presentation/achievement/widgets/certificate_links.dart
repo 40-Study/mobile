@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:study/config/env.dart';
 import 'package:study/features/course/data/models/certificate_model.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -20,10 +20,10 @@ class CertificateLinks {
   /// Base URL web public (env `WEB_URL`); null → không build được link verify.
   final String? webBaseUrl;
 
-  /// Đọc `WEB_URL` từ .env nếu đã load (test không load dotenv).
+  /// `WEB_URL` truyền lúc build (dart-define); rỗng → null.
   static String? envWebBaseUrl() {
-    if (!dotenv.isInitialized) return null;
-    return dotenv.maybeGet('WEB_URL');
+    const value = Env.webUrl;
+    return value.isEmpty ? null : value;
   }
 
   static Uri? _https(String? raw) {

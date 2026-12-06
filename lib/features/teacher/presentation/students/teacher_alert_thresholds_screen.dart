@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/features/teacher/bloc/students/teacher_alert_thresholds_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_student_insights_api.dart';
 import 'package:study/features/teacher/presentation/students/teacher_insight_widgets.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_fetch_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_insights_repository.dart';
+import 'package:study/features/teacher/repository/teacher_insights_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -29,143 +36,38 @@ class TeacherAlertThresholdsScreen extends StatefulWidget {
 
 class _TeacherAlertThresholdsScreenState
     extends State<TeacherAlertThresholdsScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
-  late final Future<List<TeacherClassData>> _classes =
-      teacherAssignedClasses(_api).then(
-        (all) => all
-            .where((c) => !c.archived && !c.substitute && !c.locked)
-            .toList(),
-        onError: (_) => <TeacherClassData>[],
-      );
-  final _students = <String, Future<List<TeacherStudentInsight>>>{};
-  TeacherThresholdScope _scope = TeacherThresholdScope.teacher;
-  late String? _classId = widget.classId;
-  late String? _studentId = widget.studentId;
-  String _studentName = '';
-  TeacherAlertThresholds? _data;
-  Object? _error;
-  bool _loading = false;
-  bool _saving = false;
-  int _request = 0;
+  late final TeacherAlertThresholdsCubit _cubit = TeacherAlertThresholdsCubit(
+    insights: teacherRepo<TeacherInsightsRepository>(
+      widget.api,
+      TeacherInsightsRepositoryImpl.new,
+    ),
+    classId: widget.classId,
+    studentId: widget.studentId,
+  )..start();
 
   @override
-  void initState() {
-    super.initState();
-    if (widget.studentId != null && widget.classId != null) {
-      _scope = TeacherThresholdScope.student;
-    }
-    _load();
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
-  bool get _ready => switch (_scope) {
-    TeacherThresholdScope.teacher => true,
-    TeacherThresholdScope.classScope => _classId != null,
-    TeacherThresholdScope.student => _classId != null && _studentId != null,
-  };
-
-  String get _path =>
-      teacherThresholdPath(_scope, classId: _classId, studentId: _studentId);
-
-  Future<void> _load() async {
-    final request = ++_request;
-    if (!_ready) {
-      setState(() {
-        _data = null;
-        _error = null;
-        _loading = false;
-      });
-      return;
-    }
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final data = await teacherGetThresholds(_api, _path);
-      if (!mounted || request != _request) return;
-      setState(() => _data = data);
-    } catch (error) {
-      if (!mounted || request != _request) return;
-      setState(() {
-        _data = null;
-        _error = error;
-      });
-    } finally {
-      if (mounted && request == _request) setState(() => _loading = false);
-    }
+  void _report(Failure? failure) {
+    if (failure == null || !mounted) return;
+    teacherInsightSnack(
+      context,
+      teacherInsightFailureText(failure, AppLocalizations.of(context)!),
+    );
   }
 
-  /// Cập nhật lạc quan rồi PUT đủ values của cấp; lỗi → rollback.
-  Future<void> _apply(Map<String, Object> changes) async {
-    final old = _data;
-    if (old == null || _saving) return;
-    var next = old;
-    for (final e in changes.entries) {
-      next = next.withValue(e.key, e.value);
-    }
-    final path = _path;
-    setState(() {
-      _data = next;
-      _saving = true;
-    });
-    try {
-      final saved = await teacherPutThresholds(_api, path, next.values);
-      if (mounted && path == _path) setState(() => _data = saved);
-    } catch (error) {
-      if (!mounted) return;
-      if (path == _path) setState(() => _data = old);
-      teacherInsightSnack(
-        context,
-        teacherInsightError(error, AppLocalizations.of(context)!),
-      );
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
+  Future<void> _apply(Map<String, Object> changes) async =>
+      _report(await _cubit.apply(changes));
 
-  /// "Về mặc định": DELETE dòng của cấp lớp/học viên.
-  Future<void> _reset() async {
-    if (_saving || _data == null) return;
-    final path = _path;
-    setState(() => _saving = true);
-    try {
-      final data = await teacherDeleteThresholds(_api, path);
-      if (mounted && path == _path) setState(() => _data = data);
-    } catch (error) {
-      if (mounted) {
-        teacherInsightSnack(
-          context,
-          teacherInsightError(error, AppLocalizations.of(context)!),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  void _setScope(TeacherThresholdScope scope) {
-    setState(() => _scope = scope);
-    _load();
-  }
-
-  void _setClass(String classId) {
-    if (classId == _classId) return;
-    setState(() {
-      _classId = classId;
-      _studentId = null;
-      _studentName = '';
-    });
-    _load();
-  }
+  Future<void> _reset() async => _report(await _cubit.reset());
 
   Future<void> _pickStudent() async {
-    final classId = _classId;
+    final classId = _cubit.state.classId;
     if (classId == null) return;
     final l10n = AppLocalizations.of(context)!;
-    final future = _students[classId] ??= teacherStudentInsights(
-      _api,
-      classId: classId,
-    );
     final picked = await showModalBottomSheet<TeacherInsightRef>(
       context: context,
       showDragHandle: true,
@@ -175,8 +77,8 @@ class _TeacherAlertThresholdsScreenState
           constraints: BoxConstraints(
             maxHeight: MediaQuery.sizeOf(context).height * 0.7,
           ),
-          child: TeacherAsyncView<List<TeacherStudentInsight>>(
-            load: () => future,
+          child: TeacherFetchView<List<TeacherStudentInsight>>(
+            fetch: () => _cubit.students(classId),
             builder: (context, rows) => ListView(
               shrinkWrap: true,
               children: [
@@ -206,11 +108,7 @@ class _TeacherAlertThresholdsScreenState
       ),
     );
     if (picked == null || !mounted) return;
-    setState(() {
-      _studentId = picked.id;
-      _studentName = picked.name;
-    });
-    await _load();
+    await _cubit.setStudent(picked.id, picked.name);
   }
 
   String _title(AppLocalizations l10n, String signal) => switch (signal) {
@@ -255,8 +153,8 @@ class _TeacherAlertThresholdsScreenState
 
   /// Sheet nhập số trong khoảng min–max của BE.
   Future<void> _editValues(TeacherThresholdItem item) async {
-    final data = _data;
-    if (data == null || item.fields.isEmpty || _saving) return;
+    final data = _cubit.state.data;
+    if (data == null || item.fields.isEmpty || _cubit.state.saving) return;
     final result = await showModalBottomSheet<Map<String, Object>>(
       context: context,
       showDragHandle: true,
@@ -275,16 +173,34 @@ class _TeacherAlertThresholdsScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    return BlocBuilder<
+      TeacherAlertThresholdsCubit,
+      TeacherAlertThresholdsState
+    >(
+      bloc: _cubit,
+      builder: (context, state) => _scaffold(context, l10n, state),
+    );
+  }
+
+  Widget _scaffold(
+    BuildContext context,
+    AppLocalizations l10n,
+    TeacherAlertThresholdsState state,
+  ) {
+    final scope = state.scope;
+    final classId = state.classId;
+    final data = state.data;
+    final failure = state.failure;
+    final saving = state.saving;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.teacherThresholdsTitle)),
-      body: FutureBuilder<List<TeacherClassData>>(
-        future: _classes,
-        builder: (context, snapshot) {
-          final classes = snapshot.data ?? const <TeacherClassData>[];
+      body: Builder(
+        builder: (context) {
+          final classes = state.classes ?? const <TeacherClassData>[];
           return ListView(
             padding: const EdgeInsets.only(bottom: AppSpacing.xl),
             children: [
-              if (_loading || _saving)
+              if (state.loading || saving)
                 const LinearProgressIndicator(minHeight: 2)
               else
                 const SizedBox(height: 2),
@@ -312,13 +228,12 @@ class _TeacherAlertThresholdsScreenState
                       label: Text(l10n.teacherThresholdsStudent),
                     ),
                   ],
-                  selected: {_scope},
-                  onSelectionChanged: (s) => _setScope(s.first),
+                  selected: {scope},
+                  onSelectionChanged: (s) => _cubit.setScope(s.first),
                 ),
               ),
-              if (_scope != TeacherThresholdScope.teacher) ...[
-                if (classes.isEmpty &&
-                    snapshot.connectionState == ConnectionState.done)
+              if (scope != TeacherThresholdScope.teacher) ...[
+                if (classes.isEmpty && state.classes != null)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xl),
                     child: AppStateView(
@@ -329,15 +244,15 @@ class _TeacherAlertThresholdsScreenState
                 else
                   TeacherFilterChips(
                     labels: [for (final c in classes) c.name],
-                    selected: classes.indexWhere((c) => c.id == _classId),
-                    onSelected: (i) => _setClass(classes[i].id),
+                    selected: classes.indexWhere((c) => c.id == classId),
+                    onSelected: (i) => _cubit.setClass(classes[i].id),
                   ),
-                if (_scope == TeacherThresholdScope.student && _classId != null)
+                if (scope == TeacherThresholdScope.student && classId != null)
                   AppListRow(
                     key: const Key('teacher_thresholds_student'),
-                    title: _studentName.isNotEmpty
-                        ? _studentName
-                        : _studentId != null
+                    title: state.studentName.isNotEmpty
+                        ? state.studentName
+                        : state.studentId != null
                         ? l10n.teacherStudentFallbackName
                         : l10n.teacherThresholdPickStudent,
                     leading: const Icon(Icons.person_outline_rounded),
@@ -345,16 +260,16 @@ class _TeacherAlertThresholdsScreenState
                     onTap: _pickStudent,
                   ),
               ],
-              if (_error != null)
-                TeacherErrorView(error: _error!, onRetry: _load)
-              else if (_data != null)
-                ..._items(context, l10n, _data!),
+              if (failure != null)
+                TeacherErrorView(failure: failure, onRetry: _cubit.load)
+              else if (data != null)
+                ..._items(context, l10n, state, data),
             ],
           );
         },
       ),
       bottomNavigationBar:
-          _scope == TeacherThresholdScope.teacher || _data == null
+          scope == TeacherThresholdScope.teacher || data == null
           ? null
           : SafeArea(
               child: Padding(
@@ -364,7 +279,7 @@ class _TeacherAlertThresholdsScreenState
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                   ),
-                  onPressed: _saving ? null : _reset,
+                  onPressed: saving ? null : _reset,
                   child: Text(l10n.teacherThresholdReset),
                 ),
               ),
@@ -375,11 +290,12 @@ class _TeacherAlertThresholdsScreenState
   List<Widget> _items(
     BuildContext context,
     AppLocalizations l10n,
+    TeacherAlertThresholdsState state,
     TeacherAlertThresholds data,
   ) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final own = switch (_scope) {
+    final own = switch (state.scope) {
       TeacherThresholdScope.classScope => l10n.teacherThresholdOwnClass,
       TeacherThresholdScope.student => l10n.teacherThresholdOwnStudent,
       TeacherThresholdScope.teacher => null,
@@ -439,7 +355,7 @@ class _TeacherAlertThresholdsScreenState
                     Switch(
                       key: Key('teacher_threshold_switch_${item.signal}'),
                       value: data.enabled(item.enabledField),
-                      onChanged: _saving
+                      onChanged: state.saving
                           ? null
                           : (v) => _apply({item.enabledField: v}),
                     ),
@@ -456,7 +372,7 @@ class _TeacherAlertThresholdsScreenState
           AppSpacing.lg,
           0,
         ),
-        child: Text(switch (_scope) {
+        child: Text(switch (state.scope) {
           TeacherThresholdScope.teacher => l10n.teacherThresholdHintTeacher,
           TeacherThresholdScope.classScope => l10n.teacherThresholdHintClass,
           TeacherThresholdScope.student => l10n.teacherThresholdHintStudent,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/gradebook/teacher_grade_columns_cubit.dart';
 import 'package:study/features/teacher/data/grade_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_gradebook_screen.dart'
@@ -6,8 +8,13 @@ import 'package:study/features/teacher/presentation/classes/tools/teacher_gradeb
 import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
 import 'package:study/features/teacher/presentation/classes/tools/widgets/final_grades.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_gradebook_repository.dart';
+import 'package:study/features/teacher/repository/teacher_gradebook_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -18,7 +25,10 @@ Future<bool> teacherGradeColumnForm(
   String classId, [
   Map<String, dynamic>? column,
 ]) async {
-  final path = '/classes/$classId';
+  final repo = teacherRepo<TeacherGradebookRepository>(
+    api,
+    TeacherGradebookRepositoryImpl.new,
+  );
   final l10n = AppLocalizations.of(context)!;
   final nameLabel = l10n.teacherGradeFieldColumnName;
   final typeLabel = l10n.teacherGradeFieldType;
@@ -67,23 +77,16 @@ Future<bool> teacherGradeColumnForm(
       }
       return null;
     },
-    save: (v) async {
-      final data = {
-        'name': v[nameLabel],
-        'grade_type': v[typeLabel],
-        'max_score': num.parse(v[maxLabel]!),
-        'weight': num.parse(v[weightLabel]!),
-      };
-      if (column == null) {
-        await api.post('$path/grade-columns', data: data);
-      } else {
-        await api.put('$path/grade-columns/${column['id']}', data: data);
-      }
-    },
+    submit: (v) => repo.saveGradeColumn(classId, {
+      'name': v[nameLabel],
+      'grade_type': v[typeLabel],
+      'max_score': num.parse(v[maxLabel]!),
+      'weight': num.parse(v[weightLabel]!),
+    }, columnId: column == null ? null : '${column['id']}'),
   );
 }
 
-class TeacherGradeColumnsScreen extends StatefulWidget {
+class TeacherGradeColumnsScreen extends StatelessWidget {
   const TeacherGradeColumnsScreen({
     super.key,
     required this.api,
@@ -93,35 +96,53 @@ class TeacherGradeColumnsScreen extends StatefulWidget {
   final TeacherApi api;
   final String classId;
   final bool canWrite;
+
   @override
-  State<TeacherGradeColumnsScreen> createState() =>
-      _TeacherGradeColumnsScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherGradeColumnsCubit(
+      gradebook: teacherRepo<TeacherGradebookRepository>(
+        api,
+        TeacherGradebookRepositoryImpl.new,
+      ),
+      classId: classId,
+    )..load(),
+    child: BlocBuilder<TeacherGradeColumnsCubit, TeacherGradeColumnsState>(
+      builder: (context, state) =>
+          _GradeColumnsView(screen: this, state: state),
+    ),
+  );
 }
 
-class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
-  int revision = 0;
-  bool busy = false;
-  String get path => '/classes/${widget.classId}/grade-columns';
-  Future<void> edit([Map<String, dynamic>? column]) async {
+class _GradeColumnsView extends StatelessWidget {
+  const _GradeColumnsView({required this.screen, required this.state});
+  final TeacherGradeColumnsScreen screen;
+  final TeacherGradeColumnsState state;
+
+  bool get busy => state.busy;
+  bool get _canWrite => screen.canWrite;
+
+  Future<void> edit(
+    BuildContext context, [
+    Map<String, dynamic>? column,
+  ]) async {
+    final cubit = context.read<TeacherGradeColumnsCubit>();
     final saved = await teacherGradeColumnForm(
       context,
-      widget.api,
-      widget.classId,
+      screen.api,
+      screen.classId,
       column,
     );
-    if (saved && mounted) setState(() => revision++);
+    if (saved) await cubit.refresh();
   }
 
-  Future<void> change(
-    String action,
-    int index,
-    List<Map<String, dynamic>> columns,
-  ) async {
-    if (busy || !widget.canWrite) return;
+  Future<void> change(BuildContext context, String action, int index) async {
+    final columns = state.data ?? const <Map<String, dynamic>>[];
+    if (busy || !_canWrite || index >= columns.length) return;
+    final cubit = context.read<TeacherGradeColumnsCubit>();
     final column = columns[index];
     final l10n = AppLocalizations.of(context)!;
     if (action == 'edit') {
-      await edit(column);
+      await edit(context, column);
       return;
     }
     if (action == 'delete' &&
@@ -135,37 +156,21 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
         )) {
       return;
     }
-    if (!mounted) return;
-    setState(() => busy = true);
-    try {
-      if (action == 'delete') {
-        await widget.api.delete('$path/${column['id']}');
-      } else {
-        final ids = columns.map((c) => '${c['id']}').toList();
-        final target = action == 'up' ? index - 1 : index + 1;
-        if (target < 0 || target >= ids.length) return;
-        ids[index] = ids[target];
-        ids[target] = '${column['id']}';
-        await widget.api.put('$path/reorder', data: {'column_ids': ids});
-      }
-      if (mounted) {
-        setState(() => revision++);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.teacherGradeColumnUpdated)));
-      }
-    } catch (error) {
-      if (mounted)
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              teacherErrorMessage(error, l10n: AppLocalizations.of(context)),
-            ),
+    if (!context.mounted) return;
+    final result = action == 'delete'
+        ? await cubit.delete(column)
+        : await cubit.move(index, up: action == 'up');
+    if (result == null || !context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          result.when(
+            success: (_) => l10n.teacherGradeColumnUpdated,
+            failure: (f) => teacherFailureMessage(f, l10n: l10n),
           ),
-        );
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
+        ),
+      ),
+    );
   }
 
   @override
@@ -177,9 +182,9 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
         children: [
           if (busy) const LinearProgressIndicator(),
           Expanded(
-            child: TeacherAsyncView<List<Map<String, dynamic>>>(
-              key: ValueKey(revision),
-              load: () async => teacherList(await widget.api.get(path)),
+            child: TeacherLoadView<List<Map<String, dynamic>>>(
+              state: state.load,
+              onRetry: context.read<TeacherGradeColumnsCubit>().load,
               builder: (context, columns) => ListView(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
                 children: [
@@ -194,10 +199,10 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
                         ),
                       for (var index = 0; index < columns.length; index++)
                         _row(context, columns, index),
-                      if (widget.canWrite)
+                      if (_canWrite)
                         TeacherAddRow(
                           label: l10n.teacherGradeAddColumn,
-                          onTap: busy ? null : edit,
+                          onTap: busy ? null : () => edit(context),
                         ),
                     ],
                   ),
@@ -214,9 +219,9 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
                         onTap: () => teacherPush<void>(
                           context,
                           TeacherFinalGrades(
-                            api: widget.api,
-                            classId: widget.classId,
-                            canWrite: widget.canWrite,
+                            api: screen.api,
+                            classId: screen.classId,
+                            canWrite: _canWrite,
                           ),
                         ),
                       ),
@@ -249,13 +254,13 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
         ),
         '/${column['max_score']}',
       ].join(' · '),
-      onTap: widget.canWrite && !busy ? () => edit(column) : null,
-      trailing: widget.canWrite
+      onTap: _canWrite && !busy ? () => edit(context, column) : null,
+      trailing: _canWrite
           ? PopupMenuButton<String>(
               tooltip: l10n.teacherGradeColumnActions('${column['name']}'),
               enabled: !busy,
               icon: const Icon(Icons.more_horiz_rounded),
-              onSelected: (action) => change(action, index, columns),
+              onSelected: (action) => change(context, action, index),
               itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'edit',

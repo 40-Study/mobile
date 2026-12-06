@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 
@@ -285,6 +286,16 @@ Future<void> teacherRecomputeAlerts(TeacherApi api, String classId) =>
 bool teacherIsRateLimited(Object error) =>
     error is DioException && error.response?.statusCode == 429;
 
+/// Bản [teacherIsRateLimited] cho [Failure] từ repository.
+bool teacherFailureRateLimited(Failure failure) =>
+    failure is ServerFailure && failure.statusCode == 429;
+
+/// Lớp giáo viên quản lý được (bỏ lớp lưu trữ / chỉ dạy thay / bị khoá).
+Future<List<TeacherClassData>> teacherManagedClasses(TeacherApi api) async =>
+    (await teacherAssignedClasses(
+      api,
+    )).where((c) => !c.archived && !c.substitute && !c.locked).toList();
+
 Future<List<TeacherStudentInsight>> teacherStudentInsights(
   TeacherApi api, {
   String? classId,
@@ -451,4 +462,35 @@ Future<TeacherAlertThresholds> teacherDeleteThresholds(
   if (teacherErrorCode(error) != 'INVALID_ALERT_THRESHOLD') return null;
   final body = (error as DioException).response?.data as Map;
   return ('${body['field'] ?? ''}', _int(body['min']), _int(body['max']));
+}
+
+const _invalidThresholdCode = 'INVALID_ALERT_THRESHOLD';
+
+/// [Failure] mang khoảng hợp lệ của INVALID_ALERT_THRESHOLD: field nằm ở
+/// `errors.first.field`, khoảng ở `errors.first.message` dạng "min:max"
+/// (đọc lại bằng [teacherInvalidThresholdOf]).
+ServerFailure teacherInvalidThresholdFailure(
+  (String, int, int) invalid, {
+  String? message,
+}) => ServerFailure(
+  code: _invalidThresholdCode,
+  statusCode: 400,
+  message: message,
+  errors: [
+    ValidationError(field: invalid.$1, message: '${invalid.$2}:${invalid.$3}'),
+  ],
+);
+
+/// Đọc (field, min, max) từ [teacherInvalidThresholdFailure]; khác → null.
+(String, int, int)? teacherInvalidThresholdOf(Failure failure) {
+  if (failure is! ServerFailure || failure.code != _invalidThresholdCode) {
+    return null;
+  }
+  final first = failure.errors?.firstOrNull;
+  final range = first?.message.split(':');
+  if (first == null || range == null || range.length != 2) return null;
+  final min = int.tryParse(range[0]);
+  final max = int.tryParse(range[1]);
+  if (min == null || max == null) return null;
+  return (first.field, min, max);
 }

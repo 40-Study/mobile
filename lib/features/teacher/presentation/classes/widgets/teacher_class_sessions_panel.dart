@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/classes/teacher_class_sessions_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_schedule_editor.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_schedule_repository.dart';
+import 'package:study/features/teacher/repository/teacher_schedule_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -82,12 +91,6 @@ class TeacherClassSessionRow extends StatelessWidget {
   }
 }
 
-class _SessionsData {
-  _SessionsData(this.sessions, this.schedules);
-  final List<Map<String, dynamic>> sessions;
-  final List<Map<String, dynamic>> schedules;
-}
-
 /// Tab Buổi: sắp tới / đã học, lịch cố định, thêm buổi.
 class TeacherClassSessionsPanel extends StatefulWidget {
   const TeacherClassSessionsPanel({
@@ -106,28 +109,31 @@ class TeacherClassSessionsPanel extends StatefulWidget {
 
 class _TeacherClassSessionsPanelState extends State<TeacherClassSessionsPanel>
     with AutomaticKeepAliveClientMixin {
-  int _revision = 0;
+  late final _cubit = TeacherClassSessionsCubit(
+    classes: teacherRepo<TeacherClassRepository>(
+      widget.api,
+      TeacherClassRepositoryImpl.new,
+    ),
+    schedule: teacherRepo<TeacherScheduleRepository>(
+      widget.api,
+      TeacherScheduleRepositoryImpl.new,
+    ),
+    // Đọc lớp mới nhất mỗi lần tải (màn lớp tải lại thì đổi object)
+    detail: () => widget.detail,
+  )..load();
   @override
   bool get wantKeepAlive => true;
   String get _id => widget.detail.id;
 
-  Future<_SessionsData> _load() async {
-    final (sessions, schedules) = await (
-      teacherAllPages(widget.api, '/classes/$_id/sessions', 'data'),
-      widget.api
-          .get('/classes/$_id/schedules')
-          .then((r) => teacherList(r, keys: const ['schedules'])),
-    ).wait;
-    widget.detail.json['_schedule_write'] = await teacherScheduleWriteAccess(
-      widget.api,
-      widget.detail,
-    );
-    return _SessionsData(sessions, schedules);
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
   Future<void> _push(Widget screen) async {
     await teacherPush<Object?>(context, screen);
-    if (mounted) setState(() => _revision++);
+    if (mounted) await _cubit.refresh();
   }
 
   Future<void> _deleteSchedule(String scheduleId) async {
@@ -141,13 +147,9 @@ class _TeacherClassSessionsPanelState extends State<TeacherClassSessionsPanel>
       danger: true,
     );
     if (!ok || !mounted) return;
-    try {
-      await widget.api.delete('/classes/$_id/schedules/$scheduleId');
-      if (mounted) setState(() => _revision++);
-    } catch (error) {
-      if (mounted) {
-        teacherClassSnack(context, teacherErrorMessage(error, l10n: l10n));
-      }
+    final failure = await _cubit.deleteSchedule(scheduleId);
+    if (failure != null && mounted) {
+      teacherClassSnack(context, teacherFailureMessage(failure, l10n: l10n));
     }
   }
 
@@ -155,108 +157,119 @@ class _TeacherClassSessionsPanelState extends State<TeacherClassSessionsPanel>
   Widget build(BuildContext context) {
     super.build(context);
     final l10n = AppLocalizations.of(context)!;
-    return TeacherAsyncView<_SessionsData>(
-      refreshToken: _revision,
-      load: _load,
-      builder: (context, data) {
-        final canManage = widget.detail.canSchedule;
-        final upcoming = teacherUpcomingSessions(data.sessions);
-        final upcomingIds = {for (final s in upcoming) s['id']};
-        final past =
-            data.sessions.where((s) => !upcomingIds.contains(s['id'])).toList()
-              ..sort((a, b) => '${b['date']}'.compareTo('${a['date']}'));
-        Widget row(Map<String, dynamic> s) => TeacherClassSessionRow(
-          session: s,
-          onTap: () => _push(
-            TeacherSessionScreen(
-              api: widget.api,
-              classId: _id,
-              sessionId: '${s['id']}',
-              workplaceLabel: widget.workplaceLabel,
-            ),
-          ),
-        );
-        return RefreshIndicator(
-          onRefresh: () async => setState(() => _revision++),
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-            children: [
-              if (data.sessions.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    0,
-                  ),
-                  child: Text(l10n.teacherClassNoSessions),
-                ),
-              if (upcoming.isNotEmpty)
-                TeacherSection(
-                  title: l10n.teacherClassUpcoming,
-                  children: [for (final s in upcoming) row(s)],
-                ),
-              if (past.isNotEmpty)
-                TeacherSection(
-                  title: l10n.teacherClassPast,
-                  children: [for (final s in past) row(s)],
-                ),
-              TeacherSection(
-                title: l10n.teacherClassFixedSchedule,
-                actionLabel: canManage ? l10n.teacherClassAdd : null,
-                onAction: () => _push(
-                  TeacherScheduleEditor(
-                    api: widget.api,
-                    classId: _id,
-                    recurring: true,
-                  ),
-                ),
-                children: [
-                  if (data.schedules.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.md,
-                      ),
-                      child: Text(l10n.teacherClassNoSchedules),
-                    ),
-                  for (final s in data.schedules) _scheduleRow(s, canManage),
-                ],
+    return BlocBuilder<
+      TeacherClassSessionsCubit,
+      TeacherLoadState<TeacherClassSessionsData>
+    >(
+      bloc: _cubit,
+      builder: (context, state) => TeacherLoadView<TeacherClassSessionsData>(
+        state: state,
+        onRetry: _cubit.load,
+        builder: (context, data) {
+          final canManage = widget.detail.canSchedule;
+          final upcoming = teacherUpcomingSessions(data.sessions);
+          final upcomingIds = {for (final s in upcoming) s['id']};
+          final past =
+              data.sessions
+                  .where((s) => !upcomingIds.contains(s['id']))
+                  .toList()
+                ..sort((a, b) => '${b['date']}'.compareTo('${a['date']}'));
+          Widget row(Map<String, dynamic> s) => TeacherClassSessionRow(
+            session: s,
+            onTap: () => _push(
+              TeacherSessionScreen(
+                api: widget.api,
+                classId: _id,
+                sessionId: '${s['id']}',
+                workplaceLabel: widget.workplaceLabel,
               ),
-              if (canManage)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.md,
-                    AppSpacing.lg,
-                    0,
+            ),
+          );
+          return RefreshIndicator(
+            onRefresh: _cubit.refresh,
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+              children: [
+                if (data.sessions.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                      0,
+                    ),
+                    child: Text(l10n.teacherClassNoSessions),
                   ),
-                  child: Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
-                    children: [
-                      OutlinedButton(
-                        onPressed: () => _push(
-                          TeacherScheduleEditor(api: widget.api, classId: _id),
-                        ),
-                        child: Text(l10n.teacherClassAddSession),
-                      ),
-                      OutlinedButton(
-                        onPressed: () => _push(
-                          TeacherScheduleEditor(
-                            api: widget.api,
-                            classId: _id,
-                            generate: true,
-                          ),
-                        ),
-                        child: Text(l10n.teacherClassGenerateSessions),
-                      ),
-                    ],
+                if (upcoming.isNotEmpty)
+                  TeacherSection(
+                    title: l10n.teacherClassUpcoming,
+                    children: [for (final s in upcoming) row(s)],
                   ),
+                if (past.isNotEmpty)
+                  TeacherSection(
+                    title: l10n.teacherClassPast,
+                    children: [for (final s in past) row(s)],
+                  ),
+                TeacherSection(
+                  title: l10n.teacherClassFixedSchedule,
+                  actionLabel: canManage ? l10n.teacherClassAdd : null,
+                  onAction: () => _push(
+                    TeacherScheduleEditor(
+                      api: widget.api,
+                      classId: _id,
+                      recurring: true,
+                    ),
+                  ),
+                  children: [
+                    if (data.schedules.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.md,
+                        ),
+                        child: Text(l10n.teacherClassNoSchedules),
+                      ),
+                    for (final s in data.schedules) _scheduleRow(s, canManage),
+                  ],
                 ),
-            ],
-          ),
-        );
-      },
+                if (canManage)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.md,
+                      AppSpacing.lg,
+                      0,
+                    ),
+                    child: Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        OutlinedButton(
+                          onPressed: () => _push(
+                            TeacherScheduleEditor(
+                              api: widget.api,
+                              classId: _id,
+                            ),
+                          ),
+                          child: Text(l10n.teacherClassAddSession),
+                        ),
+                        OutlinedButton(
+                          onPressed: () => _push(
+                            TeacherScheduleEditor(
+                              api: widget.api,
+                              classId: _id,
+                              generate: true,
+                            ),
+                          ),
+                          child: Text(l10n.teacherClassGenerateSessions),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 

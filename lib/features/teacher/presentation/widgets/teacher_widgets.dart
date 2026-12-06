@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_preview_banner.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/widgets/section_header.dart';
@@ -35,22 +37,35 @@ class TeacherSectionTitle extends StatelessWidget {
 class TeacherErrorView extends StatelessWidget {
   const TeacherErrorView({
     super.key,
-    required this.error,
+    this.error,
+    this.failure,
     required this.onRetry,
-  });
-  final Object error;
+  }) : assert(error != null || failure != null);
+
+  /// Exception thô (luồng cũ, dịch qua [teacherErrorMessage]).
+  final Object? error;
+
+  /// Lỗi từ repository (ưu tiên hơn [error]).
+  final Failure? failure;
   final VoidCallback onRetry;
   @override
-  Widget build(BuildContext context) => Center(
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final failure = this.failure;
+    final text = failure != null
+        ? teacherFailureMessage(failure, l10n: l10n)
+        : teacherErrorMessage(error ?? Object(), l10n: l10n);
+
+    return _buildBody(context, text);
+  }
+
+  Widget _buildBody(BuildContext context, String text) => Center(
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            teacherErrorMessage(error, l10n: AppLocalizations.of(context)),
-            textAlign: TextAlign.center,
-          ),
+          Text(text, textAlign: TextAlign.center),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: onRetry,
@@ -60,75 +75,6 @@ class TeacherErrorView extends StatelessWidget {
         ],
       ),
     ),
-  );
-}
-
-class TeacherAsyncView<T> extends StatefulWidget {
-  const TeacherAsyncView({
-    super.key,
-    required this.load,
-    required this.builder,
-    this.refreshToken,
-    this.loading,
-  });
-  final Future<T> Function() load;
-  final Widget Function(BuildContext, T) builder;
-
-  /// Explicit invalidation; a new closure alone never repeats a request.
-  final Object? refreshToken;
-  final Widget? loading;
-  @override
-  State<TeacherAsyncView<T>> createState() => _TeacherAsyncViewState<T>();
-}
-
-class _TeacherAsyncViewState<T> extends State<TeacherAsyncView<T>> {
-  late Future<T> _future;
-  @override
-  void initState() {
-    super.initState();
-    _future = widget.load();
-  }
-
-  @override
-  void didUpdateWidget(covariant TeacherAsyncView<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.refreshToken != widget.refreshToken) _future = widget.load();
-  }
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<T>(
-    future: _future,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState != ConnectionState.done &&
-          !snapshot.hasData) {
-        return widget.loading ??
-            const Center(child: CircularProgressIndicator());
-      }
-      if (snapshot.hasError) {
-        return TeacherErrorView(
-          error: snapshot.error!,
-          onRetry: () => setState(() {
-            _future = widget.load();
-          }),
-        );
-      }
-      final content = widget.builder(context, snapshot.data as T);
-      if (widget.refreshToken != null) {
-        return Stack(
-          children: [
-            content,
-            if (snapshot.connectionState != ConnectionState.done)
-              const Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: LinearProgressIndicator(),
-              ),
-          ],
-        );
-      }
-      return content;
-    },
   );
 }
 

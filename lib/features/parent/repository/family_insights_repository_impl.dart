@@ -80,7 +80,7 @@ class FamilyInsightsRepositoryImpl implements FamilyInsightsRepository {
     final data = res.data is Map<String, dynamic>
         ? (res.data as Map<String, dynamic>)['data'] ?? res.data
         : res.data;
-    final List<dynamic> list = data is List
+    final list = data is List
         ? data
         : data is Map<String, dynamic>
         ? (data['children'] ?? data['items']) as List<dynamic>? ?? const []

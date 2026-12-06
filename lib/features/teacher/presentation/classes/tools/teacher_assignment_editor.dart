@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/assignments/teacher_assignment_editor_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_repository.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -28,7 +34,7 @@ class _When {
 }
 
 /// Form tạo / sửa bài tập lập trình (một cột, chip, công tắc nộp muộn).
-class TeacherAssignmentEditor extends StatefulWidget {
+class TeacherAssignmentEditor extends StatelessWidget {
   const TeacherAssignmentEditor({
     super.key,
     this.api,
@@ -42,13 +48,30 @@ class TeacherAssignmentEditor extends StatefulWidget {
 
   /// Bài đang sửa; null = tạo mới.
   final Map<String, dynamic>? initial;
+
   @override
-  State<TeacherAssignmentEditor> createState() =>
-      _TeacherAssignmentEditorState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherAssignmentEditorCubit(
+      assignments: teacherRepo<TeacherAssignmentRepository>(
+        api,
+        TeacherAssignmentRepositoryImpl.new,
+      ),
+      classId: classId,
+      assignmentId: initial == null ? null : '${initial!['id']}',
+    ),
+    child: _AssignmentEditorForm(initial: initial),
+  );
 }
 
-class _TeacherAssignmentEditorState extends State<TeacherAssignmentEditor> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
+class _AssignmentEditorForm extends StatefulWidget {
+  const _AssignmentEditorForm({this.initial});
+  final Map<String, dynamic>? initial;
+  @override
+  State<_AssignmentEditorForm> createState() => _AssignmentEditorFormState();
+}
+
+// Trường form cục bộ; trạng thái gửi ở TeacherAssignmentEditorCubit
+class _AssignmentEditorFormState extends State<_AssignmentEditorForm> {
   late final Map<String, dynamic> _a = widget.initial ?? const {};
   bool get _editing => widget.initial != null;
   late final _title = TextEditingController(text: '${_a['title'] ?? ''}');
@@ -73,8 +96,13 @@ class _TeacherAssignmentEditorState extends State<TeacherAssignmentEditor> {
   late bool _allowLate = _a['allow_late_submission'] == true;
   final _start = _When(const TimeOfDay(hour: 8, minute: 0));
   final _end = _When(const TimeOfDay(hour: 23, minute: 59));
-  bool _dirty = false, _busy = false;
-  String? _error;
+  bool _dirty = false;
+
+  /// Lỗi validate cục bộ (lỗi BE nằm ở state cubit).
+  String? _invalid;
+  TeacherSubmitState<bool> get _submit =>
+      context.read<TeacherAssignmentEditorCubit>().state;
+  bool get _busy => _submit.isSubmitting;
 
   /// Mốc ban đầu (đã làm tròn phút) để chỉ gửi lại khi user đổi
   DateTime? _startInitial, _endInitial;
@@ -152,14 +180,11 @@ class _TeacherAssignmentEditorState extends State<TeacherAssignmentEditor> {
     final l10n = AppLocalizations.of(context)!;
     final invalid = _validate(l10n);
     if (invalid != null) {
-      setState(() => _error = invalid);
+      setState(() => _invalid = invalid);
       return;
     }
     if (_busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+    _invalid = null;
     final data = <String, dynamic>{
       'title': _title.text.trim(),
       'description': _content.text.trim(),
@@ -177,37 +202,16 @@ class _TeacherAssignmentEditorState extends State<TeacherAssignmentEditor> {
       'max_late_days': int.parse(_maxDays.text.trim()),
       'grace_period_minutes': int.parse(_grace.text.trim()),
     };
-    try {
-      if (_editing) {
-        await _api.put('/assignments/${_a['id']}', data: data);
-      } else {
-        await _api.post(
-          '/assignments',
-          data: {
-            ...data,
-            'class_id': widget.classId,
-            'type': _type,
-            'time_limit': 2,
-            'memory_limit': 256,
-          },
-        );
-      }
-      if (!mounted) return;
-      setState(() {
-        _dirty = false;
-        _busy = false;
-      });
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.pop(context, true);
-      });
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = teacherErrorMessage(e, l10n: l10n);
-        });
-      }
-    }
+    await context.read<TeacherAssignmentEditorCubit>().save(data, type: _type);
+  }
+
+  // Lưu xong: bỏ cờ sửa rồi pop true sau frame (PopScope kịp nhận canPop)
+  void _onSubmit(BuildContext context, TeacherSubmitState<bool> submit) {
+    if (!submit.isSuccess) return;
+    _dirty = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.pop(context, true);
+    });
   }
 
   Future<void> _leave() async {
@@ -320,9 +324,19 @@ class _TeacherAssignmentEditorState extends State<TeacherAssignmentEditor> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocConsumer<TeacherAssignmentEditorCubit, TeacherSubmitState<bool>>(
+        listener: _onSubmit,
+        builder: (context, _) => _form(context),
+      );
+
+  Widget _form(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final digits = [FilteringTextInputFormatter.digitsOnly];
+    final failure = _submit.failure;
+    final error =
+        _invalid ??
+        (failure == null ? null : teacherFailureMessage(failure, l10n: l10n));
     return PopScope(
       canPop: !_dirty && !_busy,
       onPopInvokedWithResult: (didPop, _) {
@@ -437,9 +451,9 @@ class _TeacherAssignmentEditorState extends State<TeacherAssignmentEditor> {
                 _gap(),
               ],
             ],
-            if (_error != null)
+            if (error != null)
               Text(
-                _error!,
+                error,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
           ],

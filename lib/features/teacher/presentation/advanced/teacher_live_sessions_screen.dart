@@ -1,18 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/teacher/bloc/live/teacher_live_sessions_cubit.dart';
 import 'package:study/features/teacher/data/live_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/data/teacher_error_mapper.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_recording_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_room_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_live_session_form_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_fetch_view.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_live_repository.dart';
+import 'package:study/features/teacher/repository/teacher_live_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
+
+export 'package:study/features/teacher/data/live_api.dart'
+    show teacherSortLiveSessions;
 
 /// Nhãn + tone trạng thái buổi live (scheduled/live/ended/cancelled, quá giờ).
 (String, TeacherTone) teacherLiveStatus(
@@ -35,18 +46,6 @@ bool _ownsLive(BuildContext context, Map<String, dynamic> item) {
   return auth is AuthAuthenticated && auth.user.id == item['host_id'];
 }
 
-/// Id lớp GV đang dạy (chưa lưu trữ); lỗi thì rỗng → chỉ host được start/end.
-Future<Set<String>> teacherLiveClassIds(TeacherApi api) async {
-  try {
-    return {
-      for (final c in await teacherAssignedClasses(api))
-        if (!c.archived) c.id,
-    };
-  } catch (_) {
-    return {};
-  }
-}
-
 // Khớp BE canManageSession: host HOẶC GV của lớp (đồng dạy) được start/end
 bool _canRunLive(
   BuildContext context,
@@ -66,7 +65,11 @@ String? _liveLength(Map<String, dynamic> item) {
   return teacherLiveDuration(end.difference(start).inSeconds);
 }
 
-/// Join phòng (POST join) rồi mở phòng live; lỗi thì ném ra cho caller.
+TeacherLiveRepository _liveRepo(TeacherApi? api) =>
+    teacherRepo<TeacherLiveRepository>(api, TeacherLiveRepositoryImpl.new);
+
+/// Join phòng (POST join) rồi mở phòng live; lỗi ([TeacherFailureException]
+/// từ repository hoặc thiếu token) thì ném ra cho caller.
 /// Trả true khi GV đã bấm Kết thúc trong phòng.
 Future<bool> teacherJoinLive(
   BuildContext context,
@@ -78,9 +81,11 @@ Future<bool> teacherJoinLive(
   final name = auth is AuthAuthenticated
       ? (auth.user.fullName ?? auth.user.username ?? l10n.roleTeacher)
       : l10n.roleTeacher;
-  final joined = teacherMap(
-    await api.post('/livestream/$sessionId/join', data: {'name': name}),
-  );
+  final result = await _liveRepo(api).join(sessionId, name);
+  final joined = switch (result) {
+    Success(:final value) => value,
+    FailureResult(:final error) => throw TeacherFailureException(error),
+  };
   if (joined['token'] is! String || joined['server_url'] is! String) {
     throw FormatException(l10n.teacherLiveJoinMissing);
   }
@@ -108,68 +113,56 @@ Future<bool> teacherStartLive(
   );
   if (!ok || !context.mounted) return false;
   try {
-    await api.post('/livestream/$sessionId/start');
+    TeacherFailureException.throwIfFailed(
+      await _liveRepo(api).start(sessionId),
+    );
     if (context.mounted) await teacherJoinLive(context, api, sessionId);
     return true;
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(teacherErrorMessage(e, l10n: l10n))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(teacherLiveErrorText(e, l10n))));
     }
     return false;
   }
 }
 
-DateTime? _liveAt(Map<String, dynamic> e) =>
-    DateTime.tryParse('${e['started_at'] ?? e['scheduled_at'] ?? ''}');
-
-/// Đang phát lên đầu, sắp tới gần nhất trước, đã xong/huỷ mới nhất trước.
-List<Map<String, dynamic>> teacherSortLiveSessions(
-  List<Map<String, dynamic>> items,
-) {
-  int group(Map<String, dynamic> e) => switch (e['status']) {
-    'live' => 0,
-    'scheduled' => 1,
-    _ => 2,
-  };
-  final far = DateTime.utc(9999);
-  final epoch = DateTime.utc(1970);
-  return [...items]..sort((a, b) {
-    final g = group(a).compareTo(group(b));
-    if (g != 0) return g;
-    if (group(a) == 1) {
-      return (_liveAt(a) ?? far).compareTo(_liveAt(b) ?? far);
-    }
-    return (_liveAt(b) ?? epoch).compareTo(_liveAt(a) ?? epoch);
-  });
-}
+/// Text lỗi luồng live: lỗi repository ([TeacherFailureException]) hoặc
+/// exception (vd thiếu token) — cùng câu với `teacherErrorMessage`.
+String teacherLiveErrorText(Object error, AppLocalizations l10n) =>
+    teacherFailureMessage(teacherFailureOf(error), l10n: l10n);
 
 /// Buổi live của lớp: mỗi buổi một dòng; sắp tới có "Bắt đầu", đã xong có
 /// "Bản ghi".
-class TeacherLiveSessionsScreen extends StatefulWidget {
+class TeacherLiveSessionsScreen extends StatelessWidget {
   const TeacherLiveSessionsScreen({super.key, this.api, this.classId});
   final TeacherApi? api;
   final String? classId;
   @override
-  State<TeacherLiveSessionsScreen> createState() =>
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) =>
+        TeacherLiveSessionsCubit(live: _liveRepo(api), classId: classId)
+          ..load(),
+    child: _TeacherLiveSessionsView(api: api, classId: classId),
+  );
+}
+
+class _TeacherLiveSessionsView extends StatefulWidget {
+  const _TeacherLiveSessionsView({this.api, this.classId});
+  final TeacherApi? api;
+  final String? classId;
+  @override
+  State<_TeacherLiveSessionsView> createState() =>
       _TeacherLiveSessionsScreenState();
 }
 
-class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
-  late final api = widget.api ?? TeacherApi();
-  int revision = 0;
-  bool busy = false;
-  String? className;
-  Set<String> classIds = {};
-
-  @override
-  void initState() {
-    super.initState();
-    teacherLiveClassIds(api).then((ids) {
-      if (mounted) setState(() => classIds = ids);
-    });
-  }
+class _TeacherLiveSessionsScreenState extends State<_TeacherLiveSessionsView> {
+  // Luồng vào phòng + màn con nhận TeacherApi; lấy từ DI/tham số
+  late final api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  late final _repo = _liveRepo(widget.api);
+  TeacherLiveSessionsCubit get _cubit =>
+      context.read<TeacherLiveSessionsCubit>();
 
   Future<void> create() async {
     final title = TextEditingController();
@@ -194,16 +187,9 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                     ),
                   ),
                   if (widget.classId == null)
-                    TeacherAsyncView<dynamic>(
-                      load: () => api.get(
-                        '/classes/me',
-                        query: {'page': 1, 'page_size': 100},
-                      ),
-                      builder: (context, raw) {
-                        final classes = teacherList(
-                          raw,
-                          keys: const ['classes'],
-                        );
+                    TeacherFetchView<List<Map<String, dynamic>>>(
+                      fetch: _repo.classOptions,
+                      builder: (context, classes) {
                         return DropdownButtonFormField<String>(
                           isExpanded: true,
                           decoration: InputDecoration(
@@ -251,28 +237,28 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                           return;
                         }
                         update(() => saving = true);
-                        try {
-                          await api.post(
-                            '/livestream',
-                            data: {
-                              'title': title.text.trim(),
-                              'class_id': classId,
-                              'max_viewers': 100,
-                              'is_recorded': false,
-                              // Có giờ → BE gắn phiên này vào buổi học trùng
-                              // giờ thay vì tự mở phòng thứ hai lúc T-15
-                              'scheduled_at': teacherLiveNow(),
-                            },
-                          );
-                          if (dialog.mounted) Navigator.pop(dialog);
-                          if (mounted) setState(() => revision++);
-                        } catch (e) {
-                          if (dialog.mounted) {
-                            update(() {
-                              error = teacherErrorMessage(e, l10n: l10n);
-                              saving = false;
-                            });
-                          }
+                        // Một hành động → gọi repository trực tiếp
+                        final result = await _repo.createRoom(
+                          title: title.text.trim(),
+                          classId: classId!,
+                          // Có giờ → BE gắn phiên này vào buổi học trùng
+                          // giờ thay vì tự mở phòng thứ hai lúc T-15
+                          scheduledAt: teacherLiveNow(),
+                        );
+                        switch (result) {
+                          case Success():
+                            if (dialog.mounted) Navigator.pop(dialog);
+                            await _cubit.refresh();
+                          case FailureResult(error: final failure):
+                            if (dialog.mounted) {
+                              update(() {
+                                error = teacherFailureMessage(
+                                  failure,
+                                  l10n: l10n,
+                                );
+                                saving = false;
+                              });
+                            }
                         }
                       },
                 child: Text(
@@ -291,24 +277,21 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
     title.dispose();
   }
 
-  Future<void> _start(Map<String, dynamic> item) async {
-    if (busy) return;
-    setState(() => busy = true);
-    await teacherStartLive(context, api, '${item['id']}');
-    if (mounted) {
-      setState(() {
-        busy = false;
-        revision++;
-      });
-    }
-  }
+  Future<void> _start(Map<String, dynamic> item) =>
+      _cubit.startFlow(() => teacherStartLive(context, api, '${item['id']}'));
 
   Future<void> _open(Widget screen) async {
+    final cubit = _cubit;
     await teacherPush<void>(context, screen);
-    if (mounted) setState(() => revision++);
+    await cubit.refresh();
   }
 
-  Widget _row(BuildContext context, Map<String, dynamic> e) {
+  Widget _row(
+    BuildContext context,
+    Map<String, dynamic> e,
+    Set<String> classIds,
+    bool busy,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final id = '${e['id']}';
     final (status, tone) = teacherLiveStatus(l10n, e);
@@ -352,12 +335,18 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final state = context.watch<TeacherLiveSessionsCubit>().state;
+    final items = state.data?.items;
+    // Lấy tên lớp từ dòng đầu để làm tiêu đề "Live · <lớp>"
+    final className = widget.classId == null || items == null || items.isEmpty
+        ? null
+        : items.first['class_name'] as String?;
     return Scaffold(
       appBar: AppBar(
         title: Text(
           className == null
               ? l10n.teacherAdvancedLiveTitle
-              : l10n.teacherLiveListTitle(className!),
+              : l10n.teacherLiveListTitle(className),
         ),
         actions: [
           IconButton(
@@ -367,30 +356,14 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
           ),
         ],
       ),
-      body: TeacherAsyncView<List<Map<String, dynamic>>>(
-        refreshToken: revision,
+      body: TeacherLoadView<TeacherLiveSessionsData>(
+        state: state.load,
+        onRetry: _cubit.load,
         loading: const TeacherListPlaceholder(),
-        // BE sort theo created_at → tải hết rồi tự sắp theo giờ buổi
-        load: () async => teacherSortLiveSessions(
-          await teacherAllPages(
-            api,
-            '/livestream',
-            'data',
-            query: {if (widget.classId != null) 'class_id': widget.classId},
-          ),
-        ),
-        builder: (context, items) {
-          // Lấy tên lớp từ dòng đầu để làm tiêu đề "Live · <lớp>"
-          final name = widget.classId == null || items.isEmpty
-              ? null
-              : items.first['class_name'] as String?;
-          if (name != className) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) setState(() => className = name);
-            });
-          }
+        builder: (context, data) {
+          final items = data.items;
           return RefreshIndicator(
-            onRefresh: () async => setState(() => revision++),
+            onRefresh: _cubit.refresh,
             child: ListView(
               padding: const EdgeInsets.only(bottom: AppSpacing.xl),
               children: [
@@ -412,7 +385,10 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                       AppSpacing.lg,
                       0,
                     ),
-                    children: [for (final e in items) _row(context, e)],
+                    children: [
+                      for (final e in items)
+                        _row(context, e, data.classIds, state.busy),
+                    ],
                   ),
               ],
             ),
@@ -461,7 +437,7 @@ class _LiveTime extends StatelessWidget {
 }
 
 /// Chi tiết một buổi (giữ class cho deep link): trạng thái + thao tác.
-class TeacherLiveSessionScreen extends StatefulWidget {
+class TeacherLiveSessionScreen extends StatelessWidget {
   const TeacherLiveSessionScreen({
     super.key,
     required this.sessionId,
@@ -470,37 +446,35 @@ class TeacherLiveSessionScreen extends StatefulWidget {
   final String sessionId;
   final TeacherApi? api;
   @override
-  State<TeacherLiveSessionScreen> createState() =>
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) =>
+        TeacherLiveSessionCubit(live: _liveRepo(api), sessionId: sessionId)
+          ..load(),
+    child: _TeacherLiveSessionView(sessionId: sessionId, api: api),
+  );
+}
+
+class _TeacherLiveSessionView extends StatefulWidget {
+  const _TeacherLiveSessionView({required this.sessionId, this.api});
+  final String sessionId;
+  final TeacherApi? api;
+  @override
+  State<_TeacherLiveSessionView> createState() =>
       _TeacherLiveSessionScreenState();
 }
 
-class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
-  late final api = widget.api ?? TeacherApi();
-  int revision = 0;
-  bool busy = false;
-  Object? error;
-  Set<String> classIds = {};
-
-  @override
-  void initState() {
-    super.initState();
-    teacherLiveClassIds(api).then((ids) {
-      if (mounted) setState(() => classIds = ids);
-    });
-  }
+class _TeacherLiveSessionScreenState extends State<_TeacherLiveSessionView> {
+  // Luồng vào phòng + màn con nhận TeacherApi; lấy từ DI/tham số
+  late final api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  TeacherLiveSessionCubit get _cubit => context.read<TeacherLiveSessionCubit>();
 
   Future<void> action(String action) async {
-    if (busy) return;
+    if (_cubit.state.busy) return;
     final l10n = AppLocalizations.of(context)!;
     if (action == 'start') {
-      setState(() => busy = true);
-      await teacherStartLive(context, api, widget.sessionId);
-      if (mounted) {
-        setState(() {
-          busy = false;
-          revision++;
-        });
-      }
+      await _cubit.startFlow(
+        () => teacherStartLive(context, api, widget.sessionId),
+      );
       return;
     }
     if (action == 'end' || action == 'delete') {
@@ -520,47 +494,45 @@ class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
       );
       if (!yes || !mounted) return;
     }
-    setState(() {
-      busy = true;
-      error = null;
-    });
-    try {
-      if (action == 'join') {
-        await teacherJoinLive(context, api, widget.sessionId);
-      } else if (action == 'delete') {
-        await api.delete('/livestream/${widget.sessionId}');
-        if (mounted) Navigator.pop(context);
-      } else {
-        await api.post('/livestream/${widget.sessionId}/$action');
-      }
-      if (mounted) setState(() => revision++);
-    } catch (e) {
-      if (mounted) setState(() => error = e);
-    } finally {
-      if (mounted) setState(() => busy = false);
+    switch (action) {
+      case 'join':
+        await _cubit.joinFlow(
+          () => teacherJoinLive(context, api, widget.sessionId),
+        );
+      case 'delete':
+        final result = await _cubit.delete();
+        if (mounted && result != null && result.isSuccess) {
+          Navigator.pop(context);
+        }
+      default:
+        await _cubit.end();
     }
   }
 
   /// Mở form ở chế độ sửa; tải lại chi tiết khi đã lưu.
   Future<void> _edit(Map<String, dynamic> item) async {
+    final cubit = _cubit;
     final saved = await teacherPush<Object?>(
       context,
       TeacherLiveSessionFormScreen(api: api, session: item),
     );
-    if (saved == true && mounted) setState(() => revision++);
+    if (saved == true) await cubit.refresh();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final state = context.watch<TeacherLiveSessionCubit>().state;
+    final busy = state.busy;
+    final error = state.failure;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.teacherLiveSessionTitle)),
-      body: TeacherAsyncView<dynamic>(
-        key: ValueKey(revision),
-        load: () => api.get('/livestream/${widget.sessionId}'),
-        builder: (context, raw) {
-          final item = teacherMap(raw);
-          final own = _canRunLive(context, item, classIds);
+      body: TeacherLoadView<TeacherLiveSessionDetail>(
+        state: state.load,
+        onRetry: _cubit.load,
+        builder: (context, detail) {
+          final item = detail.item;
+          final own = _canRunLive(context, item, detail.classIds);
           final (status, tone) = teacherLiveStatus(l10n, item);
           final length = _liveLength(item);
           final cs = Theme.of(context).colorScheme;
@@ -592,7 +564,7 @@ class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   child: Text(
-                    teacherErrorMessage(error!, l10n: l10n),
+                    teacherFailureMessage(error, l10n: l10n),
                     style: TextStyle(color: cs.error),
                   ),
                 ),

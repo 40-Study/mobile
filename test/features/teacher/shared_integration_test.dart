@@ -8,13 +8,16 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study/app/localization.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/auth/data/auth_interceptor.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/auth/data/session_expired_notifier.dart';
+import 'package:study/features/teacher/bloc/video/video_upload_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/data/video_upload_controller.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_messages_screen.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_fetch_view.dart';
+import 'package:study/features/teacher/repository/teacher_video_upload_repository_impl.dart';
 
 class _Adapter implements HttpClientAdapter {
   _Adapter(this.respond);
@@ -200,11 +203,13 @@ void main() {
             body: StatefulBuilder(
               builder: (context, setState) {
                 update = setState;
-                return TeacherAsyncView<String>(
-                  load: () async {
+                return TeacherFetchView<String>(
+                  fetch: () async {
                     calls++;
-                    if (calls == 1) throw const FormatException('Offline');
-                    return 'Đã tải';
+                    if (calls == 1) {
+                      return const Result.failure(UnknownFailure('Offline'));
+                    }
+                    return const Result.success('Đã tải');
                   },
                   builder: (context, value) => Text(value),
                 );
@@ -250,19 +255,23 @@ void main() {
             },
           );
         });
-        final upload = TeacherVideoUploadController(
-          api: api,
-          storageClient: storage,
+        final upload = VideoUploadCubit(
+          uploads: TeacherVideoUploadRepositoryImpl(
+            api,
+            storageClient: storage,
+          ),
         );
+        if (resume) {
+          upload.selectIncomplete({'id': 'upload', 'status': 'uploading'});
+        }
         await upload.upload(
           file: file,
           fileName: 'lesson.mp4',
           resourceId: 'course',
-          resumeId: resume ? 'upload' : null,
         );
-        expect(upload.error, isNull);
-        expect(upload.result?['status'], 'processing');
-        expect(upload.progress, 1);
+        expect(upload.state.failure, isNull);
+        expect(upload.state.result?['status'], 'processing');
+        expect(upload.state.progress, 1);
         expect(api.chunks, resume ? [2] : [1, 2]);
         expect(
           bodies,
@@ -275,7 +284,7 @@ void main() {
                   [4, 5, 6],
                 ],
         );
-        upload.dispose();
+        await upload.close();
         await directory.delete(recursive: true);
       },
     );
@@ -290,17 +299,21 @@ void main() {
         '${directory.path}/lesson.mp4',
       ).writeAsBytes([1, 2, 3, 4, 5, 6]);
       final api = _UploadApi()..mismatch = true;
-      final upload = TeacherVideoUploadController(api: api);
+      final upload = VideoUploadCubit(
+        uploads: TeacherVideoUploadRepositoryImpl(api),
+      )..selectIncomplete({'id': 'upload', 'status': 'uploading'});
       await upload.upload(
         file: file,
         fileName: 'lesson.mp4',
         resourceId: 'course',
-        resumeId: 'upload',
       );
-      expect(upload.error, isA<FormatException>());
+      expect(
+        upload.state.failure,
+        const ServerFailure(code: 'teacher.videoMismatch'),
+      );
       expect(api.chunks, isEmpty);
       expect(api.calls.any((e) => e.endsWith('/complete')), isFalse);
-      upload.dispose();
+      await upload.close();
       await directory.delete(recursive: true);
     },
   );
@@ -334,9 +347,11 @@ void main() {
               },
             );
           });
-        final upload = TeacherVideoUploadController(
-          api: api,
-          storageClient: storage,
+        final upload = VideoUploadCubit(
+          uploads: TeacherVideoUploadRepositoryImpl(
+            api,
+            storageClient: storage,
+          ),
         );
         await upload.upload(
           file: file,
@@ -344,13 +359,16 @@ void main() {
           resourceId: 'course',
         );
         if (allowed) {
-          expect(upload.error, isNull);
+          expect(upload.state.failure, isNull);
           expect(puts, 2);
         } else {
-          expect(upload.error, isA<FormatException>());
+          expect(
+            upload.state.failure,
+            const ServerFailure(code: 'teacher.storageUrlInvalid'),
+          );
           expect(puts, 0);
         }
-        upload.dispose();
+        await upload.close();
         await directory.delete(recursive: true);
       },
     );

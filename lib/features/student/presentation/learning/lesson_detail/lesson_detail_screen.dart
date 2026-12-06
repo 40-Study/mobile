@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:study/features/student/presentation/ai/open_ai_assistant.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/course/repository/note_repository.dart';
@@ -13,6 +12,7 @@ import 'package:study/features/student/bloc/lesson/lesson_event.dart';
 import 'package:study/features/student/bloc/lesson/lesson_state.dart';
 import 'package:study/features/student/bloc/lesson_notes/lesson_notes_cubit.dart';
 import 'package:study/features/student/data/discussions/discussions_repository.dart';
+import 'package:study/features/student/presentation/ai/open_ai_assistant.dart';
 import 'package:study/features/student/presentation/discussions/lesson_qna_section.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail/widgets/widgets.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';

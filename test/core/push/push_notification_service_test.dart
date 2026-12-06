@@ -28,6 +28,10 @@ class _FakeMessaging implements PushMessaging {
   final refresh = StreamController<String>.broadcast();
   // ignore: close_sinks (đóng trong tearDown)
   final taps = StreamController<PushTap>.broadcast();
+  // ignore: close_sinks (đóng trong tearDown)
+  final foreground = StreamController<PushTap>.broadcast();
+  int presentationCalls = 0;
+  bool failPresentation = false;
 
   @override
   Future<bool> requestPermission() async => allow;
@@ -40,8 +44,28 @@ class _FakeMessaging implements PushMessaging {
   @override
   Stream<PushTap> get onTap => taps.stream;
   @override
+  Stream<PushTap> get onForeground => foreground.stream;
+  @override
   Future<PushTap?> initialTap() async => initial;
+  @override
+  Future<void> configureForegroundPresentation() async {
+    presentationCalls++;
+    if (failPresentation) throw Exception('apns');
+  }
 }
+
+const _foregroundPush = PushTap(
+  title: 'Bài tập mới',
+  body: 'Toán chương 3',
+  data: {
+    'notification_id': 'n-9',
+    'notification_type': 'new_message',
+    'reference_type': 'conversation',
+    'reference_id': 'c-9',
+    'created_at': '2026-12-06T08:00:00Z',
+    'data': '{"conversation_id":"c-9"}',
+  },
+);
 
 void main() {
   late _FakeApi api;
@@ -52,6 +76,7 @@ void main() {
     await svc.dispose();
     await messaging.refresh.close();
     await messaging.taps.close();
+    await messaging.foreground.close();
   });
 
   setUp(() async {
@@ -168,5 +193,78 @@ void main() {
     expect(n, isNotNull);
     expect(n!.type, NotificationType.unknown);
     expect(n.data, isNull);
+  });
+
+  group('push foreground', () {
+    test('init đặt cách hiện push foreground (iOS) đúng 1 lần', () async {
+      await svc.init();
+      await svc.init();
+      expect(messaging.presentationCalls, 1);
+    });
+
+    test('lỗi đặt cách hiện iOS không tắt push', () async {
+      messaging.failPresentation = true;
+      await svc.init();
+      expect(svc.isEnabled, isTrue);
+    });
+
+    test('app sẵn sàng → gọi onForeground + stream với model đúng', () async {
+      final shown = <NotificationModel>[];
+      svc.onForeground = shown.add;
+      await svc.init();
+      final signals = <NotificationModel>[];
+      final sub = svc.foregroundNotifications.listen(signals.add);
+      svc.markAppReady();
+
+      messaging.foreground.add(_foregroundPush);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(shown, hasLength(1));
+      final n = shown.single;
+      expect(n.id, 'n-9');
+      expect(n.title, 'Bài tập mới');
+      expect(n.body, 'Toán chương 3');
+      expect(n.type, NotificationType.newMessage);
+      expect(n.referenceId, 'c-9');
+      expect(signals, [n]);
+      await sub.cancel();
+    });
+
+    test(
+      'chưa sẵn sàng hoặc đã đăng xuất → không gọi, không giữ lại',
+      () async {
+        final shown = <NotificationModel>[];
+        svc.onForeground = shown.add;
+        await svc.init();
+
+        messaging.foreground.add(_foregroundPush);
+        await Future<void>.delayed(Duration.zero);
+        expect(shown, isEmpty);
+
+        // markAppReady không mở lại push foreground đã bỏ
+        svc.markAppReady();
+        expect(shown, isEmpty);
+
+        await svc.clearLocal();
+        messaging.foreground.add(_foregroundPush);
+        await Future<void>.delayed(Duration.zero);
+        expect(shown, isEmpty);
+      },
+    );
+
+    test('dispose huỷ subscription foreground', () async {
+      final shown = <NotificationModel>[];
+      svc.onForeground = shown.add;
+      await svc.init();
+      svc.markAppReady();
+      expect(messaging.foreground.hasListener, isTrue);
+
+      await svc.dispose();
+      expect(messaging.foreground.hasListener, isFalse);
+      expect(messaging.taps.hasListener, isFalse);
+      messaging.foreground.add(_foregroundPush);
+      await Future<void>.delayed(Duration.zero);
+      expect(shown, isEmpty);
+    });
   });
 }

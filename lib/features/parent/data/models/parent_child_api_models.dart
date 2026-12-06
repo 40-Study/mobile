@@ -173,8 +173,7 @@ class ParentChildInsightsModel extends Equatable {
       ],
       notes: [
         if (json['notes'] is List)
-          for (final note in json['notes'] as List)
-            if (ParentJson.string(note) case final text?) text,
+          for (final note in json['notes'] as List) ?ParentJson.string(note),
       ],
     );
   }

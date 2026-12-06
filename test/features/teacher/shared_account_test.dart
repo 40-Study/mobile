@@ -11,7 +11,11 @@ import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/parent/presentation/profile/parent_profile_screen.dart';
 import 'package:study/features/parent/presentation/profile/widgets/widgets.dart';
 import 'package:study/features/student/presentation/profile/profile_screen.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/features/teacher/bloc/workplace/teacher_workplace_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/repository/teacher_workplace_repository.dart';
 import 'package:study/features/teacher/presentation/profile/teacher_profile_screen.dart';
 import 'package:study/features/teacher/presentation/teacher_shell.dart';
 
@@ -31,20 +35,11 @@ class _NoTeacherRequests extends TeacherApi {
 class _FailedWorkplace extends TeacherFixtureWorkplace {
   _FailedWorkplace(super.api);
   @override
-  Future<void> initialize() async {
-    initialized = true;
-    error = 'Không tải được nơi làm việc.';
-    notifyListeners();
-  }
+  Future<ApiResult<TeacherWorkplaceScope>> loadScope() async =>
+      const Result.failure(UnknownFailure('Không tải được nơi làm việc.'));
 }
 
-class _ChangeableWorkplace extends TeacherFixtureWorkplace {
-  _ChangeableWorkplace(super.api);
-  void changeScope() {
-    revision++;
-    notifyListeners();
-  }
-}
+const _organization = OrganizationModel(id: 'organization', name: 'Tổ chức');
 
 void main() {
   const teacher = ProfileModel(
@@ -133,7 +128,6 @@ void main() {
       expect(api.reads, 0);
       expect(tester.takeException(), isNull);
       await disposeScreenFixture(tester);
-      workplace.dispose();
     },
   );
 
@@ -141,7 +135,10 @@ void main() {
     'organization revision retains account provider and account position',
     (tester) async {
       final api = TeacherFixtureApi();
-      final workplace = _ChangeableWorkplace(api);
+      final workplace = TeacherFixtureWorkplace(
+        api,
+        organizations: const [_organization],
+      );
       await pumpScreenFixture(
         tester,
         TeacherShell(api: api, workplace: workplace),
@@ -152,8 +149,13 @@ void main() {
           .element(find.byType(ProfileCard))
           .read<ProfileCubit>();
       clearInteractions(auth);
-      workplace.changeScope();
+      // Đổi tổ chức thật qua cubit → revision tăng, tab theo phạm vi dựng lại
+      final cubit = tester
+          .element(find.byType(ProfileCard))
+          .read<TeacherWorkplaceCubit>();
+      expect(await cubit.select(_organization), isNull);
       await tester.pumpAndSettle();
+      expect(cubit.state.revision, 1);
       expect(
         tester.element(find.byType(ProfileCard)).read<ProfileCubit>(),
         same(provider),
@@ -165,7 +167,6 @@ void main() {
       verifyNever(() => auth.getProfiles());
       expect(tester.takeException(), isNull);
       await disposeScreenFixture(tester);
-      workplace.dispose();
     },
   );
 

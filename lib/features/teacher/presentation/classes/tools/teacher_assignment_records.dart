@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/features/teacher/bloc/common/teacher_load_cubit.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_submission_detail.dart';
 import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_repository.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -35,9 +42,27 @@ class TeacherAssignmentRecords extends StatefulWidget {
 }
 
 class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
-  int revision = 0;
+  // Tải bằng TeacherLoadCubit; testcase thêm/sửa/xoá gọi repository trực tiếp
+  late final TeacherAssignmentRepository _repo = teacherRepo(
+    widget.api,
+    TeacherAssignmentRepositoryImpl.new,
+  );
+  late final TeacherLoadCubit<TeacherSubmissionsData> _cubit =
+      TeacherLoadCubit<TeacherSubmissionsData>(
+        () async => widget.tests
+            ? (await _repo.testcases(
+                widget.id,
+              )).map((rows) => TeacherSubmissionsData(rows, null))
+            : await _repo.submissions(widget.id, classId: widget.classId),
+      )..load();
   bool busy = false;
   int _filter = 0;
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
 
   Future<void> _addTest() async {
     final l10n = AppLocalizations.of(context)!;
@@ -61,19 +86,14 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
               !['true', 'false'].contains(v[hiddenLabel])
           ? l10n.teacherTestcaseInvalid
           : null,
-      save: (v) async {
-        await widget.api.post(
-          '/assignments/${widget.id}/testcases',
-          data: {
-            'input': v[inputLabel],
-            'expected_output': v[outputLabel],
-            'is_hidden': v[hiddenLabel] == 'true',
-            'display_order': 0,
-          },
-        );
-      },
+      submit: (v) => _repo.addTestcase(widget.id, {
+        'input': v[inputLabel],
+        'expected_output': v[outputLabel],
+        'is_hidden': v[hiddenLabel] == 'true',
+        'display_order': 0,
+      }),
     );
-    if (saved && mounted) setState(() => revision++);
+    if (saved) await _cubit.refresh();
   }
 
   // PUT /assignments/:id/testcases/:tcId: chỉ gửi trường đã đổi; đổi
@@ -106,7 +126,7 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
               !['true', 'false'].contains(v[hiddenLabel])
           ? l10n.teacherTestcaseInvalid
           : null,
-      save: (v) async {
+      submit: (v) async {
         // Form trim giá trị → so với bản gốc đã trim để không gửi nhầm
         final body = <String, dynamic>{
           if (v[inputLabel] != input.trim()) 'input': v[inputLabel],
@@ -115,15 +135,17 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
           if ((v[hiddenLabel] == 'true') != hidden)
             'is_hidden': v[hiddenLabel] == 'true',
         };
-        if (body.isEmpty) return;
-        await widget.api.put(
-          '/assignments/${widget.id}/testcases/${row['id']}',
-          data: body,
+        if (body.isEmpty) return const Result.success(null);
+        final result = await _repo.updateTestcase(
+          widget.id,
+          '${row['id']}',
+          body,
         );
-        changed = true;
+        changed = result.isSuccess;
+        return result;
       },
     );
-    if (saved && changed && mounted) setState(() => revision++);
+    if (saved && changed) await _cubit.refresh();
   }
 
   Future<void> _deleteTest(Map<String, dynamic> row) async {
@@ -137,19 +159,18 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
     );
     if (!ok || !mounted || busy) return;
     setState(() => busy = true);
-    try {
-      await widget.api.delete(
-        '/assignments/${widget.id}/testcases/${row['id']}',
+    final failure = (await _repo.deleteTestcase(
+      widget.id,
+      '${row['id']}',
+    )).errorOrNull;
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (failure == null) {
+      await _cubit.refresh();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(teacherFailureMessage(failure, l10n: l10n))),
       );
-      if (mounted) setState(() => revision++);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(teacherErrorMessage(e, l10n: l10n))),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -173,41 +194,21 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
         ],
       ),
       body:
-          TeacherAsyncView<
-            (List<Map<String, dynamic>>, List<Map<String, dynamic>>?)
+          BlocBuilder<
+            TeacherLoadCubit<TeacherSubmissionsData>,
+            TeacherLoadState<TeacherSubmissionsData>
           >(
-            refreshToken: revision,
-            load: _load,
-            builder: (context, data) => widget.tests
-                ? _tests(context, data.$1)
-                : _submissions(context, data.$1, data.$2),
+            bloc: _cubit,
+            builder: (context, state) =>
+                TeacherLoadView<TeacherSubmissionsData>(
+                  state: state,
+                  onRetry: _cubit.load,
+                  builder: (context, data) => widget.tests
+                      ? _tests(context, data.rows)
+                      : _submissions(context, data.rows, data.roster),
+                ),
           ),
     );
-  }
-
-  Future<(List<Map<String, dynamic>>, List<Map<String, dynamic>>?)>
-  _load() async {
-    if (widget.tests) {
-      return (
-        await toolPages(widget.api, '/assignments/${widget.id}/testcases'),
-        null,
-      );
-    }
-    final classId = widget.classId;
-    final (rows, roster) = await (
-      toolPages(widget.api, '/submissions/assignment/${widget.id}'),
-      classId == null || classId.isEmpty
-          ? Future<List<Map<String, dynamic>>?>.value()
-          : teacherAllPages(
-                  widget.api,
-                  '/classes/$classId/students',
-                  'students',
-                )
-                .then<List<Map<String, dynamic>>?>((r) => r)
-                // Sĩ số lỗi thì vẫn hiện bài nộp
-                .catchError((_) => null),
-    ).wait;
-    return (rows, roster);
   }
 
   void _open(TeacherStudentSubmissions g, Map<String, int> attempts) {

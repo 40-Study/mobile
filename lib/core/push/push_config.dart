@@ -2,9 +2,10 @@ import 'dart:io' show Platform;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:study/config/env.dart';
 
-/// Cấu hình Firebase đọc từ file `.env.*` (không cần `google-services.json` /
+/// Cấu hình Firebase lấy từ dart-define lúc build ([Env], truyền bằng
+/// `--dart-define-from-file=.env.<env>`; không cần `google-services.json` /
 /// `GoogleService-Info.plist`). Thiếu khoá nào → `null` = tắt push, app vẫn
 /// chạy bình thường (thông báo trong app + WebSocket như cũ).
 ///
@@ -16,18 +17,18 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 ///   (app iOS)
 FirebaseOptions? firebaseOptionsFromEnv() {
   if (kIsWeb) return null;
-  String? read(String key) {
-    final v = dotenv.maybeGet(key)?.trim();
-    return (v == null || v.isEmpty) ? null : v;
+  String? read(String value) {
+    final v = value.trim();
+    return v.isEmpty ? null : v;
   }
 
-  final projectId = read('FIREBASE_PROJECT_ID');
-  final senderId = read('FIREBASE_MESSAGING_SENDER_ID');
+  final projectId = read(Env.firebaseProjectId);
+  final senderId = read(Env.firebaseMessagingSenderId);
   if (projectId == null || senderId == null) return null;
 
   if (Platform.isAndroid) {
-    final apiKey = read('FIREBASE_ANDROID_API_KEY');
-    final appId = read('FIREBASE_ANDROID_APP_ID');
+    final apiKey = read(Env.firebaseAndroidApiKey);
+    final appId = read(Env.firebaseAndroidAppId);
     if (apiKey == null || appId == null) return null;
     return FirebaseOptions(
       apiKey: apiKey,
@@ -37,15 +38,15 @@ FirebaseOptions? firebaseOptionsFromEnv() {
     );
   }
   if (Platform.isIOS) {
-    final apiKey = read('FIREBASE_IOS_API_KEY');
-    final appId = read('FIREBASE_IOS_APP_ID');
+    final apiKey = read(Env.firebaseIosApiKey);
+    final appId = read(Env.firebaseIosAppId);
     if (apiKey == null || appId == null) return null;
     return FirebaseOptions(
       apiKey: apiKey,
       appId: appId,
       messagingSenderId: senderId,
       projectId: projectId,
-      iosBundleId: read('FIREBASE_IOS_BUNDLE_ID'),
+      iosBundleId: read(Env.firebaseIosBundleId),
     );
   }
   return null;

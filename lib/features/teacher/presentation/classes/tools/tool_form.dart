@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/l10n/app_localizations.dart';
-import '../../../data/teacher_api.dart';
+
+// Giữ export cho nơi cũ (earnings, test) còn lấy toolPages qua file này
+export 'package:study/features/teacher/data/tool_pagination.dart';
 
 /// Keeps entered values and server errors visible until a successful write.
 /// Field keys là label hiển thị; [multilineFields] chọn field nhiều dòng.
+/// Ghi bằng [submit] (repository trả `ApiResult`, lỗi → câu theo `Failure`)
+/// hoặc [save] (ném lỗi); phải có đúng một trong hai.
 Future<bool> teacherToolForm(
   BuildContext context, {
   required String title,
   required Map<String, String> fields,
-  required Future<void> Function(Map<String, String>) save,
+  Future<void> Function(Map<String, String>)? save,
+  Future<ApiResult<void>> Function(Map<String, String>)? submit,
   String? Function(Map<String, String>)? validate,
   String? action,
   Map<String, Map<String, String>> choices = const {},
@@ -20,6 +28,7 @@ Future<bool> teacherToolForm(
   // Dòng báo trước hiện trên các field (vd "sửa test sẽ chấm lại")
   String? note,
 }) async {
+  assert((save == null) != (submit == null), 'save hoặc submit');
   final l10n = AppLocalizations.of(context)!;
   final controllers = fields.map(
     (key, value) => MapEntry(key, TextEditingController(text: value)),
@@ -176,20 +185,30 @@ Future<bool> teacherToolForm(
                       busy = true;
                       error = null;
                     });
+                    String? failed;
                     try {
-                      await save(values);
+                      if (submit != null) {
+                        final failure = (await submit(values)).errorOrNull;
+                        if (failure != null) {
+                          failed = teacherFailureMessage(failure, l10n: l10n);
+                        }
+                      } else {
+                        await save!(values);
+                      }
+                    } catch (e) {
+                      failed = e is StateError
+                          ? '${e.message}'
+                          : teacherErrorMessage(e, l10n: l10n);
+                    }
+                    if (failed == null) {
                       if (dialogContext.mounted) {
                         Navigator.pop(dialogContext, true);
                       }
-                    } catch (e) {
-                      if (context.mounted) {
-                        setState(() {
-                          busy = false;
-                          error = e is StateError
-                              ? '${e.message}'
-                              : teacherErrorMessage(e, l10n: l10n);
-                        });
-                      }
+                    } else if (context.mounted) {
+                      setState(() {
+                        busy = false;
+                        error = failed;
+                      });
                     }
                   },
             child: Text(busy ? l10n.teacherSaving : action ?? l10n.save),
@@ -287,32 +306,3 @@ Future<bool> teacherToolConfirm(BuildContext context, String message) async =>
       },
     ) ??
     false;
-
-Map<String, dynamic> toolPayload(dynamic raw) {
-  if (raw is! Map) return {};
-  final data = raw['data'];
-  return Map<String, dynamic>.from(data is Map ? data : raw);
-}
-
-Future<List<Map<String, dynamic>>> toolPages(
-  TeacherApi api,
-  String path, {
-  List<String> keys = const [],
-  Map<String, dynamic> query = const {},
-}) async {
-  final rows = <Map<String, dynamic>>[];
-  for (var page = 1; ; page++) {
-    final raw = await api.get(
-      path,
-      query: {...query, 'page': page, 'page_size': 100},
-    );
-    final payload = toolPayload(raw);
-    final items = teacherList(raw, keys: keys).map(teacherMap).toList();
-    rows.addAll(items);
-    final total = num.tryParse('${payload['total'] ?? payload['total_count']}');
-    if (items.isEmpty || (total == null || rows.length >= total)) {
-      break;
-    }
-  }
-  return rows;
-}

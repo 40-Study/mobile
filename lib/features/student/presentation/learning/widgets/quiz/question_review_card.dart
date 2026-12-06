@@ -77,6 +77,7 @@ class QuestionReviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final p = context.learningPalette;
 
     final l10n = AppLocalizations.of(context)!;
     final Color statusColor;
@@ -84,7 +85,7 @@ class QuestionReviewCard extends StatelessWidget {
     final IconData statusIcon;
 
     if (isCorrect) {
-      statusColor = const Color(0xFF059669);
+      statusColor = p.success;
       statusLabel = l10n.studentQuizReviewCorrect;
       statusIcon = Icons.check_circle_rounded;
     } else if (isSkipped) {
@@ -92,7 +93,7 @@ class QuestionReviewCard extends StatelessWidget {
       statusLabel = l10n.studentQuizNotAttempted;
       statusIcon = Icons.remove_circle_outline_rounded;
     } else {
-      statusColor = const Color(0xFFDC2626);
+      statusColor = p.danger;
       statusLabel = l10n.studentQuizReviewIncorrect;
       statusIcon = Icons.cancel_rounded;
     }
@@ -166,14 +167,14 @@ class QuestionReviewCard extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEEF2FF),
+                    color: p.tagSurface,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     l10n.studentQuizMultiSelectTag,
                     style: tt.labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF4F46E5),
+                      color: p.tagText,
                     ),
                   ),
                 ),
@@ -213,28 +214,28 @@ class QuestionReviewCard extends StatelessWidget {
 
                 if (isOptCorrect && isOptSelected) {
                   // Bạn đã chọn đúng
-                  textColor = const Color(0xFF065F46);
-                  itemBg = const Color(0xFFECFDF5).withValues(alpha: 0.8);
-                  leadIcon = const Icon(
+                  textColor = p.successTextStrong;
+                  itemBg = p.successSurface.withValues(alpha: 0.8);
+                  leadIcon = Icon(
                     Icons.check_circle_rounded,
                     size: 16,
-                    color: Color(0xFF059669),
+                    color: p.success,
                   );
                   annotation = Text(
                     l10n.studentQuizReviewYouChoseCorrect,
                     style: tt.labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF059669),
+                      color: p.success,
                     ),
                   );
                 } else if (isOptCorrect && !isOptSelected) {
                   // Đáp án đúng (bạn bỏ sót)
-                  textColor = const Color(0xFF047857);
-                  itemBg = const Color(0xFFF0FDF4).withValues(alpha: 0.6);
-                  leadIcon = const Icon(
+                  textColor = p.successText;
+                  itemBg = p.successSurfaceSoft.withValues(alpha: 0.6);
+                  leadIcon = Icon(
                     Icons.check_circle_outline_rounded,
                     size: 16,
-                    color: Color(0xFF059669),
+                    color: p.success,
                   );
                   annotation = Text(
                     isMultipleChoice
@@ -242,23 +243,23 @@ class QuestionReviewCard extends StatelessWidget {
                         : l10n.studentQuizReviewCorrectAnswer,
                     style: tt.labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF059669),
+                      color: p.success,
                     ),
                   );
                 } else if (isOptSelected && !isOptCorrect) {
                   // Bạn chọn sai
-                  textColor = const Color(0xFF991B1B);
-                  itemBg = const Color(0xFFFEF2F2).withValues(alpha: 0.8);
-                  leadIcon = const Icon(
+                  textColor = p.dangerText;
+                  itemBg = p.dangerSurface.withValues(alpha: 0.8);
+                  leadIcon = Icon(
                     Icons.cancel_rounded,
                     size: 16,
-                    color: Color(0xFFDC2626),
+                    color: p.danger,
                   );
                   annotation = Text(
                     l10n.studentQuizReviewYouChose,
                     style: tt.labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFFDC2626),
+                      color: p.danger,
                     ),
                   );
                 } else {
@@ -325,14 +326,14 @@ class QuestionReviewCard extends StatelessWidget {
             Container(
               margin: const EdgeInsets.only(left: 12),
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              decoration: const BoxDecoration(
-                color: Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.horizontal(
+              decoration: BoxDecoration(
+                color: cs.slate50,
+                borderRadius: const BorderRadius.horizontal(
                   right: Radius.circular(6),
                 ),
                 border: Border(
                   left: BorderSide(
-                    color: Color(0xFF2563EB), // Vạch chỉ thị Academic Blue
+                    color: p.info, // Vạch chỉ thị Academic Blue
                     width: 2.5,
                   ),
                 ),
@@ -342,10 +343,10 @@ class QuestionReviewCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.lightbulb_outline_rounded,
                         size: 15,
-                        color: Color(0xFF2563EB),
+                        color: p.info,
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -353,7 +354,7 @@ class QuestionReviewCard extends StatelessWidget {
                         style: tt.labelSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.4,
-                          color: const Color(0xFF2563EB),
+                          color: p.info,
                         ),
                       ),
                     ],

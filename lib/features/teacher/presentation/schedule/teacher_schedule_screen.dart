@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/personal_event/data/personal_event.dart';
 import 'package:study/features/personal_event/data/personal_event_repository.dart';
 import 'package:study/features/personal_event/presentation/personal_event_sheets.dart';
 import 'package:study/features/personal_event/presentation/personal_event_widgets.dart';
+import 'package:study/features/teacher/bloc/schedule/teacher_schedule_cubit.dart';
 import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
@@ -11,6 +13,9 @@ import 'package:study/features/teacher/presentation/schedule/teacher_live_sessio
 import 'package:study/features/teacher/presentation/schedule/teacher_session_row.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_schedule_repository.dart';
+import 'package:study/features/teacher/repository/teacher_schedule_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -38,101 +43,78 @@ class TeacherScheduleScreen extends StatefulWidget {
 }
 
 class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
-  late DateTime _selected;
-  late Future<(List<TeacherClassData>, List<TeacherOccurrence>)> _future;
-  String? _classId;
-  bool _month = false;
-  // Giữ danh sách lớp lần tải trước để hàng chip không nhấp nháy khi đổi tuần
-  List<TeacherClassData> _classes = const [];
-
-  /// Lịch riêng trong khoảng đang xem (GET /me/events), trộn vào lịch dạy.
-  List<PersonalEvent> _events = const [];
   late final PersonalEventRepository _personal =
       widget.personalEvents ?? PersonalEventRepository(widget.api.dio);
 
   @override
-  void initState() {
-    super.initState();
-    final initial = widget.initialDate;
-    _selected = initial == null
-        ? teacherVnToday()
-        : DateTime(initial.year, initial.month, initial.day);
-    _future = _load();
-  }
-
-  DateTime get _weekStart => DateTime(
-    _selected.year,
-    _selected.month,
-    _selected.day - _selected.weekday + 1,
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherScheduleCubit(
+      schedule: teacherRepo<TeacherScheduleRepository>(
+        widget.api,
+        TeacherScheduleRepositoryImpl.new,
+      ),
+      personalEvents: _personal,
+      organizationId: widget.organizationId,
+      // Ngày mở sẵn (thông báo nhắc lịch riêng); null = hôm nay
+      initialDate: widget.initialDate ?? teacherVnToday(),
+    )..load(),
+    child: _TeacherScheduleView(screen: widget, personal: _personal),
   );
+}
 
-  Future<(List<TeacherClassData>, List<TeacherOccurrence>)> _load() async {
-    final from = _month
-        ? DateTime(_selected.year, _selected.month)
-        : _weekStart;
-    final to = _month
-        ? DateTime(_selected.year, _selected.month + 1, 0)
-        : DateTime(_weekStart.year, _weekStart.month, _weekStart.day + 6);
-    // Lịch riêng tải song song; lỗi chỉ làm trống phần lịch riêng
-    final eventsFuture = _personal.list(
-      from,
-      DateTime(to.year, to.month, to.day + 1),
-    );
-    final result = await teacherScheduleLoad(
-      widget.api,
-      widget.organizationId,
-      from,
-      to,
-    );
-    final events = (await eventsFuture).valueOrNull ?? const [];
-    if (mounted) {
-      setState(() {
-        _classes = result.$1;
-        _events = events;
-      });
-    }
-    return result;
-  }
+class _TeacherScheduleView extends StatelessWidget {
+  const _TeacherScheduleView({required this.screen, required this.personal});
+  final TeacherScheduleScreen screen;
+
+  /// Lịch riêng trong khoảng đang xem (GET /me/events), trộn vào lịch dạy.
+  final PersonalEventRepository personal;
 
   /// Sau khi thêm/sửa/xoá: nhảy tới ngày của lịch riêng rồi tải lại.
-  void _applyChange(PersonalEventChange? change) {
-    if (change == null || !mounted) return;
-    setState(() {
-      if (change case PersonalEventSaved(:final event)) {
-        _selected = DateTime(
-          event.start.year,
-          event.start.month,
-          event.start.day,
-        );
-      }
-      _future = _load();
-    });
+  void _applyChange(TeacherScheduleCubit cubit, PersonalEventChange? change) {
+    if (change == null || cubit.isClosed) return;
+    if (change case PersonalEventSaved(:final event)) {
+      cubit.focus(event.start);
+    } else {
+      cubit.refresh();
+    }
   }
 
-  Future<void> _newEvent() async => _applyChange(
-    await openPersonalEventCreate(context, _personal, date: _selected),
-  );
+  Future<void> _newEvent(BuildContext context) async {
+    final cubit = context.read<TeacherScheduleCubit>();
+    _applyChange(
+      cubit,
+      await openPersonalEventCreate(
+        context,
+        personal,
+        date: cubit.state.selected,
+      ),
+    );
+  }
 
-  Future<void> _openEvent(PersonalEvent event) async =>
-      _applyChange(await openPersonalEventDetail(context, _personal, event));
+  Future<void> _openEvent(BuildContext context, PersonalEvent event) async {
+    final cubit = context.read<TeacherScheduleCubit>();
+    _applyChange(
+      cubit,
+      await openPersonalEventDetail(context, personal, event),
+    );
+  }
 
   /// Lịch riêng chỉ hiện khi xem "Tất cả lớp".
-  List<PersonalEvent> get _visibleEvents =>
-      _classId == null ? _events : const [];
+  List<PersonalEvent> _visibleEvents(TeacherScheduleState state) =>
+      state.classId == null ? state.load.data?.events ?? const [] : const [];
 
-  Set<String> _busyDays(List<TeacherOccurrence>? sessions) {
+  Set<String> _busyDays(
+    TeacherScheduleState state,
+    List<TeacherOccurrence>? sessions,
+  ) {
     final days = {
       for (final s in sessions ?? const <TeacherOccurrence>[])
         if (s.status != 'cancelled') teacherDate(s.date),
     };
-    final events = _visibleEvents;
+    final events = _visibleEvents(state);
     if (events.isEmpty) return days;
-    final from = _month
-        ? DateTime(_selected.year, _selected.month)
-        : _weekStart;
-    final count = _month
-        ? DateTime(_selected.year, _selected.month + 1, 0).day
-        : 7;
+    final from = state.from;
+    final count = state.month ? state.to.day : 7;
     for (var i = 0; i < count; i++) {
       final d = DateTime(from.year, from.month, from.day + i);
       if (events.any((e) => e.occursOn(d))) days.add(teacherDate(d));
@@ -140,47 +122,31 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
     return days;
   }
 
-  void _reload() => setState(() {
-    _future = _load();
-  });
-
-  // Vuốt ngang: sang tuần/tháng khác
-  void _move(int direction) => setState(() {
-    _selected = _month
-        ? DateTime(_selected.year, _selected.month + direction)
-        : DateTime(
-            _selected.year,
-            _selected.month,
-            _selected.day + 7 * direction,
-          );
-    _future = _load();
-  });
-
-  void _onSwipe(DragEndDetails details) {
+  void _onSwipe(TeacherScheduleCubit cubit, DragEndDetails details) {
     final v = details.primaryVelocity ?? 0;
     if (v.abs() < 200) return;
-    _move(v < 0 ? 1 : -1);
+    cubit.move(v < 0 ? 1 : -1);
   }
 
-  bool _visible(TeacherOccurrence s) =>
-      _classId == null || s.classId == _classId;
-
-  Future<void> _newLive() async {
+  Future<void> _newLive(BuildContext context) async {
+    final cubit = context.read<TeacherScheduleCubit>();
     final created = await teacherPush<Object?>(
       context,
       TeacherLiveSessionFormScreen(
-        api: widget.api,
-        organizationId: widget.organizationId,
-        classId: _classId,
+        api: screen.api,
+        organizationId: screen.organizationId,
+        classId: cubit.state.classId,
       ),
     );
-    if (created != null && mounted) _reload();
+    if (created != null && context.mounted) await cubit.refresh();
   }
 
   @override
   Widget build(BuildContext context) => Stack(
     children: [
-      _buildSchedule(context),
+      BlocBuilder<TeacherScheduleCubit, TeacherScheduleState>(
+        builder: _buildSchedule,
+      ),
       Positioned(
         right: AppSpacing.lg,
         bottom: AppSpacing.lg,
@@ -188,16 +154,65 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
           key: const Key('teacher_schedule_new_event'),
           heroTag: 'teacher_schedule_new_event',
           tooltip: AppLocalizations.of(context)!.personalEventAddTitle,
-          onPressed: _newEvent,
+          onPressed: () => _newEvent(context),
           child: const Icon(Icons.add_rounded),
         ),
       ),
     ],
   );
 
-  Widget _buildSchedule(BuildContext context) {
+  Widget _buildSchedule(BuildContext context, TeacherScheduleState state) {
     final l10n = AppLocalizations.of(context)!;
-    final classIds = [for (final c in _classes) c.id];
+    final cubit = context.read<TeacherScheduleCubit>();
+    final classes = state.classes;
+    final classIds = [for (final c in classes) c.id];
+    final selected = state.selected;
+    final weekStart = state.weekStart;
+    final load = state.load;
+    final sessions = load.data?.sessions
+        .where((s) => state.classId == null || s.classId == state.classId)
+        .toList();
+    final header = state.month
+        ? _MonthGrid(
+            month: DateTime(selected.year, selected.month),
+            selected: selected,
+            busy: _busyDays(state, sessions),
+            onSelect: cubit.select,
+            onSwipe: (d) => _onSwipe(cubit, d),
+            onMove: cubit.move,
+          )
+        : _WeekStrip(
+            start: weekStart,
+            selected: selected,
+            busy: _busyDays(state, sessions),
+            onSelect: cubit.select,
+            onSwipe: (d) => _onSwipe(cubit, d),
+            onMove: cubit.move,
+          );
+    final failure = load.failure;
+    final Widget body;
+    if (load.status == TeacherLoadStatus.failure && failure != null) {
+      body = Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.xl),
+        child: TeacherErrorView(failure: failure, onRetry: cubit.refresh),
+      );
+    } else if (sessions == null) {
+      body = const SizedBox(height: 320, child: TeacherListPlaceholder());
+    } else {
+      body = _Agenda(
+        sessions: sessions,
+        events: _visibleEvents(state),
+        onOpenEvent: (e) => _openEvent(context, e),
+        from: selected,
+        // Tuần: từ ngày chọn tới hết tuần; Tháng: chỉ ngày chọn
+        to: state.month
+            ? selected
+            : DateTime(weekStart.year, weekStart.month, weekStart.day + 6),
+        api: screen.api,
+        workplaceLabel: screen.workplaceLabel,
+        onChanged: cubit.refresh,
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -234,17 +249,14 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                         label: Text(l10n.teacherScheduleMonth),
                       ),
                     ],
-                    selected: {_month},
-                    onSelectionChanged: (value) => setState(() {
-                      _month = value.first;
-                      _future = _load();
-                    }),
+                    selected: {state.month},
+                    onSelectionChanged: (value) => cubit.setMonth(value.first),
                   ),
                 ),
               ),
               TextButton.icon(
                 key: const Key('teacher_schedule_new_live'),
-                onPressed: _newLive,
+                onPressed: () => _newLive(context),
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: Text(l10n.teacherSchedNewLive),
               ),
@@ -254,84 +266,25 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
         TeacherFilterChips(
           labels: [
             l10n.teacherScheduleAllClasses,
-            for (final c in _classes) c.name,
+            for (final c in classes) c.name,
           ],
-          selected: _classId == null ? 0 : classIds.indexOf(_classId!) + 1,
-          onSelected: (i) =>
-              setState(() => _classId = i == 0 ? null : classIds[i - 1]),
+          selected: state.classId == null
+              ? 0
+              : classIds.indexOf(state.classId!) + 1,
+          onSelected: (i) => cubit.filter(i == 0 ? null : classIds[i - 1]),
         ),
         Expanded(
-          child:
-              FutureBuilder<(List<TeacherClassData>, List<TeacherOccurrence>)>(
-                future: _future,
-                builder: (context, snapshot) {
-                  final sessions = snapshot.data?.$2.where(_visible).toList();
-                  final header = _month
-                      ? _MonthGrid(
-                          month: DateTime(_selected.year, _selected.month),
-                          selected: _selected,
-                          busy: _busyDays(sessions),
-                          onSelect: (d) => setState(() => _selected = d),
-                          onSwipe: _onSwipe,
-                          onMove: _move,
-                        )
-                      : _WeekStrip(
-                          start: _weekStart,
-                          selected: _selected,
-                          busy: _busyDays(sessions),
-                          onSelect: (d) => setState(() => _selected = d),
-                          onSwipe: _onSwipe,
-                          onMove: _move,
-                        );
-                  final Widget body;
-                  if (snapshot.hasError) {
-                    body = Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xl),
-                      child: TeacherErrorView(
-                        error: snapshot.error!,
-                        onRetry: _reload,
-                      ),
-                    );
-                  } else if (sessions == null) {
-                    body = const SizedBox(
-                      height: 320,
-                      child: TeacherListPlaceholder(),
-                    );
-                  } else {
-                    body = _Agenda(
-                      sessions: sessions,
-                      events: _visibleEvents,
-                      onOpenEvent: _openEvent,
-                      from: _selected,
-                      // Tuần: từ ngày chọn tới hết tuần; Tháng: chỉ ngày chọn
-                      to: _month
-                          ? _selected
-                          : DateTime(
-                              _weekStart.year,
-                              _weekStart.month,
-                              _weekStart.day + 6,
-                            ),
-                      api: widget.api,
-                      workplaceLabel: widget.workplaceLabel,
-                      onChanged: _reload,
-                    );
-                  }
-                  return RefreshIndicator(
-                    onRefresh: () async {
-                      _reload();
-                      await _future;
-                    },
-                    child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      // Chừa chỗ cho nút + lịch riêng
-                      padding: const EdgeInsets.only(
-                        bottom: AppSpacing.xl + AppSpacing.hero,
-                      ),
-                      children: [header, body],
-                    ),
-                  );
-                },
+          child: RefreshIndicator(
+            onRefresh: cubit.refresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              // Chừa chỗ cho nút + lịch riêng
+              padding: const EdgeInsets.only(
+                bottom: AppSpacing.xl + AppSpacing.hero,
               ),
+              children: [header, body],
+            ),
+          ),
         ),
       ],
     );

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:flutter/widgets.dart';
+import 'package:study/core/logger/app_logger.dart';
 import 'package:study/data/locale_storage.dart';
 
 /// Ngôn ngữ app chọn trong Cài đặt.
@@ -14,7 +17,16 @@ class LocaleCubit extends Cubit<Locale?> {
   // Đọc sync khi khởi tạo để frame đầu đã đúng ngôn ngữ
   static Locale? _read(LocaleStorage storage) {
     final code = storage.getLanguageCode();
-    return kSelectableLanguageCodes.contains(code) ? Locale(code!) : null;
+    if (kSelectableLanguageCodes.contains(code)) return Locale(code!);
+    // Stale code (de/pt/uk của template cũ đã bỏ): xoá để về theo máy
+    if (code != null) {
+      unawaited(
+        storage.saveLanguageCode(null).catchError((Object e) {
+          AppLogger.w('Clear stale app locale failed', e);
+        }),
+      );
+    }
+    return null;
   }
 
   Future<void> setLanguageCode(String? code) async {

@@ -89,6 +89,7 @@
   "errorNetworkTimeout": "Kết nối quá chậm, vui lòng thử lại",
   "errorNetworkBadCertificate": "Chứng chỉ kết nối không hợp lệ",
   "errorUnknown": "Đã có lỗi xảy ra",
+  "retry": "Thử lại",
   "tryAgainButton": "Thử lại",
   "students": "Học viên",
   "courses": "Khóa học",
@@ -4152,7 +4153,7 @@
   "teacherLiveEmptyShort": "Chưa có buổi live",
   "teacherLiveEndShort": "Kết thúc",
   "teacherLiveInRoom": "đang trong phòng",
-  "teacherLiveListTitle": "Live · {name}",
+  "teacherLiveListTitle": "Buổi live · {name}",
   "teacherLiveMore": "Thao tác khác",
   "teacherLiveOnAir": "Đang phát",
   "teacherLiveRecActive": "Đang ghi hình · {time}",
@@ -5915,5 +5916,12 @@
   "teacherGenerateSkippedUnknown": "Không tạo được buổi học",
   "studentLiveAssignmentsMore": "Tải thêm",
   "teacherLiveRoomCloseWarning": "Buổi học đã kết thúc nhưng một số người có thể vẫn còn kết nối.",
-  "teacherStartNowSessionGone": "Buổi học này không còn diễn ra. Đóng bảng này rồi bắt đầu buổi mới."
+  "teacherStartNowSessionGone": "Buổi học này không còn diễn ra. Đóng bảng này rồi bắt đầu buổi mới.",
+  "appErrorTitle": "Đã có lỗi xảy ra",
+  "appErrorMessage": "Không hiển thị được phần này. Vui lòng quay lại và thử lại.",
+  "pushForegroundFallbackTitle": "Bạn có thông báo mới",
+  "pushForegroundView": "Xem",
+  "deviceIntegrityWarningTitle": "Cảnh báo bảo mật thiết bị",
+  "deviceIntegrityWarningMessage": "Thiết bị này có dấu hiệu đã root/jailbreak hoặc đang chạy công cụ can thiệp ứng dụng. Ứng dụng khác có thể đọc dữ liệu tài khoản, dữ liệu học tập của bạn hoặc sửa đổi ForteX. Bạn vẫn có thể tiếp tục sử dụng, nhưng nên dùng thiết bị chạy phần mềm gốc của nhà sản xuất.",
+  "deviceIntegrityWarningAcknowledge": "Tôi đã hiểu"
 }

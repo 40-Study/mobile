@@ -20,3 +20,21 @@ Future<List<Map<String, dynamic>>> teacherPendingOrders(TeacherApi api) async {
   rows.sort((a, b) => at(b).compareTo(at(a)));
   return rows;
 }
+
+/// Một trang lịch sử ví: giao dịch (lọc [type] income/refund, rỗng = tất cả)
+/// hoặc yêu cầu rút ([withdrawals]).
+Future<Map<String, dynamic>> teacherWalletPage(
+  TeacherApi api, {
+  required bool withdrawals,
+  required int page,
+  String type = '',
+}) async => teacherMap(
+  await api.get(
+    '/wallet/teacher/${withdrawals ? 'withdrawals' : 'transactions'}',
+    query: {
+      'page': page,
+      'limit': 20,
+      if (!withdrawals && type.isNotEmpty) 'type': type,
+    },
+  ),
+);

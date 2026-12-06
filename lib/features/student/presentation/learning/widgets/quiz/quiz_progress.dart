@@ -36,6 +36,7 @@ class QuizProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final p = context.learningPalette;
     final tt = Theme.of(context).textTheme;
     final answeredCount = answers.values
         .where((v) => v is Set ? v.isNotEmpty : v != null)
@@ -104,9 +105,7 @@ class QuizProgress extends StatelessWidget {
             child: LinearProgressIndicator(
               value: questionsCount > 0 ? answeredCount / questionsCount : 0.0,
               backgroundColor: cs.slate200.withValues(alpha: 0.6),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFF2563EB),
-              ),
+              valueColor: AlwaysStoppedAnimation<Color>(p.info),
               minHeight: 3,
             ),
           ),
@@ -134,6 +133,7 @@ void showQuestionPaletteBottomSheet({
     ),
     builder: (ctx) {
       final cs = Theme.of(ctx).colorScheme;
+      final p = ctx.learningPalette;
       final tt = Theme.of(ctx).textTheme;
       final answeredCount = answers.values
           .where((v) => v is Set ? v.isNotEmpty : v != null)
@@ -188,7 +188,7 @@ void showQuestionPaletteBottomSheet({
                   _buildMinimalLegend(
                     cs,
                     tt,
-                    dotColor: const Color(0xFF2563EB),
+                    dotColor: p.info,
                     label: AppLocalizations.of(
                       context,
                     )!.studentQuizLegendCurrent,
@@ -196,7 +196,7 @@ void showQuestionPaletteBottomSheet({
                   _buildMinimalLegend(
                     cs,
                     tt,
-                    dotColor: const Color(0xFF10B981),
+                    dotColor: p.successBright,
                     label: AppLocalizations.of(
                       context,
                     )!.studentQuizLegendAnswered,
@@ -213,7 +213,7 @@ void showQuestionPaletteBottomSheet({
                     _buildMinimalLegend(
                       cs,
                       tt,
-                      dotColor: const Color(0xFFF59E0B),
+                      dotColor: p.warningBright,
                       label: AppLocalizations.of(
                         context,
                       )!.studentQuizLegendFlagged(flaggedCount),
@@ -253,8 +253,8 @@ void showQuestionPaletteBottomSheet({
                       final Color numColor;
 
                       if (isCurrent) {
-                        tileBg = const Color(0xFF2563EB); // Royal Blue
-                        tileBorder = const Color(0xFF1D4ED8);
+                        tileBg = p.infoFill; // Royal Blue
+                        tileBorder = p.infoFillBorder;
                         numColor = Colors.white;
                       } else if (isAnswered) {
                         tileBg = Colors.white;
@@ -302,8 +302,8 @@ void showQuestionPaletteBottomSheet({
                                   child: Container(
                                     width: 4,
                                     height: 4,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFF10B981),
+                                    decoration: BoxDecoration(
+                                      color: p.successBright,
                                       shape: BoxShape.circle,
                                     ),
                                   ),
@@ -317,9 +317,7 @@ void showQuestionPaletteBottomSheet({
                                   child: Icon(
                                     Icons.bookmark_rounded,
                                     size: 11,
-                                    color: isCurrent
-                                        ? Colors.white
-                                        : const Color(0xFFD97706),
+                                    color: isCurrent ? Colors.white : p.warning,
                                   ),
                                 ),
                             ],
@@ -353,7 +351,7 @@ void showQuestionPaletteBottomSheet({
                             )!.studentQuizSubmitQuizNow,
                     ),
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF2563EB),
+                      backgroundColor: p.infoFill,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(

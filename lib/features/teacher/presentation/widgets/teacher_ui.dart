@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/teacher/data/models/teacher_attendance_mark.dart';
 import 'package:study/theme/theme.dart';
+
+// Re-export model/helper đã dời sang data để không phải sửa import hàng loạt.
+export 'package:study/features/teacher/data/finance_rules.dart'
+    show teacherMaskMoney;
+export 'package:study/features/teacher/data/models/teacher_attendance_mark.dart';
 
 /// Tone màu dùng chung cho trạng thái (chỉ tô chữ/chấm/chip nhỏ, không tô nền dòng).
 enum TeacherTone { neutral, primary, success, warning, danger }
@@ -62,19 +68,8 @@ class TeacherStatus extends StatelessWidget {
   }
 }
 
-/// Trạng thái điểm danh: ký hiệu + chữ (✓ Có mặt · M Muộn · ✕ Vắng · P Có phép).
-enum TeacherAttendanceMark { unmarked, present, late, absent, excused }
-
-extension TeacherAttendanceMarkX on TeacherAttendanceMark {
-  /// Map sang enum BE (present/absent/late/excused); unmarked = chưa có bản ghi.
-  String? get apiValue => switch (this) {
-    TeacherAttendanceMark.unmarked => null,
-    TeacherAttendanceMark.present => 'present',
-    TeacherAttendanceMark.late => 'late',
-    TeacherAttendanceMark.absent => 'absent',
-    TeacherAttendanceMark.excused => 'excused',
-  };
-
+/// UI của trạng thái điểm danh: ký hiệu + tone màu (enum ở data/models).
+extension TeacherAttendanceMarkUi on TeacherAttendanceMark {
   String get symbol => switch (this) {
     TeacherAttendanceMark.unmarked => '',
     TeacherAttendanceMark.present => '✓',
@@ -89,14 +84,6 @@ extension TeacherAttendanceMarkX on TeacherAttendanceMark {
     TeacherAttendanceMark.late => TeacherTone.warning,
     TeacherAttendanceMark.absent => TeacherTone.danger,
     TeacherAttendanceMark.excused => TeacherTone.primary,
-  };
-
-  static TeacherAttendanceMark fromApi(String? value) => switch (value) {
-    'present' => TeacherAttendanceMark.present,
-    'late' => TeacherAttendanceMark.late,
-    'absent' => TeacherAttendanceMark.absent,
-    'excused' => TeacherAttendanceMark.excused,
-    _ => TeacherAttendanceMark.unmarked,
   };
 }
 
@@ -497,7 +484,3 @@ String teacherShortDay(DateTime date) {
   final wd = d.weekday == DateTime.sunday ? 'CN' : 'T${d.weekday + 1}';
   return '$wd · ${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
 }
-
-/// Che số tiền khi đang ẩn (nút 👁).
-String teacherMaskMoney(String formatted, {required bool hidden}) =>
-    hidden ? '•••••• đ' : formatted;

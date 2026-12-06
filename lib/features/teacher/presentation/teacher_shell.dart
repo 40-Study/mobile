@@ -1,14 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/push/push_session.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
-import 'package:study/features/teacher/data/teacher_preview_workplace.dart';
 import 'package:flutter/services.dart';
 import 'package:study/features/auth/data/models/organization_model.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/assignment_todo_api.dart';
-import 'package:study/features/teacher/data/teacher_workplace_controller.dart';
 import 'package:study/features/teacher/presentation/ai/teacher_ai_assistant_screen.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_classes_screen.dart';
 import 'package:study/features/teacher/presentation/courses/teacher_courses_screen.dart';
@@ -25,7 +26,6 @@ import 'package:study/features/student/presentation/messages/messages_unread_bad
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
 import 'package:study/features/student/repository/student_repository.dart';
-import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_contests_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_messages_screen.dart';
@@ -36,6 +36,17 @@ import 'package:study/features/teacher/presentation/students/teacher_students_sc
 import 'package:study/features/teacher/presentation/widgets/teacher_drawer.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_top_bar.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/features/teacher/bloc/shell/teacher_shell_badges_cubit.dart';
+import 'package:study/features/teacher/bloc/workplace/teacher_workplace_cubit.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_todo_repository.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_todo_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_requests_repository.dart';
+import 'package:study/features/teacher/repository/teacher_requests_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_workplace_repository.dart';
+import 'package:study/features/teacher/repository/teacher_workplace_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_workplace_repository_preview.dart';
 
 // Lời chào dùng full_name; trống thì fallback username
 String? _displayName(String? fullName, String? username) {
@@ -46,7 +57,9 @@ String? _displayName(String? fullName, String? username) {
 class TeacherShell extends StatefulWidget {
   const TeacherShell({super.key, this.api, this.workplace, this.onAdvanced});
   final TeacherApi? api;
-  final TeacherWorkplaceController? workplace;
+
+  /// Nguồn nơi làm việc (test/preview); null thì dùng bản thật theo [api].
+  final TeacherWorkplaceRepository? workplace;
   final VoidCallback? onAdvanced;
   @override
   State<TeacherShell> createState() => _TeacherShellState();
@@ -55,24 +68,44 @@ class TeacherShell extends StatefulWidget {
 class _TeacherShellState extends State<TeacherShell> {
   late final TeacherApi _api =
       widget.api ??
-      (TeacherPreviewApi.enabled ? TeacherPreviewApi() : TeacherApi());
-  late final TeacherWorkplaceController _workplace =
-      widget.workplace ??
-      (_api is TeacherPreviewApi
-          ? TeacherPreviewWorkplace(_api)
-          : TeacherWorkplaceController(api: _api));
+      (TeacherPreviewApi.enabled
+          ? TeacherPreviewApi()
+          : teacherRepo<TeacherApi>(null, (api) => api));
+
+  /// API cho repository: test/preview dùng [_api]; bản thật để null → DI.
+  TeacherApi? get _repoApi =>
+      widget.api ?? (_api is TeacherPreviewApi ? _api : null);
+  late final TeacherWorkplaceCubit _workplace = TeacherWorkplaceCubit(
+    widget.workplace ??
+        (_api is TeacherPreviewApi
+            ? const TeacherWorkplacePreviewRepository()
+            : teacherRepo<TeacherWorkplaceRepository>(
+                _repoApi,
+                TeacherWorkplaceRepositoryImpl.new,
+              )),
+  );
+  late final TeacherShellBadgesCubit _badges = TeacherShellBadgesCubit(
+    requests: teacherRepo<TeacherRequestsRepository>(
+      _repoApi,
+      TeacherRequestsRepositoryImpl.new,
+    ),
+    todo: teacherRepo<TeacherAssignmentTodoRepository>(
+      _repoApi,
+      TeacherAssignmentTodoRepositoryImpl.new,
+    ),
+  );
   int _index = 0;
   final Set<int> _visited = {0};
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   // Badge chuông dùng chung NotificationScreen; test không có repo thì bỏ qua
   late final NotificationBadgeCubit? _badge =
       diContainer.isRegistered<StudentRepository>()
-      ? (NotificationBadgeCubit(diContainer<StudentRepository>())..refresh())
+      ? (NotificationBadgeCubit(
+          diContainer<StudentRepository>(),
+          refreshSignals: pushForegroundSignals(),
+        )..refresh())
       : null;
-  int _pendingAbsence = 0;
-  int _todoBadge = 0;
   int _seenRevision = 0;
-  bool _scopeLoaded = false;
   static List<String> _labels(AppLocalizations l10n) => [
     l10n.teacherNavToday,
     l10n.teacherNavSchedule,
@@ -124,35 +157,17 @@ class _TeacherShellState extends State<TeacherShell> {
 
   Future<void> _initialize() async {
     await _workplace.initialize();
-    if (mounted && _workplace.error == null) {
-      setState(() => _scopeLoaded = true);
-      _loadPendingAbsence();
-      _loadTodoBadge();
-    }
+    if (mounted && _workplace.state.failure == null) _loadBadges();
   }
 
-  /// Badge "Bài tập" = badge_count cá nhân của /todo/count; lỗi thì ẩn.
-  Future<void> _loadTodoBadge() async {
-    try {
-      final counts = await teacherAssignmentTodoCount(_api);
-      if (mounted) setState(() => _todoBadge = counts.badgeCount);
-    } catch (_) {
-      if (mounted) setState(() => _todoBadge = 0);
-    }
+  /// Badge "Bài tập" (/todo/count) + đơn xin vắng chờ duyệt; lỗi thì ẩn.
+  void _loadBadges() {
+    unawaited(_badges.loadPendingAbsence());
+    unawaited(_badges.loadTodoBadge());
   }
 
   void _onTodoCounts(TeacherTodoCount counts) {
-    if (mounted) setState(() => _todoBadge = counts.badgeCount);
-  }
-
-  /// Số đơn xin vắng chờ duyệt cho badge drawer; lỗi thì để 0.
-  Future<void> _loadPendingAbsence() async {
-    try {
-      final rows = await teacherAbsenceRequests(_api, status: 'pending');
-      if (mounted) setState(() => _pendingAbsence = rows.length);
-    } catch (_) {
-      if (mounted) setState(() => _pendingAbsence = 0);
-    }
+    if (mounted) _badges.todoCountsChanged(counts);
   }
 
   Future<void> _openNotifications() async {
@@ -177,7 +192,8 @@ class _TeacherShellState extends State<TeacherShell> {
   @override
   void dispose() {
     _badge?.close();
-    if (widget.workplace == null) _workplace.dispose();
+    _badges.close();
+    _workplace.close();
     super.dispose();
   }
 
@@ -187,7 +203,8 @@ class _TeacherShellState extends State<TeacherShell> {
   });
 
   Future<void> _selectWorkplace() async {
-    if (_workplace.busy) return;
+    final workplace = _workplace.state;
+    if (workplace.busy) return;
     var search = '';
     final selection = await showModalBottomSheet<(OrganizationModel?,)>(
       context: context,
@@ -211,7 +228,7 @@ class _TeacherShellState extends State<TeacherShell> {
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         Text(l10n.teacherWorkplaceScopeHint),
-                        if (_workplace.organizations.length > 5)
+                        if (workplace.organizations.length > 5)
                           Padding(
                             padding: const EdgeInsets.only(top: 12),
                             child: TextField(
@@ -234,10 +251,10 @@ class _TeacherShellState extends State<TeacherShell> {
                           _WorkplaceRow(
                             icon: Icons.person_outline_rounded,
                             title: l10n.teacherWorkplacePersonal,
-                            selected: _workplace.activeOrg == null,
+                            selected: workplace.activeOrg == null,
                             onTap: () => Navigator.pop(context, (null,)),
                           ),
-                        for (final org in _workplace.organizations.where(
+                        for (final org in workplace.organizations.where(
                           (org) => org.name.toLowerCase().contains(
                             search.toLowerCase(),
                           ),
@@ -245,7 +262,7 @@ class _TeacherShellState extends State<TeacherShell> {
                           _WorkplaceRow(
                             icon: Icons.business_outlined,
                             title: org.name,
-                            selected: _workplace.activeOrg?.id == org.id,
+                            selected: workplace.activeOrg?.id == org.id,
                             onTap: () => Navigator.pop(context, (org,)),
                           ),
                       ]),
@@ -259,59 +276,61 @@ class _TeacherShellState extends State<TeacherShell> {
       ),
     );
     if (selection == null || !mounted) return;
-    try {
-      await _workplace.select(selection.$1);
-      if (mounted && _workplace.error == null) {
-        setState(() => _scopeLoaded = true);
-        _loadPendingAbsence();
-        _loadTodoBadge();
-      }
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context)!.teacherWorkplaceSwitchFailed(
-                teacherErrorMessage(error, l10n: AppLocalizations.of(context)),
-              ),
+    final failure = await _workplace.select(selection.$1);
+    if (!mounted) return;
+    if (failure != null) {
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.teacherWorkplaceSwitchFailed(
+              teacherFailureMessage(failure, l10n: l10n),
             ),
           ),
-        );
-      }
+        ),
+      );
+      return;
     }
+    if (_workplace.state.failure == null) _loadBadges();
   }
 
-  Widget _scopeBody(String label, String? organizationId) {
-    if (!_workplace.initialized) {
+  Widget _scopeBody(
+    TeacherWorkplaceState workplace,
+    String label,
+    String? organizationId,
+  ) {
+    if (!workplace.initialized) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (!_scopeLoaded) {
+    if (!workplace.scopeLoaded) {
       final l10n = AppLocalizations.of(context)!;
+      final failure = workplace.failure;
       return ListView(
         padding: const EdgeInsets.all(24),
         children: [
           TeacherErrorView(
-            error:
-                _workplace.failure ??
-                FormatException(l10n.teacherWorkplaceLoadFailed),
+            failure: failure,
+            error: failure == null
+                ? FormatException(l10n.teacherWorkplaceLoadFailed)
+                : null,
             onRetry: _initialize,
           ),
-          if (_workplace.activeOrg != null)
+          if (workplace.activeOrg != null)
             OutlinedButton(
-              onPressed: _workplace.busy ? null : _selectWorkplace,
+              onPressed: workplace.busy ? null : _selectWorkplace,
               child: Text(l10n.teacherWorkplaceReselect),
             ),
           Text(l10n.teacherWorkplaceErrorHint, textAlign: TextAlign.center),
         ],
       );
     }
-    if (_seenRevision != _workplace.revision) {
-      _seenRevision = _workplace.revision;
+    if (_seenRevision != workplace.revision) {
+      _seenRevision = workplace.revision;
       _visited.removeWhere((tab) => tab < 4);
       _visited.add(_index < 4 ? _index : 0);
     }
     return KeyedSubtree(
-      key: ValueKey(_workplace.revision),
+      key: ValueKey(workplace.revision),
       child: IndexedStack(
         index: _index < 4 ? _index : 0,
         children: [
@@ -357,18 +376,22 @@ class _TeacherShellState extends State<TeacherShell> {
     );
   }
 
-  List<TeacherDrawerGroup> _drawerGroups(AppLocalizations l10n) => [
+  List<TeacherDrawerGroup> _drawerGroups(
+    AppLocalizations l10n,
+    TeacherWorkplaceState workplace,
+    TeacherShellBadgesState badges,
+  ) => [
     TeacherDrawerGroup(l10n.teacherDrawerTeaching, [
       TeacherDrawerItem(
         key: const Key('teacher_drawer_assignments'),
         icon: Icons.assignment_outlined,
         label: l10n.teacherDrawerAssignments,
-        badge: _todoBadge,
+        badge: badges.todoBadge,
         onTap: () => _push(
           TeacherAssignmentsScreen(
             api: _api,
-            organizationId: _workplace.activeOrg?.id,
-            todoBadge: _todoBadge,
+            organizationId: workplace.activeOrg?.id,
+            todoBadge: _badges.state.todoBadge,
             onTodoCounts: _onTodoCounts,
           ),
         ),
@@ -397,14 +420,14 @@ class _TeacherShellState extends State<TeacherShell> {
         key: const Key('teacher_drawer_absence'),
         icon: Icons.event_note_outlined,
         label: l10n.teacherDrawerAbsence,
-        badge: _pendingAbsence,
+        badge: badges.pendingAbsence,
         onTap: () async {
           await teacherPush<void>(
             context,
             TeacherAbsenceRequestsScreen(api: _api),
           );
           // Duyệt xong → cập nhật badge
-          if (mounted) _loadPendingAbsence();
+          if (mounted) unawaited(_badges.loadPendingAbsence());
         },
       ),
     ]),
@@ -416,7 +439,7 @@ class _TeacherShellState extends State<TeacherShell> {
         onTap: () => _push(
           TeacherAnalyticsScreen(
             api: _api,
-            organizationId: _workplace.activeOrg?.id,
+            organizationId: workplace.activeOrg?.id,
           ),
         ),
       ),
@@ -424,147 +447,160 @@ class _TeacherShellState extends State<TeacherShell> {
   ];
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _workplace,
-    builder: (context, _) {
-      final l10n = AppLocalizations.of(context)!;
-      final labels = _labels(l10n);
-      final label = _workplace.activeOrg?.name ?? l10n.teacherWorkplacePersonal;
-      final now = DateTime.now();
-      // The account subtree has a stable position outside organization revision:
-      // scope changes never recreate ProfileCubit or reset account scroll.
-      final content = IndexedStack(
-        index: _index == 4 ? 1 : 0,
-        children: [
-          Column(
-            children: [
-              if (_workplace.busy) const LinearProgressIndicator(minHeight: 3),
-              Expanded(
-                child: AbsorbPointer(
-                  absorbing: _workplace.busy,
-                  child: _scopeBody(label, _workplace.activeOrg?.id),
-                ),
-              ),
-            ],
-          ),
-          if (_visited.contains(4))
-            const TeacherProfileScreen()
-          else
-            const SizedBox.shrink(),
-        ],
-      );
-      final wide = MediaQuery.sizeOf(context).width >= 840;
-      final greetingName = context.select<AuthBloc, String?>(
-        (bloc) => switch (bloc.state) {
-          AuthAuthenticated(:final user) => _displayName(
-            user.fullName,
-            user.username,
-          ),
-          _ => null,
-        },
-      );
-      // Hôm nay: tiêu đề là lời chào, dòng nhỏ là thứ · ngày
-      final title = _index == 0 && (greetingName ?? '').trim().isNotEmpty
-          ? l10n.teacherHomeGreetingName(greetingName!.trim())
-          : labels[_index];
-      final scaffold = Scaffold(
-        key: _scaffoldKey,
-        drawer: TeacherDrawer(
-          name: greetingName ?? '',
-          subtitle: l10n.teacherDrawerRole(label),
-          groups: _drawerGroups(l10n),
-        ),
-        body: Column(
+  Widget build(BuildContext context) {
+    Widget shell = BlocBuilder<TeacherWorkplaceCubit, TeacherWorkplaceState>(
+      bloc: _workplace,
+      builder: _buildScaffold,
+    );
+    // Badge chuông giữ đúng thứ tự cũ: tạo + refresh ở lần build đầu
+    final badge = _badge;
+    shell = MultiBlocProvider(
+      providers: [
+        BlocProvider<TeacherWorkplaceCubit>.value(value: _workplace),
+        BlocProvider<TeacherShellBadgesCubit>.value(value: _badges),
+        if (badge != null)
+          BlocProvider<NotificationBadgeCubit>.value(value: badge),
+      ],
+      child: shell,
+    );
+
+    return diContainer.isRegistered<MessagesUnreadCubit>()
+        ? MessagesUnreadScope(child: shell)
+        : shell;
+  }
+
+  Widget _buildScaffold(BuildContext context, TeacherWorkplaceState workplace) {
+    final l10n = AppLocalizations.of(context)!;
+    final labels = _labels(l10n);
+    final label = workplace.activeOrg?.name ?? l10n.teacherWorkplacePersonal;
+    final now = DateTime.now();
+    // The account subtree has a stable position outside organization revision:
+    // scope changes never recreate ProfileCubit or reset account scroll.
+    final content = IndexedStack(
+      index: _index == 4 ? 1 : 0,
+      children: [
+        Column(
           children: [
-            TeacherTopBar(
-              title: title,
-              eyebrow: _index == 0 ? teacherShortDay(now) : null,
-              // Nơi làm việc chỉ ở 3 tab phụ thuộc phạm vi
-              workplaceLabel: _index < 3 ? label : null,
-              onWorkplaceTap: !_workplace.initialized || _workplace.busy
-                  ? null
-                  : _selectWorkplace,
-              onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
-              onMessagesTap: () => _push(TeacherMessagesScreen(api: _api)),
-              onNotificationsTap: _openNotifications,
-              // Trợ lý AI chỉ ở tab Hôm nay; bản xem trước không gọi AI thật
-              onAssistantTap: _index == 0 && _api is! TeacherPreviewApi
-                  ? () => openTeacherAiAssistant(
-                      context,
-                      api: _api,
-                      workplaceLabel: label,
-                    )
-                  : null,
-            ),
-            if (_api is TeacherPreviewApi && _index != 4)
-              const TeacherPreviewBanner(),
-            // TopBar đã nhận inset trên → bỏ padding top để màn con
-            // (Scaffold/AppBar/SafeArea) không chừa thêm dải trống
+            if (workplace.busy) const LinearProgressIndicator(minHeight: 3),
             Expanded(
-              child: MediaQuery.removePadding(
-                context: context,
-                removeTop: true,
-                child: SafeArea(
-                  top: false,
-                  bottom: wide,
-                  child: wide
-                      ? Row(
-                          children: [
-                            NavigationRail(
-                              selectedIndex: _index,
-                              labelType: NavigationRailLabelType.all,
-                              onDestinationSelected: _tab,
-                              destinations: List.generate(
-                                5,
-                                (i) => NavigationRailDestination(
-                                  icon: Icon(_icons[i]),
-                                  selectedIcon: Icon(_selectedIcons[i]),
-                                  label: Text(labels[i]),
-                                ),
-                              ),
-                            ),
-                            const VerticalDivider(width: 1),
-                            Expanded(child: content),
-                          ],
-                        )
-                      : content,
-                ),
+              child: AbsorbPointer(
+                absorbing: workplace.busy,
+                child: _scopeBody(workplace, label, workplace.activeOrg?.id),
               ),
             ),
           ],
         ),
-        bottomNavigationBar: wide
-            ? null
-            : NavigationBar(
-                selectedIndex: _index,
-                onDestinationSelected: _tab,
-                destinations: List.generate(
-                  5,
-                  (i) => NavigationDestination(
-                    key: Key('teacher_nav_$i'),
-                    icon: Icon(_icons[i]),
-                    selectedIcon: Icon(_selectedIcons[i]),
-                    label: labels[i],
-                  ),
+        if (_visited.contains(4))
+          const TeacherProfileScreen()
+        else
+          const SizedBox.shrink(),
+      ],
+    );
+    final wide = MediaQuery.sizeOf(context).width >= 840;
+    final greetingName = context.select<AuthBloc, String?>(
+      (bloc) => switch (bloc.state) {
+        AuthAuthenticated(:final user) => _displayName(
+          user.fullName,
+          user.username,
+        ),
+        _ => null,
+      },
+    );
+    // Hôm nay: tiêu đề là lời chào, dòng nhỏ là thứ · ngày
+    final title = _index == 0 && (greetingName ?? '').trim().isNotEmpty
+        ? l10n.teacherHomeGreetingName(greetingName!.trim())
+        : labels[_index];
+    final scaffold = Scaffold(
+      key: _scaffoldKey,
+      drawer: BlocBuilder<TeacherShellBadgesCubit, TeacherShellBadgesState>(
+        bloc: _badges,
+        builder: (context, badges) => TeacherDrawer(
+          name: greetingName ?? '',
+          subtitle: l10n.teacherDrawerRole(label),
+          groups: _drawerGroups(l10n, workplace, badges),
+        ),
+      ),
+      body: Column(
+        children: [
+          TeacherTopBar(
+            title: title,
+            eyebrow: _index == 0 ? teacherShortDay(now) : null,
+            // Nơi làm việc chỉ ở 3 tab phụ thuộc phạm vi
+            workplaceLabel: _index < 3 ? label : null,
+            onWorkplaceTap: !workplace.initialized || workplace.busy
+                ? null
+                : _selectWorkplace,
+            onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
+            onMessagesTap: () => _push(TeacherMessagesScreen(api: _api)),
+            onNotificationsTap: _openNotifications,
+            // Trợ lý AI chỉ ở tab Hôm nay; bản xem trước không gọi AI thật
+            onAssistantTap: _index == 0 && _api is! TeacherPreviewApi
+                ? () => openTeacherAiAssistant(
+                    context,
+                    api: _api,
+                    workplaceLabel: label,
+                  )
+                : null,
+          ),
+          if (_api is TeacherPreviewApi && _index != 4)
+            const TeacherPreviewBanner(),
+          // TopBar đã nhận inset trên → bỏ padding top để màn con
+          // (Scaffold/AppBar/SafeArea) không chừa thêm dải trống
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: SafeArea(
+                top: false,
+                bottom: wide,
+                child: wide
+                    ? Row(
+                        children: [
+                          NavigationRail(
+                            selectedIndex: _index,
+                            labelType: NavigationRailLabelType.all,
+                            onDestinationSelected: _tab,
+                            destinations: List.generate(
+                              5,
+                              (i) => NavigationRailDestination(
+                                icon: Icon(_icons[i]),
+                                selectedIcon: Icon(_selectedIcons[i]),
+                                label: Text(labels[i]),
+                              ),
+                            ),
+                          ),
+                          const VerticalDivider(width: 1),
+                          Expanded(child: content),
+                        ],
+                      )
+                    : content,
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: wide
+          ? null
+          : NavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: _tab,
+              destinations: List.generate(
+                5,
+                (i) => NavigationDestination(
+                  key: Key('teacher_nav_$i'),
+                  icon: Icon(_icons[i]),
+                  selectedIcon: Icon(_selectedIcons[i]),
+                  label: labels[i],
                 ),
               ),
-      );
-      // Scope cho teacherRoute biết mà gắn banner ở màn push sâu
-      Widget shell = TeacherPreviewScope(
-        enabled: _api is TeacherPreviewApi,
-        child: scaffold,
-      );
-      if (_badge != null) {
-        shell = BlocProvider<NotificationBadgeCubit>.value(
-          value: _badge,
-          child: shell,
-        );
-      }
-      return diContainer.isRegistered<MessagesUnreadCubit>()
-          ? MessagesUnreadScope(child: shell)
-          : shell;
-    },
-  );
+            ),
+    );
+    // Scope cho teacherRoute biết mà gắn banner ở màn push sâu
+    return TeacherPreviewScope(
+      enabled: _api is TeacherPreviewApi,
+      child: scaffold,
+    );
+  }
 }
 
 /// Dòng chọn nơi làm việc: icon · tên · ✓ khi đang chọn.

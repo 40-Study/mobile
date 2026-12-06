@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:meta/meta.dart';
+import 'package:flutter/foundation.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/data/models/public_teacher_profile.dart';
 import 'package:study/features/student/repository/teacher_profile_repository.dart';

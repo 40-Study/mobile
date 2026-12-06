@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/teacher/bloc/messaging/teacher_conversation_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_realtime.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_messaging_repository.dart';
+import 'package:study/features/teacher/repository/teacher_messaging_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/chat/chat_bubble.dart';
@@ -30,92 +36,83 @@ class TeacherConversationScreen extends StatefulWidget {
 }
 
 class _TeacherConversationScreenState extends State<TeacherConversationScreen> {
-  late final api = widget.api ?? TeacherApi();
+  // Realtime cần base URL của TeacherApi; lấy từ DI/tham số
+  late final api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  late final _cubit = TeacherConversationCubit(
+    messaging: teacherRepo<TeacherMessagingRepository>(
+      widget.api,
+      TeacherMessagingRepositoryImpl.new,
+    ),
+    conversationId: widget.conversationId,
+  );
   final input = TextEditingController();
-  TeacherRealtime? socket;
-  bool connected = false, sending = false, blocked = false;
-  int revision = 0, page = 1;
+
   @override
   void initState() {
     super.initState();
+    _cubit.load();
     if (widget.realtime) {
-      socket = TeacherRealtime(
-        api: api,
-        channels: ['conversation:${widget.conversationId}'],
-        onEvent: () {
-          if (mounted) setState(() => revision++);
-        },
-        onStatus: (value) {
-          if (mounted) setState(() => connected = value);
-        },
+      _cubit.connectRealtime(
+        ({required onEvent, required onStatus}) => TeacherRealtime(
+          api: api,
+          channels: ['conversation:${widget.conversationId}'],
+          onEvent: onEvent,
+          onStatus: onStatus,
+        ),
       );
-      socket!.connect();
     }
   }
 
   @override
   void dispose() {
-    socket?.dispose();
+    // Đóng cubit = đóng socket realtime; lệnh gửi đang chạy về sau bị bỏ
+    _cubit.close();
     input.dispose();
     super.dispose();
   }
 
-  Future<Map<String, dynamic>> load() async {
-    final detail = teacherMap(
-      await api.get('/conversations/${widget.conversationId}'),
-    );
-    final messages = teacherMap(
-      await api.get(
-        '/conversations/${widget.conversationId}/messages',
-        query: {'page': page, 'limit': 30},
-      ),
-    );
-    blocked = detail['is_blocked'] == true;
-    if (page == 1) {
-      await api.post('/conversations/${widget.conversationId}/read');
-    }
-    return messages;
-  }
-
   Future<void> send() async {
-    if (sending || blocked || input.text.trim().isEmpty) return;
-    setState(() => sending = true);
-    try {
-      await api.post(
-        '/conversations/${widget.conversationId}/messages',
-        data: {'type': 'TEXT', 'content': input.text.trim()},
-      );
-      if (!mounted) return;
-      input.clear();
-      if (mounted) {
-        setState(() {
-          page = 1;
-          revision++;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
+    final result = await _cubit.send(input.text);
+    if (!mounted || result == null) return;
+    switch (result) {
+      case Success():
+        input.clear();
+      case FailureResult(error: final failure):
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              teacherErrorMessage(e, l10n: AppLocalizations.of(context)),
+              teacherFailureMessage(
+                failure,
+                l10n: AppLocalizations.of(context),
+              ),
             ),
           ),
         );
-        setState(() => revision++);
-      }
-    } finally {
-      if (mounted) setState(() => sending = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.read<AuthBloc?>()?.state;
+    final myId = auth is AuthAuthenticated ? auth.user.id : null;
+    return BlocBuilder<TeacherConversationCubit, TeacherConversationState>(
+      bloc: _cubit,
+      builder: (context, state) => _scaffold(context, state, myId),
+    );
+  }
+
+  Widget _scaffold(
+    BuildContext context,
+    TeacherConversationState state,
+    String? myId,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final auth = context.read<AuthBloc?>()?.state;
-    final myId = auth is AuthAuthenticated ? auth.user.id : null;
+    final page = state.page;
+    final blocked = state.blocked;
+    final sending = state.sending;
+    const size = TeacherMessagingRepository.messagePageSize;
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -140,7 +137,7 @@ class _TeacherConversationScreenState extends State<TeacherConversationScreen> {
       ),
       body: Column(
         children: [
-          if (widget.realtime && !connected)
+          if (widget.realtime && !state.connected)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
@@ -156,21 +153,17 @@ class _TeacherConversationScreenState extends State<TeacherConversationScreen> {
                       style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                   ),
-                  TextButton(
-                    onPressed: () => setState(() => revision++),
-                    child: Text(l10n.reload),
-                  ),
+                  TextButton(onPressed: _cubit.load, child: Text(l10n.reload)),
                 ],
               ),
             ),
           Expanded(
-            child: TeacherAsyncView<Map<String, dynamic>>(
-              refreshToken: revision,
-              load: load,
+            child: TeacherLoadView<TeacherConversationPage>(
+              state: state.load,
+              onRetry: _cubit.load,
               builder: (context, data) {
-                final messages = teacherList(data, keys: const ['messages']);
-                final total =
-                    (data['total_count'] as num?)?.toInt() ?? messages.length;
+                final messages = data.messages;
+                final total = data.total;
                 final ordered = messages.reversed.toList();
                 return Column(
                   children: [
@@ -187,25 +180,19 @@ class _TeacherConversationScreenState extends State<TeacherConversationScreen> {
                           vertical: AppSpacing.sm,
                         ),
                         children: [
-                          if (page * 30 < total || page > 1)
+                          if (page * size < total || page > 1)
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 TextButton(
-                                  onPressed: page * 30 < total
-                                      ? () => setState(() {
-                                          page++;
-                                          revision++;
-                                        })
+                                  onPressed: page * size < total
+                                      ? () => _cubit.goTo(page + 1)
                                       : null,
                                   child: Text(l10n.teacherConversationOlder),
                                 ),
                                 TextButton(
                                   onPressed: page > 1
-                                      ? () => setState(() {
-                                          page--;
-                                          revision++;
-                                        })
+                                      ? () => _cubit.goTo(page - 1)
                                       : null,
                                   child: Text(l10n.teacherConversationNewer),
                                 ),

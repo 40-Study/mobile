@@ -1,28 +1,49 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/courses/teacher_courses_cubit.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_contests_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_course_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/empty_state.dart';
 
-import 'course_detail_screen.dart';
 import '../widgets/teacher_ui.dart';
+import 'course_detail_screen.dart';
 import 'widgets/teacher_course_card.dart';
 
-class TeacherCoursesScreen extends StatefulWidget {
+class TeacherCoursesScreen extends StatelessWidget {
   const TeacherCoursesScreen({super.key, this.api});
   final TeacherApi? api;
   @override
-  State<TeacherCoursesScreen> createState() => _TeacherCoursesScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherCoursesCubit(
+      courses: teacherRepo<TeacherCourseRepository>(
+        api,
+        TeacherCourseRepositoryImpl.new,
+      ),
+    )..load(),
+    child: _TeacherCoursesView(api: api),
+  );
 }
 
-class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
+class _TeacherCoursesView extends StatefulWidget {
+  const _TeacherCoursesView({this.api});
+  final TeacherApi? api;
+  @override
+  State<_TeacherCoursesView> createState() => _TeacherCoursesViewState();
+}
+
+class _TeacherCoursesViewState extends State<_TeacherCoursesView> {
+  // Màn con (cuộc thi, chi tiết khoá) cần TeacherApi; lấy từ DI/tham số
+  late final TeacherApi _api = teacherRepo<TeacherApi>(widget.api, (a) => a);
   final _search = TextEditingController();
   final _scroll = ScrollController();
-  String _status = '';
   static const _statuses = [
     '',
     'draft',
@@ -32,8 +53,7 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
     'archived',
   ];
   bool _moneyHidden = true;
-  int _page = 1;
-  int _generation = 0;
+  TeacherCoursesCubit get _cubit => context.read<TeacherCoursesCubit>();
   @override
   void dispose() {
     _search.dispose();
@@ -41,27 +61,29 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
     super.dispose();
   }
 
-  void _reload({bool reset = false}) => setState(() {
-    if (reset) {
-      _page = 1;
-      if (_scroll.hasClients) _scroll.jumpTo(0);
-    }
-    _generation++;
-  });
+  // Đổi bộ lọc → về đầu danh sách
+  void _toTop() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  void _searchNow() {
+    _toTop();
+    _cubit.search(_search.text);
+  }
+
   Future<void> _open(Widget page) async {
     await teacherPush<Object?>(context, page);
-    if (mounted) _reload();
+    if (mounted) await _cubit.refresh();
   }
 
   void _clearFilters() {
     _search.clear();
-    _status = '';
-    _reload(reset: true);
+    _toTop();
+    _cubit.clearFilters();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     // Tiêu đề "Khoá học" đã có ở TeacherTopBar của shell → không lặp AppBar
     return Scaffold(
@@ -103,13 +125,13 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                       child: TextField(
                         controller: _search,
                         textInputAction: TextInputAction.search,
-                        onSubmitted: (_) => _reload(reset: true),
+                        onSubmitted: (_) => _searchNow(),
                         decoration: InputDecoration(
                           labelText: l10n.teacherCoursesSearchLabel,
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: IconButton(
                             tooltip: l10n.drawerSearch,
-                            onPressed: () => _reload(reset: true),
+                            onPressed: _searchNow,
                             icon: const Icon(Icons.arrow_forward),
                           ),
                         ),
@@ -129,7 +151,7 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                     ),
                     IconButton(
                       tooltip: l10n.reload,
-                      onPressed: _reload,
+                      onPressed: _cubit.refresh,
                       icon: const Icon(Icons.refresh),
                     ),
                   ],
@@ -138,127 +160,112 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
             ),
           ),
           // Chip đầu "Tất cả" = không lọc status
-          TeacherFilterChips(
-            labels: [
-              l10n.all,
-              for (final status in _statuses.skip(1))
-                teacherCourseStatus(status, l10n: l10n),
-            ],
-            selected: _statuses.indexOf(_status),
-            onSelected: (index) {
-              _status = _statuses[index];
-              _reload(reset: true);
-            },
+          BlocSelector<TeacherCoursesCubit, TeacherCoursesState, String>(
+            selector: (state) => state.status,
+            builder: (context, status) => TeacherFilterChips(
+              labels: [
+                l10n.all,
+                for (final status in _statuses.skip(1))
+                  teacherCourseStatus(status, l10n: l10n),
+              ],
+              selected: _statuses.indexOf(status),
+              onSelected: (index) {
+                _toTop();
+                _cubit.setStatus(_statuses[index]);
+              },
+            ),
           ),
           Expanded(
-            child: TeacherAsyncView<dynamic>(
-              refreshToken: _generation,
-              loading: const TeacherListPlaceholder(),
-              load: () => _api.get(
-                '/courses/mine',
-                query: {
-                  'status': _status,
-                  'keyword': _search.text.trim(),
-                  'page': _page,
-                  'page_size': 20,
-                },
+            child: BlocBuilder<TeacherCoursesCubit, TeacherCoursesState>(
+              builder: (context, state) => TeacherLoadView<TeacherCoursePage>(
+                state: state.load,
+                onRetry: _cubit.load,
+                loading: const TeacherListPlaceholder(),
+                builder: (context, data) =>
+                    _list(context, state, data.items, state.total),
               ),
-              builder: (context, raw) {
-                final data = teacherMap(raw),
-                    courses = teacherList(raw, keys: const ['courses']);
-                final total =
-                    int.tryParse('${data['total']}') ?? courses.length;
-                final filtered =
-                    _status.isNotEmpty || _search.text.trim().isNotEmpty;
-                return ListView.builder(
-                  controller: _scroll,
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screenPadding,
-                    AppSpacing.sm,
-                    AppSpacing.screenPadding,
-                    104,
-                  ),
-                  itemCount: courses.isEmpty ? 1 : courses.length + 2,
-                  itemBuilder: (context, index) {
-                    if (courses.isEmpty) {
-                      return EmptyState(
-                        style: EmptyStateStyle.inline,
-                        title: filtered
-                            ? l10n.teacherCoursesEmptyFilteredTitle
-                            : l10n.teacherCoursesEmptyTitle,
-                        message: filtered
-                            ? l10n.teacherCoursesEmptyFilteredMessage
-                            : l10n.teacherCoursesEditOnWeb,
-                        actionLabel: filtered
-                            ? l10n.teacherCoursesClearFilters
-                            : null,
-                        onAction: filtered ? _clearFilters : null,
-                      );
-                    }
-                    if (index == 0) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                        child: Text(
-                          l10n.teacherCoursesTotalPersonal(total),
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      );
-                    }
-                    if (index == courses.length + 1) {
-                      return Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.md),
-                        child: Wrap(
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            TextButton(
-                              child: Text(l10n.teacherPreviousPage),
-                              onPressed: _page > 1
-                                  ? () {
-                                      _page--;
-                                      _reload();
-                                    }
-                                  : null,
-                            ),
-                            Text(
-                              l10n.teacherPage('$_page/${(total / 20).ceil()}'),
-                              textAlign: TextAlign.center,
-                            ),
-                            TextButton(
-                              child: Text(l10n.teacherNextPage),
-                              onPressed: _page * 20 < total
-                                  ? () {
-                                      _page++;
-                                      _reload();
-                                    }
-                                  : null,
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-                    final item = courses[index - 1];
-                    return TeacherCourseCard(
-                      course: item,
-                      moneyHidden: _moneyHidden,
-                      onTap: () => _open(
-                        TeacherCourseDetailScreen(
-                          api: _api,
-                          courseId: '${item['id']}',
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _list(
+    BuildContext context,
+    TeacherCoursesState state,
+    List<Map<String, dynamic>> courses,
+    int total,
+  ) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final filtered = state.filtered;
+    return ListView.builder(
+      controller: _scroll,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenPadding,
+        AppSpacing.sm,
+        AppSpacing.screenPadding,
+        104,
+      ),
+      itemCount: courses.isEmpty ? 1 : courses.length + 2,
+      itemBuilder: (context, index) {
+        if (courses.isEmpty) {
+          return EmptyState(
+            style: EmptyStateStyle.inline,
+            title: filtered
+                ? l10n.teacherCoursesEmptyFilteredTitle
+                : l10n.teacherCoursesEmptyTitle,
+            message: filtered
+                ? l10n.teacherCoursesEmptyFilteredMessage
+                : l10n.teacherCoursesEditOnWeb,
+            actionLabel: filtered ? l10n.teacherCoursesClearFilters : null,
+            onAction: filtered ? _clearFilters : null,
+          );
+        }
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: Text(
+              l10n.teacherCoursesTotalPersonal(total),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          );
+        }
+        if (index == courses.length + 1) {
+          return Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                TextButton(
+                  onPressed: state.hasPrevious ? _cubit.previousPage : null,
+                  child: Text(l10n.teacherPreviousPage),
+                ),
+                Text(
+                  l10n.teacherPage('${state.page}/${state.pageCount}'),
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: state.hasNext ? _cubit.nextPage : null,
+                  child: Text(l10n.teacherNextPage),
+                ),
+              ],
+            ),
+          );
+        }
+        final item = courses[index - 1];
+        return TeacherCourseCard(
+          course: item,
+          moneyHidden: _moneyHidden,
+          onTap: () => _open(
+            TeacherCourseDetailScreen(api: _api, courseId: '${item['id']}'),
+          ),
+        );
+      },
     );
   }
 }

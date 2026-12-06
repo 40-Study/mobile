@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/classes/teacher_class_attendance_cubit.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_attendance_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -43,7 +49,7 @@ String _sessionTitle(AppLocalizations l10n, TeacherAttendanceSession s) =>
     : l10n.teacherClassSessionFallback;
 
 /// Chuyên cần cả kỳ của lớp (chỉ xem): theo học sinh / theo buổi.
-class TeacherClassAttendanceScreen extends StatefulWidget {
+class TeacherClassAttendanceScreen extends StatelessWidget {
   const TeacherClassAttendanceScreen({
     super.key,
     this.api,
@@ -53,31 +59,51 @@ class TeacherClassAttendanceScreen extends StatefulWidget {
   final TeacherApi? api;
   final String classId;
   final String className;
+
   @override
-  State<TeacherClassAttendanceScreen> createState() =>
-      _TeacherClassAttendanceScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherClassAttendanceCubit(
+      classes: teacherRepo<TeacherClassRepository>(
+        api,
+        TeacherClassRepositoryImpl.new,
+      ),
+      classId: classId,
+    )..load(),
+    child: _TeacherClassAttendanceView(screen: this),
+  );
 }
 
-class _TeacherClassAttendanceScreenState
-    extends State<TeacherClassAttendanceScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
-  int _revision = 0;
+class _TeacherClassAttendanceView extends StatefulWidget {
+  const _TeacherClassAttendanceView({required this.screen});
+  final TeacherClassAttendanceScreen screen;
+  @override
+  State<_TeacherClassAttendanceView> createState() =>
+      _TeacherClassAttendanceViewState();
+}
+
+class _TeacherClassAttendanceViewState
+    extends State<_TeacherClassAttendanceView> {
+  TeacherClassAttendanceScreen get _screen => widget.screen;
+
+  // Màn điểm danh buổi cần TeacherApi: api truyền vào > DI > tạo mới
+  late final TeacherApi _api = teacherRepo<TeacherApi>(_screen.api, (a) => a);
   bool _attentionOnly = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final cubit = context.watch<TeacherClassAttendanceCubit>();
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.className.isEmpty
+          _screen.className.isEmpty
               ? l10n.teacherClassAttTitleShort
-              : l10n.teacherClassAttTitle(widget.className),
+              : l10n.teacherClassAttTitle(_screen.className),
         ),
       ),
-      body: TeacherAsyncView<TeacherClassAttendance>(
-        refreshToken: _revision,
-        load: () => teacherLoadClassAttendance(_api, widget.classId),
+      body: TeacherLoadView<TeacherClassAttendance>(
+        state: cubit.state,
+        onRetry: cubit.load,
         builder: (context, data) {
           if (data.sessions.isEmpty) {
             return AppStateView(
@@ -183,7 +209,7 @@ class _TeacherClassAttendanceScreenState
                   onTap: () => teacherPush<void>(
                     context,
                     _StudentAttendanceView(
-                      className: widget.className,
+                      className: _screen.className,
                       student: s,
                       sessions: data.sessions,
                     ),
@@ -243,12 +269,14 @@ class _TeacherClassAttendanceScreenState
                     context,
                     TeacherAttendanceScreen(
                       api: _api,
-                      classId: widget.classId,
+                      classId: _screen.classId,
                       sessionId: s.id,
                       title: _sessionTitle(l10n, s),
                     ),
                   );
-                  if (mounted) setState(() => _revision++);
+                  if (context.mounted) {
+                    await context.read<TeacherClassAttendanceCubit>().refresh();
+                  }
                 },
               ),
           ],

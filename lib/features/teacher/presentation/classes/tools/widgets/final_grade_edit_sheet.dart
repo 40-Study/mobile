@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/repository/teacher_gradebook_repository.dart';
+import 'package:study/features/teacher/repository/teacher_gradebook_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -139,6 +143,11 @@ class TeacherFinalGradeSheet extends StatefulWidget {
 
 class _TeacherFinalGradeSheetState extends State<TeacherFinalGradeSheet> {
   late final _FinalRow _row = _FinalRow(widget.row);
+  // Sheet chỉ một lệnh ghi → gọi repository trực tiếp, giữ _busy cục bộ
+  late final TeacherGradebookRepository _repo = teacherRepo(
+    widget.api,
+    TeacherGradebookRepositoryImpl.new,
+  );
   late final _letter = TextEditingController(text: _row.letterText);
   late final _gpa = TextEditingController(text: _row.gpaText);
   late final _notes = TextEditingController(text: _row.notes);
@@ -198,21 +207,22 @@ class _TeacherFinalGradeSheetState extends State<TeacherFinalGradeSheet> {
       _gpaError = null;
       _error = null;
     });
-    try {
-      await widget.api.put(
-        '/classes/${widget.classId}/final-grades/${widget.row['id']}',
-        data: body,
-      );
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = teacherErrorCode(e) == 'FINAL_GRADE_OVERRIDE_INVALID'
-            ? l10n.teacherFinalOverrideInvalid
-            : teacherErrorMessage(e, l10n: l10n);
-      });
+    final failure = (await _repo.overrideFinalGrade(
+      widget.classId,
+      '${widget.row['id']}',
+      body,
+    )).errorOrNull;
+    if (!mounted) return;
+    if (failure == null) {
+      Navigator.pop(context, true);
+      return;
     }
+    setState(() {
+      _busy = false;
+      _error = failure.code == 'FINAL_GRADE_OVERRIDE_INVALID'
+          ? l10n.teacherFinalOverrideInvalid
+          : teacherFailureMessage(failure, l10n: l10n);
+    });
   }
 
   String _hint(AppLocalizations l10n, bool manual, String? auto) {

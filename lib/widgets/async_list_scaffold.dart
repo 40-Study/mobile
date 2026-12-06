@@ -86,7 +86,7 @@ class AsyncListScaffold<T> extends StatelessWidget {
       child: ListView.separated(
         padding: const EdgeInsets.all(AppSpacing.md),
         itemCount: items.length,
-        separatorBuilder: (_, __) => AppSpacing.vGap12,
+        separatorBuilder: (_, _) => AppSpacing.vGap12,
         itemBuilder: (context, index) => itemBuilder(context, items[index]),
       ),
     );

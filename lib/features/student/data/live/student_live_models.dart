@@ -1,7 +1,7 @@
-import 'package:study/core/utils/server_file_url.dart';
 import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
+import 'package:study/core/utils/server_file_url.dart';
 
 /// Buổi học trực tiếp (LivestreamResponseDTO của backend `/api/livestream`).
 class StudentLiveSession extends Equatable {

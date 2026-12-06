@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:study/core/utils/server_file_url.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/core/utils/server_file_url.dart';
 import 'package:study/features/course/data/models/lesson_attachment.dart';
 import 'package:study/features/course/repository/course_repository.dart';
 import 'package:url_launcher/url_launcher.dart';

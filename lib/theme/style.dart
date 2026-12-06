@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'app_radius.dart';
 import 'app_tokens.dart';
+import 'learning_palette.dart';
 
 /// The visual foundation for 40Study.
 ///
@@ -199,6 +200,9 @@ class MaterialTheme {
       brightness: colors.brightness,
       extensions: [
         colors.brightness == Brightness.dark ? AppTokens.dark : AppTokens.light,
+        colors.brightness == Brightness.dark
+            ? LearningPalette.dark
+            : LearningPalette.light,
       ],
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {

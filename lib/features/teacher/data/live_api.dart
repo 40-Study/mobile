@@ -1,6 +1,4 @@
-import 'package:dio/dio.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/l10n/app_localizations.dart';
 
 /// Một bản ghi của buổi live (GET /livestream/:id/recordings).
 class TeacherLiveRecording {
@@ -182,18 +180,26 @@ String teacherLiveDuration(int seconds) {
   return h > 0 ? '$h:${two(m)}:${two(sec)}' : '${two(m)}:${two(sec)}';
 }
 
-/// Lỗi ghi hình: BE trả 503 RECORDING_UNAVAILABLE khi chưa cấu hình egress.
-String teacherLiveRecordingError(Object error, AppLocalizations l10n) {
-  if (error is DioException) {
-    final body = error.response?.data;
-    final code = body is Map ? body['code'] ?? body['error'] : null;
-    if (code == 'RECORDING_UNAVAILABLE') return l10n.teacherLiveRecUnavailable;
-    if (code == 'RECORDING_ACTIVE') return l10n.teacherLiveRecAlreadyOn;
-    if (code == 'RECORDING_LIMIT_REACHED') return l10n.teacherLiveRecLimit;
-    if (code == 'RECORDING_IMPORT_BUSY') return l10n.teacherLiveRecImportBusy;
-    if (code == 'RECORDING_IMPORT_PENDING') {
-      return l10n.teacherLiveRecImportPendingError;
+DateTime? _liveAt(Map<String, dynamic> e) =>
+    DateTime.tryParse('${e['started_at'] ?? e['scheduled_at'] ?? ''}');
+
+/// Đang phát lên đầu, sắp tới gần nhất trước, đã xong/huỷ mới nhất trước.
+List<Map<String, dynamic>> teacherSortLiveSessions(
+  List<Map<String, dynamic>> items,
+) {
+  int group(Map<String, dynamic> e) => switch (e['status']) {
+    'live' => 0,
+    'scheduled' => 1,
+    _ => 2,
+  };
+  final far = DateTime.utc(9999);
+  final epoch = DateTime.utc(1970);
+  return [...items]..sort((a, b) {
+    final g = group(a).compareTo(group(b));
+    if (g != 0) return g;
+    if (group(a) == 1) {
+      return (_liveAt(a) ?? far).compareTo(_liveAt(b) ?? far);
     }
-  }
-  return teacherErrorMessage(error, l10n: l10n);
+    return (_liveAt(b) ?? epoch).compareTo(_liveAt(a) ?? epoch);
+  });
 }

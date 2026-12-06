@@ -1,5 +1,5 @@
 name: study
-description: 40Study - Flutter app template with bloc, DI, l10n and theme.
+description: ForteX (40Study) - ứng dụng học trực tuyến cho học viên, phụ huynh và giáo viên.
 
 publish_to: 'none'
 
@@ -35,7 +35,6 @@ dependencies:
   package_info_plus: ^9.0.0
   provider: ^6.1.5
   url_launcher: ^6.3.2
-  flutter_dotenv: ^5.2.1
 
   flutter_localizations:
     sdk: flutter
@@ -52,6 +51,9 @@ dependencies:
   firebase_messaging: ^17.1.0
   flutter_web_auth_2: ^6.1.0
   crypto: ^3.0.8
+  # Ghim phiên bản: chuỗi tín hiệu lạ được tính là bị can thiệp
+  # (lib/core/security/device_integrity_checker.dart) — xem lại khi nâng.
+  jailbreak_root_detection: 1.2.3
 
 dev_dependencies:
   flutter_test:
@@ -84,10 +86,9 @@ flutter:
   # Enable generation of localized Strings from arb files.
   generate: true
 
+  # Không đóng gói file .env: cấu hình truyền lúc build qua
+  # --dart-define-from-file=.env.<env> (xem .env.example).
   assets:
-    - .env.dev
-    - .env.qa
-    - .env.prod
     - assets/images/
     - assets/icons/navigation/
     - assets/rive/
@@ -124,12 +125,6 @@ flutter:
 flutter_gen:
   output: lib/generated/ # Optional (default: lib/gen/)
   line_length: 80 # Optional (default: 80)
-
-  # Exclude env files to avoid duplicate variable names
-  assets:
-    exclude:
-      - "*.env*"
-      - ".env*"
 
   # Optional
   integrations:

@@ -1,5 +1,5 @@
 name: Flutter setup
-description: Cài Flutter (ghim version, có cache SDK + pub), pub get, tạo file .env và chạy build_runner
+description: Cài Flutter (ghim version, có cache SDK + pub), pub get và chạy build_runner
 
 runs:
   using: composite
@@ -16,14 +16,6 @@ runs:
     - name: Download pub dependencies
       shell: bash
       run: flutter pub get
-
-    # .env.* bị gitignore nhưng pubspec.yaml khai báo là asset
-    - name: Create env files from template
-      shell: bash
-      run: |
-        for env in dev qa prod; do
-          cp .env.example ".env.$env"
-        done
 
     # *.g.dart / *.freezed.dart bị gitignore nên phải sinh lại trên CI
     - name: Generate code (build_runner)

@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/students/teacher_absence_requests_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_requests_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_requests_repository.dart';
+import 'package:study/features/teacher/repository/teacher_requests_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -33,8 +40,14 @@ class TeacherAbsenceRequestsScreen extends StatefulWidget {
 
 class _TeacherAbsenceRequestsScreenState
     extends State<TeacherAbsenceRequestsScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
-  int _revision = 0;
+  // Màn chi tiết dùng chung api
+  late final TeacherApi _api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  late final TeacherAbsenceRequestsCubit _cubit = TeacherAbsenceRequestsCubit(
+    requests: teacherRepo<TeacherRequestsRepository>(
+      widget.api,
+      TeacherRequestsRepositoryImpl.new,
+    ),
+  )..load();
   int _tab = 0;
   String? _classId;
 
@@ -44,12 +57,18 @@ class _TeacherAbsenceRequestsScreenState
     _classId = widget.classId;
   }
 
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
+
   Future<void> _open(TeacherAbsenceRequest request) async {
     final changed = await teacherPush<bool>(
       context,
       TeacherAbsenceRequestDetail(api: _api, request: request),
     );
-    if (changed == true && mounted) setState(() => _revision++);
+    if (changed == true && mounted) await _cubit.refresh();
   }
 
   @override
@@ -69,85 +88,88 @@ class _TeacherAbsenceRequestsScreenState
             ],
           ),
         ),
-        body: TeacherAsyncView<List<TeacherAbsenceRequest>>(
-          refreshToken: _revision,
-          load: () => teacherAbsenceRequests(_api),
-          builder: (context, all) {
-            // Danh sách lớp lấy từ chính các đơn để làm chip
-            final classes = <String, String>{
-              for (final r in all) r.classId: r.className,
-            };
-            final rows = all
-                .where((r) => (_tab == 0) == r.pending)
-                .where((r) => _classId == null || r.classId == _classId)
-                .toList();
-            final ids = classes.keys.toList();
-            return RefreshIndicator(
-              onRefresh: () async => setState(() => _revision++),
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-                children: [
-                  if (classes.length > 1)
-                    TeacherFilterChips(
-                      labels: [
-                        l10n.teacherAbsenceAllClasses,
-                        ...classes.values,
-                      ],
-                      selected: _classId == null
-                          ? 0
-                          : ids.indexOf(_classId!) + 1,
-                      onSelected: (i) =>
-                          setState(() => _classId = i == 0 ? null : ids[i - 1]),
-                    ),
-                  if (rows.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xxl),
-                      child: AppStateView(
-                        icon: Icons.task_alt_rounded,
-                        title: _tab == 0
-                            ? l10n.teacherAbsenceEmptyPending
-                            : l10n.teacherAbsenceEmptyDone,
-                      ),
-                    )
-                  else
-                    TeacherSection(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.lg,
-                        AppSpacing.sm,
-                        AppSpacing.lg,
-                        0,
-                      ),
-                      children: [
-                        for (final r in rows)
-                          AppListRow(
-                            key: Key('teacher_absence_${r.id}'),
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.md,
-                            ),
-                            title: r.studentName,
-                            subtitle: [
-                              r.className,
-                              _day(r.sessionDate),
-                              r.reason,
-                            ].where((e) => e.isNotEmpty).join(' · '),
-                            trailing: r.pending
-                                ? null
-                                : TeacherStatus(
-                                    teacherRequestStatus(l10n, r.status).$1,
-                                    tone: teacherRequestStatus(
-                                      l10n,
-                                      r.status,
-                                    ).$2,
-                                  ),
-                            onTap: () => _open(r),
-                          ),
-                      ],
-                    ),
-                ],
+        body:
+            BlocBuilder<
+              TeacherAbsenceRequestsCubit,
+              TeacherLoadState<List<TeacherAbsenceRequest>>
+            >(
+              bloc: _cubit,
+              builder: (context, state) =>
+                  TeacherLoadView<List<TeacherAbsenceRequest>>(
+                    state: state,
+                    onRetry: _cubit.load,
+                    builder: _list,
+                  ),
+            ),
+      ),
+    );
+  }
+
+  Widget _list(BuildContext context, List<TeacherAbsenceRequest> all) {
+    final l10n = AppLocalizations.of(context)!;
+    // Danh sách lớp lấy từ chính các đơn để làm chip
+    final classes = <String, String>{
+      for (final r in all) r.classId: r.className,
+    };
+    final rows = all
+        .where((r) => (_tab == 0) == r.pending)
+        .where((r) => _classId == null || r.classId == _classId)
+        .toList();
+    final ids = classes.keys.toList();
+    return RefreshIndicator(
+      onRefresh: _cubit.refresh,
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        children: [
+          if (classes.length > 1)
+            TeacherFilterChips(
+              labels: [l10n.teacherAbsenceAllClasses, ...classes.values],
+              selected: _classId == null ? 0 : ids.indexOf(_classId!) + 1,
+              onSelected: (i) =>
+                  setState(() => _classId = i == 0 ? null : ids[i - 1]),
+            ),
+          if (rows.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xxl),
+              child: AppStateView(
+                icon: Icons.task_alt_rounded,
+                title: _tab == 0
+                    ? l10n.teacherAbsenceEmptyPending
+                    : l10n.teacherAbsenceEmptyDone,
               ),
-            );
-          },
-        ),
+            )
+          else
+            TeacherSection(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                0,
+              ),
+              children: [
+                for (final r in rows)
+                  AppListRow(
+                    key: Key('teacher_absence_${r.id}'),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                    ),
+                    title: r.studentName,
+                    subtitle: [
+                      r.className,
+                      _day(r.sessionDate),
+                      r.reason,
+                    ].where((e) => e.isNotEmpty).join(' · '),
+                    trailing: r.pending
+                        ? null
+                        : TeacherStatus(
+                            teacherRequestStatus(l10n, r.status).$1,
+                            tone: teacherRequestStatus(l10n, r.status).$2,
+                          ),
+                    onTap: () => _open(r),
+                  ),
+              ],
+            ),
+        ],
       ),
     );
   }
@@ -169,7 +191,11 @@ class TeacherAbsenceRequestDetail extends StatefulWidget {
 
 class _TeacherAbsenceRequestDetailState
     extends State<TeacherAbsenceRequestDetail> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
+  late final TeacherRequestsRepository _requests =
+      teacherRepo<TeacherRequestsRepository>(
+        widget.api,
+        TeacherRequestsRepositoryImpl.new,
+      );
   bool _busy = false;
 
   Future<void> _review({required bool approve}) async {
@@ -185,9 +211,14 @@ class _TeacherAbsenceRequestDetailState
     if (text == null || !mounted) return;
     // Chống bấm 2 lần khi đang gửi
     setState(() => _busy = true);
-    try {
-      await teacherReviewAbsence(_api, r.id, approve: approve, note: text);
-      if (!mounted) return;
+    final result = await _requests.reviewAbsence(
+      r.id,
+      approve: approve,
+      note: text,
+    );
+    if (!mounted) return;
+    final failure = result.errorOrNull;
+    if (failure == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -196,13 +227,12 @@ class _TeacherAbsenceRequestDetailState
         ),
       );
       Navigator.of(context).pop(true);
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(teacherErrorMessage(error, l10n: l10n))),
-      );
+      return;
     }
+    setState(() => _busy = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(teacherFailureMessage(failure, l10n: l10n))),
+    );
   }
 
   @override

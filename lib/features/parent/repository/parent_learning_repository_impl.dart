@@ -16,6 +16,7 @@ import 'package:study/features/parent/data/models/parent_homework_mapper.dart';
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
 import 'package:study/features/parent/data/models/parent_learning_hub_data.dart';
 import 'package:study/features/parent/data/models/parent_learning_insights_model.dart';
+import 'package:study/features/parent/data/models/parent_tone.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 
@@ -517,8 +518,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
             'Phù hợp vì Minh đã hoàn thành Đại số căn bản và cần bổ trợ tư '
             'duy phương trình bậc hai & định lý Vi-ét nâng cao.',
         tagLabel: '★ Gợi ý cho Minh · Bổ trợ phương trình',
-        tagTextColor: Color(0xFF2563EB),
-        tagBgColor: Color(0xFFEFF6FF),
+        tagTone: ParentItemTone.blue,
         matchPercent: 98,
         sessionInfo: '8 buổi · T3 & T5 (15:00)',
         teacherName: 'ThS. Hoàng Minh Tuấn',
@@ -535,8 +535,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
             'Được nhiều phụ huynh và học sinh lựa chọn chuẩn bị nền tảng IELTS '
             'và tăng cường phản xạ thuyết trình tự tin.',
         tagLabel: '🔥 Phổ biến cho học sinh Lớp 10',
-        tagTextColor: Color(0xFFEA580C),
-        tagBgColor: Color(0xFFFFF7ED),
+        tagTone: ParentItemTone.orange,
         matchPercent: 92,
         sessionInfo: '10 buổi · T4 & T7 (18:00)',
         teacherName: 'Thầy David Nam (IELTS 8.5)',
@@ -553,8 +552,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
             'Phát huy điểm mạnh tư duy trực quan không gian của Minh đã thể '
             'hiện rất xuất sắc trong kỳ kiểm tra giữa kỳ (9.5/10).',
         tagLabel: '⚡ Bổ trợ thế mạnh tư duy không gian',
-        tagTextColor: Color(0xFF0D9488),
-        tagBgColor: Color(0xFFF0FDFA),
+        tagTone: ParentItemTone.teal,
         matchPercent: 88,
         sessionInfo: '6 buổi · Thứ 7 (09:00 – 11:00)',
         teacherName: 'Cô Nguyễn Phương Thảo',
@@ -746,8 +744,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
           subjectName: 'NGỮ VĂN 7B',
           teacherName: 'Thầy Hưng',
           dueTagLabel: 'HẠN NGÀY MAI',
-          dueTagTextColor: Color(0xFFD97706),
-          dueTagBgColor: Color(0xFFFEF3C7),
+          dueTone: ParentItemTone.amber,
           timeRemainingText: 'Còn 1 ngày',
           status: ParentHomeworkStatus.inProgress,
           isPreview: true,
@@ -765,8 +762,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
           subjectName: 'TOÁN NÂNG CAO 10',
           teacherName: 'Cô Lan',
           dueTagLabel: 'CẦN NỘP HÔM NAY',
-          dueTagTextColor: Color(0xFFDC2626),
-          dueTagBgColor: Color(0xFFFEE2E2),
+          dueTone: ParentItemTone.red,
           timeRemainingText: 'Còn 6 giờ',
           status: ParentHomeworkStatus.urgent,
           isUrgent: true,
@@ -779,8 +775,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
           subjectName: 'TIẾNG ANH 10',
           teacherName: 'Thầy David Nam',
           dueTagLabel: 'HẠN NGÀY MAI',
-          dueTagTextColor: Color(0xFFD97706),
-          dueTagBgColor: Color(0xFFFEF3C7),
+          dueTone: ParentItemTone.amber,
           timeRemainingText: 'Còn 1 ngày',
           status: ParentHomeworkStatus.inProgress,
           isPreview: true,
@@ -792,8 +787,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
           subjectName: 'VẬT LÝ 10',
           teacherName: 'Thầy Hưng',
           dueTagLabel: 'HẠN THỨ 6',
-          dueTagTextColor: Color(0xFF2563EB),
-          dueTagBgColor: Color(0xFFEFF6FF),
+          dueTone: ParentItemTone.blue,
           timeRemainingText: 'Còn 3 ngày',
           status: ParentHomeworkStatus.inProgress,
           isPreview: true,
@@ -962,8 +956,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
             gradedDateText: 'Thứ 6, 27/09',
             score: 9.5,
             iconData: Icons.functions,
-            iconColor: Color(0xFF2563EB),
-            iconBgColor: Color(0xFFEFF6FF),
+            iconTone: ParentItemTone.blue,
           ),
           RecentGradedItem(
             id: 'recent-literature-1',
@@ -971,8 +964,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
             gradedDateText: 'Thứ 4, 25/09',
             score: 8.5,
             iconData: Icons.menu_book,
-            iconColor: Color(0xFF9333EA),
-            iconBgColor: Color(0xFFFAF5FF),
+            iconTone: ParentItemTone.purple,
           ),
           RecentGradedItem(
             id: 'recent-english-1',
@@ -980,8 +972,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
             gradedDateText: 'Thứ 2, 23/09',
             score: 8.5,
             iconData: Icons.language,
-            iconColor: Color(0xFF0D9488),
-            iconBgColor: Color(0xFFF0FDFA),
+            iconTone: ParentItemTone.teal,
           ),
         ],
       );
@@ -1012,17 +1003,15 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
             courseId: 'course-lan-van-7',
             courseName: 'Ngữ văn 7 nâng cao',
             subjectCode: '文',
-            subjectColor: Color(0xFF9333EA),
-            subjectBgColor: Color(0xFFFAF5FF),
+            subjectTone: ParentItemTone.purple,
             teacherName: 'Thầy Hưng',
             locationText: 'Phòng 204',
             statusLabel: 'Đang học',
-            statusTextColor: Color(0xFF2563EB),
-            statusBgColor: Color(0xFFEFF6FF),
+            statusTextTone: ParentItemTone.blue,
+            statusBgTone: ParentItemTone.blue,
             completedSessions: 5,
             totalSessions: 10,
             progressPercent: 0.50,
-            progressColor: Color(0xFF9333EA),
             remainingSessionsText: 'Còn 5 buổi',
             progressNote: 'Đang học đúng lộ trình chuyên đề văn học',
           ),
@@ -1054,17 +1043,15 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
             courseId: 'class-toan-10',
             courseName: 'Toán nâng cao 10',
             subjectCode: 'Σ',
-            subjectColor: Color(0xFF2563EB),
-            subjectBgColor: Color(0xFFEFF6FF),
+            subjectTone: ParentItemTone.blue,
             teacherName: 'Cô Lan',
             locationText: 'Phòng 302',
             statusLabel: 'Đang học',
-            statusTextColor: Color(0xFF2563EB),
-            statusBgColor: Color(0xFFEFF6FF),
+            statusTextTone: ParentItemTone.blue,
+            statusBgTone: ParentItemTone.blue,
             completedSessions: 8,
             totalSessions: 12,
             progressPercent: 0.67,
-            progressColor: Color(0xFF2563EB),
             remainingSessionsText: 'Còn 4 buổi',
             progressNote: 'Đúng tiến độ · Buổi tiếp theo thứ 2 (18:00)',
           ),
@@ -1073,17 +1060,15 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
             courseId: 'course-ielts-junior',
             courseName: 'Tiếng Anh IELTS Junior',
             subjectCode: '文A',
-            subjectColor: Color(0xFFEA580C),
-            subjectBgColor: Color(0xFFFFF7ED),
+            subjectTone: ParentItemTone.orange,
             teacherName: 'Thầy David Nam',
             locationText: 'Trực tuyến Zoom',
             statusLabel: 'Đang học',
-            statusTextColor: Color(0xFF2563EB),
-            statusBgColor: Color(0xFFEFF6FF),
+            statusTextTone: ParentItemTone.blue,
+            statusBgTone: ParentItemTone.blue,
             completedSessions: 5,
             totalSessions: 10,
             progressPercent: 0.50,
-            progressColor: Color(0xFFEA580C),
             remainingSessionsText: 'Còn 5 buổi',
             warningNote: 'Cần chú ý bài tập viết luận',
           ),
@@ -1092,17 +1077,15 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
             courseId: 'course-stem-robotics',
             courseName: 'STEM Robotics cơ bản',
             subjectCode: 'STEM',
-            subjectColor: Color(0xFF0D9488),
-            subjectBgColor: Color(0xFFF0FDFA),
+            subjectTone: ParentItemTone.teal,
             teacherName: 'Thầy Hoàng Minh',
             locationText: 'Lab STEM A2',
             statusLabel: 'Xong',
-            statusTextColor: Color(0xFF0D9488),
-            statusBgColor: Color(0xFFF0FDFA),
+            statusTextTone: ParentItemTone.teal,
+            statusBgTone: ParentItemTone.teal,
             completedSessions: 12,
             totalSessions: 12,
             progressPercent: 1.0,
-            progressColor: Color(0xFF0D9488),
             remainingSessionsText: 'Đã hoàn thành',
             isCompleted: true,
             certificateText: 'Đã hoàn thành · Đạt chứng nhận Xuất sắc',
@@ -1229,11 +1212,12 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
     return (value / 100).clamp(0.0, 1.0);
   }
 
-  static const _coursePalette = <(Color, Color)>[
-    (Color(0xFF2563EB), Color(0xFFEFF6FF)),
-    (Color(0xFF9333EA), Color(0xFFFAF5FF)),
-    (Color(0xFFEA580C), Color(0xFFFFF7ED)),
-    (Color(0xFF0D9488), Color(0xFFF0FDFA)),
+  // Tông môn xoay vòng theo thứ tự khóa học (màu do presentation quyết định)
+  static const _courseTones = <ParentItemTone>[
+    ParentItemTone.blue,
+    ParentItemTone.purple,
+    ParentItemTone.orange,
+    ParentItemTone.teal,
   ];
 
   ParentCourseProgressItem _mapCourseProgress(
@@ -1243,24 +1227,20 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
     final name = (json['course_name'] as String?)?.trim() ?? '';
     final progress = _progressFraction(json['progress_percent']);
     final isCompleted = _isCourseCompleted(json);
-    final (color, bg) = _coursePalette[index % _coursePalette.length];
+    final tone = _courseTones[index % _courseTones.length];
     final instructor = (json['instructor_name'] as String?)?.trim() ?? '';
 
     return ParentCourseProgressItem(
       courseId: json['course_id'] as String? ?? json['id'] as String? ?? '',
       courseName: name,
       subjectCode: name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-      subjectColor: color,
-      subjectBgColor: bg,
+      subjectTone: tone,
       teacherName: instructor,
       locationText: '',
       statusLabel: null,
-      statusTextColor: isCompleted ? const Color(0xFF0D9488) : color,
-      statusBgColor: isCompleted
-          ? const Color(0xFFF0FDFA)
-          : const Color(0xFFEFF6FF),
+      statusTextTone: isCompleted ? ParentItemTone.teal : tone,
+      statusBgTone: isCompleted ? ParentItemTone.teal : ParentItemTone.blue,
       progressPercent: progress,
-      progressColor: color,
       isCompleted: isCompleted,
     );
   }

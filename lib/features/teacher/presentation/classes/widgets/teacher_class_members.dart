@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/classes/teacher_class_members_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -18,21 +23,23 @@ Future<bool> teacherAddMemberSheet(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (_) =>
-        _AddMemberSheet(api: api, classId: classId, teachers: teachers),
+    builder: (_) => BlocProvider(
+      create: (_) => TeacherClassMembersCubit(
+        classes: _classRepo(api),
+        classId: classId,
+        teachers: teachers,
+      ),
+      child: const _AddMemberSheet(),
+    ),
   );
   return added ?? false;
 }
 
+TeacherClassRepository _classRepo(TeacherApi api) =>
+    teacherRepo<TeacherClassRepository>(api, TeacherClassRepositoryImpl.new);
+
 class _AddMemberSheet extends StatefulWidget {
-  const _AddMemberSheet({
-    required this.api,
-    required this.classId,
-    required this.teachers,
-  });
-  final TeacherApi api;
-  final String classId;
-  final bool teachers;
+  const _AddMemberSheet();
   @override
   State<_AddMemberSheet> createState() => _AddMemberSheetState();
 }
@@ -40,10 +47,8 @@ class _AddMemberSheet extends StatefulWidget {
 class _AddMemberSheetState extends State<_AddMemberSheet> {
   final _keyword = TextEditingController();
   String _role = 'assistant';
-  List<Map<String, dynamic>>? _rows;
-  bool _busy = false;
-  String? _error;
-  String get _kind => widget.teachers ? 'teachers' : 'students';
+  TeacherClassMembersCubit get _cubit =>
+      context.read<TeacherClassMembersCubit>();
 
   @override
   void dispose() {
@@ -51,66 +56,26 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
     super.dispose();
   }
 
-  Future<void> _search() async {
-    final keyword = _keyword.text.trim();
-    if (keyword.isEmpty || _busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final rows = await toolPages(
-        widget.api,
-        '/classes/${widget.classId}/${widget.teachers ? 'assignable-teachers' : 'enrollable-students'}',
-        keys: [_kind],
-        query: {'keyword': keyword},
-      );
-      if (mounted) setState(() => _rows = rows);
-    } catch (e) {
-      if (mounted) {
-        setState(
-          () => _error = teacherErrorMessage(
-            e,
-            l10n: AppLocalizations.of(context),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
+  void _search() => _cubit.search(_keyword.text);
 
-  // Chống bấm 2 lần khi đang ghi
-  Future<void> _add(Map<String, dynamic> person) async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await widget.api.post(
-        '/classes/${widget.classId}/$_kind',
-        data: {
-          widget.teachers ? 'teacher_id' : 'student_id': person['id'],
-          if (widget.teachers) 'role': _role,
-        },
-      );
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = teacherErrorMessage(e, l10n: AppLocalizations.of(context));
-        });
-      }
-    }
-  }
+  void _add(Map<String, dynamic> person) =>
+      _cubit.add(person, role: _cubit.teachers ? _role : null);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocConsumer<TeacherClassMembersCubit, TeacherClassMembersState>(
+        listenWhen: (a, b) => !a.added && b.added,
+        listener: (context, _) => Navigator.pop(context, true),
+        builder: _content,
+      );
+
+  Widget _content(BuildContext context, TeacherClassMembersState state) {
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
-    final rows = _rows;
+    final rows = state.rows;
+    final busy = state.busy;
+    final failure = state.failure;
+    final teachers = _cubit.teachers;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -128,7 +93,7 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                widget.teachers
+                teachers
                     ? l10n.teacherClassAddTeacher
                     : l10n.teacherClassAddStudent,
                 style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w900),
@@ -137,7 +102,7 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
               TextField(
                 controller: _keyword,
                 autofocus: true,
-                enabled: !_busy,
+                enabled: !busy,
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _search(),
                 decoration: InputDecoration(
@@ -145,12 +110,12 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: IconButton(
                     tooltip: l10n.teacherClassSearchPeople,
-                    onPressed: _busy ? null : _search,
+                    onPressed: busy ? null : _search,
                     icon: const Icon(Icons.arrow_forward_rounded),
                   ),
                 ),
               ),
-              if (widget.teachers) ...[
+              if (teachers) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Wrap(
                   spacing: AppSpacing.sm,
@@ -163,19 +128,19 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
                               : l10n.teacherRoleAssistant,
                         ),
                         selected: _role == role,
-                        onSelected: _busy
+                        onSelected: busy
                             ? null
                             : (_) => setState(() => _role = role),
                       ),
                   ],
                 ),
               ],
-              if (_busy) const LinearProgressIndicator(),
-              if (_error != null)
+              if (busy) const LinearProgressIndicator(),
+              if (failure != null)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
                   child: Text(
-                    _error!,
+                    teacherFailureMessage(failure, l10n: l10n),
                     style: tt.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -203,7 +168,7 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
                                 title: _name(r, l10n),
                                 subtitle: '${r['user_name'] ?? ''}',
                                 trailing: TextButton(
-                                  onPressed: _busy ? null : () => _add(r),
+                                  onPressed: busy ? null : () => _add(r),
                                   child: Text(l10n.teacherClassAdd),
                                 ),
                               ),
@@ -240,18 +205,17 @@ Future<bool> teacherRemoveMember(
     danger: true,
   );
   if (!ok || !context.mounted) return false;
-  try {
-    await api.delete(
-      '/classes/$classId/${teachers ? 'teachers' : 'students'}/$memberId',
-    );
-    if (context.mounted) teacherClassSnack(context, l10n.teacherClassRemoved);
-    return true;
-  } catch (e) {
-    if (context.mounted) {
-      teacherClassSnack(context, teacherErrorMessage(e, l10n: l10n));
-    }
-    return false;
-  }
+  final failure = (await _classRepo(
+    api,
+  ).removeMember(classId, teachers: teachers, memberId: memberId)).errorOrNull;
+  if (!context.mounted) return failure == null;
+  teacherClassSnack(
+    context,
+    failure == null
+        ? l10n.teacherClassRemoved
+        : teacherFailureMessage(failure, l10n: l10n),
+  );
+  return failure == null;
 }
 
 /// Thao tác trong menu ⋮ của một giáo viên trong lớp.
@@ -338,23 +302,21 @@ Future<bool> teacherMakePrimary(
     cancelLabel: l10n.cancel,
   );
   if (!ok || !context.mounted) return false;
-  try {
-    await api.put(
-      '/classes/$classId/teachers/$memberId',
-      data: {'role': 'primary'},
-    );
+  final failure = (await _classRepo(
+    api,
+  ).makePrimary(classId, memberId)).errorOrNull;
+  if (failure == null) {
     if (context.mounted) teacherClassSnack(context, l10n.teacherRolePromoted);
     return true;
-  } catch (e) {
-    if (!context.mounted) return false;
-    switch (teacherErrorCode(e)) {
-      case 'PRIMARY_TEACHER_FORBIDDEN':
-        onDenied(l10n.teacherRoleForbidden);
-      case 'PERSONAL_CLASS_ASSISTANT_ONLY':
-        onDenied(l10n.teacherRolePersonalOnly);
-      default:
-        teacherClassSnack(context, teacherErrorMessage(e, l10n: l10n));
-    }
-    return false;
   }
+  if (!context.mounted) return false;
+  switch (failure.code) {
+    case 'PRIMARY_TEACHER_FORBIDDEN':
+      onDenied(l10n.teacherRoleForbidden);
+    case 'PERSONAL_CLASS_ASSISTANT_ONLY':
+      onDenied(l10n.teacherRolePersonalOnly);
+    default:
+      teacherClassSnack(context, teacherFailureMessage(failure, l10n: l10n));
+  }
+  return false;
 }

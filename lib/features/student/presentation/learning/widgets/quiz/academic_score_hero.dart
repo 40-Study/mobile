@@ -113,8 +113,8 @@ class _AcademicScoreHeroState extends State<AcademicScoreHero>
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final p = context.learningPalette;
     final tt = Theme.of(context).textTheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
 
     final percent = widget.score.round();
@@ -128,25 +128,19 @@ class _AcademicScoreHeroState extends State<AcademicScoreHero>
     final String stampText;
 
     if (isMastery) {
-      primaryColor = const Color(0xFF1D4ED8); // Royal Navy Blue
-      stampBg = isDark
-          ? const Color(0xFF1E3A8A).withValues(alpha: 0.3)
-          : const Color(0xFFEFF6FF);
-      stampBorder = const Color(0xFF2563EB);
+      primaryColor = p.infoStrong; // Royal Navy Blue
+      stampBg = p.infoSurface;
+      stampBorder = p.info;
       stampText = l10n.studentQuizStampMastery;
     } else if (isPassed) {
-      primaryColor = const Color(0xFF059669); // Emerald Green
-      stampBg = isDark
-          ? const Color(0xFF064E3B).withValues(alpha: 0.3)
-          : const Color(0xFFECFDF5);
-      stampBorder = const Color(0xFF059669);
+      primaryColor = p.success; // Emerald Green
+      stampBg = p.successSurface;
+      stampBorder = p.success;
       stampText = l10n.studentQuizStampPassed;
     } else {
-      primaryColor = const Color(0xFFD97706); // Amber Slate
-      stampBg = isDark
-          ? const Color(0xFF78350F).withValues(alpha: 0.3)
-          : const Color(0xFFFFFBEB);
-      stampBorder = const Color(0xFFD97706);
+      primaryColor = p.warning; // Amber Slate
+      stampBg = p.warningSurfaceSoft;
+      stampBorder = p.warning;
       stampText = l10n.studentQuizStampNeedsWork;
     }
 
@@ -331,6 +325,7 @@ class _AcademicBenchmarkLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final p = context.learningPalette;
     final tt = Theme.of(context).textTheme;
 
     final percent = score.clamp(0.0, 100.0);
@@ -364,9 +359,7 @@ class _AcademicBenchmarkLine extends StatelessWidget {
                     )!.studentQuizBenchmarkBelow(diff.abs().round()),
               style: tt.labelSmall?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: isAbove
-                    ? const Color(0xFF059669)
-                    : const Color(0xFFD97706),
+                color: isAbove ? p.success : p.warning,
               ),
             ),
           ],
@@ -399,9 +392,7 @@ class _AcademicBenchmarkLine extends StatelessWidget {
                     width: scorePos,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: isAbove
-                          ? const Color(0xFF10B981)
-                          : const Color(0xFFF59E0B),
+                      color: isAbove ? p.successBright : p.warningBright,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -421,9 +412,7 @@ class _AcademicBenchmarkLine extends StatelessWidget {
                       width: 10,
                       height: 10,
                       decoration: BoxDecoration(
-                        color: isAbove
-                            ? const Color(0xFF059669)
-                            : const Color(0xFFD97706),
+                        color: isAbove ? p.success : p.warning,
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 1.5),
                         boxShadow: [

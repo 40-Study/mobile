@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import '../course_form_widgets.dart';
 
@@ -120,9 +123,10 @@ class _TeacherQuizSettingsState extends State<TeacherQuizSettings> {
           if (widget.initial == null) 'course_id': widget.courseId,
           if (widget.initial == null) 'lesson_id': widget.lessonId,
         };
-        return widget.initial == null
-            ? widget.api.post('/quizzes/', data: data)
-            : widget.api.put('/quizzes/${widget.initial!['id']}', data: data);
+        return teacherRepo<TeacherCourseContentRepository>(
+          widget.api,
+          TeacherCourseContentRepositoryImpl.new,
+        ).saveQuiz(data, quizId: widget.initial?['id']?.toString());
       },
     );
   }

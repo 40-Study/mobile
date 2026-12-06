@@ -9,6 +9,7 @@ import 'package:study/di/di_container.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/parent/data/models/parent_course_progress_model.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/features/parent/data/models/parent_tone.dart';
 import 'package:study/features/parent/presentation/learning/course_detail/parent_course_detail_screen.dart';
 import 'package:study/features/parent/presentation/payment/qr/parent_payment_qr_screen.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
@@ -75,15 +76,13 @@ ParentCourseProgressItem _progress(double percent) => ParentCourseProgressItem(
   courseId: 'c1',
   courseName: 'Luyện thi vào 10 – Toán',
   subjectCode: 'T',
-  subjectColor: Colors.blue,
-  subjectBgColor: Colors.white,
+  subjectTone: ParentItemTone.blue,
   teacherName: '',
   locationText: '',
   statusLabel: '',
-  statusTextColor: Colors.blue,
-  statusBgColor: Colors.white,
+  statusTextTone: ParentItemTone.blue,
+  statusBgTone: ParentItemTone.blue,
   progressPercent: percent,
-  progressColor: Colors.blue,
 );
 
 void main() {
