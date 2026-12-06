@@ -110,7 +110,7 @@ class _AccountBody extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            if (header != null) header!,
+            ?header,
             Expanded(
               child: BlocConsumer<ProfileCubit, ProfileState>(
                 listener: (context, state) {

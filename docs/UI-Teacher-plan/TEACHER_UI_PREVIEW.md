@@ -5,7 +5,7 @@ Bản dev mặc định gọi API thật. Từ thư mục `backend`, dùng
 Đăng nhập ở vai trò Teacher bằng tài khoản seed `teacher1@demo.com`.
 
 ```sh
-flutter run --flavor dev --dart-define=ENV=dev
+flutter run --flavor dev --dart-define-from-file=.env.dev --dart-define=ENV=dev
 ```
 
 Trong bản dev, Xin nghỉ dùng dữ liệu trong phiên khi API báo chưa hỗ trợ.
@@ -15,7 +15,7 @@ Hai màn này ghi rõ dữ liệu mẫu và không cập nhật lịch hoặc g�
 Để xem toàn bộ giao diện bằng dữ liệu mẫu, chạy từ thư mục `mobile`:
 
 ```sh
-flutter run --flavor dev --dart-define=ENV=dev --dart-define=TEACHER_UI_PREVIEW=true
+flutter run --flavor dev --dart-define-from-file=.env.dev --dart-define=ENV=dev --dart-define=TEACHER_UI_PREVIEW=true
 ```
 
 Khởi động lại app với cấu hình mới khi đổi chế độ. Release luôn tắt preview.

@@ -23,7 +23,6 @@ Future<void> _openFirstCourse(WidgetTester tester, String title) async {
 
 Future<void> _pumpShell(WidgetTester tester, TeacherApi api) async {
   final workplace = TeacherFixtureWorkplace(api);
-  addTearDown(workplace.dispose);
   await pumpScreenFixture(tester, TeacherShell(api: api, workplace: workplace));
 }
 

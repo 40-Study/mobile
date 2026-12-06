@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import '../course_form_widgets.dart';
 
@@ -7,16 +10,17 @@ class OutlineItemEditor extends StatefulWidget {
   const OutlineItemEditor({
     super.key,
     required this.api,
-    required this.path,
-    required this.updatePath,
-    required this.lesson,
+    required this.courseId,
     required this.order,
+    this.sectionId,
     this.initial,
   });
   final TeacherApi api;
-  final String path;
-  final String updatePath;
-  final bool lesson;
+  final String courseId;
+
+  /// Có [sectionId] = soạn bài học trong chương đó; null = soạn chương.
+  final String? sectionId;
+  bool get lesson => sectionId != null;
   final int order;
   final Map<String, dynamic>? initial;
   @override
@@ -85,6 +89,11 @@ class _OutlineItemEditorState extends State<OutlineItemEditor> {
         ],
       ],
       onSave: () {
+        final repo = teacherRepo<TeacherCourseContentRepository>(
+          widget.api,
+          TeacherCourseContentRepositoryImpl.new,
+        );
+        final id = widget.initial?['id']?.toString();
         final payload = {
           'title': _title.text.trim(),
           'description': _description.text.trim(),
@@ -93,9 +102,10 @@ class _OutlineItemEditorState extends State<OutlineItemEditor> {
           if (widget.lesson) 'is_preview': _preview,
           if (widget.lesson) 'is_mandatory': _mandatory,
         };
-        return widget.initial == null
-            ? widget.api.post(widget.path, data: payload)
-            : widget.api.put(widget.updatePath, data: payload);
+        final sectionId = widget.sectionId;
+        return sectionId != null
+            ? repo.saveLesson(sectionId, payload, lessonId: id)
+            : repo.saveSection(widget.courseId, payload, sectionId: id);
       },
     );
   }

@@ -12,8 +12,9 @@ class _Api extends TeacherApi {
     this.archived = false,
     this.assignedTeacher = false,
     this.orphanGrades = false,
+    this.manage = true,
   }) : super(dio: Dio());
-  final bool assign, archived, assignedTeacher, orphanGrades;
+  final bool assign, archived, assignedTeacher, orphanGrades, manage;
   @override
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
     // Điểm có title nhưng BE không trả cột nào
@@ -39,7 +40,7 @@ class _Api extends TeacherApi {
           'id': 'class',
           'name': 'Lớp Dart',
           'status': archived ? 'archived' : 'active',
-          'can_manage': true,
+          'can_manage': manage,
           'can_assign_teachers': assign,
         },
       };
@@ -93,6 +94,26 @@ void main() {
   });
 
   group('TeacherClassScreen permissions', () {
+    for (final (manage, archived) in [
+      (true, false),
+      (false, false),
+      (true, true),
+    ]) {
+      testWidgets(
+        'edit action follows canManage: manage=$manage archived=$archived',
+        (tester) async {
+          await _pumpClass(
+            tester,
+            _Api(assign: false, manage: manage, archived: archived),
+          );
+          expect(
+            find.byTooltip('Sửa lớp'),
+            manage && !archived ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+
     testWidgets('class manage should not imply permission to assign teachers', (
       tester,
     ) async {

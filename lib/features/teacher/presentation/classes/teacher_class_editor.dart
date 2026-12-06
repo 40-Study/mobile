@@ -1,23 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/classes/teacher_class_editor_cubit.dart';
+import 'package:study/features/teacher/data/models/teacher_class_input.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
-import 'package:study/features/teacher/data/teacher_rooms.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_room_picker.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-class TeacherClassEditor extends StatefulWidget {
+class TeacherClassEditor extends StatelessWidget {
   const TeacherClassEditor({super.key, required this.api, this.classData});
   final TeacherApi api;
   final TeacherClassData? classData;
+
   @override
-  State<TeacherClassEditor> createState() => _TeacherClassEditorState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherClassEditorCubit(
+      classes: teacherRepo<TeacherClassRepository>(
+        api,
+        TeacherClassRepositoryImpl.new,
+      ),
+      classId: classData?.id,
+    ),
+    child: _TeacherClassEditorForm(editor: this),
+  );
 }
 
-class _TeacherClassEditorState extends State<TeacherClassEditor> {
+class _TeacherClassEditorForm extends StatefulWidget {
+  const _TeacherClassEditorForm({required this.editor});
+  final TeacherClassEditor editor;
+  @override
+  State<_TeacherClassEditorForm> createState() =>
+      _TeacherClassEditorFormState();
+}
+
+class _TeacherClassEditorFormState extends State<_TeacherClassEditorForm> {
+  TeacherClassEditor get _editor => widget.editor;
   final _form = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _description;
@@ -27,12 +52,14 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
   String? _roomId;
   bool _roomChanged = false;
   bool _dirty = false;
-  bool _saving = false;
-  Object? _error;
+
+  /// Lỗi kiểm tra tại chỗ (ngày kết thúc trước ngày bắt đầu).
+  String? _dateError;
+  bool get _saving => context.read<TeacherClassEditorCubit>().state.saving;
   @override
   void initState() {
     super.initState();
-    final json = widget.classData?.json;
+    final json = _editor.classData?.json;
     _name = TextEditingController(text: json?['name']?.toString());
     _description = TextEditingController(
       text: json?['description']?.toString(),
@@ -56,59 +83,30 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
     if (!_form.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context)!;
     if (_start != null && _end != null && _end!.isBefore(_start!)) {
-      setState(() => _error = l10n.teacherClassDateInvalid);
+      setState(() => _dateError = l10n.teacherClassDateInvalid);
       return;
     }
-    setState(() {
-      _saving = true;
-      _error = null;
+    setState(() => _dateError = null);
+    final editing = _editor.classData != null;
+    await context.read<TeacherClassEditorCubit>().save(
+      TeacherClassInput(
+        name: _name.text,
+        description: _description.text,
+        maxStudents: _max.text.trim().isEmpty ? null : int.parse(_max.text),
+        startDate: _start,
+        endDate: _end,
+        roomChanged: _roomChanged,
+        roomId: _roomId,
+        status: editing ? _status : null,
+      ),
+    );
+  }
+
+  void _onSaved() {
+    setState(() => _dirty = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.pop(context, true);
     });
-    try {
-      final data = <String, dynamic>{
-        'name': _name.text.trim(),
-        'description': _description.text.trim(),
-        if (_max.text.trim().isNotEmpty) 'max_students': int.parse(_max.text),
-        if (_start != null) 'start_date': teacherDate(_start!),
-        if (_end != null) 'end_date': teacherDate(_end!),
-        ...teacherRoomUpdate(
-          changed: _roomChanged,
-          roomId: _roomId,
-          creating: widget.classData == null,
-        ),
-      };
-      if (widget.classData == null) {
-        await widget.api.post('/classes', data: data);
-      } else {
-        final detail = TeacherClassData(
-          teacherPayload(
-            await widget.api.get('/classes/${widget.classData!.id}'),
-          ),
-        );
-        if (!detail.canManage) {
-          throw StateError(l10n.teacherClassNoEditPermission);
-        }
-        await widget.api.put(
-          '/classes/${detail.id}',
-          data: {...data, 'status': _status},
-        );
-      }
-      if (mounted) {
-        setState(() {
-          _dirty = false;
-          _saving = false;
-        });
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) Navigator.pop(context, true);
-        });
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _saving = false;
-          _error = error;
-        });
-      }
-    }
   }
 
   Future<void> _leave() async {
@@ -162,17 +160,36 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocConsumer<TeacherClassEditorCubit, TeacherClassEditorState>(
+        listenWhen: (a, b) => !a.submit.isSuccess && b.submit.isSuccess,
+        listener: (context, state) => _onSaved(),
+        builder: _content,
+      );
+
+  String? _errorText(TeacherClassEditorState state, AppLocalizations l10n) {
+    if (_dateError != null) return _dateError;
+    if (state.noPermission) {
+      return l10n.teacherSaveFailed(l10n.teacherClassNoEditPermission);
+    }
+    final failure = state.submit.failure;
+    if (failure == null) return null;
+    return l10n.teacherSaveFailed(teacherFailureMessage(failure, l10n: l10n));
+  }
+
+  Widget _content(BuildContext context, TeacherClassEditorState state) {
     final l10n = AppLocalizations.of(context)!;
+    final saving = state.saving;
+    final error = _errorText(state, l10n);
     return PopScope(
-      canPop: !_dirty && !_saving,
+      canPop: !_dirty && !saving,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) _leave();
       },
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            widget.classData == null
+            _editor.classData == null
                 ? l10n.teacherClassCreatePersonal
                 : l10n.teacherClassEditTitle,
           ),
@@ -185,7 +202,7 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
-              if (widget.classData == null)
+              if (_editor.classData == null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.lg),
                   child: Text(
@@ -195,7 +212,7 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
                 ),
               TextFormField(
                 controller: _name,
-                enabled: !_saving,
+                enabled: !saving,
                 maxLength: 255,
                 decoration: InputDecoration(
                   labelText: l10n.teacherClassFieldName,
@@ -207,7 +224,7 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
               const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: _description,
-                enabled: !_saving,
+                enabled: !saving,
                 minLines: 2,
                 maxLines: 5,
                 decoration: InputDecoration(
@@ -217,7 +234,7 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
               const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: _max,
-                enabled: !_saving,
+                enabled: !saving,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(
@@ -242,13 +259,13 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
                   ),
                 ],
               ),
-              if (widget.classData?.organizationId != null) ...[
+              if (_editor.classData?.organizationId != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 TeacherRoomPicker(
-                  api: widget.api,
-                  organizationId: widget.classData!.organizationId!,
+                  api: _editor.api,
+                  organizationId: _editor.classData!.organizationId!,
                   roomId: _roomId,
-                  enabled: !_saving,
+                  enabled: !saving,
                   onChanged: (id) => setState(() {
                     _roomId = id;
                     _roomChanged = true;
@@ -256,7 +273,7 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
                   }),
                 ),
               ],
-              if (widget.classData != null) ...[
+              if (_editor.classData != null) ...[
                 const SizedBox(height: AppSpacing.lg),
                 Text(
                   l10n.status,
@@ -270,7 +287,7 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
                       ChoiceChip(
                         label: Text(teacherStatus(s, l10n: l10n)),
                         selected: _status == s,
-                        onSelected: _saving
+                        onSelected: saving
                             ? null
                             : (_) => setState(() {
                                 _status = s;
@@ -288,17 +305,11 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
                     ),
                   ),
               ],
-              if (_error != null)
+              if (error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.md),
                   child: Text(
-                    _error is String
-                        ? '$_error'
-                        : l10n.teacherSaveFailed(
-                            _error is StateError
-                                ? '${(_error as StateError).message}'
-                                : teacherErrorMessage(_error!, l10n: l10n),
-                          ),
+                    error,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -312,8 +323,8 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: FilledButton(
-              onPressed: _saving ? null : _save,
-              child: Text(_saving ? l10n.teacherSaving : l10n.teacherClassSave),
+              onPressed: saving ? null : _save,
+              child: Text(saving ? l10n.teacherSaving : l10n.teacherClassSave),
             ),
           ),
         ),

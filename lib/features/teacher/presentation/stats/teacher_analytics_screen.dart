@@ -1,50 +1,61 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/stats/teacher_analytics_cubit.dart';
 import 'package:study/features/teacher/data/stats_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/stats/teacher_quiz_stats_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_fetch_view.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_stats_repository.dart';
+import 'package:study/features/teacher/repository/teacher_stats_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
 /// Thống kê (bản gọn /teacher/analytics): 3 tab Buổi live · Bài kiểm tra · Video.
-class TeacherAnalyticsScreen extends StatefulWidget {
+class TeacherAnalyticsScreen extends StatelessWidget {
   const TeacherAnalyticsScreen({super.key, this.api, this.organizationId});
   final TeacherApi? api;
 
   /// Giữ cho drawer truyền vào; các API thống kê hiện không lọc theo tổ chức.
   final String? organizationId;
-  @override
-  State<TeacherAnalyticsScreen> createState() => _TeacherAnalyticsScreenState();
-}
-
-class _TeacherAnalyticsScreenState extends State<TeacherAnalyticsScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.teacherStatsTitle),
-          bottom: TabBar(
-            tabs: [
-              Tab(text: l10n.teacherStatsTabLive),
-              Tab(text: l10n.teacherStatsTabQuiz),
-              Tab(text: l10n.teacherStatsTabVideo),
+    // Màn con (thống kê từng câu) dùng chung api
+    final screenApi = teacherRepo<TeacherApi>(api, (a) => a);
+    return BlocProvider(
+      create: (_) => TeacherAnalyticsCubit(
+        stats: teacherRepo<TeacherStatsRepository>(
+          api,
+          TeacherStatsRepositoryImpl.new,
+        ),
+      ),
+      child: DefaultTabController(
+        length: 3,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(l10n.teacherStatsTitle),
+            bottom: TabBar(
+              tabs: [
+                Tab(text: l10n.teacherStatsTabLive),
+                Tab(text: l10n.teacherStatsTabQuiz),
+                Tab(text: l10n.teacherStatsTabVideo),
+              ],
+            ),
+          ),
+          body: TabBarView(
+            children: [
+              const _LiveTab(),
+              _QuizTab(api: screenApi),
+              const _VideoTab(),
             ],
           ),
-        ),
-        body: TabBarView(
-          children: [
-            _LiveTab(api: _api),
-            _QuizTab(api: _api),
-            _VideoTab(api: _api),
-          ],
         ),
       ),
     );
@@ -156,259 +167,258 @@ Widget _stats(List<(String, String)> items) => Padding(
   child: TeacherInlineStats(items: items),
 );
 
-// ---------- Buổi live ----------
-class _LiveTab extends StatefulWidget {
-  const _LiveTab({required this.api});
-  final TeacherApi api;
+const _detailLoading = Padding(
+  padding: EdgeInsets.all(AppSpacing.xl),
+  child: Center(child: CircularProgressIndicator()),
+);
+
+/// Tab giữ trạng thái khi chuyển tab; tải danh sách của tab lần đầu mở.
+abstract class _StatsTab extends StatefulWidget {
+  const _StatsTab(this.tab);
+  final TeacherStatsTab tab;
+
+  Widget buildTab(BuildContext context, TeacherAnalyticsState state);
+
   @override
-  State<_LiveTab> createState() => _LiveTabState();
+  State<_StatsTab> createState() => _StatsTabState();
 }
 
-class _LiveTabState extends State<_LiveTab> with AutomaticKeepAliveClientMixin {
-  String? _id;
+class _StatsTabState extends State<_StatsTab>
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
   @override
+  void initState() {
+    super.initState();
+    context.read<TeacherAnalyticsCubit>().loadTab(widget.tab);
+  }
+
+  @override
   Widget build(BuildContext context) {
     super.build(context);
-    final l10n = AppLocalizations.of(context)!;
-    return TeacherAsyncView<List<TeacherStatsOption>>(
-      load: () => teacherStatsLiveSessions(widget.api),
-      builder: (context, options) {
-        if (options.isEmpty) {
-          return _empty(Icons.videocam_off_outlined, l10n.teacherStatsNoLive);
-        }
-        final id = _id ?? options.first.id;
-        return ListView(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-          children: [
-            _Picker(
-              label: l10n.teacherStatsTabLive,
-              options: options,
-              selected: id,
-              onChanged: (v) => setState(() => _id = v),
-            ),
-            TeacherAsyncView<TeacherLiveStats>(
-              key: ValueKey('live/$id'),
-              loading: const Padding(
-                padding: EdgeInsets.all(AppSpacing.xl),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-              load: () => teacherLiveStats(widget.api, id),
-              builder: (context, s) => s.isEmpty
-                  ? _empty(Icons.insert_chart_outlined, l10n.teacherStatsEmpty)
-                  : _stats([
-                      (_fmt(s.totalJoined), l10n.teacherStatsJoined),
-                      (_fmt(s.peakViewers), l10n.teacherStatsPeak),
-                      (
-                        _fmt((s.avgWatchSecs / 60).round()),
-                        l10n.teacherStatsAvgMinutes,
-                      ),
-                      (_fmt(s.totalMessages), l10n.teacherStatsMessages),
-                    ]),
-            ),
-          ],
-        );
-      },
+    return BlocBuilder<TeacherAnalyticsCubit, TeacherAnalyticsState>(
+      builder: widget.buildTab,
     );
+  }
+}
+
+/// Danh sách đối tượng của tab: loading / lỗi (thử lại) / nội dung.
+Widget _options(
+  BuildContext context,
+  TeacherStatsOptions options,
+  TeacherStatsTab tab,
+  Widget Function(List<TeacherStatsOption> options) builder,
+) => TeacherLoadView<List<TeacherStatsOption>>(
+  state: options,
+  onRetry: () =>
+      context.read<TeacherAnalyticsCubit>().loadTab(tab, force: true),
+  builder: (context, data) => builder(data),
+);
+
+// ---------- Buổi live ----------
+class _LiveTab extends _StatsTab {
+  const _LiveTab() : super(TeacherStatsTab.live);
+
+  @override
+  Widget buildTab(BuildContext context, TeacherAnalyticsState state) {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<TeacherAnalyticsCubit>();
+    return _options(context, state.live, tab, (options) {
+      if (options.isEmpty) {
+        return _empty(Icons.videocam_off_outlined, l10n.teacherStatsNoLive);
+      }
+      final id = state.liveId ?? options.first.id;
+      return ListView(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        children: [
+          _Picker(
+            label: l10n.teacherStatsTabLive,
+            options: options,
+            selected: id,
+            onChanged: cubit.selectLive,
+          ),
+          TeacherFetchView<TeacherLiveStats>(
+            key: ValueKey('live/$id'),
+            loading: _detailLoading,
+            fetch: () => cubit.repository.liveStats(id),
+            builder: (context, s) => s.isEmpty
+                ? _empty(Icons.insert_chart_outlined, l10n.teacherStatsEmpty)
+                : _stats([
+                    (_fmt(s.totalJoined), l10n.teacherStatsJoined),
+                    (_fmt(s.peakViewers), l10n.teacherStatsPeak),
+                    (
+                      _fmt((s.avgWatchSecs / 60).round()),
+                      l10n.teacherStatsAvgMinutes,
+                    ),
+                    (_fmt(s.totalMessages), l10n.teacherStatsMessages),
+                  ]),
+          ),
+        ],
+      );
+    });
   }
 }
 
 // ---------- Bài kiểm tra ----------
-class _QuizTab extends StatefulWidget {
-  const _QuizTab({required this.api});
+class _QuizTab extends _StatsTab {
+  const _QuizTab({required this.api}) : super(TeacherStatsTab.quiz);
   final TeacherApi api;
-  @override
-  State<_QuizTab> createState() => _QuizTabState();
-}
 
-class _QuizTabState extends State<_QuizTab> with AutomaticKeepAliveClientMixin {
-  String? _id;
-  @override
-  bool get wantKeepAlive => true;
-
-  void _openAll(TeacherStatsOption quiz) => teacherPush<void>(
-    context,
-    TeacherQuizStatsScreen(api: widget.api, quizId: quiz.id, title: quiz.title),
-  );
+  void _openAll(BuildContext context, TeacherStatsOption quiz) =>
+      teacherPush<void>(
+        context,
+        TeacherQuizStatsScreen(api: api, quizId: quiz.id, title: quiz.title),
+      );
 
   @override
-  Widget build(BuildContext context) {
-    super.build(context);
+  Widget buildTab(BuildContext context, TeacherAnalyticsState state) {
     final l10n = AppLocalizations.of(context)!;
-    return TeacherAsyncView<List<TeacherStatsOption>>(
-      load: () => teacherStatsQuizzes(widget.api),
-      builder: (context, options) {
-        if (options.isEmpty) {
-          return _empty(Icons.quiz_outlined, l10n.teacherStatsNoQuiz);
-        }
-        final quiz = options.firstWhere(
-          (o) => o.id == _id,
-          orElse: () => options.first,
-        );
-        return ListView(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-          children: [
-            _Picker(
-              label: l10n.teacherStatsTabQuiz,
-              options: options,
-              selected: quiz.id,
-              onChanged: (v) => setState(() => _id = v),
-            ),
-            TeacherAsyncView<TeacherQuizStats>(
-              key: ValueKey('quiz/${quiz.id}'),
-              loading: const Padding(
-                padding: EdgeInsets.all(AppSpacing.xl),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-              load: () => teacherQuizStats(widget.api, quiz.id),
-              builder: (context, s) {
-                if (s.totalAttempts == 0) {
-                  return _empty(
-                    Icons.insert_chart_outlined,
-                    l10n.teacherStatsEmpty,
-                  );
-                }
-                final wrong = s.mostWrong.take(3).toList();
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _stats([
-                      (_fmt(s.totalAttempts), l10n.teacherStatsAttempts),
-                      (
-                        s.maxScore == null
-                            ? _fmt(s.averageScore, digits: 1)
-                            : '${_fmt(s.averageScore, digits: 1)}/${_fmt(s.maxScore!, digits: s.maxScore! % 1 == 0 ? 0 : 1)}',
-                        l10n.teacherStatsAvgScore,
-                      ),
-                      ('${_fmt(s.passRate.round())}%', l10n.teacherStatsPassed),
-                    ]),
-                    TeacherSection(
-                      title: l10n.teacherStatsMostWrong,
-                      actionLabel: s.questions.isEmpty
-                          ? null
-                          : l10n.teacherStatsAllQuestions,
-                      onAction: () => _openAll(quiz),
-                      children: [
-                        if (wrong.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.md,
-                            ),
-                            child: Text(l10n.teacherStatsNoMistakes),
-                          ),
-                        for (final q in wrong)
-                          AppListRow(
-                            key: Key('teacher_stats_question_${q.index}'),
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.md,
-                            ),
-                            title: [
-                              l10n.teacherStatsQuestionN(q.index),
-                              q.content,
-                            ].join(' · '),
-                            subtitle: l10n.teacherStatsWrongPct(
-                              (q.wrongRate * 100).round().toString(),
-                            ),
-                            onTap: () => _openAll(quiz),
-                          ),
-                      ],
-                    ),
-                  ],
+    final cubit = context.read<TeacherAnalyticsCubit>();
+    return _options(context, state.quizzes, tab, (options) {
+      if (options.isEmpty) {
+        return _empty(Icons.quiz_outlined, l10n.teacherStatsNoQuiz);
+      }
+      final quiz = options.firstWhere(
+        (o) => o.id == state.quizId,
+        orElse: () => options.first,
+      );
+      return ListView(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        children: [
+          _Picker(
+            label: l10n.teacherStatsTabQuiz,
+            options: options,
+            selected: quiz.id,
+            onChanged: cubit.selectQuiz,
+          ),
+          TeacherFetchView<TeacherQuizStats>(
+            key: ValueKey('quiz/${quiz.id}'),
+            loading: _detailLoading,
+            fetch: () => cubit.repository.quizStats(quiz.id),
+            builder: (context, s) {
+              if (s.totalAttempts == 0) {
+                return _empty(
+                  Icons.insert_chart_outlined,
+                  l10n.teacherStatsEmpty,
                 );
-              },
-            ),
-          ],
-        );
-      },
-    );
+              }
+              final wrong = s.mostWrong.take(3).toList();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _stats([
+                    (_fmt(s.totalAttempts), l10n.teacherStatsAttempts),
+                    (
+                      s.maxScore == null
+                          ? _fmt(s.averageScore, digits: 1)
+                          : '${_fmt(s.averageScore, digits: 1)}/${_fmt(s.maxScore!, digits: s.maxScore! % 1 == 0 ? 0 : 1)}',
+                      l10n.teacherStatsAvgScore,
+                    ),
+                    ('${_fmt(s.passRate.round())}%', l10n.teacherStatsPassed),
+                  ]),
+                  TeacherSection(
+                    title: l10n.teacherStatsMostWrong,
+                    actionLabel: s.questions.isEmpty
+                        ? null
+                        : l10n.teacherStatsAllQuestions,
+                    onAction: () => _openAll(context, quiz),
+                    children: [
+                      if (wrong.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.md,
+                          ),
+                          child: Text(l10n.teacherStatsNoMistakes),
+                        ),
+                      for (final q in wrong)
+                        AppListRow(
+                          key: Key('teacher_stats_question_${q.index}'),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.md,
+                          ),
+                          title: [
+                            l10n.teacherStatsQuestionN(q.index),
+                            q.content,
+                          ].join(' · '),
+                          subtitle: l10n.teacherStatsWrongPct(
+                            (q.wrongRate * 100).round().toString(),
+                          ),
+                          onTap: () => _openAll(context, quiz),
+                        ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      );
+    });
   }
 }
 
 // ---------- Video ----------
-class _VideoTab extends StatefulWidget {
-  const _VideoTab({required this.api});
-  final TeacherApi api;
-  @override
-  State<_VideoTab> createState() => _VideoTabState();
-}
-
-class _VideoTabState extends State<_VideoTab>
-    with AutomaticKeepAliveClientMixin {
-  String? _courseId;
-  String? _lessonId;
-  @override
-  bool get wantKeepAlive => true;
+class _VideoTab extends _StatsTab {
+  const _VideoTab() : super(TeacherStatsTab.video);
 
   @override
-  Widget build(BuildContext context) {
-    super.build(context);
+  Widget buildTab(BuildContext context, TeacherAnalyticsState state) {
     final l10n = AppLocalizations.of(context)!;
-    return TeacherAsyncView<List<TeacherStatsOption>>(
-      load: () => teacherStatsCourses(widget.api),
-      builder: (context, courses) {
-        if (courses.isEmpty) {
-          return _empty(Icons.school_outlined, l10n.teacherStatsNoCourse);
-        }
-        final courseId = _courseId ?? courses.first.id;
-        return ListView(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-          children: [
-            _Picker(
-              label: l10n.teacherStatsPickCourse,
-              options: courses,
-              selected: courseId,
-              // Đổi khoá → bỏ bài đang chọn
-              onChanged: (v) => setState(() {
-                _courseId = v;
-                _lessonId = null;
-              }),
-            ),
-            TeacherAsyncView<List<TeacherStatsOption>>(
-              key: ValueKey('lessons/$courseId'),
-              loading: const Padding(
-                padding: EdgeInsets.all(AppSpacing.xl),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-              load: () => teacherStatsLessons(widget.api, courseId),
-              builder: (context, lessons) {
-                if (lessons.isEmpty) {
-                  return _empty(
-                    Icons.video_library_outlined,
-                    l10n.teacherStatsNoLesson,
-                  );
-                }
-                final lessonId = lessons.any((l) => l.id == _lessonId)
-                    ? _lessonId!
-                    : lessons.first.id;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Picker(
-                      label: l10n.teacherStatsPickLesson,
-                      options: lessons,
-                      selected: lessonId,
-                      onChanged: (v) => setState(() => _lessonId = v),
-                    ),
-                    TeacherAsyncView<TeacherRewindHeatmap>(
-                      key: ValueKey('heat/$courseId/$lessonId'),
-                      loading: const Padding(
-                        padding: EdgeInsets.all(AppSpacing.xl),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
-                      load: () =>
-                          teacherRewindHeatmap(widget.api, courseId, lessonId),
-                      builder: (context, h) => _Heatmap(heatmap: h),
-                    ),
-                  ],
+    final cubit = context.read<TeacherAnalyticsCubit>();
+    return _options(context, state.courses, tab, (courses) {
+      if (courses.isEmpty) {
+        return _empty(Icons.school_outlined, l10n.teacherStatsNoCourse);
+      }
+      final courseId = state.courseId ?? courses.first.id;
+      return ListView(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        children: [
+          _Picker(
+            label: l10n.teacherStatsPickCourse,
+            options: courses,
+            selected: courseId,
+            // Đổi khoá → bỏ bài đang chọn
+            onChanged: cubit.selectCourse,
+          ),
+          TeacherFetchView<List<TeacherStatsOption>>(
+            key: ValueKey('lessons/$courseId'),
+            loading: _detailLoading,
+            fetch: () => cubit.repository.lessons(courseId),
+            builder: (context, lessons) {
+              if (lessons.isEmpty) {
+                return _empty(
+                  Icons.video_library_outlined,
+                  l10n.teacherStatsNoLesson,
                 );
-              },
-            ),
-          ],
-        );
-      },
-    );
+              }
+              final selected = state.lessonId;
+              final lessonId = lessons.any((l) => l.id == selected)
+                  ? selected!
+                  : lessons.first.id;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Picker(
+                    label: l10n.teacherStatsPickLesson,
+                    options: lessons,
+                    selected: lessonId,
+                    onChanged: cubit.selectLesson,
+                  ),
+                  TeacherFetchView<TeacherRewindHeatmap>(
+                    key: ValueKey('heat/$courseId/$lessonId'),
+                    loading: _detailLoading,
+                    fetch: () =>
+                        cubit.repository.rewindHeatmap(courseId, lessonId),
+                    builder: (context, h) => _Heatmap(heatmap: h),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      );
+    });
   }
 }
 

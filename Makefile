@@ -1,5 +1,5 @@
 .PHONY: gen genAll rebuild check get localize runDev runQa runProd \
-        release apk debug_apk lines force_upgrade integration_test \
+        apk debug_apk lines force_upgrade integration_test \
         test test_coverage performance_smoke performance_test performance_screens
 
 # Clean project, install dependencies & generate sources
@@ -36,23 +36,32 @@ test:
 test_coverage:
 	flutter test --coverage
 
-# Run with flavors — all use single main.dart + --dart-define=ENV
+# Cấu hình môi trường biên dịch vào app qua --dart-define-from-file (file .env.*
+# không đóng gói làm asset). --dart-define luôn thắng giá trị cùng khoá trong file,
+# bất kể thứ tự tham số (flutter_tools nối define từ file trước, CLI sau).
+DEFINES_DEV  = --dart-define-from-file=.env.dev --dart-define=ENV=dev
+DEFINES_QA   = --dart-define-from-file=.env.qa --dart-define=ENV=qa
+DEFINES_PROD = --dart-define-from-file=.env.prod --dart-define=ENV=prod
+# Release: làm rối mã Dart, symbol để giải mã stack trace lưu ở build/symbols
+RELEASE_FLAGS = --obfuscate --split-debug-info=build/symbols
+
+# Run with flavors — all use single main.dart
 runDev:
-	flutter run --flavor dev --dart-define=ENV=dev
+	flutter run --flavor dev $(DEFINES_DEV)
 
 runQa:
-	flutter run --flavor dev --dart-define=ENV=qa
+	flutter run --flavor qa $(DEFINES_QA)
 
 runProd:
-	flutter run --flavor prod --release --dart-define=ENV=prod
+	flutter run --flavor prod --release $(DEFINES_PROD)
 
-# Build release APK
+# Build release APK (flavor prod, applicationId com.duong.fortystudy)
 apk:
-	flutter build apk --flavor dev --release --dart-define=ENV=prod
+	flutter build apk --flavor prod --release $(DEFINES_PROD) $(RELEASE_FLAGS)
 
 # Build debug APK
 debug_apk:
-	flutter build apk --flavor dev --debug --dart-define=ENV=dev
+	flutter build apk --flavor dev --debug $(DEFINES_DEV)
 
 # Count lines of Dart code
 lines:
@@ -64,21 +73,21 @@ force_upgrade:
 
 # Run integration test
 integration_test:
-	flutter test integration_test --flavor dev
+	flutter test integration_test --flavor qa --dart-define=ENV=qa --dart-define=PREVIEW_DATA=false
 
 # Debug-only smoke run; validates that timing data is captured without hangs.
 performance_smoke:
-	flutter drive --driver=test_driver/integration_test.dart --target=integration_test/performance_test.dart --flavor dev --dart-define=ENV=dev $(if $(DEVICE),-d $(DEVICE),)
+	flutter drive --driver=test_driver/integration_test.dart --target=integration_test/performance_test.dart --flavor dev $(DEFINES_DEV) $(if $(DEVICE),-d $(DEVICE),)
 
 # Strict performance gate. Profile mode requires a physical iOS/Android device.
 performance_test:
 	@test -n "$(DEVICE)" || (echo "Usage: make performance_test DEVICE=<physical-device-id>" && exit 1)
-	flutter drive --driver=test_driver/integration_test.dart --target=integration_test/performance_test.dart --profile --flavor dev --dart-define=ENV=dev -d $(DEVICE)
+	flutter drive --driver=test_driver/integration_test.dart --target=integration_test/performance_test.dart --profile --flavor dev $(DEFINES_DEV) -d $(DEVICE)
 
 # Measure all screen fixtures; PROFILE=1 requires a physical mobile device.
 performance_screens:
 	@test -n "$(DEVICE)" || (echo "Usage: make performance_screens DEVICE=<id> [PROFILE=1]" && exit 1)
-	flutter drive --no-pub --driver=test_driver/integration_test.dart --target=integration_test/all_screens_performance_test.dart $(if $(PROFILE),--profile,) --flavor dev --dart-define=ENV=dev --dart-define=PERFORMANCE_DEVICE=$(DEVICE) $(if $(SCREEN),--dart-define=PERFORMANCE_SCREEN=$(SCREEN),) -d $(DEVICE)
+	flutter drive --no-pub --driver=test_driver/integration_test.dart --target=integration_test/all_screens_performance_test.dart $(if $(PROFILE),--profile,) --flavor dev $(DEFINES_DEV) --dart-define=PERFORMANCE_DEVICE=$(DEVICE) $(if $(SCREEN),--dart-define=PERFORMANCE_SCREEN=$(SCREEN),) -d $(DEVICE)
 
 screenshot_test:
 	flutter drive --driver=test_driver/integration_test.dart --target=screenshot_test/settings_screenshot_test.dart --flavor dev

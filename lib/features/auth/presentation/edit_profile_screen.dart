@@ -157,8 +157,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   label: l10n.fullNameLabel,
                   icon: Icons.person_outline_rounded,
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty)
+                    if (v == null || v.trim().isEmpty) {
                       return l10n.authFullNameRequired;
+                    }
                     if (v.trim().length < 2) return l10n.authFullNameTooShort;
                     return null;
                   },

@@ -166,7 +166,7 @@ Backend có route nhưng mobile chưa có UI (so với web cần QA xác nhận 
 
 ## 6. Checklist QA thủ công (tài khoản `teacher1@demo.com`)
 
-Chuẩn bị: build `--dart-define=ENV=qa --dart-define=TEACHER_UI_PREVIEW=false`, sau đó xác nhận **không** có dòng "Dữ liệu mẫu · Chỉ xem giao diện". Ghi lại phiên bản mobile/web/backend. Bắt request bằng proxy hoặc log đã ẩn token. Với mỗi bước, mở cùng đối tượng trên web để so, rồi tải lại app.
+Chuẩn bị: build `--flavor qa --dart-define-from-file=.env.qa --dart-define=ENV=qa --dart-define=TEACHER_UI_PREVIEW=false`, sau đó xác nhận **không** có dòng "Dữ liệu mẫu · Chỉ xem giao diện". Ghi lại phiên bản mobile/web/backend. Bắt request bằng proxy hoặc log đã ẩn token. Với mỗi bước, mở cùng đối tượng trên web để so, rồi tải lại app.
 
 - [ ] Chọn nơi làm việc (cá nhân ↔ tổ chức): danh sách lớp/lịch đổi đúng phạm vi; không còn là thành viên thì có báo lỗi.
 - [ ] Lịch dạy: tuần có lịch lặp, buổi phát sinh, buổi đã huỷ; không trùng, không hiện buổi đã huỷ.

@@ -9,7 +9,7 @@ Future<Map<String, dynamic>> teacherCoursePages(
   String totalKey = 'total',
 }) async {
   final rows = <Map<String, dynamic>>[];
-  Map<String, dynamic> data = {};
+  var data = <String, dynamic>{};
   for (var page = 1; ; page++) {
     data = teacherMap(
       await api.get(path, query: {'page': page, pageSizeKey: 100}),
@@ -18,8 +18,9 @@ Future<Map<String, dynamic>> teacherCoursePages(
     rows.addAll(items);
     final total = int.tryParse('${data[totalKey]}');
     if (items.isEmpty ||
-        (total != null ? rows.length >= total : items.length < 100))
+        (total != null ? rows.length >= total : items.length < 100)) {
       break;
+    }
   }
   return {...data, 'rows': rows};
 }

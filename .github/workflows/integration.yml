@@ -90,5 +90,5 @@ jobs:
           profile: Nexus 6
           # QA flow: tắt preview để FlowApp kiểm tra API giả thay vì dữ liệu mẫu.
           script: >-
-            flutter test ${{ steps.tests.outputs.files }} --flavor dev
+            flutter test ${{ steps.tests.outputs.files }} --flavor qa
             --dart-define=ENV=qa --dart-define=PREVIEW_DATA=false

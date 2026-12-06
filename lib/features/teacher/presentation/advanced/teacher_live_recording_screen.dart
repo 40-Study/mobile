@@ -1,22 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/student/presentation/learning/widgets/lesson_video_player.dart';
+import 'package:study/features/teacher/bloc/live/teacher_live_recordings_cubit.dart';
 import 'package:study/features/teacher/data/article_html.dart';
 import 'package:study/features/teacher/data/live_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_evaluation.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_live_repository.dart';
+import 'package:study/features/teacher/repository/teacher_live_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-class _RecordingData {
-  _RecordingData(this.session, this.recordings, this.analytics);
-  final Map<String, dynamic> session;
-  final TeacherLiveRecordings recordings;
-  final TeacherLiveAnalytics? analytics;
-}
 
 /// Xem bản ghi buổi live + thông tin buổi + thống kê người xem.
 class TeacherLiveRecordingScreen extends StatefulWidget {
@@ -38,59 +40,41 @@ class TeacherLiveRecordingScreen extends StatefulWidget {
 
 class _TeacherLiveRecordingScreenState
     extends State<TeacherLiveRecordingScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
-  int _revision = 0;
+  late final _repo = teacherRepo<TeacherLiveRepository>(
+    widget.api,
+    TeacherLiveRepositoryImpl.new,
+  );
+  // Đánh giá AI giữ trong cubit nên tải lại bản ghi không mất kết quả
+  late final _cubit = TeacherLiveRecordingsCubit(
+    live: _repo,
+    sessionId: widget.sessionId,
+    session: widget.session,
+  )..load();
+  // Bản ghi đang phát (chọn ở UI)
   String? _selectedId;
-  // Đánh giá AI giữ ở State để reload danh sách bản ghi không mất kết quả
-  List<TeacherSessionEvaluation>? _evals;
-  bool _evaluating = false;
-  Object? _evalError;
-  final Set<String> _recBusy = {};
 
-  Future<void> _evaluate() async {
-    if (_evaluating) return;
-    setState(() {
-      _evaluating = true;
-      _evalError = null;
-    });
-    try {
-      final rows = await teacherEvaluateLive(_api, widget.sessionId);
-      if (mounted) setState(() => _evals = rows);
-    } catch (e) {
-      if (mounted) setState(() => _evalError = e);
-    } finally {
-      if (mounted) setState(() => _evaluating = false);
-    }
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
   void _snack(String text) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-  // Chạy thao tác bản ghi, chặn bấm trùng theo từng dòng
-  Future<void> _recAction(String key, Future<String?> Function() action) async {
-    if (!_recBusy.add(key)) return;
-    setState(() {});
+  Future<void> _import(TeacherLiveRecording r) async {
     final l10n = AppLocalizations.of(context)!;
-    try {
-      final message = await action();
-      if (!mounted) return;
-      if (message != null) _snack(message);
-      _revision++;
-    } catch (e) {
-      if (mounted) _snack(teacherLiveRecordingError(e, l10n));
-    } finally {
-      _recBusy.remove(key);
-      if (mounted) setState(() {});
-    }
-  }
-
-  Future<void> _import(TeacherLiveRecording r) {
-    final l10n = AppLocalizations.of(context)!;
-    return _recAction(r.id, () async {
-      final status = await teacherImportRecording(_api, widget.sessionId, r.id);
-      return status == 'done'
-          ? l10n.teacherLiveRecImported
-          : l10n.teacherLiveRecImportStarted;
+    final result = await _cubit.importRecording(r.id);
+    if (!mounted || result == null) return;
+    _snack(switch (result) {
+      Success(value: final status) =>
+        status == 'done'
+            ? l10n.teacherLiveRecImported
+            : l10n.teacherLiveRecImportStarted,
+      FailureResult(error: final failure) => teacherLiveRecordingFailureText(
+        failure,
+        l10n,
+      ),
     });
   }
 
@@ -105,10 +89,10 @@ class _TeacherLiveRecordingScreenState
       danger: true,
     );
     if (!ok || !mounted) return;
-    await _recAction(r.id, () async {
-      await teacherDeleteRecording(_api, widget.sessionId, r.id);
-      return null;
-    });
+    final failure = (await _cubit.deleteRecording(r.id))?.errorOrNull;
+    if (failure != null && mounted) {
+      _snack(teacherLiveRecordingFailureText(failure, l10n));
+    }
   }
 
   Future<void> _addExternal() async {
@@ -117,28 +101,9 @@ class _TeacherLiveRecordingScreenState
       showDragHandle: true,
       isScrollControlled: true,
       builder: (_) =>
-          _ExternalRecordingSheet(api: _api, sessionId: widget.sessionId),
+          _ExternalRecordingSheet(repo: _repo, sessionId: widget.sessionId),
     );
-    if (added == true && mounted) setState(() => _revision++);
-  }
-
-  Future<_RecordingData> _load() async {
-    final results = await Future.wait<Object?>([
-      widget.session == null
-          ? _api.get('/livestream/${widget.sessionId}').then(teacherMap)
-          : Future.value(widget.session),
-      teacherLiveRecordings(_api, widget.sessionId),
-      // Thống kê lỗi/không có quyền không chặn việc xem bản ghi
-      teacherLiveAnalytics(
-        _api,
-        widget.sessionId,
-      ).then<TeacherLiveAnalytics?>((v) => v).catchError((Object _) => null),
-    ]);
-    return _RecordingData(
-      results[0]! as Map<String, dynamic>,
-      results[1]! as TeacherLiveRecordings,
-      results[2] as TeacherLiveAnalytics?,
-    );
+    if (added == true) await _cubit.load();
   }
 
   Future<void> _openExternal(String url) async {
@@ -190,7 +155,7 @@ class _TeacherLiveRecordingScreenState
   ) {
     final label = _recordingLabel(l10n, r, i);
     final status = _recordingStatus(l10n, r);
-    final busy = _recBusy.contains(r.id);
+    final busy = _cubit.state.busyIds.contains(r.id);
     return AppListRow(
       key: Key('teacher_live_rec_${r.id}'),
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
@@ -241,13 +206,19 @@ class _TeacherLiveRecordingScreenState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherLiveRecordingsCubit, TeacherLiveRecordingsState>(
+        bloc: _cubit,
+        builder: _scaffold,
+      );
+
+  Widget _scaffold(BuildContext context, TeacherLiveRecordingsState state) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.teacherLiveRecordingLink)),
-      body: TeacherAsyncView<_RecordingData>(
-        refreshToken: _revision,
-        load: _load,
+      body: TeacherLoadView<TeacherLiveRecordingData>(
+        state: state.load,
+        onRetry: _cubit.load,
         builder: (context, data) {
           final s = data.session;
           final items = data.recordings.items;
@@ -260,7 +231,7 @@ class _TeacherLiveRecordingScreenState
           final a = data.analytics;
           final ended = s['status'] == 'ended' || end != null;
           return RefreshIndicator(
-            onRefresh: () async => setState(() => _revision++),
+            onRefresh: _cubit.load,
             child: ListView(
               padding: const EdgeInsets.only(bottom: AppSpacing.xl),
               children: [
@@ -300,10 +271,10 @@ class _TeacherLiveRecordingScreenState
                 ),
                 if (ended && data.recordings.canManage)
                   TeacherLiveEvaluationSection(
-                    evaluations: _evals,
-                    busy: _evaluating,
-                    error: _evalError,
-                    onEvaluate: _evaluate,
+                    evaluations: state.evaluations,
+                    busy: state.evaluating,
+                    failure: state.evalFailure,
+                    onEvaluate: _cubit.evaluate,
                   ),
                 if (ended && data.recordings.canManage)
                   TeacherSection(
@@ -431,8 +402,8 @@ class _TeacherLiveRecordingScreenState
 
 /// Sheet thêm bản ghi bằng link ngoài (url + phần tuỳ chọn, theo DTO BE).
 class _ExternalRecordingSheet extends StatefulWidget {
-  const _ExternalRecordingSheet({required this.api, required this.sessionId});
-  final TeacherApi api;
+  const _ExternalRecordingSheet({required this.repo, required this.sessionId});
+  final TeacherLiveRepository repo;
   final String sessionId;
   @override
   State<_ExternalRecordingSheet> createState() =>
@@ -443,8 +414,9 @@ class _ExternalRecordingSheetState extends State<_ExternalRecordingSheet> {
   final _form = GlobalKey<FormState>();
   final _url = TextEditingController();
   final _part = TextEditingController();
+  // Sheet một hành động → gọi repository trực tiếp, cờ bận cục bộ
   bool _busy = false;
-  Object? _error;
+  Failure? _error;
 
   @override
   void dispose() {
@@ -459,19 +431,20 @@ class _ExternalRecordingSheetState extends State<_ExternalRecordingSheet> {
       _busy = true;
       _error = null;
     });
-    try {
-      await teacherAddExternalRecording(
-        widget.api,
-        widget.sessionId,
-        url: _url.text,
-        part: int.tryParse(_part.text.trim()),
-      );
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) setState(() => _error = e);
-    } finally {
-      if (mounted) setState(() => _busy = false);
+    final result = await widget.repo.addExternalRecording(
+      widget.sessionId,
+      url: _url.text,
+      part: int.tryParse(_part.text.trim()),
+    );
+    if (!mounted) return;
+    if (result.isSuccess) {
+      Navigator.pop(context, true);
+      return;
     }
+    setState(() {
+      _error = result.errorOrNull;
+      _busy = false;
+    });
   }
 
   @override
@@ -534,7 +507,7 @@ class _ExternalRecordingSheetState extends State<_ExternalRecordingSheet> {
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.sm),
                     child: Text(
-                      teacherLiveRecordingError(_error!, l10n),
+                      teacherLiveRecordingFailureText(_error!, l10n),
                       style: tt.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.error,
                       ),

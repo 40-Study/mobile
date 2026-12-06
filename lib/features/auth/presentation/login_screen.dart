@@ -10,8 +10,8 @@ import 'package:study/features/auth/presentation/utils/login_failure_message.dar
 import 'package:study/features/auth/presentation/utils/validators.dart';
 import 'package:study/features/auth/presentation/widgets/auth_animated_submit_button.dart';
 import 'package:study/features/auth/presentation/widgets/auth_animations.dart';
-import 'package:study/features/auth/presentation/widgets/auth_layout.dart';
 import 'package:study/features/auth/presentation/widgets/auth_form_card.dart';
+import 'package:study/features/auth/presentation/widgets/auth_layout.dart';
 import 'package:study/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:study/features/auth/presentation/widgets/login_bear.dart';
 import 'package:study/features/auth/presentation/widgets/oauth_button.dart';

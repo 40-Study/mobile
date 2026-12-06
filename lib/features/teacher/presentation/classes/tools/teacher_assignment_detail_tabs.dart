@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/teacher/data/teacher_assignment_manage_api.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
@@ -450,6 +451,6 @@ class TeacherExtensionRequestsView extends StatelessWidget {
 }
 
 /// Lỗi tải một phần (roster/thống kê/gia hạn) trong tab, có nút thử lại.
-Widget teacherManageTabError(Object error, VoidCallback onRetry) => ListView(
-  children: [TeacherErrorView(error: error, onRetry: onRetry)],
+Widget teacherManageTabError(Failure failure, VoidCallback onRetry) => ListView(
+  children: [TeacherErrorView(failure: failure, onRetry: onRetry)],
 );

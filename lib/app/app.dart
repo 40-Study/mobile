@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/app/keyboard_dismissal.dart';
 import 'package:study/app/localization.dart';
+import 'package:study/app/push_foreground_banner.dart';
 import 'package:study/bloc/init/init_bloc.dart';
 import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/app_theme.dart';
@@ -68,9 +69,10 @@ class _AppState extends State<App> {
                 darkTheme: theme.dark(),
                 themeMode: themeMode,
                 navigatorKey: navigator.navigatorKey,
+                scaffoldMessengerKey: navigator.scaffoldMessengerKey,
                 onGenerateRoute: navigator.onGenerateRoute,
                 builder: (_, child) => AppKeyboardDismissal(
-                  child: _AppListeners(
+                  child: AppListeners(
                     navigator: navigator,
                     child: child ?? const SizedBox.shrink(),
                   ),
@@ -93,11 +95,25 @@ class _AppState extends State<App> {
   }
 }
 
-class _AppListeners extends StatelessWidget {
-  const _AppListeners({required this.navigator, required this.child});
+/// Listener toàn app (điều hướng theo Init/Auth, push FCM). Public để test
+/// wiring push foreground mà không phải dựng cả [App].
+@visibleForTesting
+class AppListeners extends StatefulWidget {
+  const AppListeners({required this.navigator, required this.child});
 
   final NavigationService navigator;
   final Widget child;
+
+  @override
+  State<AppListeners> createState() => _AppListenersState();
+}
+
+class _AppListenersState extends State<AppListeners> {
+  late final PushForegroundBanner _banner = PushForegroundBanner(
+    navigatorKey: widget.navigator.navigatorKey,
+    messengerKey: widget.navigator.scaffoldMessengerKey,
+    onView: (n) => _openFromPush(widget.navigator, n),
+  );
 
   PushNotificationService? get _push =>
       diContainer.isRegistered<PushNotificationService>()
@@ -105,8 +121,27 @@ class _AppListeners extends StatelessWidget {
       : null;
 
   @override
+  void initState() {
+    super.initState();
+    final push = _push;
+    if (push == null) return;
+    push.onOpen ??= (n) => _openFromPush(widget.navigator, n);
+    // Push lúc app đang mở: service chỉ gọi khi app sẵn sàng (đã đăng nhập)
+    push.onForeground = _banner.show;
+  }
+
+  @override
+  void dispose() {
+    final push = _push;
+    if (push != null && push.onForeground == _banner.show) {
+      push.onForeground = null;
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    _push?.onOpen ??= (n) => _openFromPush(navigator, n);
+    final navigator = widget.navigator;
     return MultiBlocListener(
       listeners: [
         BlocListener<InitBloc, InitState>(
@@ -126,19 +161,24 @@ class _AppListeners extends StatelessWidget {
           listenWhen: (prev, curr) =>
               curr is AuthAuthenticated &&
               (prev is! AuthAuthenticated || prev.user.id != curr.user.id),
-          listener: (_, _) => _push?.syncToken(),
+          listener: (_, _) {
+            // Đổi tài khoản: bỏ banner push của tài khoản cũ
+            _banner.hide();
+            _push?.syncToken();
+          },
         ),
         BlocListener<AuthBloc, AuthState>(
           listenWhen: (prev, curr) =>
               prev is AuthAuthenticated && curr is AuthUnauthenticated,
           listener: (_, state) {
             if (state is AuthUnauthenticated) {
+              _banner.hide();
               navigator.pushAndRemoveAll(Routes.login);
             }
           },
         ),
       ],
-      child: child,
+      child: widget.child,
     );
   }
 }

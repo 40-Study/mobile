@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:intl/intl.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
@@ -12,6 +12,9 @@ import 'package:study/features/teacher/data/teacher_requests_api.dart';
 
 /// Một dòng điểm danh nháp/đã lưu (status theo enum BE).
 typedef TeacherAttendanceEntry = ({String status, String note});
+
+/// Bản ghi điểm danh đã có trên server (id để PUT sửa).
+typedef TeacherSavedAttendance = ({String? id, String status, String note});
 
 /// Lịch tuần/tháng: lớp trong phạm vi + các buổi (kể cả buổi đã huỷ có ngày).
 Future<(List<TeacherClassData>, List<TeacherOccurrence>)> teacherScheduleLoad(
@@ -106,8 +109,10 @@ DateTime teacherAt(DateTime date, String time) {
 }
 
 /// Bản ghi điểm danh hiện có của buổi: student_id → (id bản ghi, status, note).
-Future<Map<String, ({String? id, String status, String note})>>
-teacherSessionAttendances(TeacherApi api, String sessionId) async {
+Future<Map<String, TeacherSavedAttendance>> teacherSessionAttendances(
+  TeacherApi api,
+  String sessionId,
+) async {
   final rows = teacherList(
     await api.get('/sessions/$sessionId/attendances'),
   ).map(teacherMap);
@@ -217,57 +222,6 @@ Future<List<(String, String)>> teacherClassTeachers(
   ];
 }
 
-/// Tạo buổi live — POST /livestream; trả id buổi.
-Future<String?> teacherCreateLive(
-  TeacherApi api, {
-  required String title,
-  required String classId,
-  DateTime? start,
-  DateTime? end,
-  String location = '',
-}) async {
-  String rfc(DateTime d) =>
-      DateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'").format(d.toUtc());
-  final response = await api.post(
-    '/livestream',
-    data: {
-      'title': title,
-      'class_id': classId,
-      'max_viewers': 100,
-      'is_recorded': false,
-      'scheduled_at': ?start == null ? null : rfc(start),
-      'scheduled_end_at': ?end == null ? null : rfc(end),
-      if (location.isNotEmpty) 'location': location,
-    },
-  );
-  return teacherPayload(response)['id']?.toString();
-}
-
-/// Sửa buổi live — PUT /livestream/:id; chỉ gửi trường khác null.
-/// Chuỗi rỗng ở [location] để BE xoá địa điểm.
-Future<void> teacherUpdateLive(
-  TeacherApi api,
-  String id, {
-  String? title,
-  String? description,
-  DateTime? start,
-  DateTime? end,
-  String? location,
-}) async {
-  String rfc(DateTime d) =>
-      DateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'").format(d.toUtc());
-  await api.put(
-    '/livestream/$id',
-    data: {
-      'title': ?title,
-      'description': ?description,
-      'scheduled_at': ?start == null ? null : rfc(start),
-      'scheduled_end_at': ?end == null ? null : rfc(end),
-      'location': ?location,
-    },
-  );
-}
-
 /// Id user đang đăng nhập (rỗng nếu chưa rõ / chưa đăng ký DI).
 Future<String> teacherCurrentUserId() async {
   try {
@@ -339,6 +293,47 @@ bool teacherIsSessionNotStarted(Object error) =>
     error is DioException &&
     (error.response?.statusCode == 422 ||
         _errorText(error).contains('chưa tới giờ'));
+
+/// Bản [Failure] của [teacherIsNetworkError] (repository đã chuẩn hoá lỗi mạng
+/// thành [NetworkFailure]; lỗi chứng chỉ không tính là mất mạng).
+bool teacherIsNetworkFailure(Failure failure) =>
+    failure is NetworkFailure &&
+    failure.kind != NetworkFailureKind.badCertificate;
+
+String _failureText(ServerFailure failure) =>
+    '${failure.message ?? ''} ${failure.detail ?? ''}';
+
+/// Bản [Failure] của [teacherIsAttendanceConflict].
+bool teacherIsAttendanceConflictFailure(Failure failure) {
+  if (failure is! ServerFailure) return false;
+  if (failure.code == 'ATTENDANCE_ALREADY_RECORDED') return true;
+  if (failure.code == 'CLASS_ARCHIVED') return false;
+  return failure.statusCode == 409 ||
+      _failureText(failure).contains('already recorded');
+}
+
+/// Bản [Failure] của [teacherIsSessionNotStarted].
+bool teacherIsSessionNotStartedFailure(Failure failure) =>
+    failure is ServerFailure &&
+    (failure.statusCode == 422 ||
+        _failureText(failure).contains('chưa tới giờ'));
+
+/// Kết quả sinh buổi từ lịch cố định: số buổi tạo + các ngày bị bỏ qua.
+class TeacherGenerateReport {
+  const TeacherGenerateReport({required this.created, required this.skipped});
+
+  /// Đọc body BE (thành công hoặc 409 kèm `skipped`).
+  factory TeacherGenerateReport.fromBody(Object? response) {
+    final body = response is Map ? response : const <String, dynamic>{};
+    return TeacherGenerateReport(
+      created: body['data'] is List ? (body['data'] as List).length : 0,
+      skipped: teacherList(body['skipped']),
+    );
+  }
+
+  final int created;
+  final List<Map<String, dynamic>> skipped;
+}
 
 /// Nháp điểm danh lưu tạm trên máy khi mất mạng (secure storage vì có ghi chú HS).
 class TeacherAttendanceDraftStore {

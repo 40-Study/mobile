@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/features/parent/data/models/parent_homework_mapper.dart';
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
+import 'package:study/features/parent/data/models/parent_tone.dart';
 import 'package:study/features/parent/presentation/learning/homework/homework_l10n.dart';
 import 'package:study/l10n/app_localizations.dart';
 
@@ -40,6 +41,7 @@ void main() {
         const ParentHomeworkTime(ParentHomeworkTimeKind.daysLeft, 3),
       );
       expect(item.dueTag, ParentHomeworkDueTag.dueOn);
+      expect(item.dueTone, ParentItemTone.blue);
     });
 
     test('should mark not_started urgent only when due within 24h', () {
@@ -50,6 +52,7 @@ void main() {
       expect(item.status, ParentHomeworkStatus.notStarted);
       expect(item.isUrgent, isTrue);
       expect(item.dueTag, ParentHomeworkDueTag.urgent);
+      expect(item.dueTone, ParentItemTone.red);
       expect(
         item.timeRemaining,
         const ParentHomeworkTime(ParentHomeworkTimeKind.hoursLeft, 5),
@@ -61,6 +64,7 @@ void main() {
       expect(item.isUrgent, isFalse);
       expect(item.dueDate, isNull);
       expect(item.dueTag, ParentHomeworkDueTag.noDue);
+      expect(item.dueTone, ParentItemTone.neutral);
       expect(
         item.timeRemaining,
         const ParentHomeworkTime(ParentHomeworkTimeKind.noDue),
@@ -119,6 +123,7 @@ void main() {
       );
       expect(item.status, ParentHomeworkStatus.completed);
       expect(item.dueTag, ParentHomeworkDueTag.completed);
+      expect(item.dueTone, ParentItemTone.green);
     });
 
     test('should keep class_name and teacher null when API omits them', () {

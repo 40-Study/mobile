@@ -37,7 +37,7 @@ class SwitchProfileSection extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             itemCount: profiles.length,
-            separatorBuilder: (_, __) => AppSpacing.hGap12,
+            separatorBuilder: (_, _) => AppSpacing.hGap12,
             itemBuilder: (context, index) {
               final profile = profiles[index];
               final isSelected = activeProfile?.id == profile.id;

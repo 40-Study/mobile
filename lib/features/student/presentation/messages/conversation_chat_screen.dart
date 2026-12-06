@@ -77,14 +77,7 @@ class ConversationChatScreen extends StatefulWidget {
 class _ConversationChatScreenState extends State<ConversationChatScreen> {
   final _composer = TextEditingController();
   // Báo cubit khi app vào nền để hoãn đánh dấu đã đọc
-  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
-    onResume: () => context.read<ConversationChatCubit>().appVisibilityChanged(
-      foreground: true,
-    ),
-    onHide: () => context.read<ConversationChatCubit>().appVisibilityChanged(
-      foreground: false,
-    ),
-  );
+  late final AppLifecycleListener _lifecycle;
   String? _editingId;
   late final ChatDraftStore _drafts = context.read<ChatDraftStore>();
   late final String _conversationId = context
@@ -95,7 +88,14 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
   void initState() {
     super.initState();
     _composer.text = _drafts.read(_conversationId);
-    _lifecycle;
+    _lifecycle = AppLifecycleListener(
+      onResume: () => context
+          .read<ConversationChatCubit>()
+          .appVisibilityChanged(foreground: true),
+      onHide: () => context.read<ConversationChatCubit>().appVisibilityChanged(
+        foreground: false,
+      ),
+    );
   }
 
   @override
@@ -131,7 +131,8 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
       return;
     }
     _drafts.write(_conversationId, '');
-    cubit.send(text);
+    // Gửi nền: trạng thái gửi/lỗi do cubit phát, không chặn composer
+    unawaited(cubit.send(text));
   }
 
   Future<void> _pickAttachments() async {

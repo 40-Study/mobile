@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/features/teacher/bloc/assignments/teacher_assignment_detail_cubit.dart';
 import 'package:study/features/teacher/data/class_api.dart'
     show teacherLanguageLabel;
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_assignment_manage_api.dart';
-import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/classes/tools/assignment_format.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_detail_sheets.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_detail_tabs.dart';
@@ -15,36 +17,20 @@ import 'package:study/features/teacher/presentation/classes/tools/teacher_assign
 import 'package:study/features/teacher/presentation/classes/tools/teacher_submission_detail.dart';
 import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_repository.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-
-class _Detail {
-  _Detail(this.a);
-  final Map<String, dynamic> a;
-
-  // Mỗi phần tải riêng: lỗi một phần chỉ hiện trong tab của nó
-  AssignmentRoster? roster;
-  Object? rosterError;
-  AssignmentStats? stats;
-  Object? statsError;
-  List<ExtensionRequest>? extensions;
-  Object? extensionsError;
-
-  bool get published => a['is_published'] == true;
-
-  /// Thông tin bài từ roster/stats (có class_name, kind, status).
-  Map<String, dynamic> get ref => {
-    ...?stats?.assignment,
-    ...?roster?.assignment,
-  };
-}
 
 /// Quản lý một bài tập: đầu màn 4 số, tab Học viên / Thống kê / Gia hạn,
 /// đáy Nhắc nộp + Chốt điểm, menu ⋯ cho thao tác hàng loạt. Bài nháp chỉ hiện
 /// thông tin + nút công bố. Không có quyền ghi thì chỉ xem.
-class TeacherAssignmentDetail extends StatefulWidget {
+class TeacherAssignmentDetail extends StatelessWidget {
   const TeacherAssignmentDetail({
     super.key,
     required this.api,
@@ -58,31 +44,46 @@ class TeacherAssignmentDetail extends StatefulWidget {
 
   /// Quyền mặc định (vd. can_manage của lớp) khi BE chưa trả `can_write`.
   final bool canWrite;
+
   @override
-  State<TeacherAssignmentDetail> createState() =>
-      _TeacherAssignmentDetailState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherAssignmentDetailCubit(
+      assignments: teacherRepo<TeacherAssignmentRepository>(
+        api,
+        TeacherAssignmentRepositoryImpl.new,
+      ),
+      assignmentId: id,
+    )..load(),
+    child: _AssignmentDetailView(screen: this),
+  );
 }
 
-class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
+class _AssignmentDetailView extends StatefulWidget {
+  const _AssignmentDetailView({required this.screen});
+  final TeacherAssignmentDetail screen;
+  @override
+  State<_AssignmentDetailView> createState() => _AssignmentDetailViewState();
+}
+
+class _AssignmentDetailViewState extends State<_AssignmentDetailView>
     with SingleTickerProviderStateMixin {
-  late final _manage = TeacherAssignmentManageApi(widget.api, widget.id);
   late final _tabs = TabController(
     length: 3,
-    initialIndex: widget.initialTab.clamp(0, 2),
+    initialIndex: widget.screen.initialTab.clamp(0, 2),
     vsync: this,
   );
-  int revision = 0;
-  bool busy = false;
-  _Detail? _data;
+
+  TeacherAssignmentDetailCubit get _cubit =>
+      context.read<TeacherAssignmentDetailCubit>();
+  TeacherApi get _api => widget.screen.api;
+  String get _id => widget.screen.id;
+  TeacherAssignmentDetailData? get _data => _cubit.state.data;
+  bool get busy => _cubit.state.busy;
 
   /// Ưu tiên `assignment.can_write` của /stats, rồi `can_write` phẳng của
   /// GET /assignments/:id; vắng cả hai → theo `canWrite` truyền vào.
   bool get _canWrite =>
-      _data?.stats?.canWrite ??
-      switch (_data?.a['can_write']) {
-        final bool value => value,
-        _ => widget.canWrite,
-      };
+      _data?.canWrite(widget.screen.canWrite) ?? widget.screen.canWrite;
 
   @override
   void dispose() {
@@ -90,58 +91,17 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
     super.dispose();
   }
 
-  Future<_Detail> _load() async {
-    final data = _Detail(
-      toolPayload(await widget.api.get('/assignments/${widget.id}')),
+  void _refresh() => _cubit.refresh();
+
+  /// Báo kết quả lệnh nút (cubit đã khoá nút + tải lại khi thành công).
+  void _report<T>(ApiResult<T>? result, String? Function(T value) message) {
+    if (result == null || !mounted) return;
+    final text = result.when(
+      success: message,
+      failure: (f) =>
+          teacherFailureMessage(f, l10n: AppLocalizations.of(context)),
     );
-    if (data.published) {
-      await Future.wait<void>([
-        () async {
-          try {
-            data.roster = await _manage.roster();
-          } catch (e) {
-            data.rosterError = e;
-          }
-        }(),
-        () async {
-          try {
-            data.stats = await _manage.stats();
-          } catch (e) {
-            data.statsError = e;
-          }
-        }(),
-        () async {
-          try {
-            data.extensions = await _manage.extensionRequests();
-          } catch (e) {
-            data.extensionsError = e;
-          }
-        }(),
-      ]);
-    }
-    if (mounted) setState(() => _data = data);
-    return data;
-  }
-
-  void _refresh() => setState(() => revision++);
-
-  /// Chạy một thao tác ghi: khoá nút, báo kết quả/lỗi, tải lại.
-  Future<void> _run(Future<String?> Function() action) async {
-    if (busy) return;
-    final l10n = AppLocalizations.of(context)!;
-    setState(() => busy = true);
-    try {
-      final message = await action();
-      if (!mounted) return;
-      if (message != null) teacherClassSnack(context, message);
-      _refresh();
-    } catch (e) {
-      if (mounted) {
-        teacherClassSnack(context, teacherErrorMessage(e, l10n: l10n));
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
+    if (text != null) teacherClassSnack(context, text);
   }
 
   Future<void> mutate(String action) async {
@@ -160,33 +120,34 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
       danger: !publish,
     );
     if (!ok || !mounted) return;
-    await _run(() async {
-      await widget.api.post('/assignments/${widget.id}/$action');
-      return publish ? l10n.teacherAssignmentPublishedToast : null;
-    });
+    _report(
+      await _cubit.setPublished(published: publish),
+      (_) => publish ? l10n.teacherAssignmentPublishedToast : null,
+    );
   }
 
   Future<void> _push(Widget screen) async {
+    final cubit = _cubit;
     await teacherPush<Object?>(context, screen);
-    if (mounted) _refresh();
+    await cubit.refresh();
   }
 
   void _records({required bool tests}) => _push(
     TeacherAssignmentRecords(
-      api: widget.api,
-      id: widget.id,
+      api: _api,
+      id: _id,
       tests: tests,
       canWrite: tests && _canWrite,
-      classId: _data?.a['class_id']?.toString(),
-      assignmentTitle: '${_data?.a['title'] ?? ''}',
+      classId: _data?.assignment['class_id']?.toString(),
+      assignmentTitle: '${_data?.assignment['title'] ?? ''}',
     ),
   );
 
   void _openSubmission(RosterRow row) => _push(
     TeacherSubmissionDetail(
-      api: widget.api,
+      api: _api,
       submissionId: row.submission!.id,
-      assignmentTitle: '${_data?.a['title'] ?? ''}',
+      assignmentTitle: '${_data?.assignment['title'] ?? ''}',
       attempt: row.attempts > 0 ? row.attempts : null,
       studentName: row.name,
     ),
@@ -214,15 +175,11 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
         : parts.join('. ');
   }
 
-  Future<void> _remind([String? studentId]) {
+  Future<void> _remind([String? studentId]) async {
     final l10n = AppLocalizations.of(context)!;
-    return _run(
-      () async => _remindText(
-        l10n,
-        await _manage.remind(
-          studentIds: studentId == null ? null : [studentId],
-        ),
-      ),
+    _report(
+      await _cubit.remind(studentId: studentId),
+      (r) => _remindText(l10n, r),
     );
   }
 
@@ -232,7 +189,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
     final l10n = AppLocalizations.of(context)!;
     final done = await showTeacherFinalizeSheet(
       context,
-      run: (mode, dryRun) => _manage.finalize(mode: mode, dryRun: dryRun),
+      run: (mode, dryRun) => _cubit.finalize(mode, dryRun: dryRun),
     );
     if (done == null || !mounted) return;
     teacherClassSnack(
@@ -251,10 +208,15 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
       context,
       request: r,
       approve: (until, note) async {
-        await _manage.approveExtension(r.id, approvedUntil: until, note: note);
-        approved = true;
+        final result = await _cubit.approveExtension(
+          r.id,
+          until: until,
+          note: note,
+        );
+        approved = result.isSuccess;
+        return result;
       },
-      reject: (note) => _manage.rejectExtension(r.id, note: note),
+      reject: (note) => _cubit.rejectExtension(r.id, note: note),
     );
     if (!done || !mounted) return;
     teacherClassSnack(
@@ -275,14 +237,14 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
     final ok = await teacherToolForm(
       context,
       title: l10n.teacherManageExtendTitle,
-      fields: {label: '${_data?.a['end_time'] ?? ''}'},
+      fields: {label: '${_data?.assignment['end_time'] ?? ''}'},
       dateFields: {label},
       validate: (v) => DateTime.tryParse(v[label] ?? '') == null
           ? l10n.teacherManageNewDeadlineRequired
           : null,
-      save: (v) async {
+      submit: (v) {
         saved = DateTime.parse(v[label]!);
-        await _manage.extend(saved!);
+        return _cubit.extend(saved!);
       },
     );
     if (!ok || !mounted || saved == null) return;
@@ -304,18 +266,15 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
       danger: true,
     );
     if (!ok || !mounted) return;
-    await _run(() async {
-      await _manage.close();
-      return l10n.teacherManageClosedToast;
-    });
+    _report(
+      await _cubit.closeAssignment(),
+      (_) => l10n.teacherManageClosedToast,
+    );
   }
 
-  Future<void> _reopen() {
+  Future<void> _reopen() async {
     final l10n = AppLocalizations.of(context)!;
-    return _run(() async {
-      await _manage.reopen();
-      return l10n.teacherManageReopenedToast;
-    });
+    _report(await _cubit.reopen(), (_) => l10n.teacherManageReopenedToast);
   }
 
   Future<void> _regrade() async {
@@ -328,8 +287,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
       cancelLabel: l10n.cancel,
     );
     if (!ok || !mounted) return;
-    await _run(() async {
-      final r = await _manage.regrade();
+    _report(await _cubit.regrade(), (r) {
       final marked = num.tryParse('${r['marked']}')?.toInt() ?? 0;
       final finalized = num.tryParse('${r['finalized_grades']}')?.toInt() ?? 0;
       return [
@@ -341,19 +299,14 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
 
   Future<void> _duplicate() async {
     final l10n = AppLocalizations.of(context)!;
-    final current = _data?.a['class_id']?.toString();
-    List<TeacherClassData> classes;
-    try {
-      classes = (await teacherAssignedClasses(
-        widget.api,
-      )).where((c) => c.canManage && c.id != current).toList();
-    } catch (e) {
-      if (mounted) {
-        teacherClassSnack(context, teacherErrorMessage(e, l10n: l10n));
-      }
+    final targets = await _cubit.duplicateTargets();
+    if (!mounted) return;
+    final failure = targets.errorOrNull;
+    if (failure != null) {
+      teacherClassSnack(context, teacherFailureMessage(failure, l10n: l10n));
       return;
     }
-    if (!mounted) return;
+    final classes = targets.valueOrNull ?? const [];
     if (classes.isEmpty) {
       teacherClassSnack(context, l10n.teacherManageNoTargetClass);
       return;
@@ -366,7 +319,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
       title: l10n.teacherManageDuplicateTitle,
       fields: {
         classLabel: classes.first.id,
-        titleLabel: '${_data?.a['title'] ?? ''}',
+        titleLabel: '${_data?.assignment['title'] ?? ''}',
       },
       choices: {
         classLabel: {for (final c in classes) c.id: c.name},
@@ -374,12 +327,13 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
       validate: (v) => (v[titleLabel] ?? '').trim().isEmpty
           ? l10n.teacherAssignmentEditInvalid
           : null,
-      save: (v) async {
-        final r = await _manage.duplicate(
+      submit: (v) async {
+        final r = await _cubit.duplicate(
           classId: v[classLabel]!,
           title: v[titleLabel],
         );
-        copied = num.tryParse('${r['test_case_count']}')?.toInt() ?? 0;
+        copied = r.valueOrNull ?? 0;
+        return r;
       },
     );
     if (ok && mounted) {
@@ -387,40 +341,31 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
     }
   }
 
-  /// Học viên sẽ bị cho 0 điểm: chưa nộp, chưa có điểm, không có hạn riêng.
-  int _zeroCandidates(DateTime now) =>
-      (_data?.roster?.items ?? const <RosterRow>[])
-          .where(
-            (r) =>
-                r.notSubmitted &&
-                r.grade == null &&
-                !(r.extension?.activeUntil?.isAfter(now) ?? false),
-          )
-          .length;
-
   Future<void> _zero() async {
     final l10n = AppLocalizations.of(context)!;
     final ok = await teacherConfirmSheet(
       context,
-      title: l10n.teacherManageZeroConfirm(_zeroCandidates(DateTime.now())),
+      title: l10n.teacherManageZeroConfirm(
+        _data?.zeroCandidates(DateTime.now()) ?? 0,
+      ),
       message: l10n.teacherManageZeroMessage,
       confirmLabel: l10n.teacherManageZeroAction,
       cancelLabel: l10n.cancel,
       danger: true,
     );
     if (!ok || !mounted) return;
-    await _run(() async {
-      final r = await _manage.zeroGrades();
-      return l10n.teacherManageZeroToast(r.affected.length);
-    });
+    _report(
+      await _cubit.zeroGrades(),
+      (r) => l10n.teacherManageZeroToast(r.affected.length),
+    );
   }
 
-  Future<void> _undoZero(RosterRow row) {
+  Future<void> _undoZero(RosterRow row) async {
     final l10n = AppLocalizations.of(context)!;
-    return _run(() async {
-      await _manage.undoZeroGrades([row.studentId]);
-      return l10n.teacherManageUndoZeroToast;
-    });
+    _report(
+      await _cubit.undoZero(row.studentId),
+      (_) => l10n.teacherManageUndoZeroToast,
+    );
   }
 
   Future<void> _menu() async {
@@ -428,7 +373,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
     final data = _data;
     if (data == null) return;
     final now = DateTime.now();
-    final a = data.a;
+    final a = data.assignment;
     final write = _canWrite;
     final published = data.published;
     final submitted = data.roster?.count('submitted');
@@ -520,7 +465,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
     if (!mounted || action == null) return;
     switch (action) {
       case 'edit':
-        await _push(TeacherAssignmentEditor(api: widget.api, initial: a));
+        await _push(TeacherAssignmentEditor(api: _api, initial: a));
       case 'tests':
         _records(tests: true);
       case 'submissions':
@@ -561,9 +506,14 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherAssignmentDetailCubit, TeacherAssignmentDetailState>(
+        builder: _content,
+      );
+
+  Widget _content(BuildContext context, TeacherAssignmentDetailState state) {
     final l10n = AppLocalizations.of(context)!;
-    final data = _data;
+    final data = state.data;
     final now = DateTime.now();
     final roster = data?.roster;
     final remindable =
@@ -581,14 +531,17 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
             ),
         ],
       ),
-      body: TeacherAsyncView<_Detail>(
-        refreshToken: revision,
-        load: _load,
+      body: TeacherLoadView<TeacherAssignmentDetailData>(
+        state: state.load,
+        onRetry: _cubit.load,
         builder: (context, d) => d.published
             ? _manageBody(context, d, now)
             : ListView(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-                children: [_header(context, d, now), ..._info(context, d.a)],
+                children: [
+                  _header(context, d, now),
+                  ..._info(context, d.assignment),
+                ],
               ),
       ),
       bottomNavigationBar: data == null || !_canWrite
@@ -638,9 +591,13 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
     _ => l10n.teacherAssignmentsOpen,
   };
 
-  Widget _header(BuildContext context, _Detail d, DateTime now) {
+  Widget _header(
+    BuildContext context,
+    TeacherAssignmentDetailData d,
+    DateTime now,
+  ) {
     final l10n = AppLocalizations.of(context)!;
-    final a = d.a;
+    final a = d.assignment;
     final ref = d.ref;
     final status = '${ref['status'] ?? ''}';
     final (label, tone) = status.isEmpty
@@ -667,7 +624,11 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
     );
   }
 
-  Widget _manageBody(BuildContext context, _Detail d, DateTime now) {
+  Widget _manageBody(
+    BuildContext context,
+    TeacherAssignmentDetailData d,
+    DateTime now,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final roster = d.roster;
     final stats = d.stats;
@@ -724,7 +685,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
             children: [
               _rosterTab(context, d, now),
               stats == null
-                  ? teacherManageTabError(d.statsError!, _refresh)
+                  ? teacherManageTabError(d.statsFailure!, _refresh)
                   : TeacherAssignmentStatsView(
                       stats: stats,
                       canWrite: _canWrite,
@@ -732,7 +693,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
                       onRemind: busy ? null : _remind,
                     ),
               d.extensions == null
-                  ? teacherManageTabError(d.extensionsError!, _refresh)
+                  ? teacherManageTabError(d.extensionsFailure!, _refresh)
                   : TeacherExtensionRequestsView(
                       requests: d.extensions!,
                       canWrite: _canWrite && !busy,
@@ -745,10 +706,16 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail>
     );
   }
 
-  Widget _rosterTab(BuildContext context, _Detail d, DateTime now) {
+  Widget _rosterTab(
+    BuildContext context,
+    TeacherAssignmentDetailData d,
+    DateTime now,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final roster = d.roster;
-    if (roster == null) return teacherManageTabError(d.rosterError!, _refresh);
+    if (roster == null) {
+      return teacherManageTabError(d.rosterFailure!, _refresh);
+    }
     if (roster.items.isEmpty) {
       return ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),

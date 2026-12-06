@@ -243,8 +243,9 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
     final currentState = state;
     if (currentState is! CourseDetailSuccess) return;
     // Prevent duplicate request
-    if (currentState.isBookmarkUpdating || !currentState.isBookmarkKnown)
+    if (currentState.isBookmarkUpdating || !currentState.isBookmarkKnown) {
       return;
+    }
 
     final courseId = currentState.course?.id;
     if (courseId == null || courseId.isEmpty) return;
@@ -325,8 +326,9 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
 
     final course = currentState.course;
     final courseId = course?.id ?? currentState.enrollment.courseId;
-    if (courseId == null || event.enrollmentId != currentState.enrollment.id)
+    if (courseId == null || event.enrollmentId != currentState.enrollment.id) {
       return;
+    }
     final routeVersion = _routeVersion;
 
     emit(

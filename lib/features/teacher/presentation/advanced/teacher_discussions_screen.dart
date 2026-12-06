@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:study/ui/components/app_list_row.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/features/teacher/data/course_discussions.dart';
-import 'package:study/theme/theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/features/teacher/bloc/messaging/teacher_discussions_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_messaging_repository.dart';
+import 'package:study/features/teacher/repository/teacher_messaging_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/app_list_row.dart';
 import 'package:study/widgets/empty_state.dart';
 
 class TeacherDiscussionsScreen extends StatefulWidget {
@@ -26,9 +33,24 @@ class TeacherDiscussionsScreen extends StatefulWidget {
 }
 
 class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
-  late final api = widget.api ?? TeacherApi();
-  int page = 1, revision = 0;
-  bool unanswered = true;
+  // Màn chi tiết nhận TeacherApi; lấy từ DI/tham số
+  late final api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  late final _repo = teacherRepo<TeacherMessagingRepository>(
+    widget.api,
+    TeacherMessagingRepositoryImpl.new,
+  );
+  late final _cubit = TeacherDiscussionsCubit(
+    messaging: _repo,
+    lessonId: widget.lessonId,
+    courseId: widget.courseId,
+  )..load();
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
+
   Future<void> create() async {
     final title = TextEditingController(), content = TextEditingController();
     bool saving = false;
@@ -84,26 +106,26 @@ class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
                           return;
                         }
                         update(() => saving = true);
-                        try {
-                          await api.post(
-                            '/discussions',
-                            data: {
-                              'title': title.text.trim(),
-                              'content': content.text.trim(),
-                              'category': 'qna',
-                              if (widget.lessonId != null)
-                                'lesson_id': widget.lessonId,
-                            },
-                          );
-                          if (dialog.mounted) Navigator.pop(dialog);
-                          if (mounted) setState(() => revision++);
-                        } catch (e) {
-                          if (dialog.mounted) {
-                            update(() {
-                              error = teacherErrorMessage(e, l10n: l10n);
-                              saving = false;
-                            });
-                          }
+                        // Một hành động → gọi repository trực tiếp
+                        final result = await _repo.createDiscussion(
+                          title: title.text.trim(),
+                          content: content.text.trim(),
+                          lessonId: widget.lessonId,
+                        );
+                        switch (result) {
+                          case Success():
+                            if (dialog.mounted) Navigator.pop(dialog);
+                            await _cubit.load();
+                          case FailureResult(error: final failure):
+                            if (dialog.mounted) {
+                              update(() {
+                                error = teacherFailureMessage(
+                                  failure,
+                                  l10n: l10n,
+                                );
+                                saving = false;
+                              });
+                            }
                         }
                       },
                 child: Text(
@@ -124,15 +146,24 @@ class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherDiscussionsCubit, TeacherDiscussionsState>(
+        bloc: _cubit,
+        builder: _scaffold,
+      );
+
+  Widget _scaffold(BuildContext context, TeacherDiscussionsState state) {
     final l10n = AppLocalizations.of(context)!;
+    final page = state.page;
+    final unanswered = state.unanswered;
+    const size = TeacherMessagingRepository.discussionPageSize;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.teacherAdvancedDiscussionsTitle),
         actions: [
           IconButton(
             tooltip: l10n.reload,
-            onPressed: () => setState(() => revision++),
+            onPressed: _cubit.load,
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -144,38 +175,12 @@ class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
               icon: const Icon(Icons.add),
               label: Text(l10n.teacherDiscussionAsk),
             ),
-      body: TeacherAsyncView<dynamic>(
-        refreshToken: revision,
+      body: TeacherLoadView<TeacherDiscussionList>(
+        state: state.load,
+        onRetry: _cubit.load,
         loading: const TeacherListPlaceholder(),
-        load: () async {
-          if (widget.courseId != null) {
-            return {
-              'data': {
-                'posts': await teacherCourseDiscussions(api, widget.courseId!),
-              },
-            };
-          }
-          final path = widget.lessonId == null
-              ? '/discussions'
-              : '/lessons/${widget.lessonId}/discussions';
-          // Route theo bài học đọc `limit`, route chung đọc `page_size`
-          final sizeKey = widget.lessonId == null ? 'page_size' : 'limit';
-          // BE không lọc "chưa trả lời" → tải hết rồi lọc + phân trang ở client
-          if (unanswered) {
-            return {
-              'data': {
-                'posts': await teacherAllDiscussionPosts(
-                  api,
-                  path,
-                  sizeKey: sizeKey,
-                ),
-              },
-            };
-          }
-          return api.get(path, query: {'page': page, sizeKey: 20});
-        },
-        builder: (context, raw) {
-          final all = teacherList(raw, keys: const ['posts']);
+        builder: (context, data) {
+          final all = data.posts;
           final filtered = all
               .where(
                 (post) =>
@@ -184,12 +189,10 @@ class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
               )
               .toList();
           // Đã tải đủ (lọc/khoá học) → cắt trang ở client
-          final local = unanswered || widget.courseId != null;
-          final total = local
-              ? filtered.length
-              : (teacherMap(raw)['total'] as num?)?.toInt() ?? filtered.length;
+          final local = data.local;
+          final total = local ? filtered.length : data.total ?? filtered.length;
           final posts = local
-              ? filtered.skip((page - 1) * 20).take(20).toList()
+              ? filtered.skip((page - 1) * size).take(size).toList()
               : filtered;
           return ListView(
             padding: const EdgeInsets.only(bottom: 90),
@@ -197,11 +200,7 @@ class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
               TeacherFilterChips(
                 labels: [l10n.teacherCourseUnanswered, l10n.teacherFilterAll],
                 selected: unanswered ? 0 : 1,
-                onSelected: (i) => setState(() {
-                  unanswered = i == 0;
-                  page = 1;
-                  revision++;
-                }),
+                onSelected: (i) => _cubit.setUnanswered(i == 0),
               ),
               if (posts.isEmpty)
                 EmptyState(
@@ -243,33 +242,25 @@ class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
                             teacherId: widget.teacherId,
                           ),
                         );
-                        if (mounted) setState(() => revision++);
+                        await _cubit.load();
                       },
                     ),
                     const Divider(height: 1),
                   ],
                 ),
               ),
-              if (total > 20)
+              if (total > size)
                 Wrap(
                   alignment: WrapAlignment.center,
                   children: [
                     TextButton(
-                      onPressed: page > 1
-                          ? () => setState(() {
-                              page--;
-                              if (!local) revision++;
-                            })
-                          : null,
+                      onPressed: page > 1 ? () => _cubit.goTo(page - 1) : null,
                       child: Text(l10n.teacherPrevious),
                     ),
                     Text(l10n.teacherPage('$page')),
                     TextButton(
-                      onPressed: page * 20 < total
-                          ? () => setState(() {
-                              page++;
-                              if (!local) revision++;
-                            })
+                      onPressed: page * size < total
+                          ? () => _cubit.goTo(page + 1)
                           : null,
                       child: Text(l10n.teacherNext),
                     ),
@@ -299,14 +290,35 @@ class TeacherDiscussionScreen extends StatefulWidget {
 }
 
 class _TeacherDiscussionScreenState extends State<TeacherDiscussionScreen> {
-  late final api = widget.api ?? TeacherApi();
+  late final _cubit = TeacherDiscussionCubit(
+    messaging: teacherRepo<TeacherMessagingRepository>(
+      widget.api,
+      TeacherMessagingRepositoryImpl.new,
+    ),
+    slug: widget.slug,
+  )..load();
   final input = TextEditingController();
-  int revision = 0;
-  bool sending = false;
+
   @override
   void dispose() {
+    _cubit.close();
     input.dispose();
     super.dispose();
+  }
+
+  Future<void> _reply() async {
+    if (input.text.trim().isEmpty) return;
+    final l10n = AppLocalizations.of(context)!;
+    final result = await _cubit.reply(input.text.trim());
+    if (!mounted || result == null) return;
+    switch (result) {
+      case Success():
+        input.clear();
+      case FailureResult(error: final failure):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(teacherFailureMessage(failure, l10n: l10n))),
+        );
+    }
   }
 
   Widget comment(Map<String, dynamic> e, {bool nested = false}) => Padding(
@@ -334,15 +346,22 @@ class _TeacherDiscussionScreenState extends State<TeacherDiscussionScreen> {
     ),
   );
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherDiscussionCubit, TeacherDiscussionState>(
+        bloc: _cubit,
+        builder: _scaffold,
+      );
+
+  Widget _scaffold(BuildContext context, TeacherDiscussionState state) {
     final l10n = AppLocalizations.of(context)!;
+    final sending = state.busy;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.teacherDiscussionDetailTitle),
         actions: [
           IconButton(
             tooltip: l10n.reload,
-            onPressed: () => setState(() => revision++),
+            onPressed: _cubit.refresh,
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -362,33 +381,7 @@ class _TeacherDiscussionScreenState extends State<TeacherDiscussionScreen> {
                 ),
               ),
               FilledButton(
-                onPressed: sending
-                    ? null
-                    : () async {
-                        if (input.text.trim().isEmpty) return;
-                        setState(() => sending = true);
-                        try {
-                          await api.post(
-                            '/discussions/${widget.slug}/comments',
-                            data: {'content': input.text.trim()},
-                          );
-                          if (!mounted) return;
-                          input.clear();
-                          if (mounted) setState(() => revision++);
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  teacherErrorMessage(e, l10n: l10n),
-                                ),
-                              ),
-                            );
-                          }
-                        } finally {
-                          if (mounted) setState(() => sending = false);
-                        }
-                      },
+                onPressed: sending ? null : _reply,
                 child: Text(
                   sending
                       ? l10n.teacherEarningsSending
@@ -399,11 +392,10 @@ class _TeacherDiscussionScreenState extends State<TeacherDiscussionScreen> {
           ),
         ),
       ),
-      body: TeacherAsyncView<dynamic>(
-        key: ValueKey(revision),
-        load: () => api.get('/discussions/${widget.slug}'),
-        builder: (context, raw) {
-          final post = teacherMap(raw);
+      body: TeacherLoadView<Map<String, dynamic>>(
+        state: state.load,
+        onRetry: _cubit.load,
+        builder: (context, post) {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [

@@ -22,37 +22,61 @@ jobs:
           distribution: 'oracle'
           java-version: '21'
 
-        #3 Setup Flutter
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          # Ghim version: stable mới (3.50+) kéo analyzer >=13, xung đột freezed 3.x
-          flutter-version: 3.47.9
-          channel: stable
+        #3 Setup Flutter + pub get + build_runner (*.g.dart / *.freezed.dart bị gitignore)
+      - name: Flutter setup
+        uses: ./.github/actions/flutter-setup
 
-        #4 Install Dependencies
-      - name: Install Dependencies
-        run: flutter pub get
-
-        #5 Setup Keystore
+        #5 Setup Keystore (secret đưa qua env:, không nội suy thẳng vào script)
       - name: Decode Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/keystore.jks
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/keystore.jks
 
       - name: Create key.properties
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}" > android/key.properties
-          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> android/key.properties
-          echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> android/key.properties
-          echo "storeFile=keystore.jks" >> android/key.properties
+          {
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            printf 'storeFile=keystore.jks\n'
+          } > android/key.properties
 
-      #6 Building APK
+        #6 Cấu hình môi trường prod (không đóng gói vào app, chỉ dùng lúc build)
+        # Secret ENV_PROD_FILE chứa toàn bộ nội dung .env.prod (KEY=VALUE, BASE_URL phải https://)
+      - name: Create .env.prod from secret
+        env:
+          ENV_PROD_FILE: ${{ secrets.ENV_PROD_FILE }}
+        run: |
+          if [ -z "$ENV_PROD_FILE" ]; then
+            echo "::error::Chưa cấu hình secret ENV_PROD_FILE (nội dung file .env.prod), không build release được."
+            exit 1
+          fi
+          printf '%s\n' "$ENV_PROD_FILE" > .env.prod
+          # Kiểm tra sớm (không in giá trị): bản release bắt buộc BASE_URL https có host.
+          # ENV=prod luôn được truyền thêm bằng --dart-define ở bước build.
+          if ! grep -Eq "^BASE_URL=[\"']?https://[^[:space:]/\"']+" .env.prod; then
+            echo "::error::BASE_URL trong ENV_PROD_FILE phải là https://<host>"
+            exit 1
+          fi
+
+        #7 Building APK
       - name: Build APK
-        run: flutter build apk --flavor dev --release --dart-define=ENV=prod
+        run: >-
+          flutter build apk --flavor prod --release
+          --dart-define-from-file=.env.prod --dart-define=ENV=prod
+          --obfuscate --split-debug-info=build/symbols
 
-        #7 Building App Bundle (aab)
+        #8 Building App Bundle (aab)
       - name: Build appBundle
-        run: flutter build appbundle --flavor dev --release --dart-define=ENV=prod
+        run: >-
+          flutter build appbundle --flavor prod --release
+          --dart-define-from-file=.env.prod --dart-define=ENV=prod
+          --obfuscate --split-debug-info=build/symbols
 
         #9 Upload Artifacts
       - name: Upload Artifacts
@@ -60,8 +84,16 @@ jobs:
         with:
           name: Releases
           path: |
-            build/app/outputs/flutter-apk/app-dev-release.apk
-            build/app/outputs/bundle/devRelease/app-dev-release.aab
+            build/app/outputs/flutter-apk/app-prod-release.apk
+            build/app/outputs/bundle/prodRelease/app-prod-release.aab
+
+        # Symbol Dart để giải mã stack trace của bản obfuscate (không phát hành công khai)
+      - name: Upload debug symbols
+        uses: actions/upload-artifact@v7
+        with:
+          name: debug-symbols
+          path: build/symbols
+          if-no-files-found: error
 
         #10 Extract Version
       - name: Extract version from pubspec.yaml
@@ -92,6 +124,6 @@ jobs:
       - name: Create Release
         uses: ncipollo/release-action@v1
         with:
-          artifacts: "build/app/outputs/flutter-apk/app-dev-release.apk,build/app/outputs/bundle/devRelease/app-dev-release.aab"
+          artifacts: "build/app/outputs/flutter-apk/app-prod-release.apk,build/app/outputs/bundle/prodRelease/app-prod-release.aab"
           tag: v${{ env.VERSION }}
           token: ${{ secrets.TOKEN }}

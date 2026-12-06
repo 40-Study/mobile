@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/students/teacher_students_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/data/teacher_student_insights_api.dart';
-import 'package:study/features/teacher/presentation/advanced/teacher_conversation_screen.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/students/teacher_alert_thresholds_screen.dart';
 import 'package:study/features/teacher/presentation/students/teacher_insight_widgets.dart';
 import 'package:study/features/teacher/presentation/students/teacher_student_insight_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_insights_repository.dart';
+import 'package:study/features/teacher/repository/teacher_insights_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -31,76 +34,31 @@ class TeacherStudentsScreen extends StatefulWidget {
   State<TeacherStudentsScreen> createState() => _TeacherStudentsScreenState();
 }
 
-class _StudentsData {
-  _StudentsData(this.classes, this.groups, this.insights);
-  final List<TeacherClassData> classes;
-  final List<TeacherAlertGroup> groups;
-  final List<TeacherStudentInsight> insights;
-}
-
 class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
+  // Màn con (hồ sơ, ngưỡng, hội thoại) dùng chung api
+  late final TeacherApi _api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  late final TeacherStudentsCubit _cubit = TeacherStudentsCubit(
+    insights: teacherRepo<TeacherInsightsRepository>(
+      widget.api,
+      TeacherInsightsRepositoryImpl.new,
+    ),
+  )..load();
   final _search = TextEditingController();
-  // Lớp quản lý được (bỏ lớp lưu trữ / chỉ dạy thay), tải một lần
-  late final Future<List<TeacherClassData>> _classes =
-      teacherAssignedClasses(_api).then(
-        (all) => all
-            .where((c) => !c.archived && !c.substitute && !c.locked)
-            .toList(),
-        onError: (_) => <TeacherClassData>[],
-      );
-  String? _classId;
-  late Future<_StudentsData> _future = _load();
 
   @override
   void dispose() {
     _search.dispose();
+    _cubit.close();
     super.dispose();
-  }
-
-  Future<_StudentsData> _load() async {
-    final classId = _classId;
-    final results = await Future.wait<Object>([
-      _classes,
-      teacherStudentAlerts(_api, classId: classId),
-      teacherStudentInsights(_api, classId: classId),
-    ]);
-    return _StudentsData(
-      results[0] as List<TeacherClassData>,
-      teacherGroupAlerts((results[1] as TeacherAlertList).items),
-      results[2] as List<TeacherStudentInsight>,
-    );
   }
 
   /// Kéo xuống: đã chọn lớp thì tính lại cảnh báo trước (429 → chỉ tải lại).
   Future<void> _refresh({bool recompute = false}) async {
-    final classId = _classId;
-    if (recompute && classId != null) {
-      try {
-        await teacherRecomputeAlerts(_api, classId);
-      } catch (error) {
-        if (!teacherIsRateLimited(error) && mounted) {
-          final l10n = AppLocalizations.of(context)!;
-          teacherInsightSnack(context, teacherInsightError(error, l10n));
-        }
-      }
+    final failure = await _cubit.refresh(recompute: recompute);
+    if (failure != null && mounted) {
+      final l10n = AppLocalizations.of(context)!;
+      teacherInsightSnack(context, teacherInsightFailureText(failure, l10n));
     }
-    if (!mounted) return;
-    final next = _load();
-    setState(() {
-      _future = next;
-    });
-    try {
-      await next;
-    } catch (_) {
-      // Lỗi hiển thị qua FutureBuilder
-    }
-  }
-
-  void _selectClass(String? classId) {
-    if (classId == _classId) return;
-    _classId = classId;
-    _refresh();
   }
 
   void _openProfile(String studentId, String classId, String name) =>
@@ -117,39 +75,42 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.teacherStudentsTitle),
-          actions: [
-            IconButton(
-              key: const Key('teacher_students_thresholds'),
-              tooltip: l10n.teacherThresholdsTitle,
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () => teacherPush<void>(
-                context,
-                TeacherAlertThresholdsScreen(api: _api, classId: _classId),
+    return BlocProvider.value(
+      value: _cubit,
+      child: DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(l10n.teacherStudentsTitle),
+            actions: [
+              IconButton(
+                key: const Key('teacher_students_thresholds'),
+                tooltip: l10n.teacherThresholdsTitle,
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () => teacherPush<void>(
+                  context,
+                  TeacherAlertThresholdsScreen(
+                    api: _api,
+                    classId: _cubit.state.classId,
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
-        body: FutureBuilder<_StudentsData>(
-          future: _future,
-          builder: (context, snapshot) {
-            final data = snapshot.data;
-            if (snapshot.hasError) {
-              return TeacherErrorView(
-                error: snapshot.error!,
-                onRetry: _refresh,
-              );
-            }
-            if (data == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final loading = snapshot.connectionState != ConnectionState.done;
-            return _body(context, l10n, data, loading);
-          },
+            ],
+          ),
+          body: BlocBuilder<TeacherStudentsCubit, TeacherStudentsState>(
+            builder: (context, state) {
+              final load = state.load;
+              final failure = load.failure;
+              if (load.status == TeacherLoadStatus.failure && failure != null) {
+                return TeacherErrorView(failure: failure, onRetry: _refresh);
+              }
+              final data = load.data;
+              if (!load.hasData || data == null) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return _body(context, l10n, state.classId, data, load.isLoading);
+            },
+          ),
         ),
       ),
     );
@@ -158,11 +119,12 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
   Widget _body(
     BuildContext context,
     AppLocalizations l10n,
-    _StudentsData data,
+    String? classId,
+    TeacherStudentsData data,
     bool loading,
   ) {
     final cs = Theme.of(context).colorScheme;
-    final selected = data.classes.indexWhere((c) => c.id == _classId);
+    final selected = data.classes.indexWhere((c) => c.id == classId);
     return Column(
       children: [
         if (loading) const LinearProgressIndicator(minHeight: 2),
@@ -187,7 +149,7 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
             ],
             selected: selected + 1,
             onSelected: (i) =>
-                _selectClass(i == 0 ? null : data.classes[i - 1].id),
+                _cubit.selectClass(i == 0 ? null : data.classes[i - 1].id),
           ),
         Expanded(
           child: TabBarView(
@@ -433,38 +395,19 @@ class TeacherStudentDetailScreen extends StatefulWidget {
 
 class _TeacherStudentDetailScreenState
     extends State<TeacherStudentDetailScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
+  late final TeacherApi _api = teacherRepo<TeacherApi>(widget.api, (a) => a);
   bool _busy = false;
 
   Future<void> _message() async {
     if (_busy) return;
     setState(() => _busy = true);
-    final l10n = AppLocalizations.of(context)!;
-    try {
-      final item = teacherMap(
-        await _api.post(
-          '/conversations/direct',
-          data: {'user_id': widget.student.id},
-        ),
-      );
-      if (!mounted) return;
-      await teacherPush<void>(
-        context,
-        TeacherConversationScreen(
-          api: _api,
-          conversationId: '${item['id']}',
-          title: widget.student.name,
-        ),
-      );
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(teacherErrorMessage(error, l10n: l10n))),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    await teacherOpenDirectChat(
+      context,
+      _api,
+      userId: widget.student.id,
+      title: widget.student.name,
+    );
+    if (mounted) setState(() => _busy = false);
   }
 
   /// Che giữa số điện thoại: 0912 *** 456.

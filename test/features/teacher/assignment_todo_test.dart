@@ -572,7 +572,6 @@ void main() {
         findsOneWidget,
       );
       await disposeScreenFixture(tester);
-      workplace.dispose();
     });
   });
 }

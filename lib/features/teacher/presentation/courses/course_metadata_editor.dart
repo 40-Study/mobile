@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/features/teacher/bloc/courses/teacher_course_metadata_cubit.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_course_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 
 import 'course_form_widgets.dart';
@@ -28,7 +34,14 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
       ? 'cohort'
       : 'self_paced';
   late String? _category = widget.course?['category_id']?.toString();
-  late Future<dynamic> _categories = widget.api.get('/categories');
+  // Danh mục tải qua cubit; trường form giữ setState cục bộ
+  late final _cubit = TeacherCourseMetadataCubit(
+    courses: teacherRepo<TeacherCourseRepository>(
+      widget.api,
+      TeacherCourseRepositoryImpl.new,
+    ),
+    courseId: widget.course?['id']?.toString(),
+  )..load();
   TextEditingController _field(String key, {String fallback = ''}) =>
       _inputs.putIfAbsent(key, () {
         final value = widget.course?[key];
@@ -40,6 +53,7 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
       });
   @override
   void dispose() {
+    _cubit.close();
     for (final input in _inputs.values) {
       input.dispose();
     }
@@ -98,7 +112,7 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
     field.didChange(value);
   }
 
-  Future<dynamic> _save() async {
+  Future<ApiResult<dynamic>> _save() async {
     final payload = <String, dynamic>{
       for (final key in [
         'title',
@@ -134,10 +148,7 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
           _field('min_video_pct', fallback: '80').text,
         ),
     };
-    if (widget.course == null) {
-      return widget.api.post('/courses/', data: payload);
-    }
-    return widget.api.put('/courses/${widget.course!['id']}', data: payload);
+    return _cubit.save(payload);
   }
 
   @override
@@ -229,20 +240,20 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
               ? l10n.teacherCourseLanguageLength
               : null,
         ),
-        FutureBuilder<dynamic>(
-          future: _categories,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
+        BlocBuilder<
+          TeacherCourseMetadataCubit,
+          TeacherLoadState<List<Map<String, dynamic>>>
+        >(
+          bloc: _cubit,
+          builder: (context, state) {
+            if (state.status == TeacherLoadStatus.failure &&
+                state.failure != null) {
               return TeacherErrorView(
-                error: snapshot.error!,
-                onRetry: () =>
-                    setState(() => _categories = widget.api.get('/categories')),
+                failure: state.failure,
+                onRetry: _cubit.load,
               );
             }
-            final values = teacherList(
-              snapshot.data,
-              keys: const ['categories'],
-            );
+            final values = state.data ?? const <Map<String, dynamic>>[];
             return DropdownButtonFormField<String>(
               initialValue: values.any((c) => c['id'] == _category)
                   ? _category
@@ -258,7 +269,7 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
                     ),
                   )
                   .toList(),
-              onChanged: snapshot.hasData
+              onChanged: state.hasData
                   ? (v) => setState(() => _category = v)
                   : null,
             );

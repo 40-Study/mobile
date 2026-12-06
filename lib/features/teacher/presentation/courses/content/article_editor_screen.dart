@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/article_html.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -218,10 +221,14 @@ class _TeacherArticleEditorScreenState
           if (widget.initial == null) 'display_order': widget.order,
           'article_body': _body.text,
         };
-        final path = '/lessons/${widget.lessonId}/contents/';
-        return widget.initial == null
-            ? widget.api.post(path, data: data)
-            : widget.api.put('$path${widget.initial!['id']}', data: data);
+        return teacherRepo<TeacherCourseContentRepository>(
+          widget.api,
+          TeacherCourseContentRepositoryImpl.new,
+        ).saveLessonContent(
+          widget.lessonId,
+          data,
+          contentId: widget.initial?['id']?.toString(),
+        );
       },
     );
   }

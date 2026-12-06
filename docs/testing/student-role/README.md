@@ -65,7 +65,7 @@ flutter test --timeout 60s test/integration/student
 
 # E2E smoke trên thiết bị (backend QA, mật khẩu QA truyền qua dart-define, không ghi vào file)
 flutter test integration_test/student/student_smoke_e2e_test.dart \
-  --flavor dev --dart-define=ENV=qa --dart-define=QA_STUDENT_PASSWORD=<mật khẩu QA> -d <device>
+  --flavor qa --dart-define-from-file=.env.qa --dart-define=ENV=qa --dart-define=QA_STUDENT_PASSWORD=<mật khẩu QA> -d <device>
 ```
 
 Quy ước Status: mọi ca bắt đầu `Not run`. Chỉ chuyển `Pass` khi đã chạy và có bằng chứng; `Fail` kèm mô tả ở cột Bug; `Blocked` / `Not applicable` kèm lý do.

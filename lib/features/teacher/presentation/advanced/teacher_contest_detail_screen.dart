@@ -1,29 +1,57 @@
 import 'package:flutter/material.dart';
-import 'package:study/ui/components/app_list_row.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/theme/theme.dart';
-import 'teacher_contest_result_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/features/teacher/bloc/contests/teacher_contest_detail_cubit.dart';
+import 'package:study/features/teacher/bloc/contests/teacher_contests_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_contest_repository.dart';
+import 'package:study/features/teacher/repository/teacher_contest_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/app_list_row.dart';
 
-import 'teacher_contest_status.dart';
 import 'teacher_contest_editor.dart';
+import 'teacher_contest_result_screen.dart';
+import 'teacher_contest_status.dart';
 
-class TeacherContestScreen extends StatefulWidget {
+class TeacherContestScreen extends StatelessWidget {
   const TeacherContestScreen({super.key, required this.contestId, this.api});
   final String contestId;
   final TeacherApi? api;
   @override
-  State<TeacherContestScreen> createState() => _TeacherContestScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherContestDetailCubit(
+      contests: teacherRepo<TeacherContestRepository>(
+        api,
+        TeacherContestRepositoryImpl.new,
+      ),
+      contestId: contestId,
+    )..load(),
+    child: _TeacherContestView(contestId: contestId, api: api),
+  );
 }
 
-class _TeacherContestScreenState extends State<TeacherContestScreen> {
-  late final api = widget.api ?? TeacherApi();
-  int revision = 0;
-  bool busy = false;
+class _TeacherContestView extends StatefulWidget {
+  const _TeacherContestView({required this.contestId, this.api});
+  final String contestId;
+  final TeacherApi? api;
+  @override
+  State<_TeacherContestView> createState() => _TeacherContestViewState();
+}
+
+class _TeacherContestViewState extends State<_TeacherContestView> {
+  // Màn con (sửa, kết quả) nhận TeacherApi; lấy từ DI/tham số
+  late final api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  TeacherContestDetailCubit get _cubit =>
+      context.read<TeacherContestDetailCubit>();
+
   Future<void> action(String name) async {
-    if (busy) return;
+    if (_cubit.state.busy) return;
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await teacherConfirmSheet(
       context,
@@ -38,27 +66,24 @@ class _TeacherContestScreenState extends State<TeacherContestScreen> {
       danger: name == 'delete',
     );
     if (confirmed != true || !mounted) return;
-    setState(() => busy = true);
-    try {
-      if (name == 'delete') {
-        await api.delete('/contests/${widget.contestId}');
-        if (mounted) Navigator.pop(context);
-      } else {
-        await api.post('/contests/${widget.contestId}/submit-review');
-        if (mounted) setState(() => revision++);
-      }
-    } catch (e) {
-      if (mounted) {
+    final result = name == 'delete'
+        ? await _cubit.delete()
+        : await _cubit.submitReview();
+    if (!mounted || result == null) return;
+    switch (result) {
+      case Success():
+        if (name == 'delete') Navigator.pop(context);
+      case FailureResult(error: final failure):
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              teacherErrorMessage(e, l10n: AppLocalizations.of(context)),
+              teacherFailureMessage(
+                failure,
+                l10n: AppLocalizations.of(context),
+              ),
             ),
           ),
         );
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -79,71 +104,88 @@ class _TeacherContestScreenState extends State<TeacherContestScreen> {
   );
 
   Future<void> participants() async {
-    var page = 1;
     final l10n = AppLocalizations.of(context)!;
+    final repo = teacherRepo<TeacherContestRepository>(
+      widget.api,
+      TeacherContestRepositoryImpl.new,
+    );
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (context) => FractionallySizedBox(
         heightFactor: .8,
-        child: StatefulBuilder(
-          builder: (context, update) => SafeArea(
-            child: TeacherAsyncView<dynamic>(
-              refreshToken: page,
-              load: () => api.get(
-                '/contests/manage/${widget.contestId}/participants',
-                query: {'page': page, 'limit': 20},
-              ),
-              builder: (context, raw) {
-                final people = teacherList(raw);
-                final total =
-                    int.tryParse('${teacherMap(raw)['total_count']}') ??
-                    people.length;
-                return ListView(
-                  children: [
-                    Padding(
-                      padding: AppSpacing.paddingScreenAll,
-                      child: Text(
-                        l10n.teacherContestParticipants,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    if (people.isEmpty)
-                      Padding(
-                        padding: AppSpacing.paddingScreenAll,
-                        child: Text(l10n.teacherContestNoParticipants),
-                      ),
-                    ...teacherDivided(context, [
-                      for (final p in people)
-                        AppListRow(
-                          title: '${p['user_name'] ?? ''}',
-                          subtitle: p['score'] == null
-                              ? l10n.teacherContestNoScore
-                              : l10n.teacherContestScore('${p['score']}'),
-                        ),
-                    ]),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      children: [
-                        TextButton(
-                          onPressed: page > 1
-                              ? () => update(() => page--)
-                              : null,
-                          child: Text(l10n.teacherPrevious),
-                        ),
-                        TextButton(
-                          onPressed: page * 20 < total
-                              ? () => update(() => page++)
-                              : null,
-                          child: Text(l10n.teacherNext),
-                        ),
-                      ],
-                    ),
-                  ],
-                );
-              },
-            ),
+        child: BlocProvider(
+          create: (_) => TeacherContestParticipantsCubit(
+            contests: repo,
+            contestId: widget.contestId,
+          )..load(),
+          child: SafeArea(
+            child:
+                BlocBuilder<
+                  TeacherContestParticipantsCubit,
+                  TeacherContestsState
+                >(
+                  builder: (context, state) {
+                    final cubit = context
+                        .read<TeacherContestParticipantsCubit>();
+                    final page = state.page;
+                    return TeacherLoadView<TeacherContestPage>(
+                      state: state.load,
+                      onRetry: cubit.load,
+                      builder: (context, data) {
+                        final people = data.items;
+                        final total = data.total;
+                        return ListView(
+                          children: [
+                            Padding(
+                              padding: AppSpacing.paddingScreenAll,
+                              child: Text(
+                                l10n.teacherContestParticipants,
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                            ),
+                            if (people.isEmpty)
+                              Padding(
+                                padding: AppSpacing.paddingScreenAll,
+                                child: Text(l10n.teacherContestNoParticipants),
+                              ),
+                            ...teacherDivided(context, [
+                              for (final p in people)
+                                AppListRow(
+                                  title: '${p['user_name'] ?? ''}',
+                                  subtitle: p['score'] == null
+                                      ? l10n.teacherContestNoScore
+                                      : l10n.teacherContestScore(
+                                          '${p['score']}',
+                                        ),
+                                ),
+                            ]),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              children: [
+                                TextButton(
+                                  onPressed: page > 1
+                                      ? () => cubit.goTo(page - 1)
+                                      : null,
+                                  child: Text(l10n.teacherPrevious),
+                                ),
+                                TextButton(
+                                  onPressed:
+                                      page * TeacherContestRepository.pageSize <
+                                          total
+                                      ? () => cubit.goTo(page + 1)
+                                      : null,
+                                  child: Text(l10n.teacherNext),
+                                ),
+                              ],
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
           ),
         ),
       ),
@@ -153,22 +195,23 @@ class _TeacherContestScreenState extends State<TeacherContestScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final state = context.watch<TeacherContestDetailCubit>().state;
+    final busy = state.busy;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.teacherContestDetailTitle),
         actions: [
           IconButton(
             tooltip: l10n.reload,
-            onPressed: () => setState(() => revision++),
+            onPressed: _cubit.refresh,
             icon: const Icon(Icons.refresh),
           ),
         ],
       ),
-      body: TeacherAsyncView<dynamic>(
-        key: ValueKey(revision),
-        load: () => api.get('/contests/manage/${widget.contestId}'),
-        builder: (context, raw) {
-          final item = teacherMap(raw);
+      body: TeacherLoadView<Map<String, dynamic>>(
+        state: state.load,
+        onRetry: _cubit.load,
+        builder: (context, item) {
           final editable = ['DRAFT', 'REJECTED'].contains(item['status']);
           return Column(
             children: [
@@ -234,7 +277,7 @@ class _TeacherContestScreenState extends State<TeacherContestScreen> {
                                       initial: item,
                                     ),
                                   );
-                                  if (mounted) setState(() => revision++);
+                                  if (mounted) await _cubit.refresh();
                                 },
                         ),
                       AppListRow(

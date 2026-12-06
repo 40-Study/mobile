@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/push/push_session.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
@@ -71,8 +72,10 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     _pageController = PageController();
-    _badgeCubit = NotificationBadgeCubit(diContainer<StudentRepository>())
-      ..refresh();
+    _badgeCubit = NotificationBadgeCubit(
+      diContainer<StudentRepository>(),
+      refreshSignals: pushForegroundSignals(),
+    )..refresh();
     _scopeCubit = ParentChildScopeCubit();
     WidgetsBinding.instance.addObserver(this);
   }

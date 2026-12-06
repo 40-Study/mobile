@@ -1,11 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/features/teacher/bloc/schedule/teacher_leave_review_cubit.dart';
 import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_requests_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_requests_repository.dart';
+import 'package:study/features/teacher/repository/teacher_requests_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_schedule_repository.dart';
+import 'package:study/features/teacher/repository/teacher_schedule_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -15,7 +24,24 @@ String teacherLeaveReviewError(
   Object error,
   AppLocalizations l10n, {
   bool reject = false,
-}) => switch (teacherErrorCode(error)) {
+}) =>
+    _leaveReviewCodeText(teacherErrorCode(error), l10n, reject: reject) ??
+    teacherErrorMessage(error, l10n: l10n);
+
+/// Bản [Failure] của [teacherLeaveReviewError].
+String teacherLeaveReviewFailureText(
+  Failure failure,
+  AppLocalizations l10n, {
+  bool reject = false,
+}) =>
+    _leaveReviewCodeText(failure.code, l10n, reject: reject) ??
+    teacherFailureMessage(failure, l10n: l10n);
+
+String? _leaveReviewCodeText(
+  String? code,
+  AppLocalizations l10n, {
+  required bool reject,
+}) => switch (code) {
   'ERR_LEAVE_SELF_REVIEW' => l10n.teacherLeaveReviewSelf,
   'ERR_FORBIDDEN' => l10n.teacherLeaveReviewErrForbidden,
   'ERR_NOT_FOUND' => l10n.teacherLeaveReviewErrNotFound,
@@ -28,7 +54,7 @@ String teacherLeaveReviewError(
   'ERR_SUBSTITUTE_BUSY' => l10n.teacherLeaveReviewErrSubstituteBusy,
   'ERR_INVALID_SUBSTITUTE' => l10n.teacherLeaveReviewErrInvalidSubstitute,
   'ERR_VALIDATION' when reject => l10n.teacherLeaveReviewRejectNoteRequired,
-  _ => teacherErrorMessage(error, l10n: l10n),
+  _ => null,
 };
 
 (String, TeacherTone) _status(AppLocalizations l10n, String status) =>
@@ -125,7 +151,7 @@ class TeacherLeaveReviewList extends StatelessWidget {
 }
 
 /// Chi tiết đơn cần duyệt: chọn người dạy thay rồi Duyệt / Từ chối.
-class TeacherLeaveReviewDetailScreen extends StatefulWidget {
+class TeacherLeaveReviewDetailScreen extends StatelessWidget {
   const TeacherLeaveReviewDetailScreen({
     super.key,
     TeacherApi? api,
@@ -139,34 +165,41 @@ class TeacherLeaveReviewDetailScreen extends StatefulWidget {
   final Future<String> Function()? currentUserId;
 
   @override
-  State<TeacherLeaveReviewDetailScreen> createState() =>
-      _TeacherLeaveReviewDetailScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherLeaveReviewCubit(
+      requests: teacherRepo<TeacherRequestsRepository>(
+        _api,
+        TeacherRequestsRepositoryImpl.new,
+      ),
+      schedule: teacherRepo<TeacherScheduleRepository>(
+        _api,
+        TeacherScheduleRepositoryImpl.new,
+      ),
+      request: request,
+      currentUserId: currentUserId ?? teacherCurrentUserId,
+    )..load(),
+    child: _TeacherLeaveReviewDetailView(request: request),
+  );
+}
+
+class _TeacherLeaveReviewDetailView extends StatefulWidget {
+  const _TeacherLeaveReviewDetailView({required this.request});
+  final TeacherLeaveRequest request;
+  @override
+  State<_TeacherLeaveReviewDetailView> createState() =>
+      _TeacherLeaveReviewDetailViewState();
 }
 
 /// Một lựa chọn dạy thay; id rỗng = không giao người dạy thay.
 /// busy = trùng giờ (không chọn được, trừ người đã đề xuất).
 typedef _Option = ({String id, String name, String? sub, bool busy});
 
-/// Dữ liệu ô chọn: candidates từ BE; null = BE từ chối (403) nên dùng
-/// danh sách GV của lớp teachers như cũ.
-typedef _Data = ({
-  String self,
-  List<(String, String)> teachers,
-  List<TeacherSubstituteCandidate>? candidates,
-});
+class _TeacherLeaveReviewDetailViewState
+    extends State<_TeacherLeaveReviewDetailView> {
+  TeacherLeaveReviewCubit get _cubit => context.read<TeacherLeaveReviewCubit>();
 
-class _TeacherLeaveReviewDetailScreenState
-    extends State<TeacherLeaveReviewDetailScreen> {
-  late final TeacherApi _api = widget._api ?? TeacherApi();
-  late final Future<_Data> _candidates = _load();
-  late String _selected = widget.request.substituteId ?? '';
-  bool _busy = false;
-
-  // Tìm theo tên: gõ xong 400 ms mới gọi, bỏ kết quả của lượt tìm cũ
+  // Tìm theo tên: gõ xong 400 ms mới gọi (cubit bỏ kết quả lượt cũ)
   Timer? _debounce;
-  int _searchSeq = 0;
-  String _query = '';
-  List<TeacherSubstituteCandidate>? _results;
 
   // Tên của mọi người đã thấy, để câu xác nhận vẫn có tên khi đang lọc
   final _names = <String, String>{};
@@ -177,67 +210,13 @@ class _TeacherLeaveReviewDetailScreenState
     super.dispose();
   }
 
-  Future<_Data> _load() async {
-    final self = await (widget.currentUserId ?? teacherCurrentUserId)();
-    final r = widget.request;
-    try {
-      final candidates = await teacherLeaveSubstituteCandidates(_api, r.id);
-      return (
-        self: self,
-        teachers: const <(String, String)>[],
-        candidates: candidates,
-      );
-    } catch (_) {
-      // 403 lớp cá nhân (không phải chủ lớp) hoặc lỗi khác → danh sách cũ
-    }
-    List<(String, String)> teachers;
-    try {
-      // GV của lớp, bỏ người xin nghỉ (BE từ chối họ)
-      teachers = r.classId.isEmpty
-          ? const []
-          : await teacherClassTeachers(
-              _api,
-              r.classId,
-              excludeId: r.teacherId.isEmpty ? null : r.teacherId,
-            );
-    } catch (_) {
-      teachers = const [];
-    }
-    return (self: self, teachers: teachers, candidates: null);
-  }
-
   void _onQuery(String value) {
     _debounce?.cancel();
+    final cubit = _cubit;
     _debounce = Timer(
       const Duration(milliseconds: 400),
-      () => _search(value.trim()),
+      () => cubit.search(value.trim()),
     );
-  }
-
-  Future<void> _search(String keyword) async {
-    final seq = ++_searchSeq;
-    if (keyword.isEmpty) {
-      setState(() {
-        _query = '';
-        _results = null;
-      });
-      return;
-    }
-    List<TeacherSubstituteCandidate> found;
-    try {
-      found = await teacherLeaveSubstituteCandidates(
-        _api,
-        widget.request.id,
-        keyword: keyword,
-      );
-    } catch (_) {
-      found = const [];
-    }
-    if (!mounted || seq != _searchSeq) return;
-    setState(() {
-      _query = keyword;
-      _results = found;
-    });
   }
 
   /// Lựa chọn từ ứng viên BE: người đề xuất (hoặc "không giao") đứng đầu.
@@ -245,10 +224,11 @@ class _TeacherLeaveReviewDetailScreenState
     AppLocalizations l10n,
     String self,
     List<TeacherSubstituteCandidate> candidates,
+    List<TeacherSubstituteCandidate>? results,
   ) {
     final r = widget.request;
     final proposed = r.substituteId;
-    for (final c in [...candidates, ...?_results]) {
+    for (final c in [...candidates, ...?results]) {
       _names[c.id] = c.id == self ? l10n.teacherLeaveReviewYou : c.name;
     }
     final busyOf = {for (final c in candidates) c.id: c.busy};
@@ -261,7 +241,7 @@ class _TeacherLeaveReviewDetailScreenState
       // BE giữ người đã đề xuất nên vẫn để chọn được, chỉ báo bận
       busy: c.busy && c.id != proposed,
     );
-    if (_results != null) return [for (final c in _results!) fromCandidate(c)];
+    if (results != null) return [for (final c in results) fromCandidate(c)];
     final proposedName = _names[proposed] ?? r.substituteName ?? proposed ?? '';
     if (proposed != null) _names[proposed] = proposedName;
     return [
@@ -324,13 +304,15 @@ class _TeacherLeaveReviewDetailScreenState
   }
 
   Future<void> _approve(String name) async {
-    if (_busy) return;
+    final cubit = _cubit;
+    if (cubit.state.busy) return;
     final l10n = AppLocalizations.of(context)!;
+    final selected = cubit.state.selected;
     final note = TextEditingController();
     final ok = await teacherConfirmSheet(
       context,
       title: l10n.teacherLeaveReviewApproveTitle,
-      message: _selected.isEmpty
+      message: selected.isEmpty
           ? l10n.teacherLeaveReviewApproveWithout
           : l10n.teacherLeaveReviewApproveWith(name),
       confirmLabel: l10n.teacherLeaveReviewApprove,
@@ -349,19 +331,13 @@ class _TeacherLeaveReviewDetailScreenState
     final text = note.text;
     note.dispose();
     if (!ok || !mounted) return;
-    await _send(
-      () => teacherApproveLeaveRequest(
-        _api,
-        widget.request.id,
-        substituteTeacherId: _selected.isEmpty ? null : _selected,
-        note: text,
-      ),
-      done: l10n.teacherLeaveReviewApproved,
-    );
+    await cubit.approve(text);
+    _afterSend(cubit, done: l10n.teacherLeaveReviewApproved);
   }
 
   Future<void> _reject() async {
-    if (_busy) return;
+    final cubit = _cubit;
+    if (cubit.state.busy) return;
     final l10n = AppLocalizations.of(context)!;
     final note = await showModalBottomSheet<String>(
       context: context,
@@ -370,35 +346,30 @@ class _TeacherLeaveReviewDetailScreenState
       builder: (_) => const _RejectSheet(),
     );
     if (note == null || note.trim().isEmpty || !mounted) return;
-    await _send(
-      () => teacherRejectLeaveRequest(_api, widget.request.id, note: note),
-      done: l10n.teacherLeaveReviewRejected,
-      reject: true,
-    );
+    await cubit.reject(note);
+    _afterSend(cubit, done: l10n.teacherLeaveReviewRejected, reject: true);
   }
 
-  Future<void> _send(
-    Future<void> Function() call, {
+  void _afterSend(
+    TeacherLeaveReviewCubit cubit, {
     required String done,
     bool reject = false,
-  }) async {
+  }) {
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
-    // Khoá nút khi đang gửi để chống duyệt trùng
-    setState(() => _busy = true);
-    try {
-      await call();
-      if (!mounted) return;
+    final failure = cubit.state.submit.failure;
+    if (failure == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(done)));
       Navigator.of(context).pop(true);
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(teacherLeaveReviewError(error, l10n, reject: reject)),
-        ),
-      );
+      return;
     }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          teacherLeaveReviewFailureText(failure, l10n, reject: reject),
+        ),
+      ),
+    );
   }
 
   @override
@@ -407,10 +378,11 @@ class _TeacherLeaveReviewDetailScreenState
     final tt = Theme.of(context).textTheme;
     final r = widget.request;
     final (label, tone) = _status(l10n, r.status);
-    return FutureBuilder<_Data>(
-      future: _candidates,
-      builder: (context, snapshot) {
-        final data = snapshot.data;
+    return BlocBuilder<TeacherLeaveReviewCubit, TeacherLeaveReviewState>(
+      builder: (context, state) {
+        final data = state.data.data;
+        final busy = state.busy;
+        final selectedId = state.selected;
         final self = data?.self ?? '';
         final loaded = data != null;
         final isSelf = self.isNotEmpty && self == r.teacherId;
@@ -418,12 +390,12 @@ class _TeacherLeaveReviewDetailScreenState
         final options = data == null
             ? const <_Option>[]
             : server != null
-            ? _serverOptions(l10n, self, server)
+            ? _serverOptions(l10n, self, server, state.results)
             : _options(l10n, self, data.teachers);
         final canReview = r.pending && loaded && !isSelf;
         final chosenName =
-            options.where((o) => o.id == _selected).firstOrNull?.name ??
-            _names[_selected] ??
+            options.where((o) => o.id == selectedId).firstOrNull?.name ??
+            _names[selectedId] ??
             '';
         final warn = teacherToneColor(context, TeacherTone.warning);
         return Scaffold(
@@ -474,7 +446,7 @@ class _TeacherLeaveReviewDetailScreenState
                         padding: const EdgeInsets.only(top: AppSpacing.sm),
                         child: TextField(
                           key: const Key('teacher_leave_review_search'),
-                          enabled: !_busy,
+                          enabled: !busy,
                           onChanged: _onQuery,
                           textInputAction: TextInputAction.search,
                           decoration: InputDecoration(
@@ -483,7 +455,7 @@ class _TeacherLeaveReviewDetailScreenState
                           ),
                         ),
                       ),
-                    if (_query.isNotEmpty && options.isEmpty)
+                    if (state.query.isNotEmpty && options.isEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           vertical: AppSpacing.md,
@@ -494,9 +466,9 @@ class _TeacherLeaveReviewDetailScreenState
                         ),
                       ),
                     RadioGroup<String>(
-                      groupValue: _selected,
+                      groupValue: selectedId,
                       onChanged: (v) {
-                        if (v != null && !_busy) setState(() => _selected = v);
+                        if (v != null && !busy) _cubit.select(v);
                       },
                       child: Column(
                         children: [
@@ -504,7 +476,7 @@ class _TeacherLeaveReviewDetailScreenState
                             RadioListTile<String>(
                               key: Key('teacher_leave_review_sub_${o.id}'),
                               value: o.id,
-                              enabled: !_busy && !o.busy,
+                              enabled: !busy && !o.busy,
                               contentPadding: EdgeInsets.zero,
                               title: Text(o.name),
                               subtitle: o.sub == null
@@ -545,7 +517,7 @@ class _TeacherLeaveReviewDetailScreenState
                         Expanded(
                           child: OutlinedButton(
                             key: const Key('teacher_leave_review_reject'),
-                            onPressed: _busy ? null : _reject,
+                            onPressed: busy ? null : _reject,
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size.fromHeight(48),
                             ),
@@ -556,13 +528,11 @@ class _TeacherLeaveReviewDetailScreenState
                         Expanded(
                           child: FilledButton(
                             key: const Key('teacher_leave_review_approve'),
-                            onPressed: _busy
-                                ? null
-                                : () => _approve(chosenName),
+                            onPressed: busy ? null : () => _approve(chosenName),
                             style: FilledButton.styleFrom(
                               minimumSize: const Size.fromHeight(48),
                             ),
-                            child: _busy
+                            child: busy
                                 ? const SizedBox.square(
                                     dimension: 18,
                                     child: CircularProgressIndicator(

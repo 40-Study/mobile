@@ -1,43 +1,63 @@
 import 'package:flutter/material.dart';
-import 'package:study/ui/components/app_list_row.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/theme/theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/contests/teacher_contests_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_contest_repository.dart';
+import 'package:study/features/teacher/repository/teacher_contest_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/app_list_row.dart';
 
-import 'teacher_contest_status.dart';
 import 'teacher_contest_detail_screen.dart';
 import 'teacher_contest_editor.dart';
-export 'teacher_contest_status.dart' show contestStatus;
+import 'teacher_contest_status.dart';
+
 export 'teacher_contest_detail_screen.dart' show TeacherContestScreen;
 export 'teacher_contest_editor.dart' show TeacherContestEditor;
+export 'teacher_contest_status.dart' show contestStatus;
 
-class TeacherContestsScreen extends StatefulWidget {
+class TeacherContestsScreen extends StatelessWidget {
   const TeacherContestsScreen({super.key, this.api});
   final TeacherApi? api;
   @override
-  State<TeacherContestsScreen> createState() => _TeacherContestsScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherContestsCubit(
+      contests: teacherRepo<TeacherContestRepository>(
+        api,
+        TeacherContestRepositoryImpl.new,
+      ),
+    )..load(),
+    child: _TeacherContestsView(api: api),
+  );
 }
 
-class _TeacherContestsScreenState extends State<TeacherContestsScreen> {
-  late final api = widget.api ?? TeacherApi();
-  int revision = 0, page = 1;
-  Future<void> open(Widget screen) async {
+class _TeacherContestsView extends StatelessWidget {
+  const _TeacherContestsView({required this.api});
+  final TeacherApi? api;
+
+  Future<void> _open(BuildContext context, Widget screen) async {
+    final cubit = context.read<TeacherContestsCubit>();
     await teacherPush<void>(context, screen);
-    if (mounted) setState(() => revision++);
+    await cubit.refresh();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<TeacherContestsCubit>();
+    final state = context.watch<TeacherContestsCubit>().state;
+    final page = state.page;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.teacherAdvancedContestsTitle),
         actions: [
           IconButton(
             tooltip: l10n.reload,
-            onPressed: () => setState(() => revision++),
+            onPressed: cubit.refresh,
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -46,19 +66,18 @@ class _TeacherContestsScreenState extends State<TeacherContestsScreen> {
         child: Padding(
           padding: AppSpacing.paddingScreenAll,
           child: FilledButton.icon(
-            onPressed: () => open(TeacherContestEditor(api: api)),
+            onPressed: () => _open(context, TeacherContestEditor(api: api)),
             icon: const Icon(Icons.add),
             label: Text(l10n.teacherContestsCreate),
           ),
         ),
       ),
-      body: TeacherAsyncView<dynamic>(
-        key: ValueKey(revision),
-        load: () =>
-            api.get('/contests/manage', query: {'page': page, 'limit': 20}),
-        builder: (context, raw) {
-          final data = teacherMap(raw), items = teacherList(raw);
-          final total = (data['total_count'] as num?)?.toInt() ?? items.length;
+      body: TeacherLoadView<TeacherContestPage>(
+        state: state.load,
+        onRetry: cubit.load,
+        builder: (context, data) {
+          final items = data.items;
+          final total = data.total;
           return ListView(
             padding: const EdgeInsets.only(bottom: 90),
             children: [
@@ -100,7 +119,8 @@ class _TeacherContestsScreenState extends State<TeacherContestsScreen> {
                               : TeacherTone.neutral,
                         ),
                       ),
-                      onTap: () => open(
+                      onTap: () => _open(
+                        context,
                         TeacherContestScreen(api: api, contestId: '${e['id']}'),
                       ),
                     ),
@@ -112,21 +132,13 @@ class _TeacherContestsScreenState extends State<TeacherContestsScreen> {
                 alignment: WrapAlignment.center,
                 children: [
                   TextButton(
-                    onPressed: page > 1
-                        ? () => setState(() {
-                            page--;
-                            revision++;
-                          })
-                        : null,
+                    onPressed: page > 1 ? () => cubit.goTo(page - 1) : null,
                     child: Text(l10n.teacherPrevious),
                   ),
                   Text(l10n.teacherPage('$page')),
                   TextButton(
-                    onPressed: page * 20 < total
-                        ? () => setState(() {
-                            page++;
-                            revision++;
-                          })
+                    onPressed: page * TeacherContestRepository.pageSize < total
+                        ? () => cubit.goTo(page + 1)
                         : null,
                     child: Text(l10n.teacherNext),
                   ),

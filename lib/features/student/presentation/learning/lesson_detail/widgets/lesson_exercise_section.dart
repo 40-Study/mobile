@@ -26,6 +26,7 @@ class LessonExerciseSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final p = context.learningPalette;
     final quizzes = state.quizzes;
     final total = quizzes.length;
     final syncStatus = state.quizProgressStatus;
@@ -65,15 +66,15 @@ class LessonExerciseSection extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF3D5FC4), Color(0xFF2E4899)],
+              gradient: LinearGradient(
+                colors: [p.bannerStart, p.bannerEnd],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(AppRadius.lg),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF3D5FC4).withValues(alpha: 0.22),
+                  color: p.bannerStart.withValues(alpha: 0.22),
                   blurRadius: 10,
                   offset: const Offset(0, 3),
                 ),
@@ -88,10 +89,10 @@ class LessonExerciseSection extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Icons.emoji_events_rounded,
-                      color: Color(0xFFFDE047),
+                      color: p.bannerTrophy,
                       size: 24,
                     ),
                   ),
@@ -145,9 +146,7 @@ class LessonExerciseSection extends StatelessWidget {
                         value: percent / 100,
                         strokeWidth: 3.5,
                         backgroundColor: Colors.white.withValues(alpha: 0.2),
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          Color(0xFF34D399),
-                        ),
+                        valueColor: AlwaysStoppedAnimation<Color>(p.bannerRing),
                       ),
                       Text(
                         '$percent%',
@@ -186,7 +185,7 @@ class LessonExerciseSection extends StatelessWidget {
               Text(
                 AppLocalizations.of(context)!.studentExercisePassHint,
                 style: tt.labelSmall?.copyWith(
-                  color: const Color(0xFF64748B),
+                  color: cs.slate500,
                   fontWeight: FontWeight.w400,
                 ),
               ),
@@ -223,6 +222,7 @@ class LessonExerciseSection extends StatelessWidget {
   ) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final p = context.learningPalette;
     final attempt = progress?.displayAttempt;
     final isDone = attempt != null;
     final isVerified = progress?.isVerified ?? false;
@@ -239,8 +239,8 @@ class LessonExerciseSection extends StatelessWidget {
     };
     // Cache chưa xác thực → màu trung tính, không báo đạt/trượt
     final statusColor = !isVerified
-        ? const Color(0xFF64748B)
-        : (isPassed ? const Color(0xFF059669) : const Color(0xFFDC2626));
+        ? cs.slate500
+        : (isPassed ? p.success : p.danger);
 
     // Difficulty config
     final difficulty = index == 1
@@ -249,8 +249,8 @@ class LessonExerciseSection extends StatelessWidget {
               ? l10n.studentQuizDifficultyMedium
               : l10n.studentQuizDifficultyAdvanced);
     final difficultyColor = index == 1
-        ? const Color(0xFF10B981)
-        : (index == 2 ? const Color(0xFFF59E0B) : const Color(0xFF8B5CF6));
+        ? p.successBright
+        : (index == 2 ? p.warningBright : p.difficultyHard);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -285,7 +285,7 @@ class LessonExerciseSection extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3D5FC4).withValues(alpha: 0.08),
+                    color: cs.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -293,7 +293,7 @@ class LessonExerciseSection extends StatelessWidget {
                       index.toString().padLeft(2, '0'),
                     ),
                     style: tt.labelSmall?.copyWith(
-                      color: const Color(0xFF3D5FC4),
+                      color: cs.primary,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.6,
                     ),
@@ -357,14 +357,12 @@ class LessonExerciseSection extends StatelessWidget {
                       vertical: 2.5,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: cs.slate100,
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
                     child: Text(
                       AppLocalizations.of(context)!.studentQuizNotAttempted,
-                      style: tt.labelSmall?.copyWith(
-                        color: const Color(0xFF64748B),
-                      ),
+                      style: tt.labelSmall?.copyWith(color: cs.slate500),
                     ),
                   ),
               ],
@@ -376,7 +374,7 @@ class LessonExerciseSection extends StatelessWidget {
               quiz.title,
               style: tt.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF0F172A),
+                color: cs.slate900,
                 height: 1.3,
               ),
               maxLines: 2,
@@ -395,24 +393,29 @@ class LessonExerciseSection extends StatelessWidget {
                     quiz.timeLimitMinutes ?? 10,
                   ),
                   tt,
+                  cs,
                 ),
                 _buildSpecPill(
                   Icons.quiz_outlined,
                   l10n.studentQuizQuestionCount(quiz.questionCount),
                   tt,
+                  cs,
                 ),
                 _buildSpecPill(
                   Icons.stars_outlined,
                   l10n.studentExercisePointsShort(10),
                   tt,
+                  cs,
                 ),
-                _buildSpecPill(Icons.replay_rounded, switch (quizAttemptsLeft(
-                  quiz,
-                  progress,
-                )) {
-                  null => l10n.studentQuizAttemptsUnlimited,
-                  final left => l10n.studentQuizAttemptsLeft(left),
-                }, tt),
+                _buildSpecPill(
+                  Icons.replay_rounded,
+                  switch (quizAttemptsLeft(quiz, progress)) {
+                    null => l10n.studentQuizAttemptsUnlimited,
+                    final left => l10n.studentQuizAttemptsLeft(left),
+                  },
+                  tt,
+                  cs,
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -434,11 +437,8 @@ class LessonExerciseSection extends StatelessWidget {
                       if (context.mounted) onQuizComplete();
                     },
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF475569),
-                      side: const BorderSide(
-                        color: Color(0xFFCBD5E1),
-                        width: 0.8,
-                      ),
+                      foregroundColor: cs.slate600,
+                      side: BorderSide(color: cs.slate300, width: 0.8),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 2,
@@ -456,10 +456,8 @@ class LessonExerciseSection extends StatelessWidget {
                     onPressed: () =>
                         _showAttempts(context, quiz, progress!.attempts),
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(
-                        0xFF3D5FC4,
-                      ).withValues(alpha: 0.1),
-                      foregroundColor: const Color(0xFF3D5FC4),
+                      backgroundColor: cs.primary.withValues(alpha: 0.1),
+                      foregroundColor: cs.primary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 2,
@@ -493,8 +491,8 @@ class LessonExerciseSection extends StatelessWidget {
                     icon: const Icon(Icons.arrow_forward_rounded, size: 14),
                     label: Text(l10n.exerciseDoExercise),
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF3D5FC4),
-                      foregroundColor: Colors.white,
+                      backgroundColor: cs.primary,
+                      foregroundColor: cs.onPrimary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 4,
@@ -517,23 +515,28 @@ class LessonExerciseSection extends StatelessWidget {
     );
   }
 
-  Widget _buildSpecPill(IconData icon, String text, TextTheme tt) {
+  Widget _buildSpecPill(
+    IconData icon,
+    String text,
+    TextTheme tt,
+    ColorScheme cs,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: cs.slate50,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+        border: Border.all(color: cs.slate200, width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: const Color(0xFF64748B)),
+          Icon(icon, size: 12, color: cs.slate500),
           const SizedBox(width: 3),
           Text(
             text,
             style: tt.labelSmall?.copyWith(
-              color: const Color(0xFF475569),
+              color: cs.slate600,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -544,26 +547,23 @@ class LessonExerciseSection extends StatelessWidget {
 
   Widget _buildSyncWarning(BuildContext context) {
     final tt = Theme.of(context).textTheme;
+    final p = context.learningPalette;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFFEF3C7),
+        color: p.warningSurface,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.cloud_off_rounded,
-            size: 16,
-            color: Color(0xFF92400E),
-          ),
+          Icon(Icons.cloud_off_rounded, size: 16, color: p.warningText),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               AppLocalizations.of(context)!.studentQuizSyncWarning,
               style: tt.labelSmall?.copyWith(
-                color: const Color(0xFF92400E),
+                color: p.warningText,
                 fontWeight: FontWeight.w400,
               ),
             ),

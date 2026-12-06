@@ -6,13 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
         GlobalWidgetsLocalizations;
 import 'package:study/l10n/app_localizations.dart';
 
-const appSupportedLocales = <Locale>[
-  Locale('en', ''),
-  Locale('vi', ''),
-  Locale('de', ''),
-  Locale('pt', ''),
-  Locale('uk', ''),
-];
+const appSupportedLocales = <Locale>[Locale('en', ''), Locale('vi', '')];
 
 const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
   AppLocalizations.delegate,

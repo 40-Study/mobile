@@ -6,7 +6,7 @@ Phạm vi theo mã nguồn nhánh `Tung/UI_Teacher` tại commit `a19c8d1`. Lu�
 
 | Mã | Dữ liệu hoặc môi trường cần có |
 | --- | --- |
-| ENV-1 | API dev và tài khoản Teacher. Dùng tài khoản seed theo [hướng dẫn chạy Teacher](TEACHER_UI_PREVIEW.md) nếu đang dùng PostgreSQL dev cục bộ. Từ thư mục `mobile` chạy `flutter run --flavor dev --dart-define=ENV=dev --dart-define=TEACHER_UI_PREVIEW=false`. |
+| ENV-1 | API dev và tài khoản Teacher. Dùng tài khoản seed theo [hướng dẫn chạy Teacher](TEACHER_UI_PREVIEW.md) nếu đang dùng PostgreSQL dev cục bộ. Từ thư mục `mobile` chạy `flutter run --flavor dev --dart-define-from-file=.env.dev --dart-define=ENV=dev --dart-define=TEACHER_UI_PREVIEW=false`. |
 | ENV-2 | Để kiểm tra giao diện có dữ liệu mẫu, khởi động lại với `TEACHER_UI_PREVIEW=true`. Tab nghiệp vụ có nhãn **Dữ liệu mẫu · Chỉ xem giao diện**. Đăng nhập và Hồ sơ vẫn dùng tài khoản thật. |
 | ACC-1 | Giáo viên chính có quyền quản lý một lớp cá nhân và một lớp tổ chức đang hoạt động. Có thêm tài khoản hoặc phân công trợ giảng, người dạy thay, tài khoản chỉ xem và người có quyền phân công giáo viên. |
 | ACC-2 | Tài khoản nhiều vai trò, cùng các hồ sơ TeacherApplicant ở trạng thái chờ duyệt, từ chối và đã duyệt. |

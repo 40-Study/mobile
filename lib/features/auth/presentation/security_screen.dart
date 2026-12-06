@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:study/config/app_config.dart';
+import 'package:study/config/environment.dart';
 import 'package:study/features/account/presentation/delete_account_screen.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/bloc/security/security_cubit.dart';
@@ -372,7 +373,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
   Future<void> _linkAccount(String provider) async {
     final l10n = AppLocalizations.of(context)!;
     final providerName = _getProviderName(provider);
-    final baseUrl = dotenv.get('BASE_URL', fallback: '');
+    final baseUrl = Environment<AppConfig>.instance().config.url;
 
     // Check localhost (dev environment)
     if (baseUrl.contains('127.0.0.1') || baseUrl.contains('localhost')) {

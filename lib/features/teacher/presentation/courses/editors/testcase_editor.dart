@@ -1,6 +1,10 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import '../course_form_widgets.dart';
 
@@ -64,20 +68,24 @@ class _TeacherTestcaseEditorState extends State<TeacherTestcaseEditor> {
     return items;
   }
 
+  TeacherCourseContentRepository get _repo =>
+      teacherRepo<TeacherCourseContentRepository>(
+        widget.api,
+        TeacherCourseContentRepositoryImpl.new,
+      );
+
   // PUT /exercises/:id/testcases/:testCaseId: chỉ gửi trường đã đổi
   // (BE giữ nguyên trường vắng mặt); không đổi gì thì đóng luôn.
-  Future<dynamic> _update(Map<String, dynamic> initial) async {
+
+  Future<ApiResult<dynamic>> _update(Map<String, dynamic> initial) async {
     final body = <String, dynamic>{
       if (_input.text != '${initial['input'] ?? ''}') 'input': _input.text,
       if (_expected.text != '${initial['expected_output'] ?? ''}')
         'expected_output': _expected.text,
       if (_hidden != (initial['is_hidden'] == true)) 'is_hidden': _hidden,
     };
-    if (body.isEmpty) return null;
-    return widget.api.put(
-      '/exercises/${widget.exerciseId}/testcases/${initial['id']}',
-      data: body,
-    );
+    if (body.isEmpty) return const Result.success(null);
+    return _repo.updateTestcase(widget.exerciseId, '${initial['id']}', body);
   }
 
   @override
@@ -132,19 +140,13 @@ class _TeacherTestcaseEditorState extends State<TeacherTestcaseEditor> {
       onSave: () => initial != null
           ? _update(initial)
           : widget.import
-          ? widget.api.post(
-              '/exercises/${widget.exerciseId}/testcases/import',
-              data: {'test_cases': _parseImport()},
-            )
-          : widget.api.post(
-              '/exercises/${widget.exerciseId}/testcases',
-              data: {
-                'input': _input.text,
-                'expected_output': _expected.text,
-                'is_hidden': _hidden,
-                'display_order': widget.order,
-              },
-            ),
+          ? _repo.importTestcases(widget.exerciseId, _parseImport())
+          : _repo.addTestcase(widget.exerciseId, {
+              'input': _input.text,
+              'expected_output': _expected.text,
+              'is_hidden': _hidden,
+              'display_order': widget.order,
+            }),
     );
   }
 }

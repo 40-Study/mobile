@@ -8,6 +8,7 @@ import 'package:study/features/teacher/presentation/classes/tools/teacher_grade_
 import 'package:study/features/teacher/presentation/classes/tools/teacher_gradebook_screen.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_submission_detail.dart';
 import 'package:study/features/teacher/presentation/classes/tools/widgets/final_grades.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 import '../../support/teacher_screen_fixtures.dart';
 
@@ -102,6 +103,42 @@ class _BookApi extends TeacherFixtureApi {
     if (failPut) throw _badRequest(path);
     puts.add(path);
     return {'data': true};
+  }
+}
+
+/// Sổ vừa bị chốt ở nơi khác: mọi PUT điểm trả 409 GRADES_FINALIZED.
+class _FinalizedBookApi extends _BookApi {
+  @override
+  Future<dynamic> put(String path, {dynamic data}) async {
+    puts.add(path);
+    throw DioException(
+      requestOptions: RequestOptions(path: path),
+      response: Response<dynamic>(
+        requestOptions: RequestOptions(path: path),
+        statusCode: 409,
+        data: {'code': 'GRADES_FINALIZED', 'error': 'grades finalized'},
+      ),
+    );
+  }
+}
+
+/// Lô bulk đầu tiên trả 500 (không rõ đã ghi), các lần sau bình thường.
+class _FlakyBulkApi extends _BookApi {
+  bool failBulk = true;
+
+  @override
+  Future<dynamic> post(String path, {dynamic data}) async {
+    if (path.endsWith('/grades/bulk') && failBulk) {
+      failBulk = false;
+      throw DioException(
+        requestOptions: RequestOptions(path: path),
+        response: Response<dynamic>(
+          requestOptions: RequestOptions(path: path),
+          statusCode: 500,
+        ),
+      );
+    }
+    return super.post(path, data: data);
   }
 }
 
@@ -258,6 +295,65 @@ void main() {
         expect(api.puts, ['/grades/g1']);
       },
     );
+  });
+
+  group('TeacherGradeEntryScreen GRADES_FINALIZED', () {
+    testWidgets('should lock inputs and show the lock message on 409', (
+      tester,
+    ) async {
+      final api = _FinalizedBookApi();
+      await tester.pumpWidget(
+        _app(TeacherGradeEntryScreen(api: api, classId: 'c', column: _column)),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('teacher_grade_input_an')),
+        '9',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('teacher_grade_entry_save')));
+      await tester.pumpAndSettle();
+      final l10n = lookupAppLocalizations(const Locale('vi'));
+      expect(find.text(l10n.teacherGradeLockedError), findsOneWidget);
+      expect(find.text(l10n.teacherGradeLockedHint), findsOneWidget);
+      // Đã khoá: không còn nút lưu, ô nhập bị tắt, chỉ gọi PUT một lần
+      expect(find.byKey(const Key('teacher_grade_entry_save')), findsNothing);
+      final an = tester.widget<TextField>(
+        find.byKey(const Key('teacher_grade_input_an')),
+      );
+      expect(an.enabled, isFalse);
+      expect(api.puts, ['/grades/g1']);
+    });
+  });
+
+  group('TeacherGradeEntryScreen uncertain save', () {
+    testWidgets('should offer retry that reloads and unlocks saving', (
+      tester,
+    ) async {
+      final api = _FlakyBulkApi();
+      await tester.pumpWidget(
+        _app(TeacherGradeEntryScreen(api: api, classId: 'c', column: _column)),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('teacher_grade_input_binh')),
+        '7',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('teacher_grade_entry_save')));
+      await tester.pumpAndSettle();
+      final save = find.byKey(const Key('teacher_grade_entry_save'));
+      expect(tester.widget<FilledButton>(save).onPressed, isNull);
+      await tester.tap(find.byKey(const Key('teacher_grade_entry_reload')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('teacher_grade_entry_reload')), findsNothing);
+      // Nháp được giữ, lưu mở lại
+      final binh = tester.widget<TextField>(
+        find.byKey(const Key('teacher_grade_input_binh')),
+      );
+      expect(binh.controller!.text, '7');
+      expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
+    });
   });
 
   group('TeacherGradebookScreen', () {

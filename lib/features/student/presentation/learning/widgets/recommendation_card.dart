@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/widgets/thumbnail_placeholder.dart';
-import 'package:study/di/di_container.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -49,8 +49,7 @@ class RecommendationCard extends StatelessWidget {
                     ? Image.network(
                         course.thumbnailUrl!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
-                            ThumbnailPlaceholder(cs: cs),
+                        errorBuilder: (_, _, _) => ThumbnailPlaceholder(cs: cs),
                       )
                     : ThumbnailPlaceholder(cs: cs),
               ),

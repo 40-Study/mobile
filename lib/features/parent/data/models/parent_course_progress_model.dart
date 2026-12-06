@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/parent/data/models/parent_tone.dart';
 
 /// Thẻ tổng quan chỉ số tiến độ học tập của con
 @immutable
@@ -43,17 +44,15 @@ class ParentCourseProgressItem {
     required this.courseId,
     required this.courseName,
     required this.subjectCode,
-    required this.subjectColor,
-    required this.subjectBgColor,
+    required this.subjectTone,
     required this.teacherName,
     required this.locationText,
     required this.statusLabel,
-    required this.statusTextColor,
-    required this.statusBgColor,
+    required this.statusTextTone,
+    required this.statusBgTone,
     this.completedSessions,
     this.totalSessions,
     required this.progressPercent,
-    required this.progressColor,
     this.remainingSessionsText,
     this.progressNote,
     this.warningNote,
@@ -65,21 +64,21 @@ class ParentCourseProgressItem {
   // Rỗng khi API không trả tên; UI hiện nhãn mặc định
   final String courseName;
   final String subjectCode; // "Σ", "文A", "STEM"
-  final Color subjectColor;
-  final Color subjectBgColor;
+  // Tông môn: badge môn + thanh tiến độ
+  final ParentItemTone subjectTone;
   // Rỗng khi API không trả giảng viên; UI hiện nhãn mặc định
   final String teacherName;
   final String locationText; // "Phòng 302", "Trực tuyến Zoom", "Lab STEM A2"
   // null → UI hiện nhãn theo [isCompleted]
   final String? statusLabel; // "Đang học", "Xong"
-  final Color statusTextColor;
-  final Color statusBgColor;
+  // Chữ + nền nhãn trạng thái (tách riêng: đang học = chữ màu môn, nền xanh)
+  final ParentItemTone statusTextTone;
+  final ParentItemTone statusBgTone;
 
   // Số buổi — null khi API khóa học không trả (chỉ có progress_percent)
   final int? completedSessions;
   final int? totalSessions;
   final double progressPercent; // 0.67
-  final Color progressColor;
   final String? remainingSessionsText; // "Còn 4 buổi"
 
   final String? progressNote; // "Đúng tiến độ · Buổi tiếp theo thứ 2 (18:00)"

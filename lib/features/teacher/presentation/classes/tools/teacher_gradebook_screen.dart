@@ -1,29 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/gradebook/teacher_gradebook_cubit.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_grade_columns_screen.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_grade_entry_screen.dart';
-import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
 import 'package:study/features/teacher/presentation/classes/tools/widgets/final_grades.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/students/teacher_students_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_gradebook_repository.dart';
+import 'package:study/features/teacher/repository/teacher_gradebook_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
-
-class _Book {
-  _Book(this.columns, this.students, this.finalizedAt, {this.locked = false});
-  final List<Map<String, dynamic>> columns;
-  final List<Map<String, dynamic>> students;
-  final DateTime? finalizedAt;
-
-  /// BE is_finalized: khoá sửa điểm + cột.
-  final bool locked;
-}
 
 /// Nhãn loại cột theo grade_type của BE.
 String teacherGradeTypeLabel(AppLocalizations l10n, dynamic type) =>
@@ -39,7 +35,7 @@ String teacherGradeTypeLabel(AppLocalizations l10n, dynamic type) =>
     };
 
 /// Sổ điểm: điện thoại = tab Theo cột / Theo học sinh; màn rộng = bảng.
-class TeacherGradebookScreen extends StatefulWidget {
+class TeacherGradebookScreen extends StatelessWidget {
   const TeacherGradebookScreen({
     super.key,
     required this.api,
@@ -53,73 +49,77 @@ class TeacherGradebookScreen extends StatefulWidget {
   final bool canWrite;
   final bool embedded;
   final String className;
+
   @override
-  State<TeacherGradebookScreen> createState() => _TeacherGradebookScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherGradebookCubit(
+      gradebook: teacherRepo<TeacherGradebookRepository>(
+        api,
+        TeacherGradebookRepositoryImpl.new,
+      ),
+      classId: classId,
+    )..load(),
+    child: _TeacherGradebookView(screen: this),
+  );
 }
 
-class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
-  int revision = 0;
-  bool busy = false;
-  _Book? _book;
-  String get path => '/classes/${widget.classId}';
+class _TeacherGradebookView extends StatelessWidget {
+  const _TeacherGradebookView({required this.screen});
+  final TeacherGradebookScreen screen;
 
-  Future<_Book> load() async {
-    // Ghép sĩ số lớp để học sinh chưa có điểm vẫn hiện
-    final book = await teacherLoadGradebook(widget.api, widget.classId);
-    // Final grades chỉ để hiện "Đã chốt"; lỗi thì bỏ qua
-    DateTime? finalized;
-    try {
-      for (final r in await toolPages(widget.api, '$path/final-grades')) {
-        final at = DateTime.tryParse('${r['finalized_at']}');
-        if (at != null && (finalized == null || at.isAfter(finalized))) {
-          finalized = at;
-        }
-      }
-    } catch (_) {}
-    final result = _Book(
-      book.columns,
-      book.students,
-      finalized?.toLocal(),
-      locked: book.finalized,
-    );
-    if (mounted) setState(() => _book = result);
-    return result;
-  }
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherGradebookCubit, TeacherGradebookState>(
+        builder: (context, state) => _GradebookBody(
+          screen: screen,
+          cubit: context.read<TeacherGradebookCubit>(),
+          state: state,
+        ),
+      );
+}
 
-  void _reload() => setState(() => revision++);
+class _GradebookBody extends StatelessWidget {
+  const _GradebookBody({
+    required this.screen,
+    required this.cubit,
+    required this.state,
+  });
+  final TeacherGradebookScreen screen;
+  final TeacherGradebookCubit cubit;
+  final TeacherGradebookState state;
 
-  bool get _locked => _book?.locked ?? false;
+  TeacherApi get _api => screen.api;
+  String get _classId => screen.classId;
+  TeacherGradebook? get _book => state.data;
+  bool get busy => state.busy;
+  bool get _locked => cubit.locked;
 
   // Sổ đã chốt: mọi màn con chỉ đọc
-  bool get _canWrite => widget.canWrite && !_locked;
+  bool get _canWrite => screen.canWrite && !_locked;
 
   // Cột ảo (điểm chưa gắn cột) không được BE tính khi chốt
-  bool get _hasRealColumns =>
-      _book?.columns.any((c) => c['orphan'] != true) ?? false;
+  bool get _hasRealColumns => _book?.hasRealColumns ?? false;
 
-  Future<void> columnForm([Map<String, dynamic>? column]) async {
-    if (await teacherGradeColumnForm(
-          context,
-          widget.api,
-          widget.classId,
-          column,
-        ) &&
-        mounted) {
-      _reload();
+  Future<void> columnForm(
+    BuildContext context, [
+    Map<String, dynamic>? column,
+  ]) async {
+    if (await teacherGradeColumnForm(context, _api, _classId, column)) {
+      await cubit.refresh();
     }
   }
 
-  Future<void> _push(Widget screen) async {
+  Future<void> _push(BuildContext context, Widget screen) async {
     await teacherPush<void>(context, screen);
-    if (mounted) _reload();
+    await cubit.refresh();
   }
 
   // Chốt = calculate rồi finalize; sau đó BE khoá sửa (GRADES_FINALIZED)
-  Future<void> _finalize() async {
+  Future<void> _finalize(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final book = _book;
     if (book == null || !_hasRealColumns) return;
-    final incomplete = teacherIncompleteColumns(book.students, book.columns);
+    final incomplete = book.incompleteColumns;
     final ok = await teacherConfirmSheet(
       context,
       title: l10n.teacherGradeFinalizeTitle,
@@ -134,43 +134,36 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
             )
           : null,
     );
-    if (!ok || !mounted || busy) return;
-    setState(() => busy = true);
-    try {
-      await widget.api.post('$path/final-grades/calculate');
-      await widget.api.post('$path/final-grades/finalize');
-      if (mounted) {
-        teacherClassSnack(context, l10n.teacherGradeFinalizedDone);
-        _reload();
-      }
-    } catch (e) {
-      if (mounted)
-        teacherClassSnack(context, teacherErrorMessage(e, l10n: l10n));
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
+    if (!ok || !context.mounted) return;
+    final result = await cubit.finalize();
+    if (result == null || !context.mounted) return;
+    teacherClassSnack(
+      context,
+      result.when(
+        success: (_) => l10n.teacherGradeFinalizedDone,
+        failure: (f) => teacherFailureMessage(f, l10n: l10n),
+      ),
+    );
   }
 
-  void _menu(String action) => switch (action) {
+  void _menu(BuildContext context, String action) => switch (action) {
     'columns' => _push(
+      context,
       TeacherGradeColumnsScreen(
-        api: widget.api,
-        classId: widget.classId,
+        api: _api,
+        classId: _classId,
         canWrite: _canWrite,
       ),
     ),
-    'add' => columnForm(),
+    'add' => columnForm(context),
     'final' => _push(
-      TeacherFinalGrades(
-        api: widget.api,
-        classId: widget.classId,
-        canWrite: _canWrite,
-      ),
+      context,
+      TeacherFinalGrades(api: _api, classId: _classId, canWrite: _canWrite),
     ),
-    _ => _finalize(),
+    _ => _finalize(context),
   };
 
-  void _openColumn(Map<String, dynamic> column) {
+  void _openColumn(BuildContext context, Map<String, dynamic> column) {
     if (_locked) {
       teacherClassSnack(
         context,
@@ -178,51 +171,52 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
       );
     }
     _push(
+      context,
       TeacherGradeEntryScreen(
-        api: widget.api,
-        classId: widget.classId,
+        api: _api,
+        classId: _classId,
         column: column,
         canWrite: _canWrite,
       ),
     );
   }
 
-  void _openStudent(Map<String, dynamic> s, double? average) =>
-      teacherPush<void>(
-        context,
-        TeacherStudentDetailScreen(
-          api: widget.api,
-          student: TeacherStudent([
-            {
-              'id': s['student_id'],
-              'name': s['student_name'],
-              'class_name': widget.className,
-              'grade_average': average,
-            },
-          ]),
-        ),
-      );
+  void _openStudent(
+    BuildContext context,
+    Map<String, dynamic> s,
+    double? average,
+  ) => teacherPush<void>(
+    context,
+    TeacherStudentDetailScreen(
+      api: _api,
+      student: TeacherStudent([
+        {
+          'id': s['student_id'],
+          'name': s['student_name'],
+          'class_name': screen.className,
+          'grade_average': average,
+        },
+      ]),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final body = TeacherAsyncView<_Book>(
-      refreshToken: revision,
-      load: load,
+    final body = TeacherLoadView<TeacherGradebook>(
+      state: state.load,
+      onRetry: cubit.load,
       builder: (context, book) {
         if (book.columns.isEmpty) {
           return AppStateView(
             icon: Icons.view_column_outlined,
             title: l10n.teacherGradeNoColumns,
             actionLabel: _canWrite ? l10n.teacherGradeAddColumn : null,
-            onAction: _canWrite ? columnForm : null,
+            onAction: _canWrite ? () => columnForm(context) : null,
           );
         }
         final avg = teacherClassAverage(book.students, book.columns);
-        final incomplete = teacherIncompleteColumns(
-          book.students,
-          book.columns,
-        );
+        final incomplete = book.incompleteColumns;
         final graded = teacherGradedStudents(book.students, book.columns);
         final header = Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -234,9 +228,9 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (widget.className.isNotEmpty)
+              if (screen.className.isNotEmpty)
                 Text(
-                  widget.className,
+                  screen.className,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -270,7 +264,10 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
               return ListView(
                 children: [
                   header,
-                  _GradeTable(book: book, onColumn: _openColumn),
+                  _GradeTable(
+                    book: book,
+                    onColumn: (c) => _openColumn(context, c),
+                  ),
                 ],
               );
             }
@@ -320,7 +317,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
         );
       },
     );
-    if (widget.embedded) return body;
+    if (screen.embedded) return body;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.teacherGradebookShort),
@@ -330,7 +327,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
             tooltip: l10n.teacherGradeMore,
             enabled: !busy,
             icon: const Icon(Icons.more_horiz_rounded),
-            onSelected: _menu,
+            onSelected: (action) => _menu(context, action),
             itemBuilder: (_) => [
               PopupMenuItem(
                 value: 'columns',
@@ -372,7 +369,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
     );
   }
 
-  Widget _byColumn(BuildContext context, _Book book) {
+  Widget _byColumn(BuildContext context, TeacherGradebook book) {
     final l10n = AppLocalizations.of(context)!;
     final total = teacherActiveGradebookStudents(book.students).length;
     return ListView(
@@ -415,7 +412,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
                                 ),
                           ),
                     showChevron: true,
-                    onTap: () => _openColumn(c),
+                    onTap: () => _openColumn(context, c),
                   );
                 },
               ),
@@ -425,7 +422,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
     );
   }
 
-  Widget _byStudent(BuildContext context, _Book book) {
+  Widget _byStudent(BuildContext context, TeacherGradebook book) {
     final l10n = AppLocalizations.of(context)!;
     if (book.students.isEmpty) {
       return AppStateView(
@@ -467,7 +464,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
                       avg == null ? '–' : teacherScore(avg),
                       tone: teacherScoreTone(avg),
                     ),
-                    onTap: () => _openStudent(s, avg),
+                    onTap: () => _openStudent(context, s, avg),
                   );
                 },
               ),
@@ -486,7 +483,7 @@ String _cell(Map<String, dynamic>? grade) {
 /// Bảng học sinh × cột cho màn rộng; cột tên cố định, cuộn ngang phần điểm.
 class _GradeTable extends StatelessWidget {
   const _GradeTable({required this.book, required this.onColumn});
-  final _Book book;
+  final TeacherGradebook book;
   final ValueChanged<Map<String, dynamic>> onColumn;
   @override
   Widget build(BuildContext context) {

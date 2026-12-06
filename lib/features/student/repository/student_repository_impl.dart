@@ -263,8 +263,8 @@ class StudentRepositoryImpl implements StudentRepository {
         if (done || list.isEmpty) return Result.success(items);
       }
       // Chặn vòng lặp vô hạn khi total sai
-      return Result.failure(
-        const UnknownFailure('Assignment lookup exceeded 50 pages'),
+      return const Result.failure(
+        UnknownFailure('Assignment lookup exceeded 50 pages'),
       );
     } catch (e) {
       return Result.failure(_notificationFailure(e));
@@ -279,7 +279,7 @@ class StudentRepositoryImpl implements StudentRepository {
       final instructor = result['instructor'];
       String? instructorName;
       String? instructorAvatar;
-      String? instructorId = result['instructor_id']?.toString();
+      var instructorId = result['instructor_id']?.toString();
       if (instructor is Map) {
         instructorName = instructor['name'] as String?;
         instructorAvatar =
@@ -821,7 +821,7 @@ class StudentRepositoryImpl implements StudentRepository {
       return const Result.failure(UnauthorizedFailure());
     }
     final questionsResult = await _loadQuizQuestions(quizId);
-    List<QuizQuestionModel> questions = const [];
+    var questions = const <QuizQuestionModel>[];
     if (questionsResult case Success(value: final qList)) {
       questions = qList;
     } else {

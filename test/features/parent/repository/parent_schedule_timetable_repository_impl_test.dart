@@ -126,7 +126,10 @@ void main() {
       expect(tt.liveSessions.last.topic, 'Ôn tập');
       expect(tt.liveSessions.last.date, DateTime(2026, 12, 10));
       // Buổi đã xong không còn "sắp tới"
-      expect(tt.liveSessions.first.isUpcomingOn(DateTime(2026, 12, 1)), isFalse);
+      expect(
+        tt.liveSessions.first.isUpcomingOn(DateTime(2026, 12, 1)),
+        isFalse,
+      );
       expect(tt.liveSessions.last.isUpcomingOn(DateTime(2026, 12, 1)), isTrue);
     });
 

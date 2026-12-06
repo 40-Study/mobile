@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/features/teacher/bloc/students/teacher_student_insight_cubit.dart'
+    show teacherAlertNotOpenCode;
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_student_insights_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_conversation_screen.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_messaging_repository.dart';
+import 'package:study/features/teacher/repository/teacher_messaging_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -44,16 +51,16 @@ String teacherScore10(double? value) =>
 String teacherInsightDay(DateTime? value) =>
     value == null ? '' : DateFormat('dd/MM').format(value);
 
-/// Lỗi riêng của theo dõi học viên, còn lại theo [teacherErrorMessage].
-String teacherInsightError(Object error, AppLocalizations l10n) {
-  if (teacherErrorCode(error) == 'STUDENT_ALERT_NOT_OPEN') {
+/// Lỗi riêng của theo dõi học viên, còn lại theo [teacherFailureMessage].
+String teacherInsightFailureText(Failure failure, AppLocalizations l10n) {
+  if (failure is ServerFailure && failure.code == teacherAlertNotOpenCode) {
     return l10n.teacherInsightAlertClosed;
   }
-  final invalid = teacherInvalidThreshold(error);
+  final invalid = teacherInvalidThresholdOf(failure);
   if (invalid != null) {
     return l10n.teacherThresholdInvalid(invalid.$2, invalid.$3);
   }
-  return teacherErrorMessage(error, l10n: l10n);
+  return teacherFailureMessage(failure, l10n: l10n);
 }
 
 void teacherInsightSnack(BuildContext context, String text) =>
@@ -69,24 +76,26 @@ Future<void> teacherOpenDirectChat(
   required String title,
 }) async {
   final l10n = AppLocalizations.of(context)!;
-  try {
-    final item = teacherMap(
-      await api.post('/conversations/direct', data: {'user_id': userId}),
-    );
-    if (!context.mounted) return;
-    await teacherPush<void>(
+  final repo = teacherRepo<TeacherMessagingRepository>(
+    api,
+    TeacherMessagingRepositoryImpl.new,
+  );
+  final result = await repo.directConversation(userId);
+  if (!context.mounted) return;
+  await result.when(
+    success: (conversationId) => teacherPush<void>(
       context,
       TeacherConversationScreen(
         api: api,
-        conversationId: '${item['id']}',
+        conversationId: conversationId,
         title: title,
       ),
-    );
-  } catch (error) {
-    if (context.mounted) {
-      teacherInsightSnack(context, teacherErrorMessage(error, l10n: l10n));
-    }
-  }
+    ),
+    failure: (failure) async => teacherInsightSnack(
+      context,
+      teacherFailureMessage(failure, l10n: l10n),
+    ),
+  );
 }
 
 /// Nhãn tín hiệu nhỏ (chữ + nền nhạt, không chỉ dựa vào màu).

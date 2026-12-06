@@ -16,10 +16,17 @@ abstract class PushMessaging {
   Future<void> deleteToken();
   Stream<String> get onTokenRefresh;
   Stream<PushTap> get onTap;
+
+  /// Push tới khi app đang mở (foreground); hệ thống không tự hiện.
+  Stream<PushTap> get onForeground;
   Future<PushTap?> initialTap();
+
+  /// iOS: cách hệ thống trình bày push foreground (Android bỏ qua).
+  Future<void> configureForegroundPresentation();
 }
 
-/// Người dùng bấm vào một push: tiêu đề/nội dung + `data` backend gửi kèm.
+/// Một push (bấm vào hoặc tới lúc foreground): tiêu đề/nội dung + `data`
+/// backend gửi kèm.
 class PushTap {
   const PushTap({this.title, this.body, this.data = const {}});
 
@@ -90,6 +97,20 @@ class FirebasePushMessaging implements PushMessaging {
   Stream<PushTap> get onTap => FirebaseMessaging.onMessageOpenedApp.map(_toTap);
 
   @override
+  Stream<PushTap> get onForeground => FirebaseMessaging.onMessage.map(_toTap);
+
+  @override
+  Future<void> configureForegroundPresentation() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    // Không hiện alert hệ thống: app tự hiện banner trong app, tránh trùng.
+    await _m.setForegroundNotificationPresentationOptions(
+      alert: false,
+      badge: true,
+      sound: false,
+    );
+  }
+
+  @override
   Future<PushTap?> initialTap() async {
     final m = await _m.getInitialMessage();
     return m == null ? null : _toTap(m);
@@ -112,6 +133,8 @@ class FirebasePushMessaging implements PushMessaging {
 /// - [clearLocal]: khi xoá phiên (đăng xuất, hết phiên): huỷ token FCM trên máy
 ///   để tài khoản cũ không nhận push trên máy này nữa.
 /// - Bấm vào push → [onOpen] khi app sẵn sàng ([markAppReady]).
+/// - Push tới lúc app đang mở → [onForeground] + [foregroundNotifications]
+///   chỉ khi app sẵn sàng (đã đăng nhập); trước đó bỏ qua.
 class PushNotificationService {
   PushNotificationService({
     required PushDeviceApi api,
@@ -136,12 +159,21 @@ class PushNotificationService {
   PushMessaging? _messaging;
   StreamSubscription<String>? _refreshSub;
   StreamSubscription<PushTap>? _tapSub;
+  StreamSubscription<PushTap>? _foregroundSub;
+  final _foregroundController = StreamController<NotificationModel>.broadcast();
   String? _registeredToken;
   PushTap? _pendingTap;
   bool _appReady = false;
 
   /// Mở màn tương ứng thông báo; app gắn khi dựng (xem App).
   void Function(NotificationModel notification)? onOpen;
+
+  /// Hiện banner trong app cho push foreground; app gắn khi dựng (xem App).
+  void Function(NotificationModel notification)? onForeground;
+
+  /// Push foreground đã nhận (app sẵn sàng): để badge chưa đọc refresh.
+  Stream<NotificationModel> get foregroundNotifications =>
+      _foregroundController.stream;
 
   bool get isEnabled => _messaging != null;
 
@@ -163,11 +195,26 @@ class PushNotificationService {
         _messaging = FirebasePushMessaging();
       }
       _tapSub = _messaging!.onTap.listen(_handleTap);
+      _foregroundSub = _messaging!.onForeground.listen(_handleForeground);
+      await _configureForegroundPresentation(_messaging!);
       final initial = await _messaging!.initialTap();
       if (initial != null) _handleTap(initial);
     } catch (e) {
       AppLogger.w('Push: không khởi tạo được Firebase', e);
+      unawaited(_tapSub?.cancel());
+      unawaited(_foregroundSub?.cancel());
+      _tapSub = null;
+      _foregroundSub = null;
       _messaging = null;
+    }
+  }
+
+  // Lỗi cấu hình trình bày iOS không được tắt cả push.
+  Future<void> _configureForegroundPresentation(PushMessaging m) async {
+    try {
+      await m.configureForegroundPresentation();
+    } catch (e) {
+      AppLogger.w('Push: không đặt được cách hiện push foreground (iOS)', e);
     }
   }
 
@@ -248,9 +295,24 @@ class PushNotificationService {
     if (model != null) open(model);
   }
 
+  // Chưa sẵn sàng (chưa đăng nhập, đã đăng xuất) → bỏ, không giữ lại như tap:
+  // push foreground chỉ là báo tức thời, thông báo vẫn còn trên server.
+  void _handleForeground(PushTap push) {
+    if (!_appReady) return;
+    final model = notificationFromPush(push);
+    if (model == null) return;
+    _foregroundController.add(model);
+    onForeground?.call(model);
+  }
+
   Future<void> dispose() async {
     await _refreshSub?.cancel();
     await _tapSub?.cancel();
+    await _foregroundSub?.cancel();
+    _refreshSub = null;
+    _tapSub = null;
+    _foregroundSub = null;
+    await _foregroundController.close();
   }
 }
 

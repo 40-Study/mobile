@@ -1,22 +1,52 @@
 import 'package:flutter/material.dart';
-import 'package:study/theme/theme.dart';
-import 'package:study/features/teacher/presentation/courses/quiz_editor_screen.dart';
-import 'package:study/ui/components/app_list_row.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/contests/teacher_contest_editor_cubit.dart';
+import 'package:study/features/teacher/data/models/teacher_contest_input.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/courses/quiz_editor_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_fetch_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_contest_repository.dart';
+import 'package:study/features/teacher/repository/teacher_contest_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/app_list_row.dart';
 
-class TeacherContestEditor extends StatefulWidget {
+class TeacherContestEditor extends StatelessWidget {
   const TeacherContestEditor({super.key, this.api, this.initial});
   final TeacherApi? api;
   final Map<String, dynamic>? initial;
   @override
-  State<TeacherContestEditor> createState() => _TeacherContestEditorState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherContestEditorCubit(
+      contests: teacherRepo<TeacherContestRepository>(
+        api,
+        TeacherContestRepositoryImpl.new,
+      ),
+    ),
+    child: _TeacherContestEditorView(api: api, initial: initial),
+  );
 }
 
-class _TeacherContestEditorState extends State<TeacherContestEditor> {
-  late final api = widget.api ?? TeacherApi();
+class _TeacherContestEditorView extends StatefulWidget {
+  const _TeacherContestEditorView({this.api, this.initial});
+  final TeacherApi? api;
+  final Map<String, dynamic>? initial;
+  @override
+  State<_TeacherContestEditorView> createState() =>
+      _TeacherContestEditorState();
+}
+
+class _TeacherContestEditorState extends State<_TeacherContestEditorView> {
+  // Trình soạn quiz nhận TeacherApi; lấy từ DI/tham số
+  late final api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  late final _repo = teacherRepo<TeacherContestRepository>(
+    widget.api,
+    TeacherContestRepositoryImpl.new,
+  );
   final form = GlobalKey<FormState>();
   late final title = TextEditingController(
     text: widget.initial?['title']?.toString(),
@@ -38,7 +68,7 @@ class _TeacherContestEditorState extends State<TeacherContestEditor> {
       start.add(const Duration(hours: 2));
   late String? quiz = teacherMap(widget.initial?['quiz'])['id']?.toString();
   late bool isPublic = widget.initial?['is_public'] == true;
-  bool saving = false;
+  // Lỗi kiểm ở client (giờ/quiz); lỗi BE nằm trong state cubit
   String? error;
   @override
   void dispose() {
@@ -92,7 +122,8 @@ class _TeacherContestEditorState extends State<TeacherContestEditor> {
   }
 
   Future<void> save() async {
-    if (saving || !form.currentState!.validate()) return;
+    final cubit = context.read<TeacherContestEditorCubit>();
+    if (cubit.state.isSubmitting || !form.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context)!;
     if (quiz == null ||
         !end.isAfter(start) ||
@@ -100,56 +131,36 @@ class _TeacherContestEditorState extends State<TeacherContestEditor> {
       setState(() => error = l10n.teacherContestEditorTimeInvalid);
       return;
     }
-    setState(() {
-      saving = true;
-      error = null;
-    });
-    try {
-      final body = {
-        'title': title.text.trim(),
-        'description': description.text.trim(),
-        'quiz_id': quiz,
-        'start_time': start.toUtc().toIso8601String(),
-        'end_time': end.toUtc().toIso8601String(),
-        'duration_minutes': int.parse(duration.text),
-        'max_participants': int.parse(capacity.text),
-        'is_public': isPublic,
-        // Giữ banner cũ: backend update ghi đè cả field rỗng
-        if ('${widget.initial?['banner_url'] ?? ''}'.isNotEmpty)
-          'banner_url': widget.initial!['banner_url'],
-        if (widget.initial?['course_id'] != null)
-          'course_id': widget.initial!['course_id'],
-        if (widget.initial?['certificate_min_percentage'] != null)
-          'certificate_min_percentage':
-              widget.initial!['certificate_min_percentage'],
-        if (widget.initial?['prizes'] != null)
-          'prizes': (widget.initial!['prizes'] as List)
-              .map(
-                (p) => {
-                  'rank_from': p['rank_from'],
-                  'rank_to': p['rank_to'],
-                  'grant_certificate': p['grant_certificate'],
-                  'voucher_id': p['voucher']?['id'],
-                },
-              )
-              .toList(),
-      };
-      if (widget.initial == null) {
-        await api.post('/contests', data: body);
-      } else {
-        await api.put('/contests/${widget.initial!['id']}', data: body);
-      }
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) setState(() => error = teacherErrorMessage(e, l10n: l10n));
-    } finally {
-      if (mounted) setState(() => saving = false);
-    }
+    setState(() => error = null);
+    final saved = await cubit.save(
+      TeacherContestInput(
+        title: title.text,
+        description: description.text,
+        quizId: quiz!,
+        start: start,
+        end: end,
+        durationMinutes: int.parse(duration.text),
+        maxParticipants: int.parse(capacity.text),
+        isPublic: isPublic,
+        initial: widget.initial,
+      ),
+    );
+    if (saved && mounted) Navigator.pop(context, true);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final submit = context.watch<TeacherContestEditorCubit>().state;
+    final saving = submit.isSubmitting;
+    final serverFailure = submit.status == TeacherSubmitStatus.failure
+        ? submit.failure
+        : null;
+    final error =
+        this.error ??
+        (serverFailure == null
+            ? null
+            : teacherFailureMessage(serverFailure, l10n: l10n));
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -191,10 +202,9 @@ class _TeacherContestEditorState extends State<TeacherContestEditor> {
                 labelText: l10n.teacherContestDescriptionLabel,
               ),
             ),
-            TeacherAsyncView<dynamic>(
-              load: () => api.get('/contests/manage/quiz-options'),
-              builder: (context, raw) {
-                final options = teacherList(raw, keys: const ['quizzes']);
+            TeacherFetchView<List<Map<String, dynamic>>>(
+              fetch: _repo.quizOptions,
+              builder: (context, options) {
                 return DropdownButtonFormField<String>(
                   initialValue: options.any((e) => '${e['id']}' == quiz)
                       ? quiz
@@ -311,7 +321,7 @@ class _TeacherContestEditorState extends State<TeacherContestEditor> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
-                  error!,
+                  error,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),

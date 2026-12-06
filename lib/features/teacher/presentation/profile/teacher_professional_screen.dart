@@ -1,20 +1,15 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/account/teacher_professional_profile_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_account_repository.dart';
+import 'package:study/features/teacher/repository/teacher_account_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-
-Future<Map<String, dynamic>> teacherLoadApplication(TeacherApi api) async {
-  try {
-    return teacherPayload(await api.get('/teacher-profiles/me'));
-  } on DioException catch (error) {
-    if (error.response?.statusCode == 404) return {};
-    rethrow;
-  }
-}
 
 class TeacherProfessionalScreen extends StatefulWidget {
   const TeacherProfessionalScreen({
@@ -34,9 +29,15 @@ class TeacherProfessionalScreen extends StatefulWidget {
 class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
   final _form = GlobalKey<FormState>();
   final _controllers = <String, TextEditingController>{};
+  late final TeacherProfessionalProfileCubit _cubit =
+      TeacherProfessionalProfileCubit(
+        account: teacherRepo<TeacherAccountRepository>(
+          widget.api,
+          TeacherAccountRepositoryImpl.new,
+        ),
+        application: widget.application,
+      );
   bool _dirty = false;
-  bool _saving = false;
-  Object? _error;
   Map<String, dynamic>? _application;
   Map<String, dynamic> get _app => _application ?? const {};
   static const _fields = [
@@ -59,14 +60,11 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
     for (final key in _fields) {
       _controllers[key] = TextEditingController();
     }
-    if (widget.application != null) _fill(widget.application!);
-  }
-
-  // Tải hồ sơ rồi đổ vào form; retry gọi lại hàm này
-  Future<Map<String, dynamic>> _load() async {
-    final app = await teacherLoadApplication(widget.api);
-    if (mounted) setState(() => _fill(app));
-    return app;
+    if (widget.application != null) {
+      _fill(widget.application!);
+    } else {
+      _cubit.load();
+    }
   }
 
   void _fill(Map<String, dynamic> app) {
@@ -81,51 +79,37 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
     for (final c in _controllers.values) {
       c.dispose();
     }
+    _cubit.close();
     super.dispose();
   }
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      final data = <String, dynamic>{
-        for (final entry in _controllers.entries)
-          if (entry.key != 'experience_years' ||
-              entry.value.text.trim().isNotEmpty)
-            entry.key: entry.key == 'experience_years'
-                ? int.parse(entry.value.text.trim())
-                : entry.value.text.trim(),
-      };
-      final id = _app['id'];
-      if (id == null) {
-        await widget.api.post('/teacher-profiles', data: data);
-      } else {
-        await widget.api.put('/teacher-profiles/$id', data: data);
-      }
-      if (mounted) {
-        setState(() {
-          _dirty = false;
-          _saving = false;
-        });
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) Navigator.pop(context, true);
-        });
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = error;
-          _saving = false;
-        });
-      }
+    final data = <String, dynamic>{
+      for (final entry in _controllers.entries)
+        if (entry.key != 'experience_years' ||
+            entry.value.text.trim().isNotEmpty)
+          entry.key: entry.key == 'experience_years'
+              ? int.parse(entry.value.text.trim())
+              : entry.value.text.trim(),
+    };
+    await _cubit.save(data);
+  }
+
+  void _onState(BuildContext context, TeacherProfessionalProfileState state) {
+    final app = state.application.data;
+    // Tải xong lần đầu → đổ vào form
+    if (_application == null && app != null) setState(() => _fill(app));
+    if (state.submit.isSuccess) {
+      setState(() => _dirty = false);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.pop(context, true);
+      });
     }
   }
 
   Future<void> _leave() async {
-    if (_saving) return;
+    if (_cubit.state.saving) return;
     final discard = await showDialog<bool>(
       context: context,
       builder: (context) {
@@ -155,22 +139,31 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocConsumer<
+        TeacherProfessionalProfileCubit,
+        TeacherProfessionalProfileState
+      >(bloc: _cubit, listener: _onState, builder: _build);
+
+  Widget _build(BuildContext context, TeacherProfessionalProfileState state) {
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final ready = _application != null;
+    final saving = state.saving;
+    final failure = state.submit.failure;
     final rejected = _app['approval_status'] == 'rejected';
     return PopScope(
-      canPop: !_dirty && !_saving,
+      canPop: !_dirty && !saving,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) _leave();
       },
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.teacherAccountProfessional)),
         body: !ready
-            ? TeacherAsyncView<Map<String, dynamic>>(
-                load: _load,
+            ? TeacherLoadView<Map<String, dynamic>>(
+                state: state.application,
+                onRetry: _cubit.load,
                 builder: (_, _) => const SizedBox.shrink(),
               )
             : Form(
@@ -204,7 +197,7 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
                               ),
                               child: TextFormField(
                                 controller: _controllers[entry.key],
-                                enabled: !_saving,
+                                enabled: !saving,
                                 decoration: InputDecoration(
                                   labelText: entry.value,
                                 ),
@@ -248,14 +241,14 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
                                 color: cs.onSurfaceVariant,
                               ),
                             ),
-                          if (_error != null)
+                          if (failure != null)
                             Padding(
                               padding: const EdgeInsets.only(
                                 top: AppSpacing.sm,
                               ),
                               child: Text(
                                 l10n.teacherSaveFailed(
-                                  teacherErrorMessage(_error!, l10n: l10n),
+                                  teacherFailureMessage(failure, l10n: l10n),
                                 ),
                                 style: tt.bodySmall?.copyWith(color: cs.error),
                               ),
@@ -273,12 +266,12 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
                   padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
                   child: FilledButton(
                     key: const Key('teacher_professional_save'),
-                    onPressed: _saving ? null : _save,
+                    onPressed: saving ? null : _save,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                     ),
                     child: Text(
-                      _saving
+                      saving
                           ? l10n.teacherSaving
                           : _app.isEmpty
                           ? l10n.teacherProfessionalSubmit

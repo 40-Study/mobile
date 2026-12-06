@@ -52,7 +52,7 @@ lib/
 ├── routes/         # router.dart
 ├── theme/ widgets/ utils/ constants/
 ├── app_runner.dart
-└── main.dart       # Chọn env qua --dart-define=ENV
+└── main.dart       # Chọn env qua ENV (dart-define)
 ```
 
 ## Bắt đầu
@@ -73,16 +73,23 @@ dart run build_runner build --delete-conflicting-outputs
 make runDev
 ```
 
-Biến môi trường (`.env.*`):
+Biến môi trường (`.env.*`, đầy đủ trong `.env.example`):
 
 | Biến | Ý nghĩa |
 |---|---|
-| `BASE_URL` | URL của backend API |
-| `FORCE_SHOW_ONBOARDING` | `true` để luôn hiện onboarding |
+| `ENV` | `dev` / `qa` / `prod` (Makefile truyền thêm `--dart-define=ENV=...`) |
+| `BASE_URL` | URL của backend API. Bản `prod` (ENV=prod hoặc flavor prod) bắt buộc `https://<host>`, sai thì app dừng khi khởi động |
+| `FORCE_SHOW_ONBOARDING` | `true` để luôn hiện onboarding (bị bỏ qua ở bản prod) |
+| `WEB_URL` | URL web public (https) cho link verify chứng chỉ |
+| `FIREBASE_*` | Cấu hình push FCM; để trống thì tắt push |
+
+File `.env.*` **không** được đóng gói vào app. Giá trị được biên dịch thành hằng số lúc build qua
+`--dart-define-from-file=.env.<env>` (đọc trong `lib/config/env.dart`). `flutter test` và CI không cần
+file `.env`: không có define nào thì mọi giá trị là rỗng.
 
 ## Môi trường & flavor
 
-App dùng một `main.dart` duy nhất, môi trường chọn qua `--dart-define=ENV`:
+App dùng một `main.dart` duy nhất, môi trường chọn qua `ENV`:
 
 | ENV | Build type | File env | Lệnh |
 |---|---|---|---|
@@ -90,7 +97,17 @@ App dùng một `main.dart` duy nhất, môi trường chọn qua `--dart-define
 | `qa` | qa | `.env.qa` | `make runQa` |
 | `prod` | release | `.env.prod` | `make runProd` |
 
-Android có các flavor `dev`, `qa`, `prod`.
+Chạy tay không qua Makefile:
+
+```bash
+flutter run --flavor dev --dart-define-from-file=.env.dev --dart-define=ENV=dev
+flutter build apk --flavor prod --release --dart-define-from-file=.env.prod --dart-define=ENV=prod \
+  --obfuscate --split-debug-info=build/symbols
+```
+
+Android có các flavor `dev`, `qa`, `prod` (applicationId `com.duong.fortystudy.dev`, `com.duong.fortystudy.qa`,
+`com.duong.fortystudy`). Bản release bật obfuscate; giữ thư mục `build/symbols` để giải mã stack trace
+(`flutter symbolize`).
 
 Dữ liệu mẫu (preview/mock cho phụ huynh, giáo viên, khóa học) chỉ bật ở `ENV=dev` và bản không phải release (`--release` luôn tắt). Bản `qa` và `prod` dùng API thật; cần demo thì thêm `--dart-define=PREVIEW_DATA=true`.
 
@@ -109,13 +126,13 @@ Dữ liệu mẫu (preview/mock cho phụ huynh, giáo viên, khóa học) chỉ
 | `make performance_smoke` | Chạy thử performance test |
 | `make performance_test DEVICE=<id>` | Performance test ở profile mode (thiết bị thật) |
 | `make performance_screens DEVICE=<id> [PROFILE=1] [SCREEN=...]` | Đo performance từng màn hình |
-| `make apk` / `make debug_apk` | Build APK release / debug |
+| `make apk` / `make debug_apk` | Build APK release (flavor prod, obfuscate) / debug (flavor dev) |
 
 ## CI/CD
 
 GitHub Actions (`.github/workflows`):
 - `ci.yml`: build_runner, `flutter analyze`, `flutter test --coverage`, upload Codecov / Codacy, integration test trên Android emulator
-- `release.yml`: ký keystore, build APK và App Bundle release
+- `release.yml`: ký keystore, tạo `.env.prod` từ secret `ENV_PROD_FILE`, build APK và App Bundle flavor prod (obfuscate), upload symbol làm artifact
 - `discord-notify.yml`: gửi thông báo Discord
 
 ## Tài liệu

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/data/teacher_workplace_controller.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_editor.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_screen.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_classes_screen.dart';
@@ -14,10 +13,11 @@ import 'package:study/features/teacher/presentation/schedule/teacher_schedule_ed
 import 'package:study/features/teacher/presentation/schedule/teacher_schedule_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/teacher_shell.dart';
+import 'package:study/features/teacher/repository/teacher_workplace_repository.dart';
 
 List<Widget> createTeacherPhaseBFixtures(
   TeacherApi api,
-  TeacherWorkplaceController workplace,
+  TeacherWorkplaceRepository workplace,
 ) => [
   TeacherShell(api: api, workplace: workplace),
   TeacherHomeScreen(

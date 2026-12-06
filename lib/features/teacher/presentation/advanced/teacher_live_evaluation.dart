@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/teacher/data/live_api.dart';
-import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -19,14 +20,14 @@ class TeacherLiveEvaluationSection extends StatelessWidget {
     super.key,
     required this.evaluations,
     required this.busy,
-    required this.error,
+    required this.failure,
     required this.onEvaluate,
   });
 
   /// null = chưa chạy đánh giá trong lượt xem này.
   final List<TeacherSessionEvaluation>? evaluations;
   final bool busy;
-  final Object? error;
+  final Failure? failure;
   final VoidCallback onEvaluate;
 
   static const _preview = 4;
@@ -218,11 +219,11 @@ class TeacherLiveEvaluationSection extends StatelessWidget {
               style: muted,
             ),
           ),
-          if (error != null)
+          if (failure != null)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: Text(
-                teacherErrorMessage(error!, l10n: l10n),
+                teacherFailureMessage(failure!, l10n: l10n),
                 style: tt.bodySmall?.copyWith(color: cs.error),
               ),
             ),

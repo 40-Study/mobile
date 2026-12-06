@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/teacher/data/teacher_assignment_manage_api.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_detail_tabs.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -120,7 +121,8 @@ Widget _errorText(BuildContext context, String? error) => error == null
 /// Trả kết quả đã ghi; null khi huỷ.
 Future<FinalizeResult?> showTeacherFinalizeSheet(
   BuildContext context, {
-  required Future<FinalizeResult> Function(String mode, bool dryRun) run,
+  required Future<ApiResult<FinalizeResult>> Function(String mode, bool dryRun)
+  run,
 }) => showModalBottomSheet<FinalizeResult>(
   context: context,
   showDragHandle: true,
@@ -130,7 +132,8 @@ Future<FinalizeResult?> showTeacherFinalizeSheet(
 
 class _FinalizeSheet extends StatefulWidget {
   const _FinalizeSheet({required this.run});
-  final Future<FinalizeResult> Function(String mode, bool dryRun) run;
+  final Future<ApiResult<FinalizeResult>> Function(String mode, bool dryRun)
+  run;
   @override
   State<_FinalizeSheet> createState() => _FinalizeSheetState();
 }
@@ -155,17 +158,16 @@ class _FinalizeSheetState extends State<_FinalizeSheet> {
         _error = null;
       });
     }
-    try {
-      final preview = await widget.run(_mode, true);
-      if (mounted) setState(() => _preview = preview);
-    } catch (e) {
-      if (mounted) {
-        final l10n = AppLocalizations.of(context);
-        setState(() => _error = teacherErrorMessage(e, l10n: l10n));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    final result = await widget.run(_mode, true);
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      result.when(
+        success: (preview) => _preview = preview,
+        failure: (f) => _error = teacherFailureMessage(f, l10n: l10n),
+      );
+      _busy = false;
+    });
   }
 
   Future<void> _confirm() async {
@@ -174,17 +176,17 @@ class _FinalizeSheetState extends State<_FinalizeSheet> {
       _busy = true;
       _error = null;
     });
-    try {
-      final done = await widget.run(_mode, false);
-      if (mounted) Navigator.pop(context, done);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = teacherErrorMessage(e, l10n: l10n);
-          _busy = false;
-        });
-      }
+    final result = await widget.run(_mode, false);
+    if (!mounted) return;
+    final failure = result.errorOrNull;
+    if (failure == null) {
+      Navigator.pop(context, result.valueOrNull);
+      return;
     }
+    setState(() {
+      _error = teacherFailureMessage(failure, l10n: l10n);
+      _busy = false;
+    });
   }
 
   @override
@@ -253,8 +255,9 @@ class _FinalizeSheetState extends State<_FinalizeSheet> {
 Future<bool> showTeacherExtensionSheet(
   BuildContext context, {
   required ExtensionRequest request,
-  required Future<void> Function(DateTime? until, String note) approve,
-  required Future<void> Function(String note) reject,
+  required Future<ApiResult<void>> Function(DateTime? until, String note)
+  approve,
+  required Future<ApiResult<void>> Function(String note) reject,
 }) async =>
     await showModalBottomSheet<bool>(
       context: context,
@@ -272,8 +275,8 @@ class _ExtensionSheet extends StatefulWidget {
     required this.reject,
   });
   final ExtensionRequest request;
-  final Future<void> Function(DateTime? until, String note) approve;
-  final Future<void> Function(String note) reject;
+  final Future<ApiResult<void>> Function(DateTime? until, String note) approve;
+  final Future<ApiResult<void>> Function(String note) reject;
   @override
   State<_ExtensionSheet> createState() => _ExtensionSheetState();
 }
@@ -317,22 +320,20 @@ class _ExtensionSheetState extends State<_ExtensionSheet> {
       _busy = true;
       _error = null;
     });
-    try {
-      // Không đổi ngày → để BE dùng đúng hạn học viên xin
-      if (approve) {
-        await widget.approve(_changed ? _until : null, _note.text);
-      } else {
-        await widget.reject(_note.text);
-      }
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = teacherErrorMessage(e, l10n: l10n);
-          _busy = false;
-        });
-      }
+    // Không đổi ngày → để BE dùng đúng hạn học viên xin
+    final result = approve
+        ? await widget.approve(_changed ? _until : null, _note.text)
+        : await widget.reject(_note.text);
+    if (!mounted) return;
+    final failure = result.errorOrNull;
+    if (failure == null) {
+      Navigator.pop(context, true);
+      return;
     }
+    setState(() {
+      _error = teacherFailureMessage(failure, l10n: l10n);
+      _busy = false;
+    });
   }
 
   @override

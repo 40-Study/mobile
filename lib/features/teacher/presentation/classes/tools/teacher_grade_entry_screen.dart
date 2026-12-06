@@ -1,12 +1,17 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/gradebook/teacher_grade_entry_cubit.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/grade_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_gradebook_repository.dart';
+import 'package:study/features/teacher/repository/teacher_gradebook_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -32,7 +37,7 @@ class _EntryRow {
 }
 
 /// Nhập điểm cả lớp cho một cột: mỗi học sinh một ô số, "Tiếp" sang em kế tiếp.
-class TeacherGradeEntryScreen extends StatefulWidget {
+class TeacherGradeEntryScreen extends StatelessWidget {
   const TeacherGradeEntryScreen({
     super.key,
     this.api,
@@ -44,25 +49,39 @@ class TeacherGradeEntryScreen extends StatefulWidget {
   final String classId;
   final Map<String, dynamic> column;
   final bool canWrite;
+
   @override
-  State<TeacherGradeEntryScreen> createState() =>
-      _TeacherGradeEntryScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherGradeEntryCubit(
+      gradebook: teacherRepo<TeacherGradebookRepository>(
+        api,
+        TeacherGradebookRepositoryImpl.new,
+      ),
+      classId: classId,
+      column: column,
+    )..load(),
+    child: _GradeEntryView(canWrite: canWrite),
+  );
 }
 
-class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
-  int _revision = 0;
+class _GradeEntryView extends StatefulWidget {
+  const _GradeEntryView({required this.canWrite});
+  final bool canWrite;
+  @override
+  State<_GradeEntryView> createState() => _GradeEntryViewState();
+}
+
+class _GradeEntryViewState extends State<_GradeEntryView> {
+  TeacherGradeEntryCubit get _cubit => context.read<TeacherGradeEntryCubit>();
   List<_EntryRow> _rows = [];
-  late Map<String, dynamic> _column = widget.column;
-  bool _busy = false, _uncertain = false;
-  String? _error;
+  TeacherGradeEntryData? _rowsFor;
 
-  /// Nháp giữ lại khi reload sau lần lưu dở (studentId → text)
-  Map<String, String> _drafts = const {};
-
-  String get _path => '/classes/${widget.classId}';
+  Map<String, dynamic> get _column => _cubit.column;
+  TeacherGradeEntryState get _state => _cubit.state;
+  bool get _busy => _state.saving;
+  bool get _uncertain => _state.uncertain;
   // Sổ đã chốt thì khoá nhập dù màn mở từ đâu
-  bool _locked = false;
+  bool get _locked => _state.locked;
   bool get _canWrite => widget.canWrite && !_locked;
   bool get _dirty => _rows.any((r) => !r.left && r.changed);
 
@@ -74,21 +93,18 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
     super.dispose();
   }
 
-  Future<List<_EntryRow>> _load() async {
-    // Ghép sĩ số lớp: học sinh chưa có điểm vẫn có ô nhập
-    final book = await teacherLoadGradebook(_api, widget.classId);
-    final column = book.columns
-        .where((c) => c['id'] == widget.column['id'])
-        .firstOrNull;
-    final drafts = _drafts;
+  /// Dựng lại ô nhập khi có dữ liệu sổ mới (giữ nháp sau lần lưu dở).
+  void _syncRows(TeacherGradeEntryData data) {
+    if (identical(data, _rowsFor)) return;
+    _rowsFor = data;
     final rows = [
-      for (final s in book.students)
+      for (final s in data.students)
         () {
-          final g = teacherGradeFor(s, column ?? _column);
+          final g = teacherGradeFor(s, data.column);
           final score = num.tryParse('${g?['score']}');
           final row = _EntryRow(s, g, score == null ? '' : teacherScore(score));
           // Giữ nháp chưa lưu sau khi reload do lưu dở
-          final draft = drafts[row.id];
+          final draft = data.drafts[row.id];
           if (draft != null &&
               draft != row.initial &&
               num.tryParse(draft.replaceAll(',', '.')) !=
@@ -99,22 +115,13 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
         }(),
     ];
     final old = _rows;
-    if (mounted) {
-      setState(() {
-        _rows = rows;
-        _drafts = const {};
-        _uncertain = false;
-        _locked = book.finalized;
-        if (column != null) _column = column;
-      });
-    }
+    _rows = rows;
     // Dispose controller cũ sau frame để TextField kịp gỡ listener
     WidgetsBinding.instance.addPostFrameCallback((_) {
       for (final r in old) {
         r.dispose();
       }
     });
-    return rows;
   }
 
   String? _errorOf(_EntryRow r) {
@@ -133,59 +140,21 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
     if (_busy || _uncertain || !_canWrite) return;
     final l10n = AppLocalizations.of(context)!;
     if (_rows.any((r) => _errorOf(r) != null)) return;
-    final fresh = {
-      for (final r in _rows)
-        if (!r.left && r.grade == null && r.changed && r.value.isNotEmpty)
-          r.id: r.value,
-    };
-    final edited = [
-      for (final r in _rows)
-        if (!r.left && r.grade != null && r.changed && r.value.isNotEmpty) r,
-    ];
-    if (fresh.isEmpty && edited.isEmpty) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    var inserted = false;
-    try {
-      final values = teacherDraftGrades(fresh, _column);
-      if (values.isNotEmpty) {
-        await _api.post('$_path/grades/bulk', data: {'grades': values});
-        inserted = true;
-      }
-      for (final r in edited) {
-        await _api.put(
-          '/grades/${r.grade!['id']}',
-          data: {'score': num.parse(r.value)},
-        );
-      }
-      if (mounted) {
-        teacherClassSnack(context, l10n.teacherGradeSaved);
-        setState(() => _revision++);
-      }
-    } catch (e) {
-      if (!mounted) return;
-      final unknown =
-          e is DioException &&
-          (e.response == null || (e.response?.statusCode ?? 0) >= 500);
-      setState(() {
-        if (inserted) {
-          // Bulk đã ghi, PUT lỗi → reload để không insert lần 2
-          _error = l10n.teacherGradePartialSave;
-          _uncertain = true;
-          _drafts = {for (final r in _rows) r.id: r.controller.text.trim()};
-          _revision++;
-        } else if (unknown) {
-          // Không rõ lô đã ghi chưa → khoá lưu, giữ bản nháp
-          _uncertain = true;
-          _error = l10n.teacherGradeUncertainSave;
-        } else {
-          _error = teacherErrorMessage(e, l10n: l10n);
-        }
-      });
-    } finally {
-      if (mounted) setState(() => _busy = false);
+    final outcome = await _cubit.save(
+      fresh: {
+        for (final r in _rows)
+          if (!r.left && r.grade == null && r.changed && r.value.isNotEmpty)
+            r.id: r.value,
+      },
+      edited: {
+        for (final r in _rows)
+          if (!r.left && r.grade != null && r.changed && r.value.isNotEmpty)
+            '${r.grade!['id']}': r.value,
+      },
+      drafts: {for (final r in _rows) r.id: r.controller.text.trim()},
+    );
+    if (outcome == TeacherGradeSaveOutcome.saved && mounted) {
+      teacherClassSnack(context, l10n.teacherGradeSaved);
     }
   }
 
@@ -210,11 +179,31 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
     });
   }
 
+  String? _errorText(TeacherGradeEntryState state, AppLocalizations l10n) {
+    final failure = state.failure;
+    return switch (state.issue) {
+      TeacherGradeSaveIssue.partial => l10n.teacherGradePartialSave,
+      TeacherGradeSaveIssue.uncertain => l10n.teacherGradeUncertainSave,
+      null =>
+        failure == null ? null : teacherFailureMessage(failure, l10n: l10n),
+    };
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherGradeEntryCubit, TeacherGradeEntryState>(
+        builder: (context, state) {
+          final data = state.load.data;
+          if (data != null) _syncRows(data);
+          return _content(context, state);
+        },
+      );
+
+  Widget _content(BuildContext context, TeacherGradeEntryState state) {
     final l10n = AppLocalizations.of(context)!;
     final errors = _rows.where((r) => _errorOf(r) != null).length;
     final max = num.tryParse('${_column['max_score']}') ?? 10;
+    final error = _errorText(state, l10n);
     return PopScope(
       canPop: !_dirty && !_busy,
       onPopInvokedWithResult: (didPop, _) {
@@ -222,9 +211,9 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
       },
       child: Scaffold(
         appBar: AppBar(title: Text('${_column['name'] ?? ''}')),
-        body: TeacherAsyncView<List<_EntryRow>>(
-          refreshToken: _revision,
-          load: _load,
+        body: TeacherLoadView<TeacherGradeEntryData>(
+          state: state.load,
+          onRetry: _cubit.load,
           builder: (context, _) {
             // Đếm "đã nhập" chỉ trên học sinh đang học
             final active = _rows.where((r) => !r.left).toList();
@@ -262,11 +251,28 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
                     tone: TeacherTone.neutral,
                     icon: Icons.lock_outline_rounded,
                   ),
-                if (_error != null)
+                if (error != null)
                   TeacherNote(
-                    text: _error!,
+                    text: error,
                     tone: TeacherTone.danger,
                     icon: Icons.error_outline_rounded,
+                  ),
+                // Không rõ đã lưu: chỉ tải lại sổ mới mở khoá lưu (giữ nháp)
+                if (state.uncertain &&
+                    state.issue == TeacherGradeSaveIssue.uncertain)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                      ),
+                      child: TextButton.icon(
+                        key: const Key('teacher_grade_entry_reload'),
+                        onPressed: state.load.isLoading ? null : _cubit.refresh,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: Text(l10n.retry),
+                      ),
+                    ),
                   ),
                 TeacherSection(
                   children: [

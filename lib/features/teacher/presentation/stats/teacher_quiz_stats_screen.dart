@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/stats_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_fetch_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_stats_repository.dart';
+import 'package:study/features/teacher/repository/teacher_stats_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -23,11 +26,14 @@ class TeacherQuizStatsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final a = api ?? TeacherApi();
+    final stats = teacherRepo<TeacherStatsRepository>(
+      api,
+      TeacherStatsRepositoryImpl.new,
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l10n.teacherStatsQuizTitle)),
-      body: TeacherAsyncView<TeacherQuizStats>(
-        load: () => teacherQuizStats(a, quizId),
+      body: TeacherFetchView<TeacherQuizStats>(
+        fetch: () => stats.quizStats(quizId),
         builder: (context, s) => ListView(
           padding: const EdgeInsets.only(bottom: AppSpacing.xl),
           children: [

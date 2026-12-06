@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/features/teacher/bloc/common/teacher_load_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/courses/teacher_courses_screen.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 
 class _Api extends TeacherApi {
   _Api() : super(dio: Dio());
@@ -29,9 +32,17 @@ void main() {
     testWidgets(
       'refresh should keep the message composer focused and draft intact',
       (tester) async {
-        var revision = 0, calls = 0;
-        late StateSetter update;
-        final pending = Completer<String>(), input = TextEditingController();
+        var calls = 0;
+        final pending = Completer<ApiResult<String>>();
+        final input = TextEditingController();
+        final cubit = TeacherLoadCubit<String>(() {
+          calls++;
+          return calls == 1
+              ? Future.value(const Result.success('Đã tải'))
+              : pending.future;
+        });
+        unawaited(cubit.load());
+        addTearDown(cubit.close);
         await tester.pumpWidget(
           MaterialApp(
             locale: const Locale('vi'),
@@ -39,36 +50,33 @@ void main() {
             localizationsDelegates: appLocalizationsDelegates,
 
             home: Scaffold(
-              body: StatefulBuilder(
-                builder: (context, setState) {
-                  update = setState;
-                  return TeacherAsyncView<String>(
-                    refreshToken: revision,
-                    load: () {
-                      calls++;
-                      return calls == 1
-                          ? Future.value('Đã tải')
-                          : pending.future;
-                    },
-                    builder: (_, value) => Column(
-                      children: [
-                        Text(value),
-                        TextField(controller: input),
-                      ],
+              body:
+                  BlocBuilder<
+                    TeacherLoadCubit<String>,
+                    TeacherLoadState<String>
+                  >(
+                    bloc: cubit,
+                    builder: (context, state) => TeacherLoadView<String>(
+                      state: state,
+                      onRetry: cubit.load,
+                      builder: (_, value) => Column(
+                        children: [
+                          Text(value),
+                          TextField(controller: input),
+                        ],
+                      ),
                     ),
-                  );
-                },
-              ),
+                  ),
             ),
           ),
         );
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'Bản nháp đang viết');
-        update(() => revision++);
+        unawaited(cubit.refresh());
         await tester.pump();
         expect(tester.testTextInput.isVisible, isTrue);
         expect(find.text('Bản nháp đang viết'), findsOneWidget);
-        pending.complete('Có tin nhắn mới');
+        pending.complete(const Result.success('Có tin nhắn mới'));
         await tester.pumpAndSettle();
         expect(tester.testTextInput.isVisible, isTrue);
         expect(input.text, 'Bản nháp đang viết');
@@ -126,9 +134,17 @@ void main() {
     testWidgets(
       'explicit refresh should retain content without requests on rebuild',
       (tester) async {
-        var revision = 0, calls = 0;
+        var calls = 0;
         late StateSetter update;
-        final pending = Completer<String>();
+        final pending = Completer<ApiResult<String>>();
+        final cubit = TeacherLoadCubit<String>(() {
+          calls++;
+          return calls == 1
+              ? Future.value(const Result.success('Nội dung cũ'))
+              : pending.future;
+        });
+        unawaited(cubit.load());
+        addTearDown(cubit.close);
         await tester.pumpWidget(
           MaterialApp(
             locale: const Locale('vi'),
@@ -139,15 +155,16 @@ void main() {
               body: StatefulBuilder(
                 builder: (context, setState) {
                   update = setState;
-                  return TeacherAsyncView<String>(
-                    refreshToken: revision,
-                    load: () {
-                      calls++;
-                      return calls == 1
-                          ? Future.value('Nội dung cũ')
-                          : pending.future;
-                    },
-                    builder: (_, value) => ListView(children: [Text(value)]),
+                  return BlocBuilder<
+                    TeacherLoadCubit<String>,
+                    TeacherLoadState<String>
+                  >(
+                    bloc: cubit,
+                    builder: (context, state) => TeacherLoadView<String>(
+                      state: state,
+                      onRetry: cubit.load,
+                      builder: (_, value) => ListView(children: [Text(value)]),
+                    ),
                   );
                 },
               ),
@@ -155,14 +172,17 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        // Dựng lại cây cha không gọi lại request
         update(() {});
         await tester.pump();
         expect(calls, 1);
-        update(() => revision++);
+        unawaited(cubit.refresh());
+        // Một frame để BlocBuilder nhận state loading (stream bất đồng bộ)
+        await tester.pump();
         await tester.pump();
         expect(find.text('Nội dung cũ'), findsOneWidget);
         expect(find.byType(LinearProgressIndicator), findsOneWidget);
-        pending.complete('Nội dung mới');
+        pending.complete(const Result.success('Nội dung mới'));
         await tester.pumpAndSettle();
         expect(find.text('Nội dung mới'), findsOneWidget);
         expect(calls, 2);

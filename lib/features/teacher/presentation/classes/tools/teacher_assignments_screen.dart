@@ -1,32 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/assignments/teacher_assignments_cubit.dart';
 import 'package:study/features/teacher/data/assignment_todo_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_detail.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_screen.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_todo_screen.dart';
-import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_repository.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
-
-class _Row {
-  _Row(this.json, this.classData);
-  final Map<String, dynamic> json;
-  final TeacherClassData classData;
-  String get id => '${json['id']}';
-  String get title => '${json['title'] ?? ''}';
-  bool get published => json['is_published'] == true;
-  DateTime? get deadline => DateTime.tryParse('${json['end_time']}')?.toLocal();
-
-  /// 0 đang mở · 1 nháp · 2 đã đóng (quá hạn).
-  int get state => !published
-      ? 1
-      : (deadline != null && deadline!.isBefore(DateTime.now()) ? 2 : 0);
-}
 
 /// Bài tập mọi lớp (☰ › Bài tập). BE chưa có API gộp → tải song song từng lớp.
 class TeacherAssignmentsScreen extends StatefulWidget {
@@ -49,12 +39,27 @@ class TeacherAssignmentsScreen extends StatefulWidget {
 }
 
 class _TeacherAssignmentsScreenState extends State<TeacherAssignmentsScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
-  int _revision = 0;
+  /// API cho màn con (màn con nhận `api` bắt buộc); null → DI/bản thật.
+  late final TeacherApi _api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  late final TeacherAssignmentsCubit _cubit = TeacherAssignmentsCubit(
+    assignments: teacherRepo<TeacherAssignmentRepository>(
+      widget.api,
+      TeacherAssignmentRepositoryImpl.new,
+    ),
+    organizationId: widget.organizationId,
+    todoBadge: widget.todoBadge,
+  )..load();
   String? _classId;
   int _state = 0;
-  List<TeacherClassData> _classes = const [];
-  late int _todoBadge = widget.todoBadge;
+
+  List<TeacherClassData> get _classes =>
+      _cubit.state.load.data?.classes ?? const [];
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
 
   Future<void> _todo() async {
     await teacherPush<void>(
@@ -63,34 +68,12 @@ class _TeacherAssignmentsScreenState extends State<TeacherAssignmentsScreen> {
         api: _api,
         organizationId: widget.organizationId,
         onCounts: (counts) {
-          if (mounted) setState(() => _todoBadge = counts.badgeCount);
+          _cubit.todoCountsChanged(counts);
           widget.onTodoCounts?.call(counts);
         },
       ),
     );
-    if (mounted) setState(() => _revision++);
-  }
-
-  Future<List<_Row>> _load() async {
-    final classes = (await teacherAssignedClasses(
-      _api,
-    )).where((c) => c.inScope(widget.organizationId) && !c.archived).toList();
-    _classes = classes;
-    final lists = await Future.wait(
-      classes.map(
-        (c) async => (await toolPages(
-          _api,
-          '/classes/${c.id}/assignments',
-        )).map((j) => _Row(j, c)).toList(),
-      ),
-    );
-    final rows = lists.expand((e) => e).toList()
-      ..sort(
-        (a, b) => (a.deadline ?? DateTime(9999)).compareTo(
-          b.deadline ?? DateTime(9999),
-        ),
-      );
-    return rows;
+    await _cubit.refresh();
   }
 
   Future<void> _create() async {
@@ -136,12 +119,20 @@ class _TeacherAssignmentsScreenState extends State<TeacherAssignmentsScreen> {
         ),
       ),
     );
-    if (mounted) setState(() => _revision++);
+    await _cubit.refresh();
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => BlocProvider.value(
+    value: _cubit,
+    child: BlocBuilder<TeacherAssignmentsCubit, TeacherAssignmentsState>(
+      builder: _content,
+    ),
+  );
+
+  Widget _content(BuildContext context, TeacherAssignmentsState state) {
     final l10n = AppLocalizations.of(context)!;
+    final todoBadge = state.todoBadge;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.teacherAssignmentsTitle),
@@ -151,8 +142,8 @@ class _TeacherAssignmentsScreenState extends State<TeacherAssignmentsScreen> {
             tooltip: l10n.teacherTodoTitle,
             onPressed: _todo,
             icon: Badge(
-              isLabelVisible: _todoBadge > 0,
-              label: Text('$_todoBadge'),
+              isLabelVisible: todoBadge > 0,
+              label: Text('$todoBadge'),
               child: const Icon(Icons.task_alt_rounded),
             ),
           ),
@@ -164,10 +155,11 @@ class _TeacherAssignmentsScreenState extends State<TeacherAssignmentsScreen> {
           ),
         ],
       ),
-      body: TeacherAsyncView<List<_Row>>(
-        refreshToken: _revision,
-        load: _load,
-        builder: (context, all) {
+      body: TeacherLoadView<TeacherAssignmentsOverview>(
+        state: state.load,
+        onRetry: _cubit.load,
+        builder: (context, overview) {
+          final all = overview.rows;
           if (all.isEmpty) {
             return AppStateView(
               icon: Icons.assignment_outlined,
@@ -181,7 +173,7 @@ class _TeacherAssignmentsScreenState extends State<TeacherAssignmentsScreen> {
               .where((r) => r.state == _state)
               .toList();
           return RefreshIndicator(
-            onRefresh: () async => setState(() => _revision++),
+            onRefresh: _cubit.refresh,
             child: ListView(
               padding: const EdgeInsets.only(bottom: AppSpacing.xl),
               children: [
@@ -245,7 +237,7 @@ class _TeacherAssignmentsScreenState extends State<TeacherAssignmentsScreen> {
                                 canWrite: r.classData.canManage,
                               ),
                             );
-                            if (mounted) setState(() => _revision++);
+                            await _cubit.refresh();
                           },
                         ),
                     ],

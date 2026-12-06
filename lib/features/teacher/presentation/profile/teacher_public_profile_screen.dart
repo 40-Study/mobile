@@ -3,13 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/student/presentation/learning/instructor_reviews_screen.dart';
-import 'package:study/features/teacher/data/account_api.dart';
+import 'package:study/features/teacher/bloc/common/teacher_load_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/courses/course_detail_screen.dart';
 import 'package:study/features/teacher/presentation/earnings/wallet_format.dart';
 import 'package:study/features/teacher/presentation/profile/teacher_professional_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_account_repository.dart';
+import 'package:study/features/teacher/repository/teacher_account_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -29,27 +33,31 @@ class TeacherPublicProfileScreen extends StatefulWidget {
 
 class _TeacherPublicProfileScreenState
     extends State<TeacherPublicProfileScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
-  int _revision = 0;
+  // Màn con (sửa hồ sơ, khoá học) dùng chung api
+  late final TeacherApi _api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  late final String _userId = _currentUserId();
+  late final _cubit = TeacherLoadCubit<TeacherPublicProfileData>(
+    () => teacherRepo<TeacherAccountRepository>(
+      widget.api,
+      TeacherAccountRepositoryImpl.new,
+    ).publicProfile(_userId),
+  )..load();
 
-  String get _userId {
+  String _currentUserId() {
     if (widget.userId != null) return widget.userId!;
     final auth = context.read<AuthBloc>().state;
     return auth is AuthAuthenticated ? auth.user.id : '';
   }
 
-  Future<(Map<String, dynamic>, List<Map<String, dynamic>>)> _load() async {
-    final id = _userId;
-    final r = await Future.wait([
-      teacherLoadPublicProfile(_api, id),
-      teacherLoadRecentReviews(_api, id),
-    ]);
-    return (r[0] as Map<String, dynamic>, r[1] as List<Map<String, dynamic>>);
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
   Future<void> _edit() async {
     await teacherPush<Object?>(context, TeacherProfessionalScreen(api: _api));
-    if (mounted) setState(() => _revision++);
+    if (mounted) await _cubit.refresh();
   }
 
   @override
@@ -68,15 +76,22 @@ class _TeacherPublicProfileScreenState
         ],
       ),
       body:
-          TeacherAsyncView<(Map<String, dynamic>, List<Map<String, dynamic>>)>(
-            refreshToken: _revision,
-            load: _load,
-            builder: (context, data) => _Body(
-              api: _api,
-              userId: _userId,
-              page: data.$1,
-              reviews: data.$2,
-            ),
+          BlocBuilder<
+            TeacherLoadCubit<TeacherPublicProfileData>,
+            TeacherLoadState<TeacherPublicProfileData>
+          >(
+            bloc: _cubit,
+            builder: (context, state) =>
+                TeacherLoadView<TeacherPublicProfileData>(
+                  state: state,
+                  onRetry: _cubit.load,
+                  builder: (context, data) => _Body(
+                    api: _api,
+                    userId: _userId,
+                    page: data.page,
+                    reviews: data.reviews,
+                  ),
+                ),
           ),
     );
   }

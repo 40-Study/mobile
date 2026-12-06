@@ -1,15 +1,20 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_fetch_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_live_repository.dart';
+import 'package:study/features/teacher/repository/teacher_live_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/chat/chat_bubble.dart';
-import 'package:study/widgets/whiteboard/whiteboard_element.dart';
 import 'package:study/widgets/whiteboard/whiteboard_canvas.dart';
+import 'package:study/widgets/whiteboard/whiteboard_element.dart';
 
 class TeacherLiveChat extends StatefulWidget {
   const TeacherLiveChat({
@@ -31,7 +36,12 @@ class TeacherLiveChat extends StatefulWidget {
   State<TeacherLiveChat> createState() => _TeacherLiveChatState();
 }
 
+// Công cụ live giữ setState cục bộ (theo kế hoạch); REST qua repository
 class _TeacherLiveChatState extends State<TeacherLiveChat> {
+  late final _repo = teacherRepo<TeacherLiveRepository>(
+    widget.api,
+    TeacherLiveRepositoryImpl.new,
+  );
   final input = TextEditingController();
   int revision = 0, page = 1;
   bool busy = false;
@@ -41,29 +51,33 @@ class _TeacherLiveChatState extends State<TeacherLiveChat> {
     super.dispose();
   }
 
-  Future<void> action(String path, {dynamic data, bool delete = false}) async {
+  /// Chạy một lệnh chat; [sent] = lệnh gửi tin (xong thì xoá ô nhập).
+  Future<void> action(
+    Future<ApiResult<void>> Function() call, {
+    bool sent = false,
+  }) async {
     setState(() => busy = true);
-    try {
-      if (delete) {
-        await widget.api.delete(path);
-      } else {
-        await widget.api.post(path, data: data);
-      }
-      if (!mounted) return;
-      if (path == '/chat/send') input.clear();
-      if (mounted) setState(() => revision++);
-    } catch (e) {
-      if (mounted) {
+    final result = await call();
+    if (!mounted) return;
+    switch (result) {
+      case Success():
+        if (sent) input.clear();
+        setState(() {
+          revision++;
+          busy = false;
+        });
+      case FailureResult(error: final failure):
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              teacherErrorMessage(e, l10n: AppLocalizations.of(context)),
+              teacherFailureMessage(
+                failure,
+                l10n: AppLocalizations.of(context),
+              ),
             ),
           ),
         );
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
+        setState(() => busy = false);
     }
   }
 
@@ -108,18 +122,16 @@ class _TeacherLiveChatState extends State<TeacherLiveChat> {
         danger: true,
       );
       if (!ok || !mounted) return;
-      await action('/chat/${e['id']}', delete: true);
+      await action(() => _repo.deleteChat('${e['id']}'));
       return;
     }
-    await action('/chat/${e['id']}/$choice');
+    await action(() => _repo.chatAction('${e['id']}', choice));
   }
 
   void _send() {
     if (busy || input.text.trim().isEmpty) return;
-    action(
-      '/chat/send',
-      data: {'session_id': widget.sessionId, 'message': input.text.trim()},
-    );
+    final message = input.text.trim();
+    action(() => _repo.sendChat(widget.sessionId, message), sent: true);
   }
 
   @override
@@ -128,14 +140,10 @@ class _TeacherLiveChatState extends State<TeacherLiveChat> {
     return Column(
       children: [
         Expanded(
-          child: TeacherAsyncView<dynamic>(
+          child: TeacherFetchView<List<Map<String, dynamic>>>(
             key: ValueKey('$revision-${widget.revision}-$page'),
-            load: () => widget.api.get(
-              '/chat/${widget.sessionId}/messages',
-              query: {'page': page, 'page_size': 30},
-            ),
-            builder: (context, raw) {
-              final items = teacherList(raw, keys: const ['messages']);
+            fetch: () => _repo.chatMessages(widget.sessionId, page: page),
+            builder: (context, items) {
               return ListView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.lg,
@@ -242,6 +250,10 @@ class TeacherLiveWhiteboard extends StatefulWidget {
 }
 
 class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
+  late final _repo = teacherRepo<TeacherLiveRepository>(
+    widget.api,
+    TeacherLiveRepositoryImpl.new,
+  );
   List<Map<String, dynamic>> elements = [];
   // Cache bản parse để không parse lại mỗi lần vẽ nét
   List<WhiteboardElement> scene = const [];
@@ -250,7 +262,7 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
   List<Offset>? stroke;
   int version = 0;
   bool busy = false, loaded = false, dirty = false;
-  Object? error;
+  Failure? error;
   @override
   void initState() {
     super.initState();
@@ -266,12 +278,12 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
   Future<void> load() async {
     if (busy) return;
     setState(() => busy = true);
-    try {
-      final snapshot = teacherMap(
-        await widget.api.get('/whiteboard/${widget.sessionId}/snapshot'),
-      );
-      if (mounted) {
-        setState(() {
+    final result = await _repo.whiteboard(widget.sessionId);
+    if (!mounted) return;
+    setState(() {
+      busy = false;
+      switch (result) {
+        case Success(value: final snapshot):
           elements = teacherList(snapshot, keys: const ['elements']);
           scene = WhiteboardParser.parseElements(elements);
           appState = teacherMap(snapshot['app_state']);
@@ -282,89 +294,63 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
           dirty = false;
           loaded = true;
           error = null;
-        });
+        case FailureResult(error: final failure):
+          error = failure;
       }
-    } catch (e) {
-      if (mounted) setState(() => error = e);
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
+    });
   }
 
   Future<void> save() async {
     final conflict = AppLocalizations.of(context)!.teacherBoardConflict;
     setState(() => busy = true);
-    try {
-      // Check before saving because the backend accepts whole snapshots.
-      final current = teacherMap(
-        await widget.api.get('/whiteboard/${widget.sessionId}/snapshot'),
-      );
-      if (((current['version'] as num?)?.toInt() ?? 0) != version) {
-        throw FormatException(conflict);
-      }
-      // Giữ file mới từ server khi client khác lưu cùng version cũ.
-      files = {
-        ...files,
-        if (current['files'] is Map)
-          ...Map<String, dynamic>.from(current['files'] as Map),
-      };
-      await widget.api.post(
-        '/whiteboard/${widget.sessionId}/snapshot',
-        data: {
-          'session_id': widget.sessionId,
-          'elements': elements,
-          'app_state': appState,
-          'files': files,
-          'version': version + 1,
-        },
-      );
+    // Repository kiểm version trước khi lưu (BE nhận cả snapshot)
+    final saved = await _repo.saveWhiteboard(
+      widget.sessionId,
+      elements: elements,
+      appState: appState,
+      files: files,
+      version: version,
+      conflictMessage: conflict,
+    );
+    var failure = saved.errorOrNull;
+    if (failure == null) {
+      files = saved.valueOrNull!;
       version++;
       dirty = false;
-      // Cùng format web (`whiteboard_event`/`update`); kèm version để bên nhận
-      // phát hiện lỡ cập nhật và tải lại snapshot
-      await widget.api.post(
-        '/whiteboard/${widget.sessionId}/event',
-        data: {
-          'type': 'whiteboard_event',
-          'action': 'update',
-          'payload': jsonEncode({
-            'elements': elements,
-            'appState': appState,
-            'files': files,
-            'version': version,
-          }),
-        },
-      );
-      if (mounted) setState(() => error = null);
-    } catch (e) {
-      if (mounted) setState(() => error = e);
-    } finally {
-      if (mounted) setState(() => busy = false);
+      final sent = await _repo.broadcastWhiteboard(widget.sessionId, {
+        'elements': elements,
+        'appState': appState,
+        'files': files,
+        'version': version,
+      });
+      failure = sent.errorOrNull;
     }
+    if (!mounted) return;
+    setState(() {
+      error = failure;
+      busy = false;
+    });
   }
 
   Future<void> lock(bool locked) async {
     setState(() => busy = true);
-    try {
-      await widget.api.post(
-        '/livestream/${widget.sessionId}/${locked ? 'lock' : 'unlock'}-whiteboard',
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              locked
-                  ? AppLocalizations.of(context)!.teacherBoardLocked
-                  : AppLocalizations.of(context)!.teacherBoardUnlocked,
-            ),
+    final result = await _repo.lockWhiteboard(widget.sessionId, locked: locked);
+    if (!mounted) return;
+    if (result.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            locked
+                ? AppLocalizations.of(context)!.teacherBoardLocked
+                : AppLocalizations.of(context)!.teacherBoardUnlocked,
           ),
-        );
-      }
-    } catch (e) {
-      if (mounted) setState(() => error = e);
-    } finally {
-      if (mounted) setState(() => busy = false);
+        ),
+      );
     }
+    setState(() {
+      if (result.errorOrNull case final failure?) error = failure;
+      busy = false;
+    });
   }
 
   @override
@@ -409,7 +395,7 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
         if (error != null)
           Padding(
             padding: const EdgeInsets.all(12),
-            child: Text(teacherErrorMessage(error!, l10n: l10n)),
+            child: Text(teacherFailureMessage(error!, l10n: l10n)),
           ),
         if (busy) const LinearProgressIndicator(),
         Expanded(

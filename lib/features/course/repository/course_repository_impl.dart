@@ -434,10 +434,17 @@ class CourseRepositoryImpl implements CourseRepository {
             return await getCertificate(id);
           } on DioException catch (loadError) {
             // GET 404 không phải lỗi điều kiện của POST cấp chứng chỉ.
+            // Bọc Failure trong DioException như interceptor mạng, để
+            // caller (bloc) đọc qua `DioException.error` như các lỗi khác.
             if (loadError.response?.statusCode == 404) {
-              throw const ServerFailure(
-                statusCode: 404,
-                code: 'CERTIFICATE_LOAD_FAILED',
+              throw DioException(
+                requestOptions: loadError.requestOptions,
+                response: loadError.response,
+                type: DioExceptionType.badResponse,
+                error: const ServerFailure(
+                  statusCode: 404,
+                  code: 'CERTIFICATE_LOAD_FAILED',
+                ),
               );
             }
             rethrow;

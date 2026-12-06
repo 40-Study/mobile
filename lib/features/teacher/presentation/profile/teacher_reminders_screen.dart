@@ -1,48 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/account/teacher_reminders_cubit.dart';
+import 'package:study/features/teacher/data/account_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_account_repository.dart';
+import 'package:study/features/teacher/repository/teacher_account_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
-
-/// Loại nhắc lịch BE hỗ trợ (check constraint event_type).
-const teacherReminderEventTypes = ['class', 'livestream', 'assignment', 'quiz'];
 
 /// Loại bộ gửi nhắc thật sự đọc cài đặt (LessonReminderService, 04/12).
 const teacherReminderSentTypes = ['class', 'livestream'];
 
 /// Mốc gợi ý trong sheet (phút); BE nhận 1..1440.
 const teacherReminderPresetMinutes = [10, 15, 30, 60, 1440];
-
-const _minOffset = 1;
-const _maxOffset = 1440;
-
-// Mặc định như BE GetReminderSettings: bật, trước 15 phút, in_app
-Map<String, dynamic> _defaultRow(String type) => {
-  'event_type': type,
-  'remind_before_minutes': const [15],
-  'channels': const ['in_app'],
-  'is_enabled': true,
-};
-
-List<int> _minutesOf(Map<String, dynamic> row) {
-  final raw = row['remind_before_minutes'];
-  if (raw is! List) return const [];
-  return raw
-      .map((e) => e is num ? e.toInt() : int.tryParse('$e'))
-      .whereType<int>()
-      .toList();
-}
-
-/// Mốc hợp lệ theo BE (1..1440, bỏ trùng, tăng dần); rỗng thì BE nhắc 15 phút.
-List<int> teacherReminderValidMinutes(Map<String, dynamic> row) {
-  final valid = {
-    for (final m in _minutesOf(row))
-      if (m >= _minOffset && m <= _maxOffset) m,
-  }.toList()..sort();
-  return valid.isEmpty ? const [15] : valid;
-}
 
 /// Nhắc lịch: bật/tắt + chọn mốc cho class/livestream, lưu ngay qua
 /// PUT /reminders/settings; assignment/quiz BE chưa gửi nên chỉ ghi chú.
@@ -55,16 +29,17 @@ class TeacherRemindersScreen extends StatefulWidget {
 }
 
 class _TeacherRemindersScreenState extends State<TeacherRemindersScreen> {
-  // Dòng đã sửa trên máy, đè lên dữ liệu tải về (optimistic)
-  final Map<String, Map<String, dynamic>> _local = {};
+  late final TeacherRemindersCubit _cubit = TeacherRemindersCubit(
+    account: teacherRepo<TeacherAccountRepository>(
+      widget.api,
+      TeacherAccountRepositoryImpl.new,
+    ),
+  )..load();
 
-  Future<Map<String, Map<String, dynamic>>> _load() async {
-    final saved = teacherList(await widget.api.get('/reminders/settings'));
-    final byType = {for (final r in saved) '${r['event_type']}': r};
-    return {
-      for (final type in teacherReminderEventTypes)
-        type: byType[type] ?? _defaultRow(type),
-    };
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
   Future<void> _save(
@@ -72,47 +47,12 @@ class _TeacherRemindersScreenState extends State<TeacherRemindersScreen> {
     bool? enabled,
     List<int>? minutes,
   }) async {
-    final type = '${current['event_type']}';
-    final channels =
-        current['channels'] is List && (current['channels'] as List).isNotEmpty
-        ? List<String>.from((current['channels'] as List).map((e) => '$e'))
-        : const ['in_app'];
-    final next = <String, dynamic>{
-      ...current,
-      'remind_before_minutes': minutes ?? teacherReminderValidMinutes(current),
-      'channels': channels,
-      'is_enabled': enabled ?? current['is_enabled'] != false,
-    };
-    final hadLocal = _local.containsKey(type);
-    final previous = _local[type];
-    setState(() => _local[type] = next);
-    try {
-      await widget.api.put(
-        '/reminders/settings',
-        data: {
-          'event_type': type,
-          'remind_before_minutes': next['remind_before_minutes'],
-          'channels': channels,
-          'is_enabled': next['is_enabled'],
-        },
-      );
-    } catch (_) {
-      if (!mounted) return;
-      // Chỉ trả về khi chưa có lần đổi mới hơn đè lên
-      if (identical(_local[type], next)) {
-        setState(() {
-          if (hadLocal) {
-            _local[type] = previous!;
-          } else {
-            _local.remove(type);
-          }
-        });
-      }
-      final l10n = AppLocalizations.of(context)!;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.teacherReminderSaveFailed)));
-    }
+    final ok = await _cubit.save(current, enabled: enabled, minutes: minutes);
+    if (ok || !mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.teacherReminderSaveFailed)));
   }
 
   Future<void> _pickMinutes(Map<String, dynamic> row) async {
@@ -160,83 +100,90 @@ class _TeacherRemindersScreenState extends State<TeacherRemindersScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.teacherRemindersTitle)),
-      body: TeacherAsyncView<Map<String, Map<String, dynamic>>>(
-        load: _load,
-        builder: (context, loaded) {
-          Map<String, dynamic> rowOf(String type) =>
-              _local[type] ?? loaded[type]!;
-          return ListView(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-            children: [
-              TeacherSection(
-                title: l10n.teacherReminderGroupBeforeStart,
-                children: [
-                  for (final type in teacherReminderSentTypes)
-                    Builder(
-                      builder: (context) {
-                        final row = rowOf(type);
-                        final on = row['is_enabled'] != false;
-                        return AppListRow(
-                          key: Key('teacher_reminder_$type'),
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.sm,
-                          ),
-                          leading: _badge(context, type, active: on),
-                          title: _title(l10n, type),
-                          subtitle: on
-                              ? teacherReminderOffsetsLabel(
-                                  l10n,
-                                  teacherReminderValidMinutes(row),
-                                )
-                              : l10n.teacherReminderOff,
-                          onTap: on ? () => _pickMinutes(row) : null,
-                          trailing: Switch(
-                            key: Key('teacher_reminder_switch_$type'),
-                            value: on,
-                            onChanged: (value) => _save(row, enabled: value),
-                          ),
-                        );
-                      },
-                    ),
-                ],
-              ),
-              TeacherSection(
-                title: l10n.teacherReminderGroupNotSent,
-                children: [
-                  for (final type in teacherReminderEventTypes)
-                    if (!teacherReminderSentTypes.contains(type))
-                      AppListRow(
-                        key: Key('teacher_reminder_$type'),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.sm,
-                        ),
-                        leading: _badge(context, type, active: false),
-                        title: _title(l10n, type),
-                        subtitle: l10n.teacherReminderNotSentHint,
-                      ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.md,
-                  AppSpacing.lg,
-                  0,
-                ),
-                child: Text(
-                  l10n.teacherReminderFooter,
-                  key: const Key('teacher_reminders_footer'),
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-              ),
-            ],
-          );
-        },
+      body: BlocBuilder<TeacherRemindersCubit, TeacherRemindersState>(
+        bloc: _cubit,
+        builder: (context, state) => TeacherLoadView<TeacherReminderRows>(
+          state: state.load,
+          onRetry: _cubit.load,
+          builder: (context, _) =>
+              _list(context, l10n, (type) => state.rowOf(type)!),
+        ),
       ),
+    );
+  }
+
+  Widget _list(
+    BuildContext context,
+    AppLocalizations l10n,
+    Map<String, dynamic> Function(String type) rowOf,
+  ) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      children: [
+        TeacherSection(
+          title: l10n.teacherReminderGroupBeforeStart,
+          children: [
+            for (final type in teacherReminderSentTypes)
+              Builder(
+                builder: (context) {
+                  final row = rowOf(type);
+                  final on = row['is_enabled'] != false;
+                  return AppListRow(
+                    key: Key('teacher_reminder_$type'),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
+                    leading: _badge(context, type, active: on),
+                    title: _title(l10n, type),
+                    subtitle: on
+                        ? teacherReminderOffsetsLabel(
+                            l10n,
+                            teacherReminderValidMinutes(row),
+                          )
+                        : l10n.teacherReminderOff,
+                    onTap: on ? () => _pickMinutes(row) : null,
+                    trailing: Switch(
+                      key: Key('teacher_reminder_switch_$type'),
+                      value: on,
+                      onChanged: (value) => _save(row, enabled: value),
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
+        TeacherSection(
+          title: l10n.teacherReminderGroupNotSent,
+          children: [
+            for (final type in teacherReminderEventTypes)
+              if (!teacherReminderSentTypes.contains(type))
+                AppListRow(
+                  key: Key('teacher_reminder_$type'),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  leading: _badge(context, type, active: false),
+                  title: _title(l10n, type),
+                  subtitle: l10n.teacherReminderNotSentHint,
+                ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            0,
+          ),
+          child: Text(
+            l10n.teacherReminderFooter,
+            key: const Key('teacher_reminders_footer'),
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ),
+      ],
     );
   }
 }

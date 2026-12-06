@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:study/features/teacher/data/class_api.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/classes/teacher_class_detail_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart'
-    show teacherJoinLive;
+    show teacherJoinLive, teacherLiveErrorText;
 import 'package:study/features/teacher/presentation/ai/teacher_ai_assistant_screen.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_editor.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_start_now_sheet.dart';
@@ -12,13 +13,17 @@ import 'package:study/features/teacher/presentation/classes/tools/teacher_assign
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_overview.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_sessions_panel.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_students_panel.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Chi tiết lớp: 4 tab Tổng quan · Buổi · Học sinh · Bài tập (thay cho màn Công cụ lớp).
-class TeacherClassScreen extends StatefulWidget {
+class TeacherClassScreen extends StatelessWidget {
   const TeacherClassScreen({
     super.key,
     required this.api,
@@ -32,106 +37,115 @@ class TeacherClassScreen extends StatefulWidget {
 
   /// Giờ hiện tại cho sheet Dạy ngay (test cố định giờ).
   final DateTime Function()? clock;
+
   @override
-  State<TeacherClassScreen> createState() => _TeacherClassScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherClassDetailCubit(
+      classes: teacherRepo<TeacherClassRepository>(
+        api,
+        TeacherClassRepositoryImpl.new,
+      ),
+      classId: classId,
+    )..load(),
+    child: _TeacherClassView(screen: this),
+  );
 }
 
-class _TeacherClassScreenState extends State<TeacherClassScreen> {
-  int _revision = 0;
-  TeacherClassData? _detail;
-  void _reload() => setState(() => _revision++);
+class _TeacherClassView extends StatefulWidget {
+  const _TeacherClassView({required this.screen});
+  final TeacherClassScreen screen;
+  @override
+  State<_TeacherClassView> createState() => _TeacherClassViewState();
+}
 
-  /// Phòng live của buổi Dạy ngay đang mở (GET lớp không trả buổi đang chạy).
-  String? _openLiveId;
-  bool _joining = false;
+class _TeacherClassViewState extends State<_TeacherClassView> {
+  TeacherClassScreen get _screen => widget.screen;
+  TeacherClassDetailCubit get _cubit => context.read<TeacherClassDetailCubit>();
+  void _reload() => _cubit.refresh();
 
   /// Dạy ngay chỉ cho lớp active + người có quyền ghi lớp (như tạo buổi).
   bool _canStartNow(TeacherClassData detail) =>
       detail.canManage && detail.json['status'] == 'active';
 
   Future<void> _startNow(TeacherClassData detail) async {
-    if (_joining) return;
-    final liveId = _openLiveId;
+    if (_cubit.state.joining) return;
+    final liveId = _cubit.state.openLiveId;
     if (liveId != null) return _enterRoom(liveId);
     final result = await showTeacherStartNowSheet(
       context,
-      api: widget.api,
+      api: _screen.api,
       classId: detail.id,
-      clock: widget.clock,
+      clock: _screen.clock,
     );
     if (result == null || !mounted) return;
-    setState(() => _openLiveId = result.livestreamId);
+    _cubit.liveOpened(result.livestreamId);
     await _enterRoom(result.livestreamId);
   }
 
   /// Vào phòng bằng luồng join sẵn có; rời phòng thì tải lại chi tiết lớp.
   Future<void> _enterRoom(String liveId) async {
     final l10n = AppLocalizations.of(context)!;
-    setState(() => _joining = true);
+    final cubit = _cubit..setJoining(true);
     try {
-      final ended = await teacherJoinLive(context, widget.api, liveId);
-      if (ended && mounted) setState(() => _openLiveId = null);
+      final ended = await teacherJoinLive(context, _screen.api, liveId);
+      if (ended && mounted) cubit.liveClosed();
     } catch (error) {
       if (!mounted) return;
       // Phòng có thể đã đóng → lần sau bấm Dạy ngay tạo/lấy lại buổi
-      setState(() => _openLiveId = null);
+      cubit.liveClosed();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(teacherErrorMessage(error, l10n: l10n))),
+        SnackBar(content: Text(teacherLiveErrorText(error, l10n))),
       );
     } finally {
       if (mounted) {
-        setState(() => _joining = false);
+        cubit.setJoining(false);
         _reload();
       }
     }
   }
 
-  Widget _startNowFooter(TeacherClassData detail, AppLocalizations l10n) =>
-      SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.lg,
-            AppSpacing.lg,
-          ),
-          child: FilledButton.icon(
-            key: const Key('teacher_class_start_now'),
-            onPressed: _joining ? null : () => _startNow(detail),
-            icon: const Icon(Icons.videocam_outlined),
-            label: Text(
-              _openLiveId != null
-                  ? l10n.teacherStartNowOpenRoom
-                  : l10n.teacherStartNowAction,
-            ),
-          ),
+  Widget _startNowFooter(
+    TeacherClassData detail,
+    TeacherClassDetailState state,
+    AppLocalizations l10n,
+  ) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.lg,
+      ),
+      child: FilledButton.icon(
+        key: const Key('teacher_class_start_now'),
+        onPressed: state.joining ? null : () => _startNow(detail),
+        icon: const Icon(Icons.videocam_outlined),
+        label: Text(
+          state.openLiveId != null
+              ? l10n.teacherStartNowOpenRoom
+              : l10n.teacherStartNowAction,
         ),
-      );
-
-  Future<TeacherClassData> _load() async {
-    final detail = TeacherClassData(
-      teacherPayload(await widget.api.get('/classes/${widget.classId}')),
-    );
-    // Quyền ghi bài tập cần đúng người dạy lớp, không chỉ can_manage
-    detail.json['_assignment_write'] =
-        detail.canManage &&
-        await teacherAssignmentWriteAccess(widget.api, detail.json);
-    if (mounted) setState(() => _detail = detail);
-    return detail;
-  }
+      ),
+    ),
+  );
 
   Future<void> _edit(TeacherClassData detail) async {
     await teacherPush<Object?>(
       context,
-      TeacherClassEditor(api: widget.api, classData: detail),
+      TeacherClassEditor(api: _screen.api, classData: detail),
     );
     if (mounted) _reload();
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherClassDetailCubit, TeacherClassDetailState>(
+        builder: _content,
+      );
+
+  Widget _content(BuildContext context, TeacherClassDetailState state) {
     final l10n = AppLocalizations.of(context)!;
-    final detail = _detail;
+    final detail = state.detail;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.teacherClassTitle),
@@ -145,18 +159,18 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
         ],
       ),
       bottomNavigationBar: detail != null && _canStartNow(detail)
-          ? _startNowFooter(detail, l10n)
+          ? _startNowFooter(detail, state, l10n)
           : null,
-      body: TeacherAsyncView<TeacherClassData>(
-        refreshToken: _revision,
-        load: _load,
+      body: TeacherLoadView<TeacherClassData>(
+        state: state.load,
+        onRetry: _cubit.load,
         builder: (context, detail) => DefaultTabController(
           length: 4,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TeacherDetailHeader(
-                overline: widget.workplaceLabel,
+                overline: _screen.workplaceLabel,
                 title: detail.name,
                 // Sĩ số đã có ở số liệu Tổng quan, đầu màn chỉ báo lưu trữ
                 status: detail.archived
@@ -173,14 +187,14 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
                   icon: Icons.lock_outline_rounded,
                 ),
               // Bản xem trước không gọi AI thật
-              if (widget.api is! TeacherPreviewApi)
+              if (_screen.api is! TeacherPreviewApi)
                 _AskAssistantRow(
                   onTap: () => openTeacherAiAssistant(
                     context,
-                    api: widget.api,
+                    api: _screen.api,
                     classId: detail.id,
                     className: detail.name,
-                    workplaceLabel: widget.workplaceLabel,
+                    workplaceLabel: _screen.workplaceLabel,
                   ),
                 ),
               const SizedBox(height: AppSpacing.sm),
@@ -202,22 +216,22 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
                 child: TabBarView(
                   children: [
                     TeacherClassOverview(
-                      api: widget.api,
+                      api: _screen.api,
                       detail: detail,
-                      workplaceLabel: widget.workplaceLabel,
+                      workplaceLabel: _screen.workplaceLabel,
                     ),
                     TeacherClassSessionsPanel(
-                      api: widget.api,
+                      api: _screen.api,
                       detail: detail,
-                      workplaceLabel: widget.workplaceLabel,
+                      workplaceLabel: _screen.workplaceLabel,
                     ),
                     TeacherClassStudentsPanel(
-                      api: widget.api,
+                      api: _screen.api,
                       detail: detail,
                       onChanged: _reload,
                     ),
                     TeacherAssignmentScreen(
-                      api: widget.api,
+                      api: _screen.api,
                       classId: detail.id,
                       canWrite: detail.json['_assignment_write'] == true,
                       embedded: true,

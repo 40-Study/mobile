@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/common/teacher_load_cubit.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_detail.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_editor.dart';
-import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_repository.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -27,8 +32,10 @@ import 'package:study/ui/components/components.dart';
   return (l10n.teacherAssignmentPublished, TeacherTone.success);
 }
 
+typedef _AssignmentsCubit = TeacherLoadCubit<List<Map<String, dynamic>>>;
+
 /// Danh sách bài tập của một lớp (tab Bài tập hoặc màn riêng).
-class TeacherAssignmentScreen extends StatefulWidget {
+class TeacherAssignmentScreen extends StatelessWidget {
   const TeacherAssignmentScreen({
     super.key,
     required this.api,
@@ -40,64 +47,86 @@ class TeacherAssignmentScreen extends StatefulWidget {
   final String classId;
   final bool canWrite;
   final bool embedded;
+
   @override
-  State<TeacherAssignmentScreen> createState() =>
-      _TeacherAssignmentScreenState();
+  Widget build(BuildContext context) {
+    final repo = teacherRepo<TeacherAssignmentRepository>(
+      api,
+      TeacherAssignmentRepositoryImpl.new,
+    );
+    return BlocProvider(
+      create: (_) =>
+          _AssignmentsCubit(() => repo.classAssignments(classId))..load(),
+      child: _AssignmentListView(screen: this),
+    );
+  }
 }
 
-class _TeacherAssignmentScreenState extends State<TeacherAssignmentScreen> {
-  int revision = 0;
+class _AssignmentListView extends StatelessWidget {
+  const _AssignmentListView({required this.screen});
+  final TeacherAssignmentScreen screen;
 
-  Future<void> create() async {
+  Future<void> create(BuildContext context) async {
+    final cubit = context.read<_AssignmentsCubit>();
     final saved = await teacherPush<bool>(
       context,
-      TeacherAssignmentEditor(api: widget.api, classId: widget.classId),
+      TeacherAssignmentEditor(api: screen.api, classId: screen.classId),
     );
-    if (saved == true && mounted) setState(() => revision++);
+    if (saved == true) await cubit.refresh();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final body = TeacherAsyncView<List<Map<String, dynamic>>>(
-      refreshToken: revision,
-      load: () =>
-          toolPages(widget.api, '/classes/${widget.classId}/assignments'),
-      builder: (context, rows) => RefreshIndicator(
-        onRefresh: () async => setState(() => revision++),
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-          children: [
-            TeacherSection(
-              children: [
-                if (rows.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.md,
-                    ),
-                    child: Text(l10n.teacherAssignmentEmpty),
+    final cubit = context.read<_AssignmentsCubit>();
+    final body =
+        BlocBuilder<
+          _AssignmentsCubit,
+          TeacherLoadState<List<Map<String, dynamic>>>
+        >(
+          builder: (context, state) =>
+              TeacherLoadView<List<Map<String, dynamic>>>(
+                state: state,
+                onRetry: cubit.load,
+                builder: (context, rows) => RefreshIndicator(
+                  onRefresh: cubit.refresh,
+                  child: ListView(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                    children: [
+                      TeacherSection(
+                        children: [
+                          if (rows.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.md,
+                              ),
+                              child: Text(l10n.teacherAssignmentEmpty),
+                            ),
+                          for (final a in teacherSortAssignments(
+                            rows,
+                            DateTime.now(),
+                          ))
+                            _row(context, a),
+                          if (screen.canWrite)
+                            TeacherAddRow(
+                              label: l10n.teacherAssignmentCreate,
+                              onTap: () => create(context),
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
-                for (final a in teacherSortAssignments(rows, DateTime.now()))
-                  _row(context, a),
-                if (widget.canWrite)
-                  TeacherAddRow(
-                    label: l10n.teacherAssignmentCreate,
-                    onTap: create,
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-    if (widget.embedded) return body;
+                ),
+              ),
+        );
+    if (screen.embedded) return body;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.teacherAssignmentListTitle),
         actions: [
-          if (widget.canWrite)
+          if (screen.canWrite)
             IconButton(
-              onPressed: create,
+              onPressed: () => create(context),
               tooltip: l10n.teacherAssignmentCreate,
               icon: const Icon(Icons.add),
             ),
@@ -123,15 +152,16 @@ class _TeacherAssignmentScreenState extends State<TeacherAssignmentScreen> {
       trailing: TeacherStatus(label, tone: tone),
       showChevron: true,
       onTap: () async {
+        final cubit = context.read<_AssignmentsCubit>();
         await teacherPush<void>(
           context,
           TeacherAssignmentDetail(
-            api: widget.api,
+            api: screen.api,
             id: '${a['id']}',
-            canWrite: widget.canWrite,
+            canWrite: screen.canWrite,
           ),
         );
-        if (mounted) setState(() => revision++);
+        await cubit.refresh();
       },
     );
   }

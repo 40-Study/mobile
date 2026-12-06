@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:study/features/teacher/data/models/teacher_withdrawal_input.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 
@@ -69,4 +71,92 @@ Future<List<Map<String, dynamic>>> teacherLoadRecentReviews(
     '/teachers/$userId/reviews',
     query: {'page': 1, 'page_size': pageSize},
   ),
+);
+
+/// Gửi yêu cầu rút tiền — POST /wallet/teacher/withdrawals.
+Future<void> teacherRequestWithdrawal(
+  TeacherApi api,
+  TeacherWithdrawalInput input,
+) => api.post('/wallet/teacher/withdrawals', data: input.toMap());
+
+/// Cập nhật tài khoản nhận tiền — PUT /wallet/teacher/bank-info.
+Future<void> teacherUpdateBankInfo(
+  TeacherApi api, {
+  required String bankName,
+  required String accountNumber,
+  required String accountName,
+}) => api.put(
+  '/wallet/teacher/bank-info',
+  data: {
+    'bank_name': bankName,
+    'bank_account_number': accountNumber,
+    'bank_account_name': accountName,
+  },
+);
+
+/// Hồ sơ chuyên môn — GET /teacher-profiles/me; 404 (chưa nộp) → `{}`.
+Future<Map<String, dynamic>> teacherLoadApplication(TeacherApi api) async {
+  try {
+    return teacherPayload(await api.get('/teacher-profiles/me'));
+  } on DioException catch (error) {
+    if (error.response?.statusCode == 404) return {};
+    rethrow;
+  }
+}
+
+/// Nộp mới (POST /teacher-profiles) khi chưa có [id], còn lại sửa
+/// (PUT /teacher-profiles/:id).
+Future<void> teacherSaveApplication(
+  TeacherApi api,
+  Object? id,
+  Map<String, dynamic> data,
+) => id == null
+    ? api.post('/teacher-profiles', data: data)
+    : api.put('/teacher-profiles/$id', data: data);
+
+/// Nộp lại hồ sơ bị từ chối — POST /teacher-profiles/me/resubmit.
+Future<void> teacherResubmitApplication(TeacherApi api) =>
+    api.post('/teacher-profiles/me/resubmit');
+
+// ===== Nhắc lịch =====
+
+/// Loại nhắc lịch BE hỗ trợ (check constraint event_type).
+const teacherReminderEventTypes = ['class', 'livestream', 'assignment', 'quiz'];
+
+// Mặc định như BE GetReminderSettings: bật, trước 15 phút, in_app
+Map<String, dynamic> _defaultReminderRow(String type) => {
+  'event_type': type,
+  'remind_before_minutes': const [15],
+  'channels': const ['in_app'],
+  'is_enabled': true,
+};
+
+/// Cài đặt nhắc theo loại — GET /reminders/settings; loại chưa lưu dùng mặc
+/// định của BE.
+Future<Map<String, Map<String, dynamic>>> teacherReminderSettings(
+  TeacherApi api,
+) async {
+  final saved = teacherList(await api.get('/reminders/settings'));
+  final byType = {for (final r in saved) '${r['event_type']}': r};
+  return {
+    for (final type in teacherReminderEventTypes)
+      type: byType[type] ?? _defaultReminderRow(type),
+  };
+}
+
+/// Lưu một loại nhắc — PUT /reminders/settings.
+Future<void> teacherSaveReminder(
+  TeacherApi api, {
+  required String eventType,
+  required List<int> minutes,
+  required List<String> channels,
+  required bool enabled,
+}) => api.put(
+  '/reminders/settings',
+  data: {
+    'event_type': eventType,
+    'remind_before_minutes': minutes,
+    'channels': channels,
+    'is_enabled': enabled,
+  },
 );

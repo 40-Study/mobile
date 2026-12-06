@@ -1,5 +1,14 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/features/teacher/bloc/account/teacher_earnings_cubit.dart';
+import 'package:study/features/teacher/data/models/teacher_withdrawal_input.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
+import 'package:study/features/teacher/repository/teacher_account_repository.dart';
+import 'package:study/features/teacher/repository/teacher_account_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -23,26 +32,25 @@ class TeacherEarningsScreen extends StatefulWidget {
 }
 
 class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
-  late final api = widget.api ?? TeacherApi();
-  int revision = 0;
-  bool uncertain = false;
-  bool sending = false;
-  String? requestError;
-  void reload() => setState(() => revision++);
+  // Màn con (chi tiết, lịch sử) dùng chung api
+  late final TeacherApi api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  late final TeacherEarningsCubit _cubit = TeacherEarningsCubit(
+    account: teacherRepo<TeacherAccountRepository>(
+      widget.api,
+      TeacherAccountRepositoryImpl.new,
+    ),
+  )..load();
 
-  // Sau timeout/5xx: reload thành công mà không có yêu cầu mở → cho rút lại
-  // (BE chỉ cho 1 yêu cầu mở nên gửi lại không tạo trùng)
-  Future<TeacherEarningsData> _load() async {
-    final data = await teacherLoadEarnings(api);
-    if (mounted && uncertain && data.wallet['has_open_withdrawal'] != true) {
-      // Giữ requestError để GV vẫn thấy cảnh báo kiểm tra trước khi gửi lại
-      setState(() => uncertain = false);
-    }
-    return data;
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
+  void reload() => _cubit.refresh();
+
   Future<void> withdraw(Map<String, dynamic> wallet) async {
-    if (sending || uncertain) return;
+    if (_cubit.state.sending || _cubit.state.uncertain) return;
     final l10n = AppLocalizations.of(context)!;
     // Form đã gặp timeout/5xx thì không gửi lại từ chính form này
     var uncertainHere = false;
@@ -53,9 +61,11 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
       action: l10n.teacherWithdrawReviewSend,
       fields: {l10n.teacherWithdrawAmountLabel: ''},
       validate: (v) => withdrawalError(wallet, v.values.first, l10n: l10n),
-      save: (v) async {
-        if (uncertain || uncertainHere) {
-          throw StateError(l10n.teacherWithdrawUncertainResend);
+      submit: (v) async {
+        if (_cubit.state.uncertain || uncertainHere) {
+          return Result.failure(
+            UnknownFailure(l10n.teacherWithdrawUncertainResend),
+          );
         }
         final amount = v.values.first;
         final account = '${wallet['bank_account_number']}';
@@ -71,37 +81,21 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
             '${wallet['bank_account_name']}',
           ),
         )) {
-          throw StateError(l10n.teacherWithdrawNotConfirmed);
-        }
-        if (!mounted || sending || uncertain) return;
-        setState(() {
-          sending = true;
-          requestError = null;
-        });
-        try {
-          await api.post(
-            '/wallet/teacher/withdrawals',
-            data: {'amount': amount},
+          return Result.failure(
+            UnknownFailure(l10n.teacherWithdrawNotConfirmed),
           );
-        } on DioException catch (e) {
-          if (e.response == null || (e.response?.statusCode ?? 0) >= 500) {
-            uncertainHere = true;
-            if (mounted) {
-              setState(() {
-                uncertain = true;
-                requestError = l10n.teacherWithdrawUncertain;
-              });
-            }
-          }
-          rethrow;
-        } finally {
-          if (mounted) {
-            setState(() {
-              sending = false;
-              revision++;
-            });
-          }
         }
+        if (!mounted) return const Result.success(null);
+        final result = await _cubit.withdraw(
+          TeacherWithdrawalInput(amount: amount),
+        );
+        // Đang gửi / đã khoá: không gửi thêm, đóng form như cũ
+        if (result == null) return const Result.success(null);
+        final failure = result.errorOrNull;
+        if (failure != null && teacherWithdrawalUncertain(failure)) {
+          uncertainHere = true;
+        }
+        return result;
       },
     );
     if (mounted) reload();
@@ -123,16 +117,11 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
       },
       validate: (v) =>
           v.values.any((x) => x.isEmpty) ? l10n.teacherWalletBankFillAll : null,
-      save: (v) async {
-        await api.put(
-          '/wallet/teacher/bank-info',
-          data: {
-            'bank_name': v[bankLabel],
-            'bank_account_number': v[numberLabel],
-            'bank_account_name': v[holderLabel],
-          },
-        );
-      },
+      submit: (v) => _cubit.updateBankInfo(
+        bankName: v[bankLabel]!,
+        accountNumber: v[numberLabel]!,
+        accountName: v[holderLabel]!,
+      ),
     );
     if (saved && mounted) reload();
   }
@@ -147,23 +136,20 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
       danger: true,
     );
     if (!ok || !mounted) return;
-    try {
-      await teacherCancelWithdrawal(api, '${row['id']}');
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.teacherWalletCancelled)));
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.teacherWalletCancelFailed(teacherErrorMessage(e, l10n: l10n)),
-          ),
+    final failure = (await _cubit.cancelWithdrawal('${row['id']}')).errorOrNull;
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          failure == null
+              ? l10n.teacherWalletCancelled
+              : l10n.teacherWalletCancelFailed(
+                  teacherFailureMessage(failure, l10n: l10n),
+                ),
         ),
-      );
-    }
-    if (mounted) reload();
+      ),
+    );
+    reload();
   }
 
   Future<void> _openRow(Map<String, dynamic> row, bool withdrawal) async {
@@ -190,29 +176,41 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
         title: Text(l10n.teacherAccountEarnings),
         actions: const [TeacherMoneyEyeButton()],
       ),
-      body: TeacherAsyncView<TeacherEarningsData>(
-        refreshToken: revision,
-        loading: const TeacherListPlaceholder(),
-        load: _load,
-        builder: (context, data) => Column(
-          children: [
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: () async => reload(),
-                child: ValueListenableBuilder<bool>(
-                  valueListenable: TeacherMoneyVisibility.hidden,
-                  builder: (context, hidden, _) => _body(context, data, hidden),
+      body: BlocBuilder<TeacherEarningsCubit, TeacherEarningsState>(
+        bloc: _cubit,
+        builder: (context, state) => TeacherLoadView<TeacherEarningsData>(
+          state: state.load,
+          onRetry: _cubit.load,
+          loading: const TeacherListPlaceholder(),
+          builder: (context, data) => Column(
+            children: [
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _cubit.refresh,
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: TeacherMoneyVisibility.hidden,
+                    builder: (context, hidden, _) =>
+                        _body(context, state, data, hidden),
+                  ),
                 ),
               ),
-            ),
-            _footer(context, data.wallet),
-          ],
+              _footer(context, state, data.wallet),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _body(BuildContext context, TeacherEarningsData data, bool hidden) {
+  Widget _body(
+    BuildContext context,
+    TeacherEarningsState state,
+    TeacherEarningsData data,
+    bool hidden,
+  ) {
+    final requestError = state.uncertainNotice
+        ? AppLocalizations.of(context)!.teacherWithdrawUncertain
+        : null;
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
@@ -325,7 +323,9 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
                       if (open['status'] == 'pending')
                         TextButton(
                           key: const Key('teacher_earnings_cancel_open'),
-                          onPressed: sending ? null : () => _cancelOpen(open),
+                          onPressed: state.sending
+                              ? null
+                              : () => _cancelOpen(open),
                           child: Text(l10n.teacherWalletCancelShort),
                         ),
                     ],
@@ -346,7 +346,7 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
               subtitle: bank.isEmpty
                   ? l10n.teacherWalletUpdateBank
                   : '${wallet['bank_account_name'] ?? ''}',
-              onTap: sending ? null : () => editBank(wallet),
+              onTap: state.sending ? null : () => editBank(wallet),
               showChevron: true,
             ),
           ],
@@ -377,7 +377,13 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
     );
   }
 
-  Widget _footer(BuildContext context, Map<String, dynamic> wallet) {
+  Widget _footer(
+    BuildContext context,
+    TeacherEarningsState state,
+    Map<String, dynamic> wallet,
+  ) {
+    final sending = state.sending;
+    final uncertain = state.uncertain;
     final l10n = AppLocalizations.of(context)!;
     const size = Size.fromHeight(48);
     // Tối đa 1 yêu cầu mở (kể cả "đã duyệt") → chặn rút mới

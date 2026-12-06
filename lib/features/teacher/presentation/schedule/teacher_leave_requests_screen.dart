@@ -1,17 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/schedule/teacher_leave_requests_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_leave_request_form_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_leave_review_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_requests_repository.dart';
+import 'package:study/features/teacher/repository/teacher_requests_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Đơn xin nghỉ của giáo viên — GET /me/leave-requests; chỉ xem + huỷ đơn chờ.
 /// Người duyệt được (GET /leave-requests có đơn) thấy thêm tab "Cần duyệt".
-class TeacherLeaveRequestsScreen extends StatefulWidget {
+class TeacherLeaveRequestsScreen extends StatelessWidget {
   const TeacherLeaveRequestsScreen({
     super.key,
     TeacherApi? api,
@@ -25,31 +34,42 @@ class TeacherLeaveRequestsScreen extends StatefulWidget {
 
   /// Id người dùng hiện tại cho màn duyệt; null → đọc từ AuthStorage.
   final Future<String> Function()? currentUserId;
+
   @override
-  State<TeacherLeaveRequestsScreen> createState() =>
-      _TeacherLeaveRequestsScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherLeaveRequestsCubit(
+      teacherRepo<TeacherRequestsRepository>(
+        _api,
+        TeacherRequestsRepositoryImpl.new,
+      ),
+    )..load(),
+    child: _TeacherLeaveRequestsView(screen: this),
+  );
 }
 
-class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
-    with SingleTickerProviderStateMixin {
-  late final TeacherApi _api = widget._api ?? TeacherApi();
-  int _revision = 0;
-  String? _status;
-  bool _busy = false;
+class _TeacherLeaveRequestsView extends StatefulWidget {
+  const _TeacherLeaveRequestsView({required this.screen});
+  final TeacherLeaveRequestsScreen screen;
+  @override
+  State<_TeacherLeaveRequestsView> createState() =>
+      _TeacherLeaveRequestsViewState();
+}
 
-  // Tab 0 "Cần duyệt", tab 1 "Của tôi"; null = ẩn tab (403/lỗi/không có đơn)
-  List<TeacherLeaveRequest>? _review;
+class _TeacherLeaveRequestsViewState extends State<_TeacherLeaveRequestsView>
+    with SingleTickerProviderStateMixin {
+  TeacherApi? get _api => widget.screen._api;
+  TeacherLeaveRequestsCubit get _cubit =>
+      context.read<TeacherLeaveRequestsCubit>();
+
+  // Lọc trạng thái thuần UI
+  String? _status;
+
+  // Tab 0 "Cần duyệt", tab 1 "Của tôi"
   late final TabController _tabs = TabController(
     length: 2,
     vsync: this,
-    initialIndex: widget.openReview ? 0 : 1,
+    initialIndex: widget.screen.openReview ? 0 : 1,
   )..addListener(_onTab);
-
-  @override
-  void initState() {
-    super.initState();
-    _loadReview();
-  }
 
   @override
   void dispose() {
@@ -58,43 +78,32 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
   }
 
   void _onTab() {
-    if (!_tabs.indexIsChanging && mounted) setState(() {});
-  }
-
-  Future<void> _loadReview() async {
-    try {
-      final rows = await teacherLeaveReviewRequests(_api);
-      if (!mounted) return;
-      // Đã hiện thì giữ tab dù danh sách rỗng sau khi duyệt hết
-      setState(() => _review = rows.isEmpty && _review == null ? null : rows);
-    } catch (_) {
-      // 403 (không phải người duyệt) hay lỗi khác: không chặn tab "Của tôi"
-    }
-  }
-
-  Future<void> _reload() async {
-    setState(() => _revision++);
-    await _loadReview();
+    if (_tabs.indexIsChanging || !mounted) return;
+    setState(() {});
+    // Như bản cũ: mở lại tab "Của tôi" thì tải lại đơn của mình.
+    if (_tabs.index == 1) unawaited(_cubit.refreshMine());
   }
 
   Future<void> _openReview(TeacherLeaveRequest r) async {
+    final cubit = _cubit;
     final changed = await teacherPush<bool>(
       context,
       TeacherLeaveReviewDetailScreen(
         api: _api,
         request: r,
-        currentUserId: widget.currentUserId,
+        currentUserId: widget.screen.currentUserId,
       ),
     );
-    if (changed == true && mounted) await _loadReview();
+    if (changed == true && mounted) await cubit.loadReview();
   }
 
   Future<void> _create() async {
+    final cubit = _cubit;
     final sent = await teacherPush<Object?>(
       context,
       TeacherLeaveRequestFormScreen(api: _api),
     );
-    if (sent == true && mounted) setState(() => _revision++);
+    if (sent == true && mounted) await cubit.refreshMine();
   }
 
   Future<void> _cancel(TeacherLeaveRequest r) async {
@@ -107,24 +116,21 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
       cancelLabel: l10n.teacherLeaveKeep,
       danger: true,
     );
-    if (!yes || !mounted || _busy) return;
-    setState(() => _busy = true);
-    try {
-      await teacherCancelLeaveRequest(_api, r.id);
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.teacherLeaveCancelDone)));
-      setState(() => _revision++);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(teacherErrorMessage(e, l10n: l10n))),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    if (!yes || !mounted || _cubit.state.busy) return;
+    final cubit = _cubit;
+    await cubit.cancel(r.id);
+    if (!mounted) return;
+    final cancel = cubit.state.cancel;
+    final failure = cancel.failure;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          failure == null
+              ? l10n.teacherLeaveCancelDone
+              : teacherFailureMessage(failure, l10n: l10n),
+        ),
+      ),
+    );
   }
 
   String _when(TeacherLeaveRequest r) {
@@ -143,9 +149,14 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
       };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherLeaveRequestsCubit, TeacherLeaveRequestsState>(
+        builder: _build,
+      );
+
+  Widget _build(BuildContext context, TeacherLeaveRequestsState state) {
     final l10n = AppLocalizations.of(context)!;
-    final review = _review;
+    final review = state.review;
     final showReview = review != null && _tabs.index == 0;
     return Scaffold(
       appBar: AppBar(
@@ -180,12 +191,12 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
           ? TeacherLeaveReviewList(
               items: review,
               onOpen: _openReview,
-              onRefresh: _loadReview,
+              onRefresh: _cubit.loadReview,
             )
-          : TeacherAsyncView<List<TeacherLeaveRequest>>(
-              refreshToken: _revision,
+          : TeacherLoadView<List<TeacherLeaveRequest>>(
+              state: state.mine,
               loading: const TeacherListPlaceholder(),
-              load: () => teacherLeaveRequests(_api),
+              onRetry: _cubit.retryMine,
               builder: (context, rows) {
                 if (rows.isEmpty) {
                   return _Empty(onCreate: _create);
@@ -204,7 +215,7 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
                     .where((r) => _status == null || r.status == _status)
                     .toList();
                 return RefreshIndicator(
-                  onRefresh: _reload,
+                  onRefresh: _cubit.refresh,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
@@ -226,7 +237,8 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
                         ),
                         child: Column(
                           children: teacherDivided(context, [
-                            for (final r in visible) _row(context, l10n, r),
+                            for (final r in visible)
+                              _row(context, l10n, r, state.busy),
                           ]),
                         ),
                       ),
@@ -242,6 +254,7 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
     BuildContext context,
     AppLocalizations l10n,
     TeacherLeaveRequest r,
+    bool busy,
   ) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
@@ -252,7 +265,7 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
         ? r.reason
         : l10n.teacherLeaveSubstituteSub(r.reason, r.substituteName!);
     return InkWell(
-      onTap: r.pending && !_busy ? () => _cancel(r) : null,
+      onTap: r.pending && !busy ? () => _cancel(r) : null,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(

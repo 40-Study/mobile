@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:study/widgets/whiteboard/whiteboard_element.dart';
 import 'package:study/widgets/whiteboard/whiteboard_canvas.dart';
+import 'package:study/widgets/whiteboard/whiteboard_element.dart';
 
 /// Bảng trắng chỉ xem: fit nội dung vào khung lần đầu (hoặc khi bấm nút fit),
 /// phóng to/kéo bằng [InteractiveViewer]. Nền trắng vì màu Excalidraw lưu

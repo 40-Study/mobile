@@ -56,8 +56,13 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
   }
 
   Future<void> retry() async {
-    if (isClosed || _closing || _terminal || _sessionId == null || state.isBusy)
+    if (isClosed ||
+        _closing ||
+        _terminal ||
+        _sessionId == null ||
+        state.isBusy) {
       return;
+    }
     if (state.status == StudentLiveRoomStatus.connected ||
         state.status == StudentLiveRoomStatus.reconnecting) {
       return;
@@ -334,8 +339,9 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
         _closing ||
         _terminal ||
         sessionId == null ||
-        sessionId.toLowerCase() != _sessionId?.toLowerCase())
+        sessionId.toLowerCase() != _sessionId?.toLowerCase()) {
       return;
+    }
     _terminal = true;
     _attempt++;
     _fail(const ServerFailure(code: StudentLiveErrorCodes.ended));

@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -107,10 +106,9 @@ class FlowApp {
       'has_seen_onboarding': seenOnboarding,
     });
     FlutterSecureStorage.setMockInitialValues({});
-    dotenv.testLoad(fileInput: 'BASE_URL=http://flow.invalid');
     Environment.init(
       buildType: BuildType.debug,
-      config: AppConfig(envFileName: ''),
+      config: const AppConfig(baseUrl: 'http://flow.invalid'),
     );
 
     await diContainer.reset();

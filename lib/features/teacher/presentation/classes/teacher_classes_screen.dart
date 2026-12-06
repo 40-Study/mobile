@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/classes/teacher_classes_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
-import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_editor.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_screen.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_requests_repository.dart';
+import 'package:study/features/teacher/repository/teacher_requests_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-class TeacherClassesScreen extends StatefulWidget {
+class TeacherClassesScreen extends StatelessWidget {
   const TeacherClassesScreen({
     super.key,
     required this.api,
@@ -21,30 +28,44 @@ class TeacherClassesScreen extends StatefulWidget {
   final TeacherApi api;
   final String? organizationId;
   final String workplaceLabel;
+
   @override
-  State<TeacherClassesScreen> createState() => _TeacherClassesScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherClassesCubit(
+      classes: teacherRepo<TeacherClassRepository>(
+        api,
+        TeacherClassRepositoryImpl.new,
+      ),
+      requests: teacherRepo<TeacherRequestsRepository>(
+        api,
+        TeacherRequestsRepositoryImpl.new,
+      ),
+      organizationId: organizationId,
+    )..load(),
+    child: _TeacherClassesView(screen: this),
+  );
 }
 
-class _ClassesData {
-  _ClassesData(this.classes, this.pending);
-  final List<TeacherClassData> classes;
-
-  /// classId → số đơn xin vắng chờ duyệt.
-  final Map<String, int> pending;
+class _TeacherClassesView extends StatefulWidget {
+  const _TeacherClassesView({required this.screen});
+  final TeacherClassesScreen screen;
+  @override
+  State<_TeacherClassesView> createState() => _TeacherClassesViewState();
 }
 
-class _TeacherClassesScreenState extends State<TeacherClassesScreen>
+class _TeacherClassesViewState extends State<_TeacherClassesView>
     with SingleTickerProviderStateMixin {
   late final _tabs = TabController(length: 2, vsync: this)..addListener(_onTab);
-  int _revision = 0;
   String _search = '';
   String _status = '';
   final _searchController = TextEditingController();
 
+  TeacherClassesScreen get _screen => widget.screen;
+  TeacherClassesCubit get _cubit => context.read<TeacherClassesCubit>();
   bool get _managed => _tabs.index == 1;
 
   void _onTab() {
-    if (!_tabs.indexIsChanging) setState(() => _revision++);
+    if (!_tabs.indexIsChanging) _cubit.showManaged(_managed);
   }
 
   @override
@@ -54,41 +75,11 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
     super.dispose();
   }
 
-  Future<_ClassesData> _load() async {
-    final managed = _managed;
-    final classes = managed
-        ? (await teacherAllPages(
-            widget.api,
-            '/classes',
-            'classes',
-          )).map(TeacherClassData.new).toList()
-        : await teacherAssignedClasses(widget.api);
-    // Đơn chờ duyệt chỉ để gắn chấm cam; lỗi thì bỏ qua
-    final pending = <String, int>{};
-    try {
-      for (final r in await teacherAbsenceRequests(
-        widget.api,
-        status: 'pending',
-      )) {
-        pending.update(r.classId, (n) => n + 1, ifAbsent: () => 1);
-      }
-    } catch (_) {}
-    return _ClassesData(
-      classes
-          // Dòng dạy thay chưa mở cũng lọc theo phạm vi: BE chưa trả
-          // organization_id cho dòng này thì chỉ hiện ở phạm vi cá nhân,
-          // tránh lộ tên lớp sang tổ chức khác
-          .where((c) => c.inScope(widget.organizationId))
-          .toList(),
-      pending,
-    );
-  }
-
-  void _reload() => setState(() => _revision++);
+  Future<void> _reload() => _cubit.refresh();
 
   Future<void> _create() async {
-    await teacherPush<Object?>(context, TeacherClassEditor(api: widget.api));
-    if (mounted) _reload();
+    await teacherPush<Object?>(context, TeacherClassEditor(api: _screen.api));
+    if (mounted) await _reload();
   }
 
   void _lockedTap(TeacherClassData row) {
@@ -108,12 +99,12 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
     await teacherPush<Object?>(
       context,
       TeacherClassScreen(
-        api: widget.api,
+        api: _screen.api,
         classId: row.id,
-        workplaceLabel: widget.workplaceLabel,
+        workplaceLabel: _screen.workplaceLabel,
       ),
     );
-    if (mounted) _reload();
+    if (mounted) await _reload();
   }
 
   @override
@@ -121,7 +112,7 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     // Tạo lớp cá nhân chỉ ở phạm vi Cá nhân; membership org không mở quyền này
-    final canCreate = widget.organizationId == null;
+    final canCreate = _screen.organizationId == null;
     final statuses = {
       '': l10n.all,
       'active': l10n.teacherClassesFilterActive,
@@ -162,95 +153,115 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
               setState(() => _status = statuses.keys.elementAt(i)),
         ),
         Expanded(
-          child: TeacherAsyncView<_ClassesData>(
-            refreshToken: _revision,
-            load: _load,
-            builder: (context, data) {
-              final filtering = _search.isNotEmpty || _status.isNotEmpty;
-              final classes = data.classes
-                  .where(
-                    (c) =>
-                        c.name.toLowerCase().contains(_search.toLowerCase()) &&
-                        (_status.isEmpty || c.json['status'] == _status),
-                  )
-                  .toList();
-              if (data.classes.isEmpty) {
-                return AppStateView(
-                  icon: Icons.groups_outlined,
-                  title: canCreate
-                      ? l10n.teacherClassesEmptyNewTitle
-                      : l10n.teacherClassesEmptyAssignedTitle,
-                  message: canCreate
-                      ? l10n.teacherClassesEmptyNewText
-                      : _managed
-                      ? l10n.teacherClassesEmptyAccessible(
-                          widget.workplaceLabel,
-                        )
-                      : l10n.teacherClassesEmptyAssigned(widget.workplaceLabel),
-                  actionLabel: canCreate
-                      ? l10n.teacherClassCreatePersonal
-                      : null,
-                  onAction: canCreate ? _create : null,
-                );
-              }
-              return RefreshIndicator(
-                onRefresh: () async => _reload(),
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-                  children: [
-                    if (classes.isEmpty && filtering)
-                      AppStateView(
-                        icon: Icons.search_rounded,
-                        title: l10n.teacherClassesNotFoundTitle,
-                        actionLabel: l10n.teacherClassesClearFilters,
-                        onAction: () => setState(() {
-                          _search = '';
-                          _status = '';
-                          _searchController.clear();
-                        }),
-                      ),
-                    TeacherSection(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.lg,
-                        AppSpacing.xs,
-                        AppSpacing.lg,
-                        0,
-                      ),
-                      children: [
-                        for (final row in classes.where((c) => !c.substitute))
-                          _ClassRow(
-                            key: Key('teacher_class_${row.id}'),
-                            row: row,
-                            pending: data.pending[row.id] ?? 0,
-                            onTap: () => _open(row),
-                          ),
-                        if (canCreate)
-                          TeacherAddRow(
-                            label: l10n.teacherClassCreatePersonal,
-                            onTap: _create,
-                          ),
-                      ],
-                    ),
-                    if (classes.any((c) => c.substitute))
-                      TeacherSection(
-                        title: l10n.teacherClassSubstituteSection,
-                        children: [
-                          for (final row in classes.where((c) => c.substitute))
-                            _ClassRow(
-                              key: Key('teacher_class_${row.id}'),
-                              row: row,
-                              pending: data.pending[row.id] ?? 0,
-                              onTap: () =>
-                                  row.locked ? _lockedTap(row) : _open(row),
+          child:
+              BlocBuilder<
+                TeacherClassesCubit,
+                TeacherLoadState<TeacherClassesData>
+              >(
+                builder: (context, state) =>
+                    TeacherLoadView<TeacherClassesData>(
+                      state: state,
+                      onRetry: _cubit.load,
+                      builder: (context, data) {
+                        final filtering =
+                            _search.isNotEmpty || _status.isNotEmpty;
+                        final classes = data.classes
+                            .where(
+                              (c) =>
+                                  c.name.toLowerCase().contains(
+                                    _search.toLowerCase(),
+                                  ) &&
+                                  (_status.isEmpty ||
+                                      c.json['status'] == _status),
+                            )
+                            .toList();
+                        if (data.classes.isEmpty) {
+                          return AppStateView(
+                            icon: Icons.groups_outlined,
+                            title: canCreate
+                                ? l10n.teacherClassesEmptyNewTitle
+                                : l10n.teacherClassesEmptyAssignedTitle,
+                            message: canCreate
+                                ? l10n.teacherClassesEmptyNewText
+                                : _managed
+                                ? l10n.teacherClassesEmptyAccessible(
+                                    _screen.workplaceLabel,
+                                  )
+                                : l10n.teacherClassesEmptyAssigned(
+                                    _screen.workplaceLabel,
+                                  ),
+                            actionLabel: canCreate
+                                ? l10n.teacherClassCreatePersonal
+                                : null,
+                            onAction: canCreate ? _create : null,
+                          );
+                        }
+                        return RefreshIndicator(
+                          onRefresh: _reload,
+                          child: ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.xl,
                             ),
-                        ],
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
+                            children: [
+                              if (classes.isEmpty && filtering)
+                                AppStateView(
+                                  icon: Icons.search_rounded,
+                                  title: l10n.teacherClassesNotFoundTitle,
+                                  actionLabel: l10n.teacherClassesClearFilters,
+                                  onAction: () => setState(() {
+                                    _search = '';
+                                    _status = '';
+                                    _searchController.clear();
+                                  }),
+                                ),
+                              TeacherSection(
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSpacing.lg,
+                                  AppSpacing.xs,
+                                  AppSpacing.lg,
+                                  0,
+                                ),
+                                children: [
+                                  for (final row in classes.where(
+                                    (c) => !c.substitute,
+                                  ))
+                                    _ClassRow(
+                                      key: Key('teacher_class_${row.id}'),
+                                      row: row,
+                                      pending: data.pending[row.id] ?? 0,
+                                      onTap: () => _open(row),
+                                    ),
+                                  if (canCreate)
+                                    TeacherAddRow(
+                                      label: l10n.teacherClassCreatePersonal,
+                                      onTap: _create,
+                                    ),
+                                ],
+                              ),
+                              if (classes.any((c) => c.substitute))
+                                TeacherSection(
+                                  title: l10n.teacherClassSubstituteSection,
+                                  children: [
+                                    for (final row in classes.where(
+                                      (c) => c.substitute,
+                                    ))
+                                      _ClassRow(
+                                        key: Key('teacher_class_${row.id}'),
+                                        row: row,
+                                        pending: data.pending[row.id] ?? 0,
+                                        onTap: () => row.locked
+                                            ? _lockedTap(row)
+                                            : _open(row),
+                                      ),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+              ),
         ),
       ],
     );

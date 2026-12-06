@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/schedule/teacher_session_cubit.dart';
 import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
-import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_attendance_screen.dart';
@@ -11,22 +12,20 @@ import 'package:study/features/teacher/presentation/schedule/teacher_live_sessio
 import 'package:study/features/teacher/presentation/schedule/teacher_schedule_editor.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_row.dart';
 import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_room_picker.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_schedule_repository.dart';
+import 'package:study/features/teacher/repository/teacher_schedule_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-class _SessionData {
-  _SessionData(this.detail, this.session, this.absences, this.attendance);
-  final TeacherClassData detail;
-  final Map<String, dynamic> session;
-  final List<TeacherAbsenceRequest> absences;
-  final Map<String, ({String? id, String status, String note})>? attendance;
-}
-
 /// Chi tiết buổi: tiêu đề + trạng thái, cặp nhãn–giá trị, xin vắng, Live + Điểm danh.
-class TeacherSessionScreen extends StatefulWidget {
+class TeacherSessionScreen extends StatelessWidget {
   const TeacherSessionScreen({
     super.key,
     required this.api,
@@ -40,60 +39,41 @@ class TeacherSessionScreen extends StatefulWidget {
   final String? sessionId;
   final String workplaceLabel;
   final TeacherOccurrence? occurrence;
+
   @override
-  State<TeacherSessionScreen> createState() => _TeacherSessionScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherSessionCubit(
+      classes: teacherRepo<TeacherClassRepository>(
+        api,
+        TeacherClassRepositoryImpl.new,
+      ),
+      schedule: teacherRepo<TeacherScheduleRepository>(
+        api,
+        TeacherScheduleRepositoryImpl.new,
+      ),
+      classId: classId,
+      sessionId: sessionId,
+      occurrence: occurrence,
+    )..load(),
+    child: _TeacherSessionView(screen: this),
+  );
 }
 
-class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
-  late Future<_SessionData> _future;
-  late String? _sessionId = widget.sessionId;
-  bool _saving = false;
-  Object? _error;
-
+class _TeacherSessionView extends StatefulWidget {
+  const _TeacherSessionView({required this.screen});
+  final TeacherSessionScreen screen;
   @override
-  void initState() {
-    super.initState();
-    _future = _load();
-  }
+  State<_TeacherSessionView> createState() => _TeacherSessionViewState();
+}
 
-  Future<_SessionData> _load() async {
-    final detail = TeacherClassData(
-      teacherPayload(await widget.api.get('/classes/${widget.classId}')),
-    );
-    detail.json['_schedule_write'] = await teacherScheduleWriteAccess(
-      widget.api,
-      detail,
-    );
-    final id = _sessionId;
-    if (id == null) {
-      return _SessionData(detail, widget.occurrence!.json, const [], null);
-    }
-    final session = teacherPayload(
-      await widget.api.get('/classes/${widget.classId}/sessions/$id'),
-    );
-    // Phần phụ: lỗi không chặn màn chính
-    var absences = const <TeacherAbsenceRequest>[];
-    Map<String, ({String? id, String status, String note})>? attendance;
-    try {
-      absences = await teacherSessionAbsences(
-        widget.api,
-        classId: widget.classId,
-        sessionId: id,
-      );
-    } catch (_) {}
-    if (_phase(session) == TeacherSessionPhase.done) {
-      try {
-        attendance = await teacherSessionAttendances(widget.api, id);
-      } catch (_) {}
-    }
-    return _SessionData(detail, session, absences, attendance);
-  }
+class _TeacherSessionViewState extends State<_TeacherSessionView> {
+  TeacherSessionScreen get _screen => widget.screen;
+  TeacherSessionCubit get _cubit => context.read<TeacherSessionCubit>();
+  String? get _sessionId => _cubit.state.sessionId;
 
-  void _reload() => setState(() {
-    _future = _load();
-  });
+  void _reload() => _cubit.refresh();
 
-  DateTime get _fallbackDate => widget.occurrence?.date ?? DateTime.now();
+  DateTime get _fallbackDate => _screen.occurrence?.date ?? DateTime.now();
 
   DateTime _date(Map<String, dynamic> s) =>
       DateTime.tryParse('${s['date']}') ?? _fallbackDate;
@@ -124,28 +104,14 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
     final reason = controller.text.trim();
     controller.dispose();
     if (!yes || !mounted) return;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      await widget.api.put(
-        '/classes/${widget.classId}/sessions/$_sessionId',
-        data: {'status': 'cancelled', 'cancel_reason': reason},
-      );
-      if (mounted) _reload();
-    } catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    await _cubit.cancel(reason);
   }
 
   Future<void> _edit(TeacherClassData detail, Map<String, dynamic> s) async {
     await teacherPush<Object?>(
       context,
       TeacherScheduleEditor(
-        api: widget.api,
+        api: _screen.api,
         classId: detail.id,
         sessionId: _sessionId,
         initial: s,
@@ -199,7 +165,10 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
       case 'leave':
         await teacherPush<Object?>(
           context,
-          TeacherLeaveRequestFormScreen(api: widget.api, sessionId: _sessionId),
+          TeacherLeaveRequestFormScreen(
+            api: _screen.api,
+            sessionId: _sessionId,
+          ),
         );
       case 'cancel':
         await _cancel();
@@ -211,7 +180,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
   Future<void> _openLive(String liveId) async {
     await teacherPush<Object?>(
       context,
-      TeacherLiveSessionScreen(api: widget.api, sessionId: liveId),
+      TeacherLiveSessionScreen(api: _screen.api, sessionId: liveId),
     );
     if (mounted) _reload();
   }
@@ -248,11 +217,11 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
       context,
       action == 'new'
           ? TeacherLiveSessionFormScreen(
-              api: widget.api,
+              api: _screen.api,
               organizationId: detail.organizationId,
               classId: detail.id,
             )
-          : TeacherLiveSessionsScreen(api: widget.api, classId: detail.id),
+          : TeacherLiveSessionsScreen(api: _screen.api, classId: detail.id),
     );
     // Có thể đã start/end live trong đó → buổi đổi trạng thái/giờ
     if (mounted) _reload();
@@ -264,7 +233,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
     teacherPush<Object?>(
       context,
       TeacherAttendanceScreen(
-        api: widget.api,
+        api: _screen.api,
         classId: detail.id,
         sessionId: _sessionId!,
         title: number != null && number > 0
@@ -280,49 +249,35 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
     TeacherClassData detail,
     Map<String, dynamic> s,
   ) async {
-    final occurrence = widget.occurrence!;
+    final occurrence = _screen.occurrence!;
     final scheduleId = occurrence.json['schedule_id']?.toString();
     // Buổi chiếu từ lịch lặp → tạo đúng buổi của ngày đó (giữ schedule_id)
     if (scheduleId != null && scheduleId.isNotEmpty) {
-      setState(() {
-        _saving = true;
-        _error = null;
-      });
-      try {
-        final id = await teacherCreateSessionFromSchedule(
-          widget.api,
-          classId: detail.id,
-          scheduleId: scheduleId,
-          date: occurrence.date,
-        );
-        if (!mounted) return;
-        if (id != null) _sessionId = id;
-        _reload();
-      } catch (error) {
-        if (mounted) setState(() => _error = error);
-      } finally {
-        if (mounted) setState(() => _saving = false);
-      }
+      await _cubit.createFromSchedule(
+        scheduleId: scheduleId,
+        date: occurrence.date,
+      );
       return;
     }
+    final cubit = _cubit;
     final result = await teacherPush<Object?>(
       context,
       TeacherScheduleEditor(
-        api: widget.api,
+        api: _screen.api,
         classId: detail.id,
-        initialDate: widget.occurrence!.date,
+        initialDate: occurrence.date,
         initial: s,
       ),
     );
     if (mounted) {
-      if (result is String) _sessionId = result;
-      _reload();
+      if (result is String) cubit.useSession(result);
+      await cubit.refresh();
     }
   }
 
   String _attendanceSummary(
     AppLocalizations l10n,
-    Map<String, ({String? id, String status, String note})> rows,
+    Map<String, TeacherSavedAttendance> rows,
   ) {
     int n(String s) => rows.values.where((r) => r.status == s).length;
     return [
@@ -334,61 +289,60 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherSessionCubit, TeacherSessionState>(builder: _build);
+
+  Widget _build(BuildContext context, TeacherSessionState state) {
     final l10n = AppLocalizations.of(context)!;
-    return FutureBuilder<_SessionData>(
-      future: _future,
-      builder: (context, snapshot) {
-        final data = snapshot.data;
-        final session = data?.session ?? const <String, dynamic>{};
-        final detail = data?.detail;
-        final phase = data == null ? null : _phase(session);
-        final canManage = detail?.canSchedule ?? false;
-        _attendanceCount = data?.attendance?.length;
-        final menu =
-            canManage &&
-            _sessionId != null &&
-            phase != TeacherSessionPhase.cancelled &&
-            phase != TeacherSessionPhase.done;
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(l10n.teacherSchedTitle),
-            actions: [
-              if (menu)
-                IconButton(
-                  key: const Key('teacher_session_more'),
-                  tooltip: l10n.teacherSchedMore,
-                  onPressed: _saving ? null : () => _more(detail!, session),
-                  icon: const Icon(Icons.more_horiz_rounded),
-                ),
-            ],
-          ),
-          bottomNavigationBar: data == null
-              ? null
-              : _footer(context, data.detail, session, phase!),
-          body: snapshot.hasError
-              ? TeacherErrorView(error: snapshot.error!, onRetry: _reload)
-              : data == null
-              ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
-                  onRefresh: () async {
-                    _reload();
-                    await _future;
-                  },
-                  child: _body(context, data, phase!),
-                ),
-        );
-      },
+    final load = state.load;
+    final data = load.data;
+    final session = data?.session ?? const <String, dynamic>{};
+    final detail = data?.detail;
+    final phase = data == null ? null : _phase(session);
+    final canManage = detail?.canSchedule ?? false;
+    final saving = state.saving;
+    final menu =
+        canManage &&
+        state.sessionId != null &&
+        phase != TeacherSessionPhase.cancelled &&
+        phase != TeacherSessionPhase.done;
+    final failure = load.failure;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.teacherSchedTitle),
+        actions: [
+          if (menu)
+            IconButton(
+              key: const Key('teacher_session_more'),
+              tooltip: l10n.teacherSchedMore,
+              onPressed: saving ? null : () => _more(detail!, session),
+              icon: const Icon(Icons.more_horiz_rounded),
+            ),
+        ],
+      ),
+      bottomNavigationBar: data == null
+          ? null
+          : _footer(context, state, data.detail, session, phase!),
+      body: load.status == TeacherLoadStatus.failure && failure != null
+          ? TeacherErrorView(failure: failure, onRetry: _cubit.load)
+          : data == null
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _cubit.refresh,
+              child: _body(context, state, data, phase!),
+            ),
     );
   }
 
   Widget? _footer(
     BuildContext context,
+    TeacherSessionState state,
     TeacherClassData detail,
     Map<String, dynamic> s,
     TeacherSessionPhase phase,
   ) {
     final l10n = AppLocalizations.of(context)!;
+    final saving = state.saving;
     if (phase == TeacherSessionPhase.cancelled) return null;
     // Tạo buổi / live cần quyền ghi lớp; điểm danh theo quyền của buổi
     final canMark = teacherCanMarkAttendance(s, detail);
@@ -399,7 +353,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
         Expanded(
           child: FilledButton(
             key: const Key('teacher_session_create'),
-            onPressed: _saving ? null : () => _createForAttendance(detail, s),
+            onPressed: saving ? null : () => _createForAttendance(detail, s),
             child: Text(l10n.teacherSessionCreateForAttendance),
           ),
         ),
@@ -411,25 +365,25 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
         Expanded(
           child: OutlinedButton.icon(
             key: const Key('teacher_session_live'),
-            onPressed: _saving ? null : () => _live(detail, s),
+            onPressed: saving ? null : () => _live(detail, s),
             icon: const Icon(Icons.videocam_outlined),
             label: Text(l10n.teacherSchedLiveBtn),
           ),
         ),
       ];
     } else if (phase == TeacherSessionPhase.done) {
-      final has = (_attendanceCount ?? 0) > 0;
+      final has = (state.load.data?.attendance?.length ?? 0) > 0;
       buttons = [
         Expanded(
           child: has
               ? OutlinedButton(
                   key: const Key('teacher_open_attendance'),
-                  onPressed: _saving ? null : () => _attendance(detail, s),
+                  onPressed: saving ? null : () => _attendance(detail, s),
                   child: Text(l10n.teacherSchedEditAttendance),
                 )
               : FilledButton(
                   key: const Key('teacher_open_attendance'),
-                  onPressed: _saving ? null : () => _attendance(detail, s),
+                  onPressed: saving ? null : () => _attendance(detail, s),
                   child: Text(l10n.teacherSessionAttendance),
                 ),
         ),
@@ -438,7 +392,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
       buttons = [
         OutlinedButton.icon(
           key: const Key('teacher_session_live'),
-          onPressed: _saving ? null : () => _live(detail, s),
+          onPressed: saving ? null : () => _live(detail, s),
           icon: const Icon(Icons.videocam_outlined),
           label: Text(l10n.teacherSchedLiveBtn),
         ),
@@ -446,7 +400,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
         Expanded(
           child: FilledButton(
             key: const Key('teacher_open_attendance'),
-            onPressed: _saving ? null : () => _attendance(detail, s),
+            onPressed: saving ? null : () => _attendance(detail, s),
             child: Text(l10n.teacherSessionAttendance),
           ),
         ),
@@ -465,11 +419,10 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
     );
   }
 
-  int? _attendanceCount;
-
   Widget _body(
     BuildContext context,
-    _SessionData data,
+    TeacherSessionState state,
+    TeacherSessionData data,
     TeacherSessionPhase phase,
   ) {
     final l10n = AppLocalizations.of(context)!;
@@ -507,7 +460,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
             if (detail.organizationId != null &&
                 (s['room_id'] ?? detail.json['room_id']) != null)
               TeacherRoomLabel(
-                api: widget.api,
+                api: _screen.api,
                 organizationId: detail.organizationId!,
                 roomId: '${s['room_id'] ?? detail.json['room_id']}',
               )
@@ -517,9 +470,9 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
               onTap: () => teacherPush<Object?>(
                 context,
                 TeacherClassScreen(
-                  api: widget.api,
+                  api: _screen.api,
                   classId: detail.id,
-                  workplaceLabel: widget.workplaceLabel,
+                  workplaceLabel: _screen.workplaceLabel,
                 ),
               ),
               child: ConstrainedBox(
@@ -590,7 +543,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                   onTap: () async {
                     await teacherPush<Object?>(
                       context,
-                      TeacherAbsenceRequestDetail(api: widget.api, request: r),
+                      TeacherAbsenceRequestDetail(api: _screen.api, request: r),
                     );
                     if (mounted) _reload();
                   },
@@ -626,10 +579,10 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
               ),
             ],
           ),
-        if (_error != null)
+        if (state.actionFailure != null)
           TeacherNote(
             text: l10n.teacherSessionUpdateFailed(
-              teacherErrorMessage(_error!, l10n: l10n),
+              teacherFailureMessage(state.actionFailure!, l10n: l10n),
             ),
             tone: TeacherTone.danger,
           ),

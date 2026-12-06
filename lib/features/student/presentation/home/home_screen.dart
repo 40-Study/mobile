@@ -23,11 +23,11 @@ import 'package:study/features/student/presentation/assignments/student_assignme
 import 'package:study/features/student/presentation/home/widgets/widgets.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail_screen.dart';
-import 'package:study/features/student/presentation/widgets/widgets.dart';
-import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/features/student/presentation/schedule/daily_goals_screen.dart';
 import 'package:study/features/student/presentation/streak/learning_streak_section.dart';
 import 'package:study/features/student/presentation/streak/streak_sheet.dart';
+import 'package:study/features/student/presentation/widgets/widgets.dart';
+import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';

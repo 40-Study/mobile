@@ -16,7 +16,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "dev.shtanko.flutter_bloc_app_template"
+    namespace = "com.duong.fortystudy"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -30,8 +30,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "dev.shtanko.flutter_bloc_app_template"
+        // Khớp scheme OAuth com.duong.fortystudy://oauth/callback; flavor dev/qa thêm hậu tố .dev/.qa
+        applicationId = "com.duong.fortystudy"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

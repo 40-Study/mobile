@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/courses/teacher_exercise_submissions_cubit.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/app_list_row.dart';
@@ -82,7 +87,7 @@ class TeacherExerciseSubmissionsTab extends StatefulWidget {
   });
   final TeacherApi api;
   final String exerciseId;
-  static const pageSize = 20;
+  static const pageSize = TeacherExerciseSubmissionsCubit.pageSize;
   @override
   State<TeacherExerciseSubmissionsTab> createState() =>
       _TeacherExerciseSubmissionsTabState();
@@ -91,65 +96,42 @@ class TeacherExerciseSubmissionsTab extends StatefulWidget {
 class _TeacherExerciseSubmissionsTabState
     extends State<TeacherExerciseSubmissionsTab>
     with AutomaticKeepAliveClientMixin {
-  final _items = <TeacherExerciseSubmission>[];
-  int _page = 0;
-  int? _total;
-  bool _loading = false;
-  Object? _error;
-
-  bool get _hasMore => _total == null || _items.length < _total!;
+  late final _cubit = TeacherExerciseSubmissionsCubit(
+    content: teacherRepo<TeacherCourseContentRepository>(
+      widget.api,
+      TeacherCourseContentRepositoryImpl.new,
+    ),
+    exerciseId: widget.exerciseId,
+  )..next();
 
   @override
   bool get wantKeepAlive => true;
 
   @override
-  void initState() {
-    super.initState();
-    _next();
-  }
-
-  Future<void> _next() async {
-    if (_loading || !_hasMore) return;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final raw = await widget.api.get(
-        '/exercises/${widget.exerciseId}/submissions',
-        query: {
-          'page': _page + 1,
-          'page_size': TeacherExerciseSubmissionsTab.pageSize,
-        },
-      );
-      // Envelope lồng: {message, data: {data: [...], total, page, page_size}}
-      final body = teacherMap(raw);
-      final rows = teacherList(body['data']);
-      if (!mounted) return;
-      setState(() {
-        _page++;
-        _items.addAll(rows.map(TeacherExerciseSubmission.new));
-        _total = (body['total'] as num?)?.toInt() ?? _items.length;
-        // Trang rỗng mà total còn lớn hơn → dừng, tránh gọi lặp.
-        if (rows.isEmpty) _total = _items.length;
-      });
-    } catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    return BlocBuilder<
+      TeacherExerciseSubmissionsCubit,
+      TeacherExerciseSubmissionsState
+    >(bloc: _cubit, builder: _list);
+  }
+
+  Widget _list(BuildContext context, TeacherExerciseSubmissionsState state) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    if (_items.isEmpty) {
-      if (_error != null) {
-        return TeacherErrorView(error: _error!, onRetry: _next);
+    final items = state.items;
+    final failure = state.failure;
+    if (items.isEmpty) {
+      if (failure != null) {
+        return TeacherErrorView(failure: failure, onRetry: _cubit.next);
       }
-      if (_loading || _total == null) {
+      if (state.loading || state.total == null) {
         return const Center(child: CircularProgressIndicator());
       }
       return Center(
@@ -164,12 +146,12 @@ class _TeacherExerciseSubmissionsTabState
     }
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
-        if (n.metrics.extentAfter < 300) _next();
+        if (n.metrics.extentAfter < 300) _cubit.next();
         return false;
       },
       child: ListView.builder(
         padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-        itemCount: _items.length + 2,
+        itemCount: items.length + 2,
         itemBuilder: (context, index) {
           if (index == 0) {
             return Padding(
@@ -180,28 +162,28 @@ class _TeacherExerciseSubmissionsTabState
                 0,
               ),
               child: Text(
-                l10n.teacherExerciseManageSubmissionCount(_total ?? 0),
+                l10n.teacherExerciseManageSubmissionCount(state.total ?? 0),
                 style: Theme.of(
                   context,
                 ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               ),
             );
           }
-          if (index == _items.length + 1) {
-            if (_error != null) {
+          if (index == items.length + 1) {
+            if (failure != null) {
               return TextButton(
-                onPressed: _next,
+                onPressed: _cubit.next,
                 child: Text(l10n.tryAgainButton),
               );
             }
-            return _loading
+            return state.loading
                 ? const Padding(
                     padding: EdgeInsets.all(AppSpacing.lg),
                     child: Center(child: CircularProgressIndicator()),
                   )
                 : const SizedBox.shrink();
           }
-          final s = _items[index - 1];
+          final s = TeacherExerciseSubmission(items[index - 1]);
           final (label, tone) = teacherExerciseVerdict(l10n, s.verdict);
           return Column(
             children: [

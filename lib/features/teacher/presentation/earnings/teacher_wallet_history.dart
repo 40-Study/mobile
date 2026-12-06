@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/common/teacher_load_cubit.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_fetch_view.dart';
+import 'package:study/features/teacher/repository/teacher_account_repository.dart';
+import 'package:study/features/teacher/repository/teacher_account_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 import '../../data/teacher_api.dart';
-import '../../data/wallet_api.dart';
 import '../widgets/teacher_ui.dart';
 import '../widgets/teacher_widgets.dart';
 import 'teacher_money_visibility.dart';
@@ -28,25 +33,20 @@ class _TeacherWalletHistoryState extends State<TeacherWalletHistory> {
   String filter = 'income';
   late int tab = widget.withdrawals ? 2 : 0;
   bool get withdrawals => tab == 2;
-  // Đơn chờ: load 1 lần để có số trên tab, reload theo revision
-  late Future<List<Map<String, dynamic>>> _pending = teacherPendingOrders(
-    widget.api,
-  );
-  int? _pendingCount;
+  late final TeacherAccountRepository _account =
+      teacherRepo<TeacherAccountRepository>(
+        widget.api,
+        TeacherAccountRepositoryImpl.new,
+      );
+  // Đơn chờ: load 1 lần để có số trên tab
+  late final _pending = TeacherLoadCubit<List<Map<String, dynamic>>>(
+    _account.pendingOrders,
+  )..load();
 
   @override
-  void initState() {
-    super.initState();
-    _watchPending();
-  }
-
-  void _watchPending() {
-    final future = _pending;
-    future.then((rows) {
-      if (mounted && identical(future, _pending)) {
-        setState(() => _pendingCount = rows.length);
-      }
-    }, onError: (Object _) {});
+  void dispose() {
+    _pending.close();
+    super.dispose();
   }
 
   // Backend filter nhận income/refund, giá trị khác trả mọi giao dịch
@@ -81,10 +81,19 @@ class _TeacherWalletHistoryState extends State<TeacherWalletHistory> {
             }),
             tabs: [
               Tab(text: l10n.teacherWalletTabTransactions),
-              Tab(
-                text: _pendingCount == null || _pendingCount == 0
-                    ? l10n.teacherWalletTabPending
-                    : l10n.teacherWalletTabPendingCount(_pendingCount!),
+              BlocBuilder<
+                TeacherLoadCubit<List<Map<String, dynamic>>>,
+                TeacherLoadState<List<Map<String, dynamic>>>
+              >(
+                bloc: _pending,
+                builder: (context, state) {
+                  final count = state.data?.length ?? 0;
+                  return Tab(
+                    text: count == 0
+                        ? l10n.teacherWalletTabPending
+                        : l10n.teacherWalletTabPendingCount(count),
+                  );
+                },
               ),
               Tab(text: l10n.teacherWalletTabWithdrawals),
             ],
@@ -124,17 +133,12 @@ class _TeacherWalletHistoryState extends State<TeacherWalletHistory> {
                   ),
                 ),
               Expanded(
-                child: TeacherAsyncView<Map<String, dynamic>>(
+                child: TeacherFetchView<Map<String, dynamic>>(
                   key: ValueKey('$withdrawals/$page/$filter/$revision'),
-                  load: () async => teacherMap(
-                    await widget.api.get(
-                      '/wallet/teacher/${withdrawals ? 'withdrawals' : 'transactions'}',
-                      query: {
-                        'page': page,
-                        'limit': 20,
-                        if (!withdrawals && filter.isNotEmpty) 'type': filter,
-                      },
-                    ),
+                  fetch: () => _account.walletPage(
+                    withdrawals: withdrawals,
+                    page: page,
+                    type: filter,
                   ),
                   builder: (context, data) {
                     final rows = teacherList(
@@ -228,22 +232,20 @@ class _TeacherWalletHistoryState extends State<TeacherWalletHistory> {
   }
 
   Widget _pendingView(AppLocalizations l10n) =>
-      FutureBuilder<List<Map<String, dynamic>>>(
-        future: _pending,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
+      BlocBuilder<
+        TeacherLoadCubit<List<Map<String, dynamic>>>,
+        TeacherLoadState<List<Map<String, dynamic>>>
+      >(
+        bloc: _pending,
+        builder: (context, state) {
+          final failure = state.failure;
+          if (state.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (snapshot.hasError) {
-            return TeacherErrorView(
-              error: snapshot.error!,
-              onRetry: () => setState(() {
-                _pending = teacherPendingOrders(widget.api);
-                _watchPending();
-              }),
-            );
+          if (failure != null && state.status == TeacherLoadStatus.failure) {
+            return TeacherErrorView(failure: failure, onRetry: _pending.load);
           }
-          final rows = snapshot.data!;
+          final rows = state.data ?? const <Map<String, dynamic>>[];
           if (rows.isEmpty) {
             return AppStateView(
               icon: Icons.hourglass_empty_rounded,
@@ -252,13 +254,7 @@ class _TeacherWalletHistoryState extends State<TeacherWalletHistory> {
             );
           }
           return RefreshIndicator(
-            onRefresh: () async {
-              setState(() {
-                _pending = teacherPendingOrders(widget.api);
-                _watchPending();
-              });
-              await _pending.catchError((Object _) => <Map<String, dynamic>>[]);
-            },
+            onRefresh: _pending.load,
             child: ValueListenableBuilder<bool>(
               valueListenable: TeacherMoneyVisibility.hidden,
               builder: (context, hidden, _) => ListView(

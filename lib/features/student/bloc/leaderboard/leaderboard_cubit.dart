@@ -2,7 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 // Meta theo convention Bloc hiện có, không thêm dependency.
 // ignore: depend_on_referenced_packages
-import 'package:meta/meta.dart';
+import 'package:flutter/foundation.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/data/leaderboard/leaderboard_models.dart';
 import 'package:study/features/student/data/leaderboard/leaderboard_repository.dart';

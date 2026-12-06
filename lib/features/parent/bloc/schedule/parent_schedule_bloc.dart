@@ -148,9 +148,7 @@ class ParentScheduleBloc
                 anchorDate: date,
               )
             : Future.value(),
-        fetchDay
-            ? _restOfWeek(childId: childId, from: date)
-            : Future.value(),
+        fetchDay ? _restOfWeek(childId: childId, from: date) : Future.value(),
         fetchMonth
             ? _repository.getEventsMapByMonth(
                 childId: childId,

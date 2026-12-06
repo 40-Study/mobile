@@ -1,11 +1,18 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/features/teacher/bloc/assignments/teacher_assignment_todo_cubit.dart';
 import 'package:study/features/teacher/data/assignment_todo_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_detail.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_todo_repository.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_todo_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -46,75 +53,40 @@ class TeacherAssignmentTodoScreen extends StatefulWidget {
 
 class _TeacherAssignmentTodoScreenState
     extends State<TeacherAssignmentTodoScreen> {
-  late final TeacherApi _api = widget.api ?? TeacherApi();
-  int _revision = 0;
-  bool _busy = false;
-  TeacherTodoScope _scope = TeacherTodoScope.me;
+  /// API cho màn chi tiết bài (nhận `api` bắt buộc); null → DI/bản thật.
+  late final TeacherApi _api = teacherRepo<TeacherApi>(widget.api, (a) => a);
+  late final TeacherAssignmentTodoCubit _cubit = TeacherAssignmentTodoCubit(
+    todo: teacherRepo<TeacherAssignmentTodoRepository>(
+      widget.api,
+      TeacherAssignmentTodoRepositoryImpl.new,
+    ),
+    organizationId: widget.organizationId,
+    onCounts: (counts) => widget.onCounts?.call(counts),
+  )..load();
 
-  /// null = chưa hỏi; chỉ true khi BE trả 200 cho scope=org (chủ tổ chức).
-  bool? _orgAllowed;
+  bool get _busy => _cubit.state.busy;
 
-  void _reload() => setState(() => _revision++);
-
-  Future<TeacherAssignmentTodo> _load() async {
-    if (_orgAllowed == null) {
-      if (widget.organizationId == null) {
-        _orgAllowed = false;
-      } else {
-        // BE trả 403 cho người không phải chủ → ẩn "Cả tổ chức"
-        try {
-          final c = await teacherAssignmentTodoCount(
-            _api,
-            scope: TeacherTodoScope.org,
-          );
-          _orgAllowed = c.orgBadgeCount != null;
-        } catch (_) {
-          _orgAllowed = false;
-        }
-      }
-    }
-    if (_orgAllowed != true) _scope = TeacherTodoScope.me;
-    try {
-      final todo = await teacherAssignmentTodo(_api, scope: _scope);
-      if (todo.scope == TeacherTodoScope.me) widget.onCounts?.call(todo.counts);
-      return todo;
-    } on DioException catch (e) {
-      // Mất quyền chủ tổ chức giữa chừng → quay về "Của tôi"
-      if (_scope == TeacherTodoScope.org && e.response?.statusCode == 403) {
-        _orgAllowed = false;
-        _scope = TeacherTodoScope.me;
-        final todo = await teacherAssignmentTodo(_api);
-        widget.onCounts?.call(todo.counts);
-        return todo;
-      }
-      rethrow;
-    }
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
   void _toast(String text) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text)));
 
-  /// Chạy việc nhanh: khoá nút, báo lỗi theo mã BE, xong thì tải lại + badge.
-  Future<void> _run(Future<String?> Function() action) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      final message = await action();
-      if (!mounted) return;
-      if (message != null) {
-        _toast(message);
-        _revision++;
-      }
-    } catch (e) {
-      if (mounted) {
-        _toast(teacherErrorMessage(e, l10n: AppLocalizations.of(context)));
-        // Lỗi kiểu "đã xử lý" nghĩa là dữ liệu đã cũ → tải lại
-        _revision++;
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+  /// Báo kết quả việc nhanh (câu thành công hoặc lỗi theo mã BE); cubit đã
+  /// chống bấm trùng và tải lại + badge.
+  void _report<T>(ApiResult<T>? result, String Function(T value) message) {
+    if (result == null || !mounted) return;
+    _toast(
+      result.when(
+        success: message,
+        failure: (f) =>
+            teacherFailureMessage(f, l10n: AppLocalizations.of(context)),
+      ),
+    );
   }
 
   Future<void> _open(String assignmentId, {bool canWrite = true}) async {
@@ -122,7 +94,7 @@ class _TeacherAssignmentTodoScreenState
       context,
       TeacherAssignmentDetail(api: _api, id: assignmentId, canWrite: canWrite),
     );
-    if (mounted) _reload();
+    await _cubit.refresh();
   }
 
   Future<void> _extension(TeacherTodoExtension e) async {
@@ -135,17 +107,11 @@ class _TeacherAssignmentTodoScreenState
     );
     if (decision == null || !mounted) return;
     final (approve, note) = decision;
-    await _run(() async {
-      await teacherDecideExtension(
-        _api,
-        e.requestId,
-        approve: approve,
-        note: note,
-      );
-      return approve
-          ? l10n.teacherTodoExtApproved
-          : l10n.teacherTodoExtRejected;
-    });
+    _report(
+      await _cubit.decideExtension(e.requestId, approve: approve, note: note),
+      (_) =>
+          approve ? l10n.teacherTodoExtApproved : l10n.teacherTodoExtRejected,
+    );
   }
 
   Future<void> _finalize(TeacherTodoAssignment a) async {
@@ -157,62 +123,68 @@ class _TeacherAssignmentTodoScreenState
           context: context,
           showDragHandle: true,
           isScrollControlled: true,
-          builder: (context) => _FinalizeSheet(api: _api, assignment: a),
+          builder: (context) => _FinalizeSheet(
+            preview: (mode) => _cubit.previewFinalize(a.id, mode),
+            assignment: a,
+          ),
         );
     if (confirmed == null || !mounted) return;
-    await _run(() async {
-      final (preview, mode) = confirmed;
-      final ids = preview.studentIds;
-      final result = await teacherFinalizeGrades(
-        _api,
-        a.id,
-        mode: mode,
-        dryRun: false,
-        // BE nhận tối đa 500 id; vượt thì để BE tự chọn theo chế độ
-        studentIds: ids.length <= 500 ? ids : null,
-      );
-      return l10n.teacherTodoFinalizeDone(result.finalized);
-    });
+    final (preview, mode) = confirmed;
+    _report(
+      await _cubit.finalize(a.id, mode: mode, studentIds: preview.studentIds),
+      (r) => l10n.teacherTodoFinalizeDone(r.finalized),
+    );
   }
 
-  Future<void> _remind(TeacherTodoAssignment a) => _run(() async {
+  Future<void> _remind(TeacherTodoAssignment a) async {
     final l10n = AppLocalizations.of(context)!;
-    final r = await teacherRemindAssignment(_api, a.id);
-    return [
-      l10n.teacherTodoRemindDone(r.reminded),
-      if (r.skipped > 0) l10n.teacherTodoRemindSkipped(r.skipped),
-    ].join(' · ');
-  });
+    _report(
+      await _cubit.remind(a.id),
+      (r) => [
+        l10n.teacherTodoRemindDone(r.reminded),
+        if (r.skipped > 0) l10n.teacherTodoRemindSkipped(r.skipped),
+      ].join(' · '),
+    );
+  }
 
-  Future<void> _regrade(TeacherTodoAssignment a) => _run(() async {
+  Future<void> _regrade(TeacherTodoAssignment a) async {
     final l10n = AppLocalizations.of(context)!;
-    final r = await teacherRegradeAssignment(_api, a.id);
-    return [
-      l10n.teacherTodoRegradeDone(r.marked),
-      if (!r.started) l10n.teacherTodoRegradeQueued,
-      if (r.finalizedGrades > 0)
-        l10n.teacherTodoRegradeFinalized(r.finalizedGrades),
-    ].join(' ');
-  });
+    _report(
+      await _cubit.regrade(a.id),
+      (r) => [
+        l10n.teacherTodoRegradeDone(r.marked),
+        if (!r.started) l10n.teacherTodoRegradeQueued,
+        if (r.finalizedGrades > 0)
+          l10n.teacherTodoRegradeFinalized(r.finalizedGrades),
+      ].join(' '),
+    );
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => BlocProvider.value(
+    value: _cubit,
+    child: BlocBuilder<TeacherAssignmentTodoCubit, TeacherAssignmentTodoState>(
+      builder: _content,
+    ),
+  );
+
+  Widget _content(BuildContext context, TeacherAssignmentTodoState state) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.teacherTodoTitle)),
       body: Column(
         children: [
-          if (_busy) const LinearProgressIndicator(minHeight: 3),
+          if (state.busy) const LinearProgressIndicator(minHeight: 3),
           Expanded(
-            child: TeacherAsyncView<TeacherAssignmentTodo>(
-              refreshToken: _revision,
-              load: _load,
+            child: TeacherLoadView<TeacherAssignmentTodo>(
+              state: state.load,
+              onRetry: _cubit.load,
               builder: (context, todo) => RefreshIndicator(
-                onRefresh: () async => _reload(),
+                onRefresh: _cubit.refresh,
                 child: ListView(
                   padding: const EdgeInsets.only(bottom: AppSpacing.xl),
                   children: [
-                    if (_orgAllowed == true)
+                    if (state.orgAllowed == true)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.lg,
@@ -233,11 +205,8 @@ class _TeacherAssignmentTodoScreenState
                               label: Text(l10n.teacherTodoScopeOrg),
                             ),
                           ],
-                          selected: {_scope},
-                          onSelectionChanged: (s) => setState(() {
-                            _scope = s.first;
-                            _revision++;
-                          }),
+                          selected: {state.scope},
+                          onSelectionChanged: (s) => _cubit.setScope(s.first),
                         ),
                       ),
                     if (todo.isEmpty)
@@ -588,8 +557,13 @@ class _ExtensionSheetState extends State<_ExtensionSheet> {
 /// Sheet chốt điểm: chọn chế độ → xem trước (dry_run) → xác nhận.
 /// Pop (kết quả xem trước, chế độ) khi bấm chốt.
 class _FinalizeSheet extends StatefulWidget {
-  const _FinalizeSheet({required this.api, required this.assignment});
-  final TeacherApi api;
+  const _FinalizeSheet({required this.preview, required this.assignment});
+
+  /// Xem trước (dry_run) theo chế độ; repository trả `ApiResult`.
+  final Future<ApiResult<TeacherFinalizeResult>> Function(
+    TeacherFinalizeMode mode,
+  )
+  preview;
   final TeacherTodoAssignment assignment;
 
   @override
@@ -599,14 +573,9 @@ class _FinalizeSheet extends StatefulWidget {
 class _FinalizeSheetState extends State<_FinalizeSheet> {
   // Mặc định accepted như BE/web: không lỡ chốt điểm thấp của bài chưa đạt
   TeacherFinalizeMode _mode = TeacherFinalizeMode.accepted;
-  late Future<TeacherFinalizeResult> _preview = _load();
+  late Future<ApiResult<TeacherFinalizeResult>> _preview = _load();
 
-  Future<TeacherFinalizeResult> _load() => teacherFinalizeGrades(
-    widget.api,
-    widget.assignment.id,
-    mode: _mode,
-    dryRun: true,
-  );
+  Future<ApiResult<TeacherFinalizeResult>> _load() => widget.preview(_mode);
 
   @override
   Widget build(BuildContext context) {
@@ -654,22 +623,25 @@ class _FinalizeSheetState extends State<_FinalizeSheet> {
               }),
             ),
             const SizedBox(height: 12),
-            FutureBuilder<TeacherFinalizeResult>(
+            FutureBuilder<ApiResult<TeacherFinalizeResult>>(
               future: _preview,
               builder: (context, snap) {
-                if (snap.connectionState != ConnectionState.done) {
+                final result = snap.data;
+                if (snap.connectionState != ConnectionState.done ||
+                    result == null) {
                   return const Padding(
                     padding: EdgeInsets.all(AppSpacing.md),
                     child: Center(child: CircularProgressIndicator()),
                   );
                 }
-                if (snap.hasError) {
+                final failure = result.errorOrNull;
+                if (failure != null) {
                   return TeacherErrorView(
-                    error: snap.error!,
+                    failure: failure,
                     onRetry: () => setState(() => _preview = _load()),
                   );
                 }
-                final r = snap.data!;
+                final r = result.valueOrNull!;
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

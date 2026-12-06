@@ -1,11 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/schedule/teacher_attendance_cubit.dart';
 import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_schedule_repository.dart';
+import 'package:study/features/teacher/repository/teacher_schedule_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -23,13 +28,8 @@ String teacherAttendanceMarkLabel(
     ? l10n.teacherAttUnmarked
     : teacherAttendanceLabels(l10n)[mark.apiValue]!;
 
-/// Trạng thái gửi: lưu tạm trên máy khi mất mạng, gửi lại sau.
-enum _Sync { idle, offline, pending, failed }
-
-typedef _Saved = ({String? id, String status, String note});
-
 /// Điểm danh: mỗi HS một dòng + MỘT chip trạng thái; chạm dòng mở sheet 4 lựa chọn.
-class TeacherAttendanceScreen extends StatefulWidget {
+class TeacherAttendanceScreen extends StatelessWidget {
   const TeacherAttendanceScreen({
     super.key,
     required this.api,
@@ -45,287 +45,72 @@ class TeacherAttendanceScreen extends StatefulWidget {
   final String title;
   final TeacherAttendanceDraftStore draftStore;
   final Duration retryEvery;
+
   @override
-  State<TeacherAttendanceScreen> createState() =>
-      _TeacherAttendanceScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherAttendanceCubit(
+      repository: teacherRepo<TeacherScheduleRepository>(
+        api,
+        TeacherScheduleRepositoryImpl.new,
+      ),
+      classId: classId,
+      sessionId: sessionId,
+      draftStore: draftStore,
+      retryEvery: retryEvery,
+    )..load(),
+    child: _TeacherAttendanceView(title: title),
+  );
 }
 
-class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
-  late Future<List<Map<String, dynamic>>> _future;
-  final _draft = <String, TeacherAttendanceEntry>{};
-  final _saved = <String, _Saved>{};
-  // HS có đơn xin vắng đã duyệt → gợi ý "Có phép"
-  final _excusedByRequest = <String>{};
-  List<Map<String, dynamic>> _students = const [];
-  bool _saving = false;
+class _TeacherAttendanceView extends StatefulWidget {
+  const _TeacherAttendanceView({required this.title});
+  final String title;
+  @override
+  State<_TeacherAttendanceView> createState() => _TeacherAttendanceViewState();
+}
+
+class _TeacherAttendanceViewState extends State<_TeacherAttendanceView> {
+  // Bộ lọc thuần UI: giữ cục bộ
   bool _exceptionsOnly = false;
-  // Chỉ hỏi "chưa lưu" khi GV đã tự đổi (bỏ qua gợi ý Có phép lúc mở)
-  bool _touched = false;
-  _Sync _sync = _Sync.idle;
-  DateTime? _startsAt;
-  // "HH:mm" theo giờ VN để hiện banner (không đổi theo múi giờ máy)
-  String _startLabel = '';
-  bool _notStarted = false;
-  Object? _error;
   String _search = '';
-  Timer? _retry;
-  // Có bản nháp trên máy → cần xoá sau khi gửi xong
-  bool _hasLocal = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _future = _load();
-  }
+  TeacherAttendanceCubit get _cubit => context.read<TeacherAttendanceCubit>();
+  TeacherAttendanceState get _state => _cubit.state;
 
-  @override
-  void dispose() {
-    _retry?.cancel();
-    super.dispose();
-  }
-
-  Future<List<Map<String, dynamic>>> _load() async {
-    final detail = TeacherClassData(
-      teacherPayload(await widget.api.get('/classes/${widget.classId}')),
-    );
-    final session = await _loadSession();
-    // Quyền theo buổi (GV chính, dạy thay, quản lý), không theo can_manage
-    if (!teacherCanMarkAttendance(session ?? const {}, detail)) {
-      throw const TeacherAttendanceForbidden();
-    }
-    final students = await teacherAllPages(
-      widget.api,
-      '/classes/${widget.classId}/students',
-      'students',
-    );
-    final saved = await teacherSessionAttendances(widget.api, widget.sessionId);
-    final excused = await _loadExcused();
-    // Nháp lưu tạm từ lần mất mạng trước → khôi phục rồi gửi lại
-    final local = await widget.draftStore.read(widget.sessionId);
-    _saved
-      ..clear()
-      ..addAll(saved);
-    _draft
-      ..clear()
-      ..addAll({
-        for (final e in saved.entries)
-          e.key: (status: e.value.status, note: e.value.note),
-      });
-    _excusedByRequest
-      ..clear()
-      ..addAll(excused);
-    for (final s in students) {
-      final id = '${s['student_id']}';
-      if (!_draft.containsKey(id) && excused.contains(id)) {
-        _draft[id] = (status: 'excused', note: '');
-      }
-    }
-    _students = students;
-    if (local != null && local.isNotEmpty) {
-      _hasLocal = true;
-      _draft.addAll(local);
-      _sync = _Sync.pending;
-      _scheduleRetry(immediate: true);
-    }
-    return students;
-  }
-
-  // Chi tiết buổi: giờ bắt đầu (giờ VN) + viewer; lỗi → null, không chặn
-  Future<Map<String, dynamic>?> _loadSession() async {
-    try {
-      final s = teacherPayload(
-        await widget.api.get(
-          '/classes/${widget.classId}/sessions/${widget.sessionId}',
-        ),
-      );
-      final date = DateTime.tryParse('${s['date']}');
-      final start = teacherTime(s['start_time']);
-      _startsAt = date == null || start.isEmpty ? null : teacherAt(date, start);
-      _startLabel = start;
-      _notStarted = _startsAt != null && DateTime.now().isBefore(_startsAt!);
-      return s;
-    } catch (_) {
-      _startsAt = null;
-      return null;
-    }
-  }
-
-  Future<Set<String>> _loadExcused() async {
-    try {
-      return await teacherExcusedStudentIds(
-        widget.api,
-        classId: widget.classId,
-        sessionId: widget.sessionId,
-      );
-    } catch (_) {
-      return {};
-    }
-  }
-
-  String _id(Map<String, dynamic> s) => '${s['student_id']}';
+  String _id(Map<String, dynamic> s) => TeacherAttendanceState.idOf(s);
 
   String _name(AppLocalizations l10n, Map<String, dynamic> s) =>
       '${s['full_name'] ?? s['user_name'] ?? l10n.teacherStudentFallback}';
 
-  TeacherAttendanceMark _mark(String id) =>
-      TeacherAttendanceMarkX.fromApi(_draft[id]?.status);
+  TeacherAttendanceMark _mark(TeacherAttendanceState state, String id) =>
+      TeacherAttendanceMarkX.fromApi(state.draft[id]?.status);
 
-  /// Dòng khác bản đã lưu (cần gửi).
-  Map<String, TeacherAttendanceEntry> get _changes => {
-    for (final e in _draft.entries)
-      if (_saved[e.key]?.status != e.value.status ||
-          (_saved[e.key]?.note ?? '') != e.value.note)
-        e.key: e.value,
-  };
-
-  bool get _dirty => _changes.isNotEmpty;
-
-  int get _unmarked =>
-      _students.where((s) => !_draft.containsKey(_id(s))).length;
-
-  int _count(String status) =>
-      _students.where((s) => _draft[_id(s)]?.status == status).length;
-
-  void _set(String id, String status, String note) {
-    setState(() {
-      _draft[id] = (status: status, note: note);
-      _touched = true;
-      if (_sync == _Sync.pending || _sync == _Sync.failed) {
-        // Sửa khi đang chờ gửi → cập nhật bản lưu tạm
-        _hasLocal = true;
-        unawaited(widget.draftStore.write(widget.sessionId, _changes));
-      }
-    });
-  }
-
-  void _scheduleRetry({bool immediate = false}) {
-    _retry?.cancel();
-    if (immediate) {
-      _retry = Timer(Duration.zero, () => _send(fromRetry: true));
-      return;
-    }
-    _retry = Timer(widget.retryEvery, () => _send(fromRetry: true));
-  }
-
-  Future<void> _save() async {
-    if (_sync == _Sync.offline) {
-      // Ngoại tuyến: lưu tạm trên máy, tự gửi lại sau
-      final ok = await widget.draftStore.write(widget.sessionId, _changes);
-      _hasLocal = _hasLocal || ok;
-      if (!mounted) return;
-      setState(() => _sync = _Sync.pending);
-      if (ok) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.teacherAttLocalSaved),
-          ),
-        );
-      }
-      _scheduleRetry();
-      return;
-    }
-    await _send();
-  }
-
-  /// Gửi thay đổi: tạo mới qua bulk, sửa qua PUT; retry luôn GET trước.
-  Future<void> _send({bool fromRetry = false}) async {
-    if (_saving || !mounted) return;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      if (fromRetry) {
-        final fresh = await teacherSessionAttendances(
-          widget.api,
-          widget.sessionId,
-        );
-        _saved
-          ..clear()
-          ..addAll(fresh);
-      }
-      final ids = _students.map(_id).toSet();
-      final changes = Map.of(_changes)
-        ..removeWhere((id, _) => !ids.contains(id));
-      if (changes.isNotEmpty) {
-        await teacherSaveAttendances(
-          widget.api,
-          widget.sessionId,
-          creates: {
-            for (final e in changes.entries)
-              if (_saved[e.key] == null) e.key: e.value,
-          },
-          updates: {
-            for (final e in changes.entries)
-              if (_saved[e.key]?.id != null)
-                e.key: (id: _saved[e.key]!.id!, entry: e.value),
-          },
-        );
-      }
-      if (_hasLocal) {
-        await widget.draftStore.clear(widget.sessionId);
-        _hasLocal = false;
-      }
-      // Luôn đọc lại từ server sau khi ghi, không tự suy ra kết quả
-      final fresh = await teacherSessionAttendances(
-        widget.api,
-        widget.sessionId,
-      );
-      if (!mounted) return;
-      setState(() {
-        _saved
-          ..clear()
-          ..addAll(fresh);
-        for (final e in fresh.entries) {
-          _draft[e.key] = (status: e.value.status, note: e.value.note);
-        }
-        _sync = _Sync.idle;
-        _touched = false;
-        _retry?.cancel();
-      });
-      if (changes.isNotEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.teacherAttendanceSaved),
-          ),
-        );
-      }
-    } catch (error) {
-      if (!mounted) return;
-      if (teacherIsNetworkError(error)) {
-        final stored = await widget.draftStore.write(
-          widget.sessionId,
-          _changes,
-        );
-        _hasLocal = _hasLocal || stored;
-        if (!mounted) return;
-        setState(() {
-          _sync = stored ? _Sync.pending : _Sync.offline;
-          _error = stored ? null : error;
-        });
-        _scheduleRetry();
-      } else if (teacherIsAttendanceConflict(error)) {
-        setState(() => _sync = _Sync.idle);
+  /// Việc một lần từ cubit: snackbar / sheet conflict.
+  Future<void> _onEffect(
+    BuildContext context,
+    TeacherAttendanceState state,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    switch (state.effect) {
+      case TeacherAttendanceEffect.saved:
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.teacherAttendanceSaved)));
+      case TeacherAttendanceEffect.localSaved:
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.teacherAttLocalSaved)));
+      case TeacherAttendanceEffect.conflict:
         await _conflict();
-      } else if (teacherIsSessionNotStarted(error)) {
-        setState(() {
-          _notStarted = true;
-          _sync = _Sync.idle;
-        });
-      } else {
-        setState(() {
-          _error = error;
-          if (_sync == _Sync.pending) _sync = _Sync.failed;
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
+      case TeacherAttendanceEffect.none:
+        break;
     }
   }
 
   // Người khác đã lưu: không ghi đè ngầm, tải bản mới nhất rồi sửa tiếp
   Future<void> _conflict() async {
     final l10n = AppLocalizations.of(context)!;
+    final cubit = _cubit;
     await teacherConfirmSheet(
       context,
       title: l10n.teacherAttConflictTitle,
@@ -333,19 +118,14 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       confirmLabel: l10n.teacherAttConflictLoad,
       cancelLabel: l10n.cancel,
     );
-    if (_hasLocal) {
-      await widget.draftStore.clear(widget.sessionId);
-      _hasLocal = false;
-    }
-    if (!mounted) return;
-    setState(() {
-      _future = _load();
-    });
+    await cubit.reloadAfterConflict();
   }
 
   Future<void> _leave() async {
-    if (_saving) return;
+    if (_state.saving) return;
     final l10n = AppLocalizations.of(context)!;
+    final cubit = _cubit;
+    final canSave = _state.unmarked == 0 && !_state.notStarted;
     final decision = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -370,7 +150,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
               const SizedBox(height: 6),
               Text(l10n.teacherAttendanceUnsavedMessage),
               const SizedBox(height: 16),
-              if (_unmarked == 0 && !_notStarted) ...[
+              if (canSave) ...[
                 FilledButton(
                   onPressed: () => Navigator.pop(sheet, 'save'),
                   child: Text(l10n.teacherAttendanceSaveAndBack),
@@ -393,18 +173,15 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       ),
     );
     if (decision == 'save' && mounted) {
-      await _save();
-      if (!mounted || (_dirty && _sync == _Sync.idle)) return;
+      await cubit.save();
+      final state = cubit.state;
+      if (!mounted ||
+          (state.dirty && state.sync == TeacherAttendanceSync.idle)) {
+        return;
+      }
     }
     if ((decision == 'discard' || decision == 'save') && mounted) {
-      setState(() {
-        _draft
-          ..clear()
-          ..addAll({
-            for (final e in _saved.entries)
-              e.key: (status: e.value.status, note: e.value.note),
-          });
-      });
+      cubit.discardChanges();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) Navigator.pop(context);
       });
@@ -413,14 +190,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
 
   /// "Cả lớp có mặt": chỉ đặt cho HS chưa điểm, không ghi đè ngoại lệ.
   void _allPresent() {
-    final targets = _students.map(_id).where((id) => !_draft.containsKey(id));
-    final count = targets.length;
-    setState(() {
-      for (final id in targets.toList()) {
-        _draft[id] = (status: 'present', note: '');
-      }
-      _touched = true;
-    });
+    final count = _cubit.markAllPresent();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -432,8 +202,10 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
 
   /// ⋯ Đặt cả lớp: chọn 1 trạng thái cho mọi HS (hỏi trước khi ghi đè).
   Future<void> _setAll() async {
-    if (_saving || _students.isEmpty) return;
+    final students = _state.students;
+    if (_state.saving || students.isEmpty) return;
     final l10n = AppLocalizations.of(context)!;
+    final cubit = _cubit;
     final status = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -459,7 +231,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  l10n.teacherAttSetAllMessage(_students.length),
+                  l10n.teacherAttSetAllMessage(students.length),
                   style: Theme.of(sheet).textTheme.bodySmall,
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -480,7 +252,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       ),
     );
     if (status == null || !mounted) return;
-    final overwrite = _draft.values.any((e) => e.status != status);
+    final overwrite = cubit.state.draft.values.any((e) => e.status != status);
     if (overwrite) {
       final yes = await teacherConfirmSheet(
         context,
@@ -491,13 +263,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       );
       if (!yes || !mounted) return;
     }
-    setState(() {
-      for (final s in _students) {
-        final id = _id(s);
-        _draft[id] = (status: status, note: _draft[id]?.note ?? '');
-      }
-      _touched = true;
-    });
+    cubit.markAll(status);
   }
 
   static const _marks = [
@@ -509,10 +275,11 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
 
   /// Sheet chọn trạng thái: 4 lựa chọn lớn + ghi chú; chạm lựa chọn là xong.
   Future<void> _pick(String id, String name) async {
-    if (_saving) return;
+    if (_state.saving) return;
     final l10n = AppLocalizations.of(context)!;
-    final note = TextEditingController(text: _draft[id]?.note ?? '');
-    final current = _mark(id);
+    final cubit = _cubit;
+    final note = TextEditingController(text: _state.draft[id]?.note ?? '');
+    final current = _mark(_state, id);
     final status = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -577,110 +344,111 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     );
     final text = note.text.trim();
     note.dispose();
-    if (status != null && mounted) _set(id, status, text);
+    if (status != null && mounted) cubit.mark(id, status, text);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocConsumer<TeacherAttendanceCubit, TeacherAttendanceState>(
+        listenWhen: (a, b) => a.effectSeq != b.effectSeq,
+        listener: (context, state) => unawaited(_onEffect(context, state)),
+        builder: _build,
+      );
+
+  Widget _build(BuildContext context, TeacherAttendanceState state) {
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final canLeave = !_saving && (!_touched || !_dirty || _sync != _Sync.idle);
+    final students = state.students;
     return PopScope(
-      canPop: canLeave,
+      canPop: state.canLeave,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) _leave();
       },
-      child: FutureBuilder<List<Map<String, dynamic>>>(
-        future: _future,
-        builder: (context, snapshot) => Scaffold(
-          appBar: AppBar(
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.teacherSessionAttendance),
-                Text(
-                  widget.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-              ],
-            ),
-            actions: [
-              IconButton(
-                key: const Key('attendance_more'),
-                tooltip: l10n.teacherAttSetAll,
-                onPressed: _saving || _students.isEmpty ? null : _setAll,
-                icon: const Icon(Icons.more_horiz_rounded),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.teacherSessionAttendance),
+              Text(
+                widget.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
               ),
             ],
           ),
-          body: Builder(
-            builder: (context) {
-              if (snapshot.hasError) {
-                return TeacherErrorView(
-                  error: snapshot.error is TeacherAttendanceForbidden
-                      ? FormatException(l10n.teacherAttNoPermission)
-                      : snapshot.error!,
-                  onRetry: () => setState(() {
-                    _future = _load();
-                  }),
-                );
-              }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final students = snapshot.data!;
-              if (students.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.groups_outlined, size: 36, color: cs.outline),
-                      const SizedBox(height: AppSpacing.md),
-                      Text(l10n.teacherAttNoStudents, style: tt.titleMedium),
-                    ],
-                  ),
-                );
-              }
-              return LayoutBuilder(
-                builder: (context, box) => _content(
-                  context,
-                  students,
-                  twoColumns: box.maxWidth >= 720,
+          actions: [
+            IconButton(
+              key: const Key('attendance_more'),
+              tooltip: l10n.teacherAttSetAll,
+              onPressed: state.saving || students.isEmpty ? null : _setAll,
+              icon: const Icon(Icons.more_horiz_rounded),
+            ),
+          ],
+        ),
+        body: Builder(
+          builder: (context) {
+            if (state.loadStatus == TeacherAttendanceLoadStatus.failure) {
+              final failure = state.loadFailure;
+              return TeacherErrorView(
+                error: state.forbidden || failure == null
+                    ? FormatException(l10n.teacherAttNoPermission)
+                    : null,
+                failure: state.forbidden ? null : failure,
+                onRetry: _cubit.load,
+              );
+            }
+            if (!state.loaded) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (students.isEmpty) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.groups_outlined, size: 36, color: cs.outline),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(l10n.teacherAttNoStudents, style: tt.titleMedium),
+                  ],
                 ),
               );
-            },
-          ),
-          bottomNavigationBar: snapshot.hasData && snapshot.data!.isNotEmpty
-              ? _footer(context)
-              : null,
+            }
+            return LayoutBuilder(
+              builder: (context, box) =>
+                  _content(context, state, twoColumns: box.maxWidth >= 720),
+            );
+          },
         ),
+        bottomNavigationBar: state.loaded && students.isNotEmpty
+            ? _footer(context, state)
+            : null,
       ),
     );
   }
 
   Widget _content(
     BuildContext context,
-    List<Map<String, dynamic>> students, {
+    TeacherAttendanceState state, {
     required bool twoColumns,
   }) {
+    final students = state.students;
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final exceptions = students.where((s) {
-      final status = _draft[_id(s)]?.status;
+      final status = state.draft[_id(s)]?.status;
       return status != null && status != 'present';
     }).length;
-    final noneMarked = _unmarked > 0;
+    final noneMarked = state.unmarked > 0;
     final query = _search.trim().toLowerCase();
     final rows = students.where((s) {
       if (query.isNotEmpty && !_name(l10n, s).toLowerCase().contains(query)) {
         return false;
       }
       if (_exceptionsOnly) {
-        final status = _draft[_id(s)]?.status;
+        final status = state.draft[_id(s)]?.status;
         return status != null && status != 'present';
       }
       return true;
@@ -702,11 +470,11 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       selected: _exceptionsOnly ? 1 : 0,
       onSelected: (i) => setState(() => _exceptionsOnly = i == 1),
     );
-    final banner = _banner(context);
+    final banner = _banner(context, state);
     Widget list(List<Map<String, dynamic>> part) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: teacherDivided(context, [
-        for (final s in part) _row(context, s),
+        for (final s in part) _row(context, state, s),
       ]),
     );
     final half = (rows.length / 2).ceil();
@@ -746,7 +514,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(46),
                   ),
-                  onPressed: _saving ? null : _allPresent,
+                  onPressed: state.saving ? null : _allPresent,
                   icon: const Icon(Icons.check_rounded),
                   label: Text(l10n.teacherAttAllPresent),
                 ),
@@ -760,10 +528,10 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
           )
         else if (!twoColumns)
           chips,
-        if (_error != null)
+        if (state.saveFailure != null)
           TeacherNote(
             text: l10n.teacherAttendanceSaveUncertain(
-              teacherErrorMessage(_error!, l10n: l10n),
+              teacherFailureMessage(state.saveFailure!, l10n: l10n),
             ),
             tone: TeacherTone.danger,
           ),
@@ -789,47 +557,50 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     );
   }
 
-  Widget? _banner(BuildContext context) {
+  Widget? _banner(BuildContext context, TeacherAttendanceState state) {
     final l10n = AppLocalizations.of(context)!;
-    if (_notStarted) {
+    if (state.notStarted) {
       return TeacherNote(
         icon: Icons.schedule_rounded,
         tone: TeacherTone.warning,
-        text: l10n.teacherAttNotStarted(_startLabel),
+        text: l10n.teacherAttNotStarted(state.startLabel),
       );
     }
-    return switch (_sync) {
-      _Sync.offline => TeacherNote(
+    return switch (state.sync) {
+      TeacherAttendanceSync.offline => TeacherNote(
         icon: Icons.wifi_off_rounded,
         tone: TeacherTone.warning,
         text: l10n.teacherAttOfflineBanner,
       ),
-      _Sync.pending => TeacherNote(
+      TeacherAttendanceSync.pending => TeacherNote(
         icon: Icons.schedule_rounded,
         text: l10n.teacherAttPendingBanner,
       ),
-      _Sync.failed => TeacherNote(
+      TeacherAttendanceSync.failed => TeacherNote(
         icon: Icons.info_outline_rounded,
         tone: TeacherTone.danger,
         text: l10n.teacherAttFailedBanner,
       ),
-      _Sync.idle => null,
+      TeacherAttendanceSync.idle => null,
     };
   }
 
-  Widget _row(BuildContext context, Map<String, dynamic> s) {
+  Widget _row(
+    BuildContext context,
+    TeacherAttendanceState state,
+    Map<String, dynamic> s,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final id = _id(s);
     final name = _name(l10n, s);
-    final mark = _mark(id);
+    final mark = _mark(state, id);
     final label = teacherAttendanceMarkLabel(l10n, mark);
-    final note = _draft[id]?.note ?? '';
+    final note = state.draft[id]?.note ?? '';
     final sub = note.isNotEmpty
         ? note
-        : mark == TeacherAttendanceMark.excused &&
-              _excusedByRequest.contains(id)
+        : mark == TeacherAttendanceMark.excused && state.excused.contains(id)
         ? l10n.teacherAttExcusedByRequest
         : '';
     return Semantics(
@@ -838,7 +609,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       excludeSemantics: true,
       child: InkWell(
         key: Key('attendance_row_$id'),
-        onTap: _saving ? null : () => _pick(id, name),
+        onTap: state.saving ? null : () => _pick(id, name),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
@@ -877,37 +648,41 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     );
   }
 
-  Widget _footer(BuildContext context) {
+  Widget _footer(BuildContext context, TeacherAttendanceState state) {
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
-    final remaining = _unmarked;
+    final remaining = state.unmarked;
+    final saving = state.saving;
+    int count(String status) => state.count(status);
     final summary = [
-      l10n.teacherAttCountPresent(_count('present')),
-      if (_count('late') > 0) l10n.teacherAttCountLate(_count('late')),
-      if (_count('absent') > 0) l10n.teacherAttCountAbsent(_count('absent')),
-      if (_count('excused') > 0) l10n.teacherAttCountExcused(_count('excused')),
+      l10n.teacherAttCountPresent(count('present')),
+      if (count('late') > 0) l10n.teacherAttCountLate(count('late')),
+      if (count('absent') > 0) l10n.teacherAttCountAbsent(count('absent')),
+      if (count('excused') > 0) l10n.teacherAttCountExcused(count('excused')),
     ].join(' · ');
     final String title;
     String? subtitle = summary;
     VoidCallback? onPressed;
-    switch (_sync) {
-      case _Sync.pending:
+    switch (state.sync) {
+      case TeacherAttendanceSync.pending:
         title = l10n.teacherAttPendingButton;
         subtitle = null;
-      case _Sync.failed:
+      case TeacherAttendanceSync.failed:
         title = l10n.teacherAttRetry;
-        onPressed = _saving ? null : () => _send(fromRetry: true);
-      case _Sync.offline:
+        onPressed = saving ? null : _cubit.retry;
+      case TeacherAttendanceSync.offline:
         title = l10n.teacherAttSaveWhenOnline;
-        onPressed = _saving || remaining > 0 ? null : _save;
-      case _Sync.idle:
+        onPressed = saving || remaining > 0 ? null : _cubit.save;
+      case TeacherAttendanceSync.idle:
         if (remaining > 0) {
           // Khoá khi còn HS chưa điểm → không lưu thiếu
           title = l10n.teacherAttRemaining(remaining);
           subtitle = null;
         } else {
-          title = _saving ? l10n.teacherSaving : l10n.teacherAttendanceSave;
-          onPressed = _saving || !_dirty || _notStarted ? null : _save;
+          title = saving ? l10n.teacherSaving : l10n.teacherAttendanceSave;
+          onPressed = saving || !state.dirty || state.notStarted
+              ? null
+              : _cubit.save;
         }
     }
     return SafeArea(

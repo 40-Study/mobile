@@ -127,10 +127,12 @@ void main() {
         await expectLater(
           repo.issueCertificate('c1', 'e1'),
           throwsA(
-            isA<ServerFailure>().having(
-              (f) => f.code,
-              'code',
-              'CERTIFICATE_LOAD_FAILED',
+            isA<DioException>().having(
+              (e) => e.error,
+              'error',
+              isA<ServerFailure>()
+                  .having((f) => f.code, 'code', 'CERTIFICATE_LOAD_FAILED')
+                  .having((f) => f.statusCode, 'statusCode', 404),
             ),
           ),
         );

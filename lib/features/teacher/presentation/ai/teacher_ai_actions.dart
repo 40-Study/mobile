@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/core/network/dio_error_mapper.dart';
 import 'package:study/features/parent/data/ai/parent_personal_event_api.dart';
 import 'package:study/features/parent/presentation/ai/parent_ai_actions.dart'
@@ -15,7 +16,7 @@ import 'package:study/features/student/presentation/ai/ai_action_cards.dart'
 import 'package:study/features/student/presentation/ai/ai_action_navigator.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
-import 'package:study/features/teacher/data/teacher_requests_api.dart';
+import 'package:study/features/teacher/data/teacher_error_mapper.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart'
     show teacherJoinLive;
 import 'package:study/features/teacher/presentation/classes/teacher_class_screen.dart';
@@ -24,8 +25,14 @@ import 'package:study/features/teacher/presentation/classes/tools/teacher_assign
 import 'package:study/features/teacher/presentation/courses/course_detail_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_leave_request_form_screen.dart';
 import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_ai_action_repository.dart';
+import 'package:study/features/teacher/repository/teacher_ai_action_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_requests_repository.dart';
+import 'package:study/features/teacher/repository/teacher_requests_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -123,7 +130,8 @@ abstract interface class TeacherAiActionGateway {
   Future<Failure?> openLesson(BuildContext context, String lessonId);
 }
 
-/// Mặc định: gọi qua [TeacherApi] như các màn giảng viên.
+/// Mặc định: gọi qua repository giảng viên (cùng [TeacherApi] với các màn).
+/// Lỗi ném ra dạng [TeacherFailureException].
 class AppTeacherAiActionGateway implements TeacherAiActionGateway {
   const AppTeacherAiActionGateway(this.api, {this.workplaceLabel = ''});
 
@@ -132,58 +140,63 @@ class AppTeacherAiActionGateway implements TeacherAiActionGateway {
   /// Dòng nơi làm việc ở đầu màn chi tiết lớp.
   final String workplaceLabel;
 
+  TeacherAiActionRepository get _actions =>
+      teacherRepo<TeacherAiActionRepository>(
+        api,
+        TeacherAiActionRepositoryImpl.new,
+      );
+
   @override
-  Future<void> sendMessage(String recipientUserId, String text) async {
-    final conversation = teacherMap(
-      await api.post(
-        '/conversations/direct',
-        data: {'user_id': recipientUserId},
-      ),
-    );
-    await api.post(
-      '/conversations/${conversation['id']}/messages',
-      data: {'type': 'TEXT', 'content': text},
-    );
-  }
+  Future<void> sendMessage(String recipientUserId, String text) async =>
+      _throwOnFailure(await _actions.sendMessage(recipientUserId, text));
 
   @override
   Future<void> reviewAbsence(
     String requestId, {
     required bool approve,
     required String note,
-  }) => teacherReviewAbsence(api, requestId, approve: approve, note: note);
+  }) async => _throwOnFailure(
+    await teacherRepo<TeacherRequestsRepository>(
+      api,
+      TeacherRequestsRepositoryImpl.new,
+    ).reviewAbsence(requestId, approve: approve, note: note),
+  );
 
   @override
-  Future<void> extendDeadline(String assignmentId, DateTime endTime) =>
-      api.post(
-        '/assignments/$assignmentId/extend',
-        data: {'end_time': endTime.toUtc().toIso8601String()},
-      );
+  Future<void> extendDeadline(String assignmentId, DateTime endTime) async =>
+      _throwOnFailure(await _actions.extendDeadline(assignmentId, endTime));
 
   @override
-  Future<void> createSession(String classId, TeacherAiSessionDraft draft) =>
-      api.post('/classes/$classId/sessions', data: draft.toJson());
+  Future<void> createSession(
+    String classId,
+    TeacherAiSessionDraft draft,
+  ) async =>
+      _throwOnFailure(await _actions.createSession(classId, draft.toJson()));
 
   @override
   Future<void> rescheduleSession(
     String classId,
     String sessionId,
     TeacherAiSessionDraft draft,
-  ) => api.put(
-    '/classes/$classId/sessions/$sessionId',
-    data: draft.toJson(withTopic: false),
+  ) async => _throwOnFailure(
+    await _actions.rescheduleSession(
+      classId,
+      sessionId,
+      draft.toJson(withTopic: false),
+    ),
   );
 
   @override
-  Future<void> cancelSession(String classId, String sessionId, String reason) =>
-      api.delete(
-        '/classes/$classId/sessions/$sessionId',
-        data: reason.trim().isEmpty ? null : {'cancel_reason': reason.trim()},
-      );
+  Future<void> cancelSession(
+    String classId,
+    String sessionId,
+    String reason,
+  ) async =>
+      _throwOnFailure(await _actions.cancelSession(classId, sessionId, reason));
 
   @override
-  Future<void> createPersonalEvent(ParentPersonalEventDraft draft) =>
-      api.post('/me/events', data: draft.toJson());
+  Future<void> createPersonalEvent(ParentPersonalEventDraft draft) async =>
+      _throwOnFailure(await _actions.createPersonalEvent(draft.toJson()));
 
   @override
   Future<bool> startClassNow(
@@ -208,7 +221,7 @@ class AppTeacherAiActionGateway implements TeacherAiActionGateway {
         if (context.mounted) {
           _toast(
             context,
-            teacherErrorMessage(error, l10n: AppLocalizations.of(context)),
+            teacherAiErrorText(error, AppLocalizations.of(context)),
             error: true,
           );
         }
@@ -494,11 +507,23 @@ Future<bool> _showSheet(BuildContext context, Widget sheet) async =>
     ) ??
     false;
 
+/// Repository trả lỗi → ném [TeacherFailureException] (gateway giữ hợp đồng
+/// "lỗi ném ra").
+void _throwOnFailure(ApiResult<void> result) =>
+    TeacherFailureException.throwIfFailed(result);
+
+/// Text lỗi thẻ AI: lỗi repository hoặc exception gốc (cùng câu với
+/// `teacherErrorMessage`).
+String teacherAiErrorText(Object error, AppLocalizations? l10n) =>
+    teacherFailureMessage(teacherFailureOf(error), l10n: l10n);
+
 /// Lỗi API → [Failure] cho các sheet dùng chung với phụ huynh.
 Future<Failure?> _guard(Future<void> Function() call) async {
   try {
     await call();
     return null;
+  } on TeacherFailureException catch (e) {
+    return e.failure;
   } on DioException catch (e) {
     return DioErrorMapper.map(e);
   } catch (_) {
@@ -506,7 +531,7 @@ Future<Failure?> _guard(Future<void> Function() call) async {
   }
 }
 
-/// Lỗi giữ nguyên (đưa vào [teacherErrorMessage]); null = thành công.
+/// Lỗi giữ nguyên (đưa vào [teacherAiErrorText]); null = thành công.
 Future<Object?> _catch(Future<void> Function() call) async {
   try {
     await call();
@@ -528,7 +553,7 @@ Future<bool> _run(
   if (error != null) {
     _toast(
       context,
-      teacherErrorMessage(error, l10n: AppLocalizations.of(context)),
+      teacherAiErrorText(error, AppLocalizations.of(context)),
       error: true,
     );
     return false;
@@ -842,7 +867,7 @@ class _TeacherAiSessionSheetState extends State<TeacherAiSessionSheet> {
             if (error != null) ...[
               AppSpacing.vGap12,
               Text(
-                teacherErrorMessage(error, l10n: l10n),
+                teacherAiErrorText(error, l10n),
                 key: const Key('teacher_ai_session_error'),
                 style: tt.bodySmall?.copyWith(color: cs.error),
               ),

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/common/teacher_load_cubit.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_repository.dart';
+import 'package:study/features/teacher/repository/teacher_assignment_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -116,14 +120,29 @@ class TeacherSubmissionDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final service = api ?? TeacherApi();
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.teacherAssignmentSubmissions)),
-      body: TeacherAsyncView<TeacherSubmission>(
-        load: () async => TeacherSubmission(
-          toolPayload(await service.get('/submissions/$submissionId')),
-        ),
-        builder: (context, s) => _body(context, s),
+    final repo = teacherRepo<TeacherAssignmentRepository>(
+      api,
+      TeacherAssignmentRepositoryImpl.new,
+    );
+    return BlocProvider(
+      create: (_) => TeacherLoadCubit<TeacherSubmission>(
+        () => repo.submission(submissionId),
+      )..load(),
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.teacherAssignmentSubmissions)),
+        body:
+            BlocBuilder<
+              TeacherLoadCubit<TeacherSubmission>,
+              TeacherLoadState<TeacherSubmission>
+            >(
+              builder: (context, state) => TeacherLoadView<TeacherSubmission>(
+                state: state,
+                onRetry: context
+                    .read<TeacherLoadCubit<TeacherSubmission>>()
+                    .load,
+                builder: _body,
+              ),
+            ),
       ),
     );
   }

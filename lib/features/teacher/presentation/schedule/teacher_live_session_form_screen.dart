@@ -1,17 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/bloc/schedule/teacher_live_session_form_cubit.dart';
+import 'package:study/features/teacher/data/models/teacher_schedule_inputs.dart';
 import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository.dart';
+import 'package:study/features/teacher/repository/teacher_class_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
+import 'package:study/features/teacher/repository/teacher_schedule_repository.dart';
+import 'package:study/features/teacher/repository/teacher_schedule_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Lên lịch buổi live cho lớp — POST /livestream (như live-session-modal web).
 /// Truyền [session] để sửa buổi đã có — PUT /livestream/:id.
-class TeacherLiveSessionFormScreen extends StatefulWidget {
+class TeacherLiveSessionFormScreen extends StatelessWidget {
   const TeacherLiveSessionFormScreen({
     super.key,
     TeacherApi? api,
@@ -25,17 +35,38 @@ class TeacherLiveSessionFormScreen extends StatefulWidget {
 
   /// Buổi đang sửa (GET /livestream/:id); null = tạo mới.
   final Map<String, dynamic>? session;
+
   @override
-  State<TeacherLiveSessionFormScreen> createState() =>
-      _TeacherLiveSessionFormScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherLiveSessionFormCubit(
+      classes: teacherRepo<TeacherClassRepository>(
+        _api,
+        TeacherClassRepositoryImpl.new,
+      ),
+      schedule: teacherRepo<TeacherScheduleRepository>(
+        _api,
+        TeacherScheduleRepositoryImpl.new,
+      ),
+      organizationId: organizationId,
+      editing: session != null,
+    )..loadClasses(),
+    child: _TeacherLiveSessionFormView(screen: this),
+  );
 }
 
-class _TeacherLiveSessionFormScreenState
-    extends State<TeacherLiveSessionFormScreen> {
-  late final TeacherApi _api = widget._api ?? TeacherApi();
-  late final Future<List<TeacherClassData>> _classes = _editing
-      ? Future.value(const <TeacherClassData>[])
-      : _loadClasses();
+class _TeacherLiveSessionFormView extends StatefulWidget {
+  const _TeacherLiveSessionFormView({required this.screen});
+  final TeacherLiveSessionFormScreen screen;
+  @override
+  State<_TeacherLiveSessionFormView> createState() =>
+      _TeacherLiveSessionFormViewState();
+}
+
+class _TeacherLiveSessionFormViewState
+    extends State<_TeacherLiveSessionFormView> {
+  TeacherLiveSessionFormScreen get _screen => widget.screen;
+  TeacherLiveSessionFormCubit get _cubit =>
+      context.read<TeacherLiveSessionFormCubit>();
   final _title = TextEditingController();
   final _location = TextEditingController();
   final _description = TextEditingController();
@@ -44,7 +75,8 @@ class _TeacherLiveSessionFormScreenState
   TimeOfDay _start = const TimeOfDay(hour: 20, minute: 0);
   TimeOfDay _end = const TimeOfDay(hour: 21, minute: 0);
   int _endDayOffset = 0;
-  bool _saving = false;
+
+  // Lỗi kiểm tra trên máy (lỗi server nằm trong cubit)
   String? _error;
 
   // Giá trị ban đầu khi sửa, để chỉ gửi trường đã đổi
@@ -52,18 +84,18 @@ class _TeacherLiveSessionFormScreenState
   late TimeOfDay _origStart;
   late TimeOfDay _origEnd;
 
-  bool get _editing => widget.session != null;
+  bool get _editing => _screen.session != null;
 
   /// BE chỉ cho dời giờ/địa điểm khi buổi chưa bắt đầu.
-  bool get _timeLocked => _editing && widget.session!['status'] != 'scheduled';
+  bool get _timeLocked => _editing && _screen.session!['status'] != 'scheduled';
 
   @override
   void initState() {
     super.initState();
-    _classId = widget.classId;
+    _classId = _screen.classId;
     // Ngày/giờ nhập là giờ VN như lịch BE, không theo múi máy
     _date = teacherVnToday();
-    final s = widget.session;
+    final s = _screen.session;
     if (s != null) {
       _classId = s['class_id']?.toString();
       _title.text = '${s['title'] ?? ''}';
@@ -92,13 +124,6 @@ class _TeacherLiveSessionFormScreenState
     _origEnd = _end;
   }
 
-  Future<List<TeacherClassData>> _loadClasses() async {
-    final all = await teacherAssignedClasses(_api);
-    return all
-        .where((c) => c.canManage && c.inScope(widget.organizationId))
-        .toList();
-  }
-
   @override
   void dispose() {
     _title.dispose();
@@ -122,7 +147,7 @@ class _TeacherLiveSessionFormScreenState
   /// Lưu khi sửa: chỉ gửi trường đổi, kiểm giờ ngay trên máy như BE.
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
-    final s = widget.session!;
+    final s = _screen.session!;
     final title = _title.text.trim();
     final description = _description.text.trim();
     final location = _location.text.trim();
@@ -139,6 +164,7 @@ class _TeacherLiveSessionFormScreenState
       error = l10n.teacherSchedFutureOnly;
     }
     if (error != null) {
+      _cubit.clearFailure();
       setState(() => _error = error);
       return;
     }
@@ -154,33 +180,23 @@ class _TeacherLiveSessionFormScreenState
       Navigator.pop(context, false);
       return;
     }
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      await teacherUpdateLive(
-        _api,
-        '${s['id']}',
+    if (_error != null) setState(() => _error = null);
+    final cubit = _cubit;
+    await cubit.update(
+      '${s['id']}',
+      TeacherLiveSessionInput(
         title: titleChanged ? title : null,
         description: descChanged ? description : null,
         start: sendStart ? _at(_start) : null,
         end: sendEnd ? _at(_end, dayOffset: _endDayOffset) : null,
         location: locChanged ? location : null,
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.teacherLiveEditSaved)));
-      Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _saving = false;
-          _error = teacherErrorMessage(e, l10n: l10n);
-        });
-      }
-    }
+      ),
+    );
+    if (!mounted || !cubit.state.submit.isSuccess) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.teacherLiveEditSaved)));
+    Navigator.pop(context, true);
   }
 
   Future<void> _submit({required bool startNow}) async {
@@ -197,47 +213,41 @@ class _TeacherLiveSessionFormScreenState
       error = l10n.teacherSchedFutureOnly;
     }
     if (error != null) {
+      _cubit.clearFailure();
       setState(() => _error = error);
       return;
     }
-    // Khoá nút khi đang gửi để tránh tạo trùng
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      final id = await teacherCreateLive(
-        _api,
+    if (_error != null) setState(() => _error = null);
+    // Cubit khoá nút khi đang gửi để tránh tạo trùng
+    final cubit = _cubit;
+    await cubit.create(
+      TeacherLiveSessionInput(
         title: title,
-        classId: _classId!,
+        classId: _classId,
         start: startNow ? null : _at(_start),
         end: startNow ? null : _at(_end),
         location: _location.text.trim(),
+      ),
+    );
+    final submit = cubit.state.submit;
+    if (!mounted || !submit.isSuccess) return;
+    final id = submit.result;
+    if (startNow && id != null) {
+      // Bắt đầu ngay = tạo rồi mở buổi để vào phòng
+      await Navigator.of(context).pushReplacement(
+        teacherRoute<Object?>(
+          context,
+          builder: (_) =>
+              TeacherLiveSessionScreen(api: _screen._api, sessionId: id),
+        ),
+        result: id,
       );
-      if (!mounted) return;
-      if (startNow && id != null) {
-        // Bắt đầu ngay = tạo rồi mở buổi để vào phòng
-        await Navigator.of(context).pushReplacement(
-          teacherRoute<Object?>(
-            context,
-            builder: (_) => TeacherLiveSessionScreen(api: _api, sessionId: id),
-          ),
-          result: id,
-        );
-        return;
-      }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.teacherSchedLiveScheduled)));
-      Navigator.pop(context, id ?? true);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _saving = false;
-          _error = teacherErrorMessage(e, l10n: l10n);
-        });
-      }
+      return;
     }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.teacherSchedLiveScheduled)));
+    Navigator.pop(context, id ?? true);
   }
 
   Future<void> _pickDate() async {
@@ -262,27 +272,28 @@ class _TeacherLiveSessionFormScreenState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherLiveSessionFormCubit, TeacherLiveSessionFormState>(
+        builder: _build,
+      );
+
+  Widget _build(BuildContext context, TeacherLiveSessionFormState state) {
     final l10n = AppLocalizations.of(context)!;
+    final saving = state.submit.isSubmitting;
+    final failure = state.submit.failure;
+    final error =
+        _error ??
+        (failure == null ? null : teacherFailureMessage(failure, l10n: l10n));
     return Scaffold(
       appBar: AppBar(
         title: Text(
           _editing ? l10n.teacherLiveEditTitle : l10n.teacherSchedLiveNewTitle,
         ),
       ),
-      body: FutureBuilder<List<TeacherClassData>>(
-        future: _classes,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return TeacherErrorView(
-              error: snapshot.error!,
-              onRetry: () => Navigator.pop(context),
-            );
-          }
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final classes = snapshot.data!;
+      body: TeacherLoadView<List<TeacherClassData>>(
+        state: state.classes,
+        onRetry: () => Navigator.pop(context),
+        builder: (context, classes) {
           if (_classId != null && !classes.any((c) => c.id == _classId)) {
             _classId = null;
           }
@@ -308,7 +319,7 @@ class _TeacherLiveSessionFormScreenState
                         child: Text(c.name, overflow: TextOverflow.ellipsis),
                       ),
                   ],
-                  onChanged: _saving
+                  onChanged: saving
                       ? null
                       : (v) => setState(() => _classId = v),
                 ),
@@ -317,7 +328,7 @@ class _TeacherLiveSessionFormScreenState
               TextField(
                 key: const Key('teacher_live_form_title'),
                 controller: _title,
-                enabled: !_saving,
+                enabled: !saving,
                 maxLength: 255,
                 decoration: InputDecoration(
                   labelText: l10n.teacherSchedLiveTitleField,
@@ -332,7 +343,7 @@ class _TeacherLiveSessionFormScreenState
                       child: _PickField(
                         label: l10n.teacherSchedDate,
                         value: DateFormat('dd/MM/yyyy').format(_date),
-                        onTap: _saving ? null : _pickDate,
+                        onTap: saving ? null : _pickDate,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -340,7 +351,7 @@ class _TeacherLiveSessionFormScreenState
                       child: _PickField(
                         label: l10n.teacherSchedStartTime,
                         value: _hhmm(_start),
-                        onTap: _saving ? null : () => _pickTime(false),
+                        onTap: saving ? null : () => _pickTime(false),
                       ),
                     ),
                   ],
@@ -352,12 +363,12 @@ class _TeacherLiveSessionFormScreenState
                       ? _hhmm(_end)
                       : '${_hhmm(_end)} · '
                             '${DateFormat('dd/MM/yyyy').format(_endDate)}',
-                  onTap: _saving ? null : () => _pickTime(true),
+                  onTap: saving ? null : () => _pickTime(true),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _location,
-                  enabled: !_saving,
+                  enabled: !saving,
                   maxLength: 255,
                   decoration: InputDecoration(
                     labelText: l10n.teacherSchedLocation,
@@ -370,7 +381,7 @@ class _TeacherLiveSessionFormScreenState
                 TextField(
                   key: const Key('teacher_live_form_description'),
                   controller: _description,
-                  enabled: !_saving,
+                  enabled: !saving,
                   minLines: 2,
                   maxLines: 5,
                   decoration: InputDecoration(
@@ -378,8 +389,8 @@ class _TeacherLiveSessionFormScreenState
                   ),
                 ),
               ],
-              if (_error != null)
-                TeacherNote(text: _error!, tone: TeacherTone.danger),
+              if (error != null)
+                TeacherNote(text: error, tone: TeacherTone.danger),
             ],
           );
         },
@@ -392,7 +403,7 @@ class _TeacherLiveSessionFormScreenState
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: _saving
+                        onPressed: saving
                             ? null
                             : () => Navigator.pop(context, false),
                         child: Text(l10n.cancel),
@@ -402,8 +413,8 @@ class _TeacherLiveSessionFormScreenState
                     Expanded(
                       child: FilledButton(
                         key: const Key('teacher_live_edit_save'),
-                        onPressed: _saving ? null : _save,
-                        child: Text(_saving ? l10n.teacherSaving : l10n.save),
+                        onPressed: saving ? null : _save,
+                        child: Text(saving ? l10n.teacherSaving : l10n.save),
                       ),
                     ),
                   ],
@@ -413,7 +424,7 @@ class _TeacherLiveSessionFormScreenState
                     Expanded(
                       child: OutlinedButton(
                         key: const Key('teacher_live_new_start_now'),
-                        onPressed: _saving
+                        onPressed: saving
                             ? null
                             : () => _submit(startNow: true),
                         child: Text(l10n.teacherSchedStartNow),
@@ -423,11 +434,11 @@ class _TeacherLiveSessionFormScreenState
                     Expanded(
                       child: FilledButton(
                         key: const Key('teacher_live_new_schedule'),
-                        onPressed: _saving
+                        onPressed: saving
                             ? null
                             : () => _submit(startNow: false),
                         child: Text(
-                          _saving
+                          saving
                               ? l10n.teacherSaving
                               : l10n.teacherSchedSchedule,
                         ),

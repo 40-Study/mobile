@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_preview_banner.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
+
 import '../course_form_widgets.dart';
 import '../exercise_editor_screen.dart';
 import '../quiz_editor_screen.dart';
@@ -159,9 +163,10 @@ class _TeacherLessonContentEditorState
                     if (upload['upload_id'] == null || !mounted) return;
                     setState(() {
                       _url.text = '/api/hls/${upload['upload_id']}/master.m3u8';
-                      if (upload['duration'] is num)
+                      if (upload['duration'] is num) {
                         _duration.text =
                             '${(upload['duration'] as num).round()}';
+                      }
                     });
                   },
                 ),
@@ -277,10 +282,14 @@ class _TeacherLessonContentEditorState
           if (['quiz', 'exercise'].contains(widget.type))
             '${widget.type}_id': _resource.text.trim(),
         };
-        final path = '/lessons/${widget.lessonId}/contents/';
-        return widget.initial == null
-            ? widget.api.post(path, data: data)
-            : widget.api.put('$path${widget.initial!['id']}', data: data);
+        return teacherRepo<TeacherCourseContentRepository>(
+          widget.api,
+          TeacherCourseContentRepositoryImpl.new,
+        ).saveLessonContent(
+          widget.lessonId,
+          data,
+          contentId: widget.initial?['id']?.toString(),
+        );
       },
     );
   }

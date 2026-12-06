@@ -1,17 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:study/ui/components/app_list_row.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
-import 'package:study/theme/theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/teacher/bloc/courses/teacher_exercise_editor_cubit.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_failure_text.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_load_view.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository.dart';
+import 'package:study/features/teacher/repository/teacher_course_content_repository_impl.dart';
+import 'package:study/features/teacher/repository/teacher_repository_locator.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/app_list_row.dart';
 import 'package:study/widgets/code_web_recommendation.dart';
+
 import 'course_form_widgets.dart';
 import 'editors/exercise_settings.dart';
 import 'editors/testcase_editor.dart';
 import 'exercise_submissions.dart';
 
-class TeacherExerciseEditorScreen extends StatefulWidget {
+class TeacherExerciseEditorScreen extends StatelessWidget {
   const TeacherExerciseEditorScreen({
     super.key,
     required this.api,
@@ -20,19 +28,31 @@ class TeacherExerciseEditorScreen extends StatefulWidget {
   final TeacherApi api;
   final String? exerciseId;
   @override
-  State<TeacherExerciseEditorScreen> createState() =>
-      _TeacherExerciseEditorScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TeacherExerciseEditorCubit(
+      content: teacherRepo<TeacherCourseContentRepository>(
+        api,
+        TeacherCourseContentRepositoryImpl.new,
+      ),
+      exerciseId: exerciseId,
+    )..load(),
+    child: _TeacherExerciseEditorView(api: api),
+  );
 }
 
-class _TeacherExerciseEditorScreenState
-    extends State<TeacherExerciseEditorScreen> {
-  late String? _id = widget.exerciseId;
-  int _revision = 0;
-  bool _busy = false;
-  Object? _error;
+class _TeacherExerciseEditorView extends StatefulWidget {
+  const _TeacherExerciseEditorView({required this.api});
+  final TeacherApi api;
+  @override
+  State<_TeacherExerciseEditorView> createState() =>
+      _TeacherExerciseEditorViewState();
+}
 
-  // Tên bài lần tải gần nhất, dùng cho hộp xác nhận xoá.
-  String _title = '';
+class _TeacherExerciseEditorViewState
+    extends State<_TeacherExerciseEditorView> {
+  TeacherExerciseEditorCubit get _cubit =>
+      context.read<TeacherExerciseEditorCubit>();
+  String? get _id => _cubit.exerciseId;
   Future<void> _settings(Map<String, dynamic>? initial) async {
     final result = await Navigator.push<dynamic>(
       context,
@@ -43,10 +63,7 @@ class _TeacherExerciseEditorScreenState
       ),
     );
     if (result != null && mounted) {
-      setState(() {
-        _id = '${teacherMap(result)['id']}';
-        _revision++;
-      });
+      await _cubit.opened('${teacherMap(result)['id']}');
     }
   }
 
@@ -70,7 +87,7 @@ class _TeacherExerciseEditorScreenState
     );
     // Sửa mà huỷ thì không cần tải lại
     if (mounted && (initial == null || saved != null)) {
-      setState(() => _revision++);
+      await _cubit.refresh();
     }
   }
 
@@ -98,29 +115,27 @@ class _TeacherExerciseEditorScreenState
     final id = _id!;
     if (!await courseConfirm(
           context,
-          l10n.teacherExerciseManageDeleteTitle(_title),
+          l10n.teacherExerciseManageDeleteTitle(_cubit.title),
           l10n.teacherExerciseManageDeleteBody,
           confirm: l10n.teacherDelete,
         ) ||
         !mounted) {
       return;
     }
-    setState(() => _busy = true);
-    try {
-      await widget.api.delete('/exercises/$id');
-      if (mounted) Navigator.pop(context, {'deleted': id});
-    } catch (error) {
-      if (mounted) {
-        setState(() => _busy = false);
+    final result = await _cubit.deleteExercise();
+    if (!mounted || result == null) return;
+    switch (result.errorOrNull) {
+      case null:
+        Navigator.pop(context, {'deleted': id});
+      case final failure:
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               '${l10n.teacherExerciseManageDeleteFailed}: '
-              '${teacherErrorMessage(error, l10n: l10n)}',
+              '${teacherFailureMessage(failure, l10n: l10n)}',
             ),
           ),
         );
-      }
     }
   }
 
@@ -135,18 +150,7 @@ class _TeacherExerciseEditorScreenState
         !mounted) {
       return;
     }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await widget.api.delete('/exercises/$_id/testcases/${testcase['id']}');
-      if (mounted) setState(() => _revision++);
-    } catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    await _cubit.deleteTestcase('${testcase['id']}');
   }
 
   String _preview(dynamic value) {
@@ -155,14 +159,21 @@ class _TeacherExerciseEditorScreenState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<TeacherExerciseEditorCubit, TeacherExerciseEditorState>(
+        builder: _scaffold,
+      );
+
+  Widget _scaffold(BuildContext context, TeacherExerciseEditorState state) {
     final l10n = AppLocalizations.of(context)!;
+    final id = _cubit.exerciseId;
+    final busy = state.busy;
     return DefaultTabController(
       length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.teacherContentExercise),
-          bottom: _id == null
+          bottom: id == null
               ? null
               : TabBar(
                   tabs: [
@@ -173,21 +184,21 @@ class _TeacherExerciseEditorScreenState
                   ],
                 ),
           actions: [
-            if (_id != null)
+            if (id != null)
               TextButton(
-                onPressed: () => Navigator.pop(context, {'id': _id}),
+                onPressed: () => Navigator.pop(context, {'id': id}),
                 child: Text(l10n.teacherExercisePick),
               ),
-            if (_id != null)
+            if (id != null)
               IconButton(
                 key: const Key('teacher_exercise_more'),
                 tooltip: l10n.teacherExerciseManageMore,
-                onPressed: _busy ? null : _deleteExercise,
+                onPressed: busy ? null : _deleteExercise,
                 icon: const Icon(Icons.more_vert),
               ),
           ],
         ),
-        body: _id == null
+        body: id == null
             ? Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
@@ -203,27 +214,12 @@ class _TeacherExerciseEditorScreenState
                   ],
                 ),
               )
-            : TeacherAsyncView<dynamic>(
-                key: ValueKey(_revision),
-                load: () async {
-                  final results = await Future.wait([
-                    widget.api.get('/exercises/$_id'),
-                    widget.api.get('/exercises/$_id/testcases'),
-                  ]);
-                  return {
-                    'exercise': teacherMap(results[0]),
-                    'testcases': teacherList(
-                      results[1],
-                      keys: const ['test_cases', 'testcases'],
-                    ),
-                  };
-                },
-                builder: (context, raw) {
-                  final exercise = Map<String, dynamic>.from(
-                    raw['exercise'] as Map,
-                  );
-                  final cases = teacherList(raw['testcases']);
-                  _title = '${exercise['title'] ?? ''}';
+            : TeacherLoadView<TeacherExerciseData>(
+                state: state.load,
+                onRetry: _cubit.load,
+                builder: (context, data) {
+                  final exercise = data.exercise;
+                  final cases = data.testcases;
                   return TabBarView(
                     children: [
                       ListView(
@@ -237,7 +233,7 @@ class _TeacherExerciseEditorScreenState
                           AppSpacing.vGap16,
                           SelectableText('${exercise['description'] ?? ''}'),
                           TextButton(
-                            onPressed: _busy ? null : () => _settings(exercise),
+                            onPressed: busy ? null : () => _settings(exercise),
                             child: Text(l10n.teacherEdit),
                           ),
                         ],
@@ -246,11 +242,11 @@ class _TeacherExerciseEditorScreenState
                         padding: AppSpacing.paddingScreenAll,
                         children: [
                           const CodeWebRecommendation(),
-                          if (_busy) const LinearProgressIndicator(),
-                          if (_error != null)
+                          if (busy) const LinearProgressIndicator(),
+                          if (state.failure case final failure?)
                             TeacherErrorView(
-                              error: _error!,
-                              onRetry: () => setState(() => _revision++),
+                              failure: failure,
+                              onRetry: _cubit.refresh,
                             ),
                           TeacherSectionTitle(title: l10n.teacherTestcase),
                           if (cases.isEmpty)
@@ -265,7 +261,7 @@ class _TeacherExerciseEditorScreenState
                                 AppListRow(
                                   title:
                                       '#${index + 1}  ${_preview(cases[index]['input'])} → ${_preview(cases[index]['expected_output'])}',
-                                  onTap: _busy
+                                  onTap: busy
                                       ? null
                                       : () => _testcase(
                                           index,
@@ -285,7 +281,7 @@ class _TeacherExerciseEditorScreenState
                                             .teacherExerciseManageEditTest(
                                               index + 1,
                                             ),
-                                        onPressed: _busy
+                                        onPressed: busy
                                             ? null
                                             : () => _testcase(
                                                 index,
@@ -298,7 +294,7 @@ class _TeacherExerciseEditorScreenState
                                             .teacherExerciseDeleteTestcaseTooltip(
                                               index + 1,
                                             ),
-                                        onPressed: _busy
+                                        onPressed: busy
                                             ? null
                                             : () => _delete(cases[index]),
                                         icon: const Icon(Icons.delete_outline),
@@ -310,12 +306,12 @@ class _TeacherExerciseEditorScreenState
                             ),
                           const SizedBox(height: 16),
                           AppListRow(
-                            onTap: _busy ? null : () => _testcase(cases.length),
+                            onTap: busy ? null : () => _testcase(cases.length),
                             leading: const Icon(Icons.add),
                             title: l10n.teacherTestcaseAdd,
                           ),
                           AppListRow(
-                            onTap: _busy
+                            onTap: busy
                                 ? null
                                 : () => _testcase(cases.length, import: true),
                             leading: const Icon(Icons.file_upload_outlined),
@@ -347,14 +343,14 @@ class _TeacherExerciseEditorScreenState
                             '${exercise['pass_percentage'] ?? ''}%',
                           ),
                           TextButton(
-                            onPressed: _busy ? null : () => _settings(exercise),
+                            onPressed: busy ? null : () => _settings(exercise),
                             child: Text(l10n.teacherExerciseEditSettings),
                           ),
                         ],
                       ),
                       TeacherExerciseSubmissionsTab(
                         api: widget.api,
-                        exerciseId: _id!,
+                        exerciseId: id,
                       ),
                     ],
                   );

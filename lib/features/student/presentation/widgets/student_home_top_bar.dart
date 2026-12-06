@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/student/presentation/messages/messages_unread_badge.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
-import 'package:study/features/student/presentation/messages/messages_unread_badge.dart';
 
 /// Top Bar phẳng thanh thoát cho Trang chủ phân hệ Học sinh.
 ///
