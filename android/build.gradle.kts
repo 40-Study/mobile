@@ -1,6 +1,8 @@
 allprojects {
     repositories {
         google()
+        // Mirror chính thức Maven Central (Google): runner CI hay bị Maven Central trả 429.
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
         mavenCentral()
     }
 }
