@@ -11302,7 +11302,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get studentHomeSessionDetails => 'View session details';
+  String get studentHomeSessionDetails => 'View details';
 
   @override
   String get studentHomeDueSoonTitle => 'Due soon';

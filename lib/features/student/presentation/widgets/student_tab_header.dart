@@ -94,6 +94,53 @@ class StudentTabHeader extends StatelessWidget {
         : SystemUiOverlayStyle.dark;
     const radius = AppRadius.xl - AppRadius.xs;
 
+    // Chữ lớn (>1.3x): tiêu đề không còn đủ chỗ cạnh cụm nút
+    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final titleBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          eyebrowText,
+          maxLines: stacked ? null : 2,
+          overflow: stacked ? null : TextOverflow.ellipsis,
+          style: text.labelSmall?.copyWith(
+            color: onBand.withValues(alpha: 0.8),
+          ),
+        ),
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            maxLines: stacked ? null : 2,
+            overflow: stacked ? null : TextOverflow.ellipsis,
+            style: text.titleLarge?.copyWith(
+              color: onBand,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
+      ],
+    );
+    final actions = _ActionGroup(
+      tint: tint,
+      divider: onBand.withValues(alpha: 0.22),
+      children: [
+        IconButton(
+          onPressed: () => _openSearch(context),
+          tooltip: l10n.drawerSearch,
+          color: onBand,
+          icon: const Icon(Icons.search_rounded),
+        ),
+        MessagesHeaderButton(color: onBand),
+        _NotificationButton(
+          color: onBand,
+          count: notificationCount,
+          onPressed: () => _openNotifications(context),
+        ),
+      ],
+    );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
       child: ClipRRect(
@@ -158,57 +205,26 @@ class StudentTabHeader extends StatelessWidget {
                                 ),
                                 AppSpacing.hGap8,
                               ],
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      eyebrowText,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.labelSmall?.copyWith(
-                                        color: onBand.withValues(alpha: 0.8),
-                                      ),
-                                    ),
-                                    Semantics(
-                                      header: true,
-                                      child: Text(
-                                        title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: text.titleLarge?.copyWith(
-                                          color: onBand,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              if (stacked)
+                                const Spacer()
+                              else
+                                Expanded(child: titleBlock),
                               AppSpacing.hGap8,
-                              _ActionGroup(
-                                tint: tint,
-                                divider: onBand.withValues(alpha: 0.22),
-                                children: [
-                                  IconButton(
-                                    onPressed: () => _openSearch(context),
-                                    tooltip: l10n.drawerSearch,
-                                    color: onBand,
-                                    icon: const Icon(Icons.search_rounded),
-                                  ),
-                                  MessagesHeaderButton(color: onBand),
-                                  _NotificationButton(
-                                    color: onBand,
-                                    count: notificationCount,
-                                    onPressed: () =>
-                                        _openNotifications(context),
-                                  ),
-                                ],
-                              ),
+                              actions,
                             ],
                           ),
                         ),
+                        // Chữ lớn: tiêu đề xuống hàng riêng, full width
+                        if (stacked)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              AppSpacing.sm,
+                              AppSpacing.lg,
+                              0,
+                            ),
+                            child: titleBlock,
+                          ),
                         if (bottom != null) ...[AppSpacing.vGap12, bottom!],
                       ],
                     ),

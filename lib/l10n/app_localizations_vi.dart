@@ -10814,7 +10814,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentHomeSessionDetails => 'Xem chi tiết buổi học';
+  String get studentHomeSessionDetails => 'Xem chi tiết';
 
   @override
   String get studentHomeDueSoonTitle => 'Sắp đến hạn';

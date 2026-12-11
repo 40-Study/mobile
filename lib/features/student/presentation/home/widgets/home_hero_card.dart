@@ -63,10 +63,9 @@ class HomeHeroHeading extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Eyebrow chứa giờ học: luôn hiện đủ, không ellipsis
               Text(
                 eyebrow,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: tt.labelSmall?.copyWith(
                   color: color,
                   fontWeight: FontWeight.w800,
@@ -74,8 +73,6 @@ class HomeHeroHeading extends StatelessWidget {
               ),
               Text(
                 title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
                 style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
               if (subtitle != null && subtitle!.isNotEmpty)

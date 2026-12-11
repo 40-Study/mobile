@@ -7311,7 +7311,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Lịch học hôm nay",
     ),
     "studentHomeSessionDetails": MessageLookupByLibrary.simpleMessage(
-      "Xem chi tiết buổi học",
+      "Xem chi tiết",
     ),
     "studentHomeTodayAssignments": m350,
     "studentHomeTodaySessions": m351,

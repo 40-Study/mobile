@@ -7338,7 +7338,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Today\'s schedule",
     ),
     "studentHomeSessionDetails": MessageLookupByLibrary.simpleMessage(
-      "View session details",
+      "View details",
     ),
     "studentHomeTodayAssignments": m350,
     "studentHomeTodaySessions": m351,

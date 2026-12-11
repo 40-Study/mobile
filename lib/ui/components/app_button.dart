@@ -128,8 +128,10 @@ class _AppButtonState extends State<AppButton> {
               Flexible(
                 child: Text(
                   widget.label,
-                  maxLines: 1,
+                  // Chữ lớn: xuống 2 dòng, nút cao theo nội dung
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: text.titleMedium?.copyWith(color: ink),
                 ),
               ),
@@ -143,8 +145,11 @@ class _AppButtonState extends State<AppButton> {
     final face = AnimatedContainer(
       duration: duration,
       curve: AppMotion.standard,
-      height: AppButton.height,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg + 4),
+      constraints: const BoxConstraints(minHeight: AppButton.height),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg + 4,
+        vertical: AppSpacing.xs,
+      ),
       transform: Matrix4.translationValues(0, pressed ? AppButton.lip : 0, 0),
       decoration: BoxDecoration(
         color: fill,
@@ -159,8 +164,8 @@ class _AppButtonState extends State<AppButton> {
               ]
             : null,
       ),
-      alignment: Alignment.center,
-      child: label,
+      // heightFactor 1: cao theo nội dung (≥ minHeight), không giãn hết cha
+      child: Align(heightFactor: 1, child: label),
     );
 
     return Semantics(

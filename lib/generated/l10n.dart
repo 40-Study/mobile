@@ -30951,10 +30951,10 @@ class S {
     );
   }
 
-  /// `View session details`
+  /// `View details`
   String get studentHomeSessionDetails {
     return Intl.message(
-      'View session details',
+      'View details',
       name: 'studentHomeSessionDetails',
       desc: '',
       args: [],

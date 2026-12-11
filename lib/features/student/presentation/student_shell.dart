@@ -323,41 +323,45 @@ class _StudentShellState extends State<StudentShell>
                 ),
               ),
             ),
-            child: NavigationBar(
-              selectedIndex: _currentTab.index,
-              onDestinationSelected: _selectTab,
-              destinations: [
-                NavigationDestination(
-                  key: const Key('student_nav_home'),
-                  icon: const Icon(Icons.home_outlined),
-                  selectedIcon: const Icon(Icons.home_rounded),
-                  label: AppLocalizations.of(context)!.studentNavHome,
-                ),
-                NavigationDestination(
-                  key: const Key('student_nav_learning'),
-                  icon: const Icon(Icons.menu_book_outlined),
-                  selectedIcon: const Icon(Icons.menu_book_rounded),
-                  label: AppLocalizations.of(context)!.studentNavLearning,
-                ),
-                NavigationDestination(
-                  key: const Key('student_nav_schedule'),
-                  icon: const Icon(Icons.calendar_today_outlined),
-                  selectedIcon: const Icon(Icons.calendar_month_rounded),
-                  label: AppLocalizations.of(context)!.studentNavSchedule,
-                ),
-                NavigationDestination(
-                  key: const Key('student_nav_achievements'),
-                  icon: const Icon(Icons.emoji_events_outlined),
-                  selectedIcon: const Icon(Icons.emoji_events_rounded),
-                  label: AppLocalizations.of(context)!.studentNavAchievements,
-                ),
-                NavigationDestination(
-                  key: const Key('student_nav_account'),
-                  icon: const Icon(Icons.person_outline),
-                  selectedIcon: const Icon(Icons.person_rounded),
-                  label: AppLocalizations.of(context)!.studentNavAccount,
-                ),
-              ],
+            // Chữ lớn: nhãn tab scale tối đa 1.2x để không tràn 5 tab
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.2,
+              child: NavigationBar(
+                selectedIndex: _currentTab.index,
+                onDestinationSelected: _selectTab,
+                destinations: [
+                  NavigationDestination(
+                    key: const Key('student_nav_home'),
+                    icon: const Icon(Icons.home_outlined),
+                    selectedIcon: const Icon(Icons.home_rounded),
+                    label: AppLocalizations.of(context)!.studentNavHome,
+                  ),
+                  NavigationDestination(
+                    key: const Key('student_nav_learning'),
+                    icon: const Icon(Icons.menu_book_outlined),
+                    selectedIcon: const Icon(Icons.menu_book_rounded),
+                    label: AppLocalizations.of(context)!.studentNavLearning,
+                  ),
+                  NavigationDestination(
+                    key: const Key('student_nav_schedule'),
+                    icon: const Icon(Icons.calendar_today_outlined),
+                    selectedIcon: const Icon(Icons.calendar_month_rounded),
+                    label: AppLocalizations.of(context)!.studentNavSchedule,
+                  ),
+                  NavigationDestination(
+                    key: const Key('student_nav_achievements'),
+                    icon: const Icon(Icons.emoji_events_outlined),
+                    selectedIcon: const Icon(Icons.emoji_events_rounded),
+                    label: AppLocalizations.of(context)!.studentNavAchievements,
+                  ),
+                  NavigationDestination(
+                    key: const Key('student_nav_account'),
+                    icon: const Icon(Icons.person_outline),
+                    selectedIcon: const Icon(Icons.person_rounded),
+                    label: AppLocalizations.of(context)!.studentNavAccount,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

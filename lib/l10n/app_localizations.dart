@@ -19028,7 +19028,7 @@ abstract class AppLocalizations {
   /// No description provided for @studentHomeSessionDetails.
   ///
   /// In en, this message translates to:
-  /// **'View session details'**
+  /// **'View details'**
   String get studentHomeSessionDetails;
 
   /// No description provided for @studentHomeDueSoonTitle.
