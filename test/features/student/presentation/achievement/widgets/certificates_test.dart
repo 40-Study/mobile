@@ -72,7 +72,7 @@ void main() {
       expect(find.text('Instructor: Nguyen Van A'), findsOneWidget);
       expect(find.text('CERT-123'), findsOneWidget);
       expect(find.text('Mar 5, 2026'), findsOneWidget);
-      expect(find.text('VALID'), findsOneWidget);
+      expect(find.text('Valid'), findsOneWidget);
       expect(find.text('1 certificate issued'), findsOneWidget);
       expect(find.text('Issued certificates (1)'), findsOneWidget);
       expect(find.byIcon(Icons.share_outlined), findsOneWidget);
@@ -110,8 +110,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('HẾT HIỆU LỰC'), findsOneWidget);
-      expect(find.text('CÒN HIỆU LỰC'), findsNothing);
+      expect(find.text('Hết hiệu lực'), findsOneWidget);
+      expect(find.text('Còn hiệu lực'), findsNothing);
       // Thiếu tên khoá → nhãn chung, không tên giả.
       expect(find.text('Khóa học'), findsOneWidget);
     });

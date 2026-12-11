@@ -32,7 +32,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: context.surfaceBg,
       body: BlocBuilder<AchievementBloc, AchievementState>(
         builder: (context, state) {
           final header = StudentTabHeader(

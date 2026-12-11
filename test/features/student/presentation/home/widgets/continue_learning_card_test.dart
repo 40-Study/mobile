@@ -44,7 +44,7 @@ void main() {
     );
     expect(find.text('F'), findsNothing);
     expect(find.text('Bài 5'), findsOneWidget);
-    expect(find.text('TIẾP TỤC HỌC'), findsOneWidget);
+    expect(find.text('Tiếp tục học'), findsOneWidget);
   });
 
   testWidgets('có tên giảng viên → hiện tên + initial (en)', (tester) async {
@@ -57,7 +57,7 @@ void main() {
       ),
     );
 
-    expect(find.text('CONTINUE LEARNING'), findsOneWidget);
+    expect(find.text('Continue learning'), findsOneWidget);
     expect(find.text('Lesson 5'), findsOneWidget);
     expect(find.text('Tran Van Nam'), findsOneWidget);
     expect(find.text('N'), findsOneWidget);

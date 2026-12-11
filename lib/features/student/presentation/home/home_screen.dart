@@ -109,6 +109,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // Nền canvas chung cho mọi tab student
+      backgroundColor: context.surfaceBg,
       body: BlocConsumer<HomeBloc, HomeState>(
         listenWhen: (prev, curr) =>
             curr is HomeSuccess && curr.classCourseNavigation != null,

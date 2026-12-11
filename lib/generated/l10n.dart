@@ -6943,10 +6943,10 @@ class S {
     );
   }
 
-  /// `STUDENT ACCOUNT`
+  /// `Student account`
   String get studentPortfolioAccountCategory {
     return Intl.message(
-      'STUDENT ACCOUNT',
+      'Student account',
       name: 'studentPortfolioAccountCategory',
       desc: 'studentPortfolioAccountCategory',
       args: [],
@@ -7357,13 +7357,23 @@ class S {
     );
   }
 
-  /// `LEVEL {level}`
+  /// `Level {level}`
   String studentAchievementLevelBadge(int level) {
     return Intl.message(
-      'LEVEL $level',
+      'Level $level',
       name: 'studentAchievementLevelBadge',
       desc: 'Uppercase level chip',
       args: [level],
+    );
+  }
+
+  /// `Level {level} · {name}`
+  String studentLevelTitle(Object level, Object name) {
+    return Intl.message(
+      'Level $level · $name',
+      name: 'studentLevelTitle',
+      desc: '',
+      args: [level, name],
     );
   }
 
@@ -7567,10 +7577,10 @@ class S {
     );
   }
 
-  /// `CONTINUE LEARNING`
+  /// `Continue learning`
   String get studentAchievementContinueTag {
     return Intl.message(
-      'CONTINUE LEARNING',
+      'Continue learning',
       name: 'studentAchievementContinueTag',
       desc: 'Continue learning card tag',
       args: [],
@@ -7639,10 +7649,10 @@ class S {
     );
   }
 
-  /// `ACADEMIC CREDENTIALS`
+  /// `Academic credentials`
   String get studentCertificateHeroOverline {
     return Intl.message(
-      'ACADEMIC CREDENTIALS',
+      'Academic credentials',
       name: 'studentCertificateHeroOverline',
       desc: 'Certificates hero overline',
       args: [],
@@ -7669,30 +7679,30 @@ class S {
     );
   }
 
-  /// `COMPLETION CERTIFICATE`
+  /// `Completion certificate`
   String get studentCertificateCardTag {
     return Intl.message(
-      'COMPLETION CERTIFICATE',
+      'Completion certificate',
       name: 'studentCertificateCardTag',
       desc: 'Certificate card tag',
       args: [],
     );
   }
 
-  /// `VALID`
+  /// `Valid`
   String get studentCertificateValidBadge {
     return Intl.message(
-      'VALID',
+      'Valid',
       name: 'studentCertificateValidBadge',
       desc: 'Certificate is_valid true badge',
       args: [],
     );
   }
 
-  /// `NO LONGER VALID`
+  /// `No longer valid`
   String get studentCertificateInvalidBadge {
     return Intl.message(
-      'NO LONGER VALID',
+      'No longer valid',
       name: 'studentCertificateInvalidBadge',
       desc: 'Certificate is_valid false badge',
       args: [],
@@ -11466,10 +11476,10 @@ class S {
     );
   }
 
-  /// `NOW`
+  /// `Now`
   String get studentContestNowMarker {
     return Intl.message(
-      'NOW',
+      'Now',
       name: 'studentContestNowMarker',
       desc: 'Contest agenda: line marking the current time',
       args: [],
@@ -11666,10 +11676,10 @@ class S {
     );
   }
 
-  /// `MODULES & COURSES`
+  /// `Modules & courses`
   String get studentLearningCategory {
     return Intl.message(
-      'MODULES & COURSES',
+      'Modules & courses',
       name: 'studentLearningCategory',
       desc: 'studentLearningCategory',
       args: [],
@@ -12149,20 +12159,20 @@ class S {
     );
   }
 
-  /// `ACADEMIC JOURNEY`
+  /// `Academic journey`
   String get studentW2AcademicJourneyLabel {
     return Intl.message(
-      'ACADEMIC JOURNEY',
+      'Academic journey',
       name: 'studentW2AcademicJourneyLabel',
       desc: 'studentW2AcademicJourneyLabel',
       args: [],
     );
   }
 
-  /// `Level Progression Map`
+  /// `Level path`
   String get studentW2LevelRoadmapTitle {
     return Intl.message(
-      'Level Progression Map',
+      'Level path',
       name: 'studentW2LevelRoadmapTitle',
       desc: 'studentW2LevelRoadmapTitle',
       args: [],
@@ -12179,10 +12189,10 @@ class S {
     );
   }
 
-  /// `HALL OF ACHIEVEMENTS`
+  /// `Hall of achievements`
   String get studentW2AchievementHeaderLabel {
     return Intl.message(
-      'HALL OF ACHIEVEMENTS',
+      'Hall of achievements',
       name: 'studentW2AchievementHeaderLabel',
       desc: 'studentW2AchievementHeaderLabel',
       args: [],
@@ -12269,20 +12279,20 @@ class S {
     );
   }
 
-  /// `HALL OF FAME`
+  /// `Hall of fame`
   String get studentW2HallOfFameLabel {
     return Intl.message(
-      'HALL OF FAME',
+      'Hall of fame',
       name: 'studentW2HallOfFameLabel',
       desc: 'studentW2HallOfFameLabel',
       args: [],
     );
   }
 
-  /// `Student Honor Board`
+  /// `Honor board`
   String get studentW2HallOfFameTitle {
     return Intl.message(
-      'Student Honor Board',
+      'Honor board',
       name: 'studentW2HallOfFameTitle',
       desc: 'studentW2HallOfFameTitle',
       args: [],
@@ -12309,30 +12319,30 @@ class S {
     );
   }
 
-  /// `📚 Learning`
+  /// `Learning`
   String get studentW2BadgePillLearning {
     return Intl.message(
-      '📚 Learning',
+      'Learning',
       name: 'studentW2BadgePillLearning',
       desc: 'studentW2BadgePillLearning',
       args: [],
     );
   }
 
-  /// `⚡ Habits`
+  /// `Habits`
   String get studentW2BadgePillHabit {
     return Intl.message(
-      '⚡ Habits',
+      'Habits',
       name: 'studentW2BadgePillHabit',
       desc: 'studentW2BadgePillHabit',
       args: [],
     );
   }
 
-  /// `⭐ Feats`
+  /// `Feats`
   String get studentW2BadgePillFeat {
     return Intl.message(
-      '⭐ Feats',
+      'Feats',
       name: 'studentW2BadgePillFeat',
       desc: 'studentW2BadgePillFeat',
       args: [],
@@ -17742,10 +17752,10 @@ class S {
     );
   }
 
-  /// `Build 1-2 study habits to level up`
+  /// `Set 1–2 study goals for today`
   String get studentHomeGoalsSetSubtitle {
     return Intl.message(
-      'Build 1-2 study habits to level up',
+      'Set 1–2 study goals for today',
       name: 'studentHomeGoalsSetSubtitle',
       desc: 'Student UI: Build 1-2 study habits to level up',
       args: [],
@@ -17782,10 +17792,10 @@ class S {
     );
   }
 
-  /// `TIMETABLE`
+  /// `Timetable`
   String get studentScheduleCategoryLabel {
     return Intl.message(
-      'TIMETABLE',
+      'Timetable',
       name: 'studentScheduleCategoryLabel',
       desc: 'Student UI: TIMETABLE',
       args: [],
@@ -17962,20 +17972,20 @@ class S {
     );
   }
 
-  /// `Set clear study goals to make today a breakthrough!`
+  /// `Set clear study goals for today.`
   String get studentGoalsQuoteEmpty {
     return Intl.message(
-      'Set clear study goals to make today a breakthrough!',
+      'Set clear study goals for today.',
       name: 'studentGoalsQuoteEmpty',
       desc: 'Student UI: Set clear study goals to make today a breakthrough!',
       args: [],
     );
   }
 
-  /// `Awesome! You've completed 100% of today's goals 🎉`
+  /// `You've completed 100% of today's goals.`
   String get studentGoalsQuoteAllDone {
     return Intl.message(
-      'Awesome! You\'ve completed 100% of today\'s goals 🎉',
+      'You\'ve completed 100% of today\'s goals.',
       name: 'studentGoalsQuoteAllDone',
       desc: 'Student UI: Awesome! You\'ve completed 100% of today\'s goals 🎉',
       args: [],
@@ -17992,20 +18002,20 @@ class S {
     );
   }
 
-  /// `Great start! Keep up the study energy 💪`
+  /// `Good start. Keep the pace.`
   String get studentGoalsQuoteStarted {
     return Intl.message(
-      'Great start! Keep up the study energy 💪',
+      'Good start. Keep the pace.',
       name: 'studentGoalsQuoteStarted',
       desc: 'Student UI: Great start! Keep up the study energy 💪',
       args: [],
     );
   }
 
-  /// `Kick off your day with your first goal 🚀`
+  /// `Start your day with a first goal.`
   String get studentGoalsQuoteNone {
     return Intl.message(
-      'Kick off your day with your first goal 🚀',
+      'Start your day with a first goal.',
       name: 'studentGoalsQuoteNone',
       desc: 'Student UI: Kick off your day with your first goal 🚀',
       args: [],
@@ -18072,20 +18082,20 @@ class S {
     );
   }
 
-  /// `📖 Learn 1 new lesson`
+  /// `Learn 1 new lesson`
   String get studentGoalsSuggestLesson {
     return Intl.message(
-      '📖 Learn 1 new lesson',
+      'Learn 1 new lesson',
       name: 'studentGoalsSuggestLesson',
       desc: 'Student UI: 📖 Learn 1 new lesson',
       args: [],
     );
   }
 
-  /// `✍️ Take a quiz`
+  /// `Take a quiz`
   String get studentGoalsSuggestQuiz {
     return Intl.message(
-      '✍️ Take a quiz',
+      'Take a quiz',
       name: 'studentGoalsSuggestQuiz',
       desc: 'Student UI: ✍️ Take a quiz',
       args: [],
@@ -26037,10 +26047,10 @@ class S {
     );
   }
 
-  /// `OVERALL LEARNING PROGRESS`
+  /// `Overall learning progress`
   String get studentAllCoursesOverviewLabel {
     return Intl.message(
-      'OVERALL LEARNING PROGRESS',
+      'Overall learning progress',
       name: 'studentAllCoursesOverviewLabel',
       desc: 'Student UI: OVERALL LEARNING PROGRESS',
       args: [],
@@ -26188,20 +26198,20 @@ class S {
     );
   }
 
-  /// `🎁 Free`
+  /// `Free`
   String get studentExplorePriceFree {
     return Intl.message(
-      '🎁 Free',
+      'Free',
       name: 'studentExplorePriceFree',
       desc: 'Student UI: 🎁 Free',
       args: [],
     );
   }
 
-  /// `💳 Paid`
+  /// `Paid`
   String get studentExplorePricePaid {
     return Intl.message(
-      '💳 Paid',
+      'Paid',
       name: 'studentExplorePricePaid',
       desc: 'Student UI: 💳 Paid',
       args: [],
@@ -26228,10 +26238,10 @@ class S {
     );
   }
 
-  /// `FEATURED COURSE`
+  /// `Featured course`
   String get studentExploreFeaturedBadge {
     return Intl.message(
-      'FEATURED COURSE',
+      'Featured course',
       name: 'studentExploreFeaturedBadge',
       desc: 'Student UI: FEATURED COURSE',
       args: [],
@@ -27523,10 +27533,10 @@ class S {
     );
   }
 
-  /// `DETAILED ATTEMPT ANALYSIS`
+  /// `Detailed attempt analysis`
   String get studentQuizResultAnalysisLabel {
     return Intl.message(
-      'DETAILED ATTEMPT ANALYSIS',
+      'Detailed attempt analysis',
       name: 'studentQuizResultAnalysisLabel',
       desc: 'Student UI: DETAILED ATTEMPT ANALYSIS',
       args: [],
@@ -27563,10 +27573,10 @@ class S {
     );
   }
 
-  /// `Great! You didn't get any question wrong 🎉`
+  /// `You didn't get any question wrong.`
   String get studentQuizResultEmptyWrong {
     return Intl.message(
-      'Great! You didn\'t get any question wrong 🎉',
+      'You didn\'t get any question wrong.',
       name: 'studentQuizResultEmptyWrong',
       desc: 'Student UI: Great! You didn\'t get any question wrong 🎉',
       args: [],
@@ -27714,10 +27724,10 @@ class S {
     );
   }
 
-  /// `EXCELLENTLY COMPLETED`
+  /// `Excellently completed`
   String get studentCourseCompletedBadge {
     return Intl.message(
-      'EXCELLENTLY COMPLETED',
+      'Excellently completed',
       name: 'studentCourseCompletedBadge',
       desc: 'Student UI: EXCELLENTLY COMPLETED',
       args: [],
@@ -27967,30 +27977,30 @@ class S {
     );
   }
 
-  /// `★ CERTIFIED EXCELLENT ★`
+  /// `Excellent`
   String get studentQuizStampMastery {
     return Intl.message(
-      '★ CERTIFIED EXCELLENT ★',
+      'Excellent',
       name: 'studentQuizStampMastery',
       desc: 'Student UI: ★ CERTIFIED EXCELLENT ★',
       args: [],
     );
   }
 
-  /// `✓ MEETS THE STANDARD`
+  /// `Passed`
   String get studentQuizStampPassed {
     return Intl.message(
-      '✓ MEETS THE STANDARD',
+      'Passed',
       name: 'studentQuizStampPassed',
       desc: 'Student UI: ✓ MEETS THE STANDARD',
       args: [],
     );
   }
 
-  /// `⚑ NEEDS MORE STUDY`
+  /// `Needs review`
   String get studentQuizStampNeedsWork {
     return Intl.message(
-      '⚑ NEEDS MORE STUDY',
+      'Needs review',
       name: 'studentQuizStampNeedsWork',
       desc: 'Student UI: ⚑ NEEDS MORE STUDY',
       args: [],
@@ -28039,10 +28049,10 @@ class S {
     );
   }
 
-  /// `Congratulations, you passed! 👏`
+  /// `Congratulations, you passed!`
   String get studentQuizFeedbackPassedTitle {
     return Intl.message(
-      'Congratulations, you passed! 👏',
+      'Congratulations, you passed!',
       name: 'studentQuizFeedbackPassedTitle',
       desc: 'Student UI: Congratulations, you passed! 👏',
       args: [],
@@ -28142,10 +28152,10 @@ class S {
     );
   }
 
-  /// `NEXT LESSON UNLOCKED`
+  /// `Next lesson unlocked`
   String get studentQuizNextUnlocked {
     return Intl.message(
-      'NEXT LESSON UNLOCKED',
+      'Next lesson unlocked',
       name: 'studentQuizNextUnlocked',
       desc: 'Student UI: NEXT LESSON UNLOCKED',
       args: [],
@@ -28183,10 +28193,10 @@ class S {
     );
   }
 
-  /// `PROGRESS: {answered}/{total} QUESTIONS`
+  /// `Progress: {answered}/{total} questions`
   String studentQuizProgressLabel(int answered, int total) {
     return Intl.message(
-      'PROGRESS: $answered/$total QUESTIONS',
+      'Progress: $answered/$total questions',
       name: 'studentQuizProgressLabel',
       desc: 'Student UI: PROGRESS: {answered}/{total} QUESTIONS',
       args: [answered, total],
@@ -28203,10 +28213,10 @@ class S {
     );
   }
 
-  /// `QUESTION GRID ({answered}/{total})`
+  /// `Questions ({answered}/{total})`
   String studentQuizPaletteTitle(int answered, int total) {
     return Intl.message(
-      'QUESTION GRID ($answered/$total)',
+      'Questions ($answered/$total)',
       name: 'studentQuizPaletteTitle',
       desc: 'Student UI: QUESTION GRID ({answered}/{total})',
       args: [answered, total],
@@ -28433,10 +28443,10 @@ class S {
     );
   }
 
-  /// `TIME`
+  /// `Time`
   String get studentQuizMetricTime {
     return Intl.message(
-      'TIME',
+      'Time',
       name: 'studentQuizMetricTime',
       desc: 'Student UI: TIME',
       args: [],
@@ -28453,20 +28463,20 @@ class S {
     );
   }
 
-  /// `SPEED`
+  /// `Speed`
   String get studentQuizMetricSpeed {
     return Intl.message(
-      'SPEED',
+      'Speed',
       name: 'studentQuizMetricSpeed',
       desc: 'Student UI: SPEED',
       args: [],
     );
   }
 
-  /// `ACCURACY`
+  /// `Accuracy`
   String get studentQuizMetricAccuracy {
     return Intl.message(
-      'ACCURACY',
+      'Accuracy',
       name: 'studentQuizMetricAccuracy',
       desc: 'Student UI: ACCURACY',
       args: [],
@@ -28483,20 +28493,20 @@ class S {
     );
   }
 
-  /// `REWARD`
+  /// `Reward`
   String get studentQuizMetricReward {
     return Intl.message(
-      'REWARD',
+      'Reward',
       name: 'studentQuizMetricReward',
       desc: 'Student UI: REWARD',
       args: [],
     );
   }
 
-  /// `🔥 {days}-day streak`
+  /// `{days}-day streak`
   String studentQuizMetricStreak(int days) {
     return Intl.message(
-      '🔥 $days-day streak',
+      '$days-day streak',
       name: 'studentQuizMetricStreak',
       desc: 'Student UI: 🔥 {days}-day streak',
       args: [days],

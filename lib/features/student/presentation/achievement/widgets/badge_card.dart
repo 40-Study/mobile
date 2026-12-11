@@ -19,173 +19,185 @@ class BadgeCard extends StatelessWidget {
     final isEarned = badge.status == BadgeStatus.earned;
     final displayColor = isLocked ? cs.slate400 : badge.color;
 
-    return RepaintBoundary(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Badge Icon with Ambient Colored Glow
-              Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: [
-                  if (isEarned) ...[
-                    // Multi-layer ambient colored glow behind the badge
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: badge.color.withValues(alpha: 0.5),
-                            blurRadius: 22,
-                            spreadRadius: 3,
-                            offset: const Offset(0, 4),
-                          ),
-                          BoxShadow(
-                            color: badge.color.withValues(alpha: 0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ] else if (isInProgress) ...[
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: badge.color.withValues(alpha: 0.25),
-                            blurRadius: 14,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  HexagonBadge(
-                    icon: badge.icon,
-                    color: displayColor,
-                    isLocked: isLocked,
-                    isInProgress: isInProgress,
-                  ),
-                  if (badge.isNew)
-                    Positioned(
-                      top: -4,
-                      right: -4,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 1.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444),
-                          borderRadius: BorderRadius.circular(AppRadius.full),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.red.withValues(alpha: 0.4),
-                              blurRadius: 4,
+    // Ô grid cao cố định: chữ scale tối đa 1.3x để không tràn khi chữ lớn
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: RepaintBoundary(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Badge Icon with Ambient Colored Glow
+                // Flexible + scaleDown: ô hẹp thì icon co lại, chữ không tràn
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.center,
+                      children: [
+                        if (isEarned) ...[
+                          // Multi-layer ambient colored glow behind the badge
+                          Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: badge.color.withValues(alpha: 0.5),
+                                  blurRadius: 22,
+                                  spreadRadius: 3,
+                                  offset: const Offset(0, 4),
+                                ),
+                                BoxShadow(
+                                  color: badge.color.withValues(alpha: 0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
+                        ] else if (isInProgress) ...[
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: badge.color.withValues(alpha: 0.25),
+                                  blurRadius: 14,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        HexagonBadge(
+                          icon: badge.icon,
+                          color: displayColor,
+                          isLocked: isLocked,
+                          isInProgress: isInProgress,
                         ),
-                        child: Text(
-                          AppLocalizations.of(context)!.newBadge,
-                          style: tt.labelSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
+                        if (badge.isNew)
+                          Positioned(
+                            top: -4,
+                            right: -4,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEF4444),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.full,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.red.withValues(alpha: 0.4),
+                                    blurRadius: 4,
+                                  ),
+                                ],
+                              ),
+                              child: Text(
+                                AppLocalizations.of(context)!.newBadge,
+                                style: tt.labelSmall?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (isLocked)
+                          Positioned(
+                            bottom: -2,
+                            right: -2,
+                            child: Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                color: cs.slate700,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.lock_rounded,
+                                size: 10,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Badge Title
+                Text(
+                  badge.title,
+                  style: tt.bodySmall?.copyWith(
+                    fontWeight: isEarned ? FontWeight.w700 : FontWeight.w600,
+                    color: isLocked ? cs.slate400 : cs.slate900,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 3),
+
+                // Description / Status
+                if (isEarned) ...[
+                  if (badge.earnedAt != null)
+                    Text(
+                      _formatDate(badge.earnedAt!),
+                      style: tt.labelSmall?.copyWith(color: badge.color),
+                    )
+                  else
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.stars_rounded, size: 12, color: badge.color),
+                        const SizedBox(width: 2),
+                        Flexible(
+                          child: Text(
+                            AppLocalizations.of(context)!.studentW2BadgeEarned,
+                            style: tt.labelSmall?.copyWith(color: badge.color),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  if (isLocked)
-                    Positioned(
-                      bottom: -2,
-                      right: -2,
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: cs.slate700,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.lock_rounded,
-                          size: 10,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 10),
-
-              // Badge Title
-              Text(
-                badge.title,
-                style: tt.bodySmall?.copyWith(
-                  fontWeight: isEarned ? FontWeight.w700 : FontWeight.w600,
-                  color: isLocked ? cs.slate400 : cs.slate900,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 3),
-
-              // Description / Status
-              if (isEarned) ...[
-                if (badge.earnedAt != null)
+                ] else if (isInProgress) ...[
+                  const SizedBox(height: 4),
+                  MiniProgressBar(
+                    percent: badge.progressPercent,
+                    color: displayColor,
+                  ),
+                  const SizedBox(height: 2),
                   Text(
-                    _formatDate(badge.earnedAt!),
-                    style: tt.labelSmall?.copyWith(color: badge.color),
-                  )
-                else
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.stars_rounded, size: 12, color: badge.color),
-                      const SizedBox(width: 2),
-                      Flexible(
-                        child: Text(
-                          AppLocalizations.of(context)!.studentW2BadgeEarned,
-                          style: tt.labelSmall?.copyWith(color: badge.color),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                    '${(badge.progressPercent * 100).round()}%',
+                    style: tt.labelSmall?.copyWith(
+                      color: badge.color,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-              ] else if (isInProgress) ...[
-                const SizedBox(height: 4),
-                MiniProgressBar(
-                  percent: badge.progressPercent,
-                  color: displayColor,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${(badge.progressPercent * 100).round()}%',
-                  style: tt.labelSmall?.copyWith(
-                    color: badge.color,
-                    fontWeight: FontWeight.w700,
+                ] else ...[
+                  Text(
+                    AppLocalizations.of(context)!.studentW2BadgeLocked,
+                    style: tt.labelSmall?.copyWith(
+                      color: cs.slate400,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
-                ),
-              ] else ...[
-                Text(
-                  AppLocalizations.of(context)!.studentW2BadgeLocked,
-                  style: tt.labelSmall?.copyWith(
-                    color: cs.slate400,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

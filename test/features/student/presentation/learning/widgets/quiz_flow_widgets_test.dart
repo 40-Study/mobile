@@ -103,7 +103,7 @@ void main() {
         );
 
         expect(find.text('Kết quả bài kiểm tra'), findsOneWidget);
-        expect(find.text('Chúc mừng bạn đã đạt! 👏'), findsOneWidget);
+        expect(find.text('Chúc mừng, bạn đã đạt!'), findsOneWidget);
         expect(find.text('8'), findsOneWidget); // Câu đúng
         expect(find.text('2'), findsOneWidget); // Câu sai
         expect(find.text('10'), findsOneWidget); // Tổng câu

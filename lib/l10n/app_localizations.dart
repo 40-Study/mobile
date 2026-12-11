@@ -4686,7 +4686,7 @@ abstract class AppLocalizations {
   /// studentPortfolioAccountCategory
   ///
   /// In en, this message translates to:
-  /// **'STUDENT ACCOUNT'**
+  /// **'Student account'**
   String get studentPortfolioAccountCategory;
 
   /// studentPortfolioProfileTitle
@@ -4932,8 +4932,14 @@ abstract class AppLocalizations {
   /// Uppercase level chip
   ///
   /// In en, this message translates to:
-  /// **'LEVEL {level}'**
+  /// **'Level {level}'**
   String studentAchievementLevelBadge(int level);
+
+  /// No description provided for @studentLevelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level} · {name}'**
+  String studentLevelTitle(Object level, Object name);
 
   /// Level label
   ///
@@ -5052,7 +5058,7 @@ abstract class AppLocalizations {
   /// Continue learning card tag
   ///
   /// In en, this message translates to:
-  /// **'CONTINUE LEARNING'**
+  /// **'Continue learning'**
   String get studentAchievementContinueTag;
 
   /// Continue learning card when course title missing
@@ -5094,7 +5100,7 @@ abstract class AppLocalizations {
   /// Certificates hero overline
   ///
   /// In en, this message translates to:
-  /// **'ACADEMIC CREDENTIALS'**
+  /// **'Academic credentials'**
   String get studentCertificateHeroOverline;
 
   /// Certificates hero title
@@ -5112,19 +5118,19 @@ abstract class AppLocalizations {
   /// Certificate card tag
   ///
   /// In en, this message translates to:
-  /// **'COMPLETION CERTIFICATE'**
+  /// **'Completion certificate'**
   String get studentCertificateCardTag;
 
   /// Certificate is_valid true badge
   ///
   /// In en, this message translates to:
-  /// **'VALID'**
+  /// **'Valid'**
   String get studentCertificateValidBadge;
 
   /// Certificate is_valid false badge
   ///
   /// In en, this message translates to:
-  /// **'NO LONGER VALID'**
+  /// **'No longer valid'**
   String get studentCertificateInvalidBadge;
 
   /// Certificate instructor line
@@ -7368,7 +7374,7 @@ abstract class AppLocalizations {
   /// Contest agenda: line marking the current time
   ///
   /// In en, this message translates to:
-  /// **'NOW'**
+  /// **'Now'**
   String get studentContestNowMarker;
 
   /// Contest agenda: small button on a live contest row
@@ -7488,7 +7494,7 @@ abstract class AppLocalizations {
   /// studentLearningCategory
   ///
   /// In en, this message translates to:
-  /// **'MODULES & COURSES'**
+  /// **'Modules & courses'**
   String get studentLearningCategory;
 
   /// studentLearningTitle
@@ -7776,13 +7782,13 @@ abstract class AppLocalizations {
   /// studentW2AcademicJourneyLabel
   ///
   /// In en, this message translates to:
-  /// **'ACADEMIC JOURNEY'**
+  /// **'Academic journey'**
   String get studentW2AcademicJourneyLabel;
 
   /// studentW2LevelRoadmapTitle
   ///
   /// In en, this message translates to:
-  /// **'Level Progression Map'**
+  /// **'Level path'**
   String get studentW2LevelRoadmapTitle;
 
   /// studentW2InProgress
@@ -7794,7 +7800,7 @@ abstract class AppLocalizations {
   /// studentW2AchievementHeaderLabel
   ///
   /// In en, this message translates to:
-  /// **'HALL OF ACHIEVEMENTS'**
+  /// **'Hall of achievements'**
   String get studentW2AchievementHeaderLabel;
 
   /// studentW2AchievementHeaderTitle
@@ -7848,13 +7854,13 @@ abstract class AppLocalizations {
   /// studentW2HallOfFameLabel
   ///
   /// In en, this message translates to:
-  /// **'HALL OF FAME'**
+  /// **'Hall of fame'**
   String get studentW2HallOfFameLabel;
 
   /// studentW2HallOfFameTitle
   ///
   /// In en, this message translates to:
-  /// **'Student Honor Board'**
+  /// **'Honor board'**
   String get studentW2HallOfFameTitle;
 
   /// studentW2BadgesUnlocked
@@ -7872,19 +7878,19 @@ abstract class AppLocalizations {
   /// studentW2BadgePillLearning
   ///
   /// In en, this message translates to:
-  /// **'📚 Learning'**
+  /// **'Learning'**
   String get studentW2BadgePillLearning;
 
   /// studentW2BadgePillHabit
   ///
   /// In en, this message translates to:
-  /// **'⚡ Habits'**
+  /// **'Habits'**
   String get studentW2BadgePillHabit;
 
   /// studentW2BadgePillFeat
   ///
   /// In en, this message translates to:
-  /// **'⭐ Feats'**
+  /// **'Feats'**
   String get studentW2BadgePillFeat;
 
   /// studentW2TierPlatinum
@@ -11118,7 +11124,7 @@ abstract class AppLocalizations {
   /// Student UI: Build 1-2 study habits to level up
   ///
   /// In en, this message translates to:
-  /// **'Build 1-2 study habits to level up'**
+  /// **'Set 1–2 study goals for today'**
   String get studentHomeGoalsSetSubtitle;
 
   /// Student UI: No sessions today
@@ -11142,7 +11148,7 @@ abstract class AppLocalizations {
   /// Student UI: TIMETABLE
   ///
   /// In en, this message translates to:
-  /// **'TIMETABLE'**
+  /// **'Timetable'**
   String get studentScheduleCategoryLabel;
 
   /// Student UI: Schedule
@@ -11250,13 +11256,13 @@ abstract class AppLocalizations {
   /// Student UI: Set clear study goals to make today a breakthrough!
   ///
   /// In en, this message translates to:
-  /// **'Set clear study goals to make today a breakthrough!'**
+  /// **'Set clear study goals for today.'**
   String get studentGoalsQuoteEmpty;
 
   /// Student UI: Awesome! You've completed 100% of today's goals 🎉
   ///
   /// In en, this message translates to:
-  /// **'Awesome! You\'ve completed 100% of today\'s goals 🎉'**
+  /// **'You\'ve completed 100% of today\'s goals.'**
   String get studentGoalsQuoteAllDone;
 
   /// Student UI: Keep going, you're almost done for the day!
@@ -11268,13 +11274,13 @@ abstract class AppLocalizations {
   /// Student UI: Great start! Keep up the study energy 💪
   ///
   /// In en, this message translates to:
-  /// **'Great start! Keep up the study energy 💪'**
+  /// **'Good start. Keep the pace.'**
   String get studentGoalsQuoteStarted;
 
   /// Student UI: Kick off your day with your first goal 🚀
   ///
   /// In en, this message translates to:
-  /// **'Kick off your day with your first goal 🚀'**
+  /// **'Start your day with a first goal.'**
   String get studentGoalsQuoteNone;
 
   /// Student UI: 0 goals
@@ -11316,13 +11322,13 @@ abstract class AppLocalizations {
   /// Student UI: 📖 Learn 1 new lesson
   ///
   /// In en, this message translates to:
-  /// **'📖 Learn 1 new lesson'**
+  /// **'Learn 1 new lesson'**
   String get studentGoalsSuggestLesson;
 
   /// Student UI: ✍️ Take a quiz
   ///
   /// In en, this message translates to:
-  /// **'✍️ Take a quiz'**
+  /// **'Take a quiz'**
   String get studentGoalsSuggestQuiz;
 
   /// Student UI: ⏱ Review for 30 minutes
@@ -16088,7 +16094,7 @@ abstract class AppLocalizations {
   /// Student UI: OVERALL LEARNING PROGRESS
   ///
   /// In en, this message translates to:
-  /// **'OVERALL LEARNING PROGRESS'**
+  /// **'Overall learning progress'**
   String get studentAllCoursesOverviewLabel;
 
   /// Student UI: Total
@@ -16178,13 +16184,13 @@ abstract class AppLocalizations {
   /// Student UI: 🎁 Free
   ///
   /// In en, this message translates to:
-  /// **'🎁 Free'**
+  /// **'Free'**
   String get studentExplorePriceFree;
 
   /// Student UI: 💳 Paid
   ///
   /// In en, this message translates to:
-  /// **'💳 Paid'**
+  /// **'Paid'**
   String get studentExplorePricePaid;
 
   /// Student UI: Unable to load courses
@@ -16202,7 +16208,7 @@ abstract class AppLocalizations {
   /// Student UI: FEATURED COURSE
   ///
   /// In en, this message translates to:
-  /// **'FEATURED COURSE'**
+  /// **'Featured course'**
   String get studentExploreFeaturedBadge;
 
   /// Student UI: {count} lessons
@@ -16976,7 +16982,7 @@ abstract class AppLocalizations {
   /// Student UI: DETAILED ATTEMPT ANALYSIS
   ///
   /// In en, this message translates to:
-  /// **'DETAILED ATTEMPT ANALYSIS'**
+  /// **'Detailed attempt analysis'**
   String get studentQuizResultAnalysisLabel;
 
   /// Student UI: Retake quiz
@@ -17000,7 +17006,7 @@ abstract class AppLocalizations {
   /// Student UI: Great! You didn't get any question wrong 🎉
   ///
   /// In en, this message translates to:
-  /// **'Great! You didn\'t get any question wrong 🎉'**
+  /// **'You didn\'t get any question wrong.'**
   String get studentQuizResultEmptyWrong;
 
   /// Student UI: No questions in the list
@@ -17090,7 +17096,7 @@ abstract class AppLocalizations {
   /// Student UI: EXCELLENTLY COMPLETED
   ///
   /// In en, this message translates to:
-  /// **'EXCELLENTLY COMPLETED'**
+  /// **'Excellently completed'**
   String get studentCourseCompletedBadge;
 
   /// Student UI: Course completion certificate
@@ -17240,19 +17246,19 @@ abstract class AppLocalizations {
   /// Student UI: ★ CERTIFIED EXCELLENT ★
   ///
   /// In en, this message translates to:
-  /// **'★ CERTIFIED EXCELLENT ★'**
+  /// **'Excellent'**
   String get studentQuizStampMastery;
 
   /// Student UI: ✓ MEETS THE STANDARD
   ///
   /// In en, this message translates to:
-  /// **'✓ MEETS THE STANDARD'**
+  /// **'Passed'**
   String get studentQuizStampPassed;
 
   /// Student UI: ⚑ NEEDS MORE STUDY
   ///
   /// In en, this message translates to:
-  /// **'⚑ NEEDS MORE STUDY'**
+  /// **'Needs review'**
   String get studentQuizStampNeedsWork;
 
   /// Student UI: A perfect 100%! Flawless mastery
@@ -17282,7 +17288,7 @@ abstract class AppLocalizations {
   /// Student UI: Congratulations, you passed! 👏
   ///
   /// In en, this message translates to:
-  /// **'Congratulations, you passed! 👏'**
+  /// **'Congratulations, you passed!'**
   String get studentQuizFeedbackPassedTitle;
 
   /// Student UI: You've met the academic standard for this lesson's fundamentals.
@@ -17342,7 +17348,7 @@ abstract class AppLocalizations {
   /// Student UI: NEXT LESSON UNLOCKED
   ///
   /// In en, this message translates to:
-  /// **'NEXT LESSON UNLOCKED'**
+  /// **'Next lesson unlocked'**
   String get studentQuizNextUnlocked;
 
   /// Student UI: Ready to move on to the next lesson in your path
@@ -17366,7 +17372,7 @@ abstract class AppLocalizations {
   /// Student UI: PROGRESS: {answered}/{total} QUESTIONS
   ///
   /// In en, this message translates to:
-  /// **'PROGRESS: {answered}/{total} QUESTIONS'**
+  /// **'Progress: {answered}/{total} questions'**
   String studentQuizProgressLabel(int answered, int total);
 
   /// Student UI: Grid
@@ -17378,7 +17384,7 @@ abstract class AppLocalizations {
   /// Student UI: QUESTION GRID ({answered}/{total})
   ///
   /// In en, this message translates to:
-  /// **'QUESTION GRID ({answered}/{total})'**
+  /// **'Questions ({answered}/{total})'**
   String studentQuizPaletteTitle(int answered, int total);
 
   /// Student UI: Current
@@ -17516,7 +17522,7 @@ abstract class AppLocalizations {
   /// Student UI: TIME
   ///
   /// In en, this message translates to:
-  /// **'TIME'**
+  /// **'Time'**
   String get studentQuizMetricTime;
 
   /// Student UI: {minutes}m max
@@ -17528,13 +17534,13 @@ abstract class AppLocalizations {
   /// Student UI: SPEED
   ///
   /// In en, this message translates to:
-  /// **'SPEED'**
+  /// **'Speed'**
   String get studentQuizMetricSpeed;
 
   /// Student UI: ACCURACY
   ///
   /// In en, this message translates to:
-  /// **'ACCURACY'**
+  /// **'Accuracy'**
   String get studentQuizMetricAccuracy;
 
   /// Student UI: {percent}% correct
@@ -17546,13 +17552,13 @@ abstract class AppLocalizations {
   /// Student UI: REWARD
   ///
   /// In en, this message translates to:
-  /// **'REWARD'**
+  /// **'Reward'**
   String get studentQuizMetricReward;
 
   /// Student UI: 🔥 {days}-day streak
   ///
   /// In en, this message translates to:
-  /// **'🔥 {days}-day streak'**
+  /// **'{days}-day streak'**
   String studentQuizMetricStreak(int days);
 
   /// Student UI: Score

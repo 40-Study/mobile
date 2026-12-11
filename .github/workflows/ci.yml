@@ -33,6 +33,10 @@ jobs:
         # info vẫn được in ra nhưng không chặn; warning và error vẫn làm fail
         run: flutter analyze --no-fatal-infos
 
+      - name: Student UI guard
+        # chặn thêm gradient / auto_awesome / Color(0x...) mới trong features/student
+        run: scripts/check_student_ui.sh
+
   test:
     name: Test (shard ${{ matrix.shard }}/6)
     runs-on: ubuntu-latest

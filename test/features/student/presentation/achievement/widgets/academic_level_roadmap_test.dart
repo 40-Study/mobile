@@ -41,8 +41,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         // Header Mở thoáng
-        expect(find.text('HÀNH TRÌNH HỌC THUẬT'), findsOneWidget);
-        expect(find.text('Bản Đồ Tiến Hóa Cấp Bậc'), findsOneWidget);
+        expect(find.text('Hành trình học thuật'), findsOneWidget);
+        expect(find.text('Lộ trình cấp độ'), findsOneWidget);
         expect(find.text('Đang diễn ra'), findsOneWidget);
 
         // Tầng 1: Dải Waypoints Bản đồ Cấp độ
@@ -52,15 +52,15 @@ void main() {
         expect(find.text('Lv.4'), findsOneWidget);
         expect(find.text('Lv.5'), findsOneWidget);
 
-        expect(find.text('Tân Khoa'), findsOneWidget);
-        expect(find.text('Tinh Thông'), findsOneWidget);
-        expect(find.text('Tiến Bộ'), findsOneWidget);
-        expect(find.text('Vững Vàng'), findsOneWidget);
-        expect(find.text('Tinh Hoa'), findsOneWidget);
+        expect(find.text('Tân khoa'), findsOneWidget);
+        expect(find.text('Tinh thông'), findsOneWidget);
+        expect(find.text('Tiến bộ'), findsOneWidget);
+        expect(find.text('Vững vàng'), findsOneWidget);
+        expect(find.text('Tinh hoa'), findsOneWidget);
 
         // Tầng 2: Hero Zenith Core
-        expect(find.text('Học Giả Vững Vàng'), findsOneWidget);
-        expect(find.text('CẤP ĐỘ 4'), findsOneWidget);
+        expect(find.text('Học giả vững vàng'), findsOneWidget);
+        expect(find.text('Cấp 4'), findsOneWidget);
         expect(find.text('1,850'), findsOneWidget);
         expect(find.text('XP'), findsOneWidget);
         expect(find.text('4 huy hiệu'), findsOneWidget);
@@ -75,11 +75,11 @@ void main() {
         expect(find.textContaining('XP nữa'), findsNothing);
 
         // Tầng 3: Satellite Metric Pods
-        expect(find.text('12 Ngày'), findsOneWidget);
-        expect(find.text('Chuỗi kỷ luật'), findsOneWidget);
-        expect(find.text('2 Giờ'), findsOneWidget);
-        expect(find.text('Tích lũy học'), findsOneWidget);
-        expect(find.text('10 Bài'), findsOneWidget);
+        expect(find.text('12 ngày'), findsOneWidget);
+        expect(find.text('Chuỗi ngày học'), findsOneWidget);
+        expect(find.text('2 giờ'), findsOneWidget);
+        expect(find.text('Đã học'), findsOneWidget);
+        expect(find.text('10 bài'), findsOneWidget);
         expect(find.text('Đã hoàn thành'), findsOneWidget);
       },
     );
@@ -115,11 +115,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Học Giả Vững Vàng'), findsOneWidget);
-      expect(find.text('CẤP ĐỘ 4'), findsOneWidget);
+      expect(find.text('Học giả vững vàng'), findsOneWidget);
+      expect(find.text('Cấp 4'), findsOneWidget);
       expect(find.text('1,850'), findsOneWidget);
       expect(find.text('70%'), findsOneWidget);
-      expect(find.text('12 Ngày'), findsOneWidget);
+      expect(find.text('12 ngày'), findsOneWidget);
     });
 
     test('LevelProgressData dùng level + level_progress (%) từ backend', () {
@@ -151,27 +151,27 @@ void main() {
       // Dynamic titles verification
       expect(
         LevelProgressData.resolveAcademicTitle(vi, 1),
-        'Tân Khoa Nhập Môn',
+        'Tân khoa nhập môn',
       );
       expect(
         LevelProgressData.resolveAcademicTitle(vi, 2),
-        'Tân Khoa Tinh Thông',
+        'Tân khoa tinh thông',
       );
-      expect(LevelProgressData.resolveAcademicTitle(vi, 3), 'Học Giả Tiến Bộ');
+      expect(LevelProgressData.resolveAcademicTitle(vi, 3), 'Học giả tiến bộ');
       expect(
         LevelProgressData.resolveAcademicTitle(vi, 4),
-        'Học Giả Vững Vàng',
+        'Học giả vững vàng',
       );
-      expect(LevelProgressData.resolveAcademicTitle(vi, 5), 'Học Giả Tinh Hoa');
-      expect(LevelProgressData.resolveAcademicTitle(vi, 6), 'Học Viện Danh Dự');
-      expect(LevelProgressData.resolveAcademicTitle(vi, 7), 'Học Sĩ Uyên Bác');
+      expect(LevelProgressData.resolveAcademicTitle(vi, 5), 'Học giả tinh hoa');
+      expect(LevelProgressData.resolveAcademicTitle(vi, 6), 'Học viện danh dự');
+      expect(LevelProgressData.resolveAcademicTitle(vi, 7), 'Học sĩ uyên bác');
       expect(
         LevelProgressData.resolveAcademicTitle(vi, 8),
-        'Học Sĩ Tinh Thông',
+        'Học sĩ tinh thông',
       );
       expect(
         LevelProgressData.resolveAcademicTitle(vi, 9),
-        'Đại Học Sĩ ForteX',
+        'Đại học sĩ ForteX',
       );
       // Locale en phải dịch, không còn tiếng Việt cứng
       final en = lookupAppLocalizations(const Locale('en'));
@@ -216,9 +216,9 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
 
-        expect(find.text('Học Giả Tinh Hoa'), findsOneWidget);
-        expect(find.text('CẤP ĐỘ 5'), findsOneWidget);
-        expect(find.text('30 Ngày'), findsOneWidget);
+        expect(find.text('Học giả tinh hoa'), findsOneWidget);
+        expect(find.text('Cấp 5'), findsOneWidget);
+        expect(find.text('30 ngày'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -257,12 +257,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         // Kiểm tra đầy đủ nội dung trên Light Mode
-        expect(find.text('Học Giả Vững Vàng'), findsOneWidget);
-        expect(find.text('CẤP ĐỘ 4'), findsOneWidget);
+        expect(find.text('Học giả vững vàng'), findsOneWidget);
+        expect(find.text('Cấp 4'), findsOneWidget);
         expect(find.text('1,850'), findsOneWidget);
-        expect(find.text('12 Ngày'), findsOneWidget);
-        expect(find.text('2 Giờ'), findsOneWidget);
-        expect(find.text('10 Bài'), findsOneWidget);
+        expect(find.text('12 ngày'), findsOneWidget);
+        expect(find.text('2 giờ'), findsOneWidget);
+        expect(find.text('10 bài'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         // 2. Kiểm thử trên Dark Mode
@@ -286,8 +286,8 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
 
-        expect(find.text('Học Giả Vững Vàng'), findsOneWidget);
-        expect(find.text('CẤP ĐỘ 4'), findsOneWidget);
+        expect(find.text('Học giả vững vàng'), findsOneWidget);
+        expect(find.text('Cấp 4'), findsOneWidget);
         expect(find.text('1,850'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },

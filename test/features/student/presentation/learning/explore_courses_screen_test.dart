@@ -114,11 +114,11 @@ void main() {
       expect(find.text('Thiết kế'), findsWidgets);
 
       // Verify price filter pills
-      expect(find.text('🎁 Miễn phí'), findsOneWidget);
-      expect(find.text('💳 Có phí'), findsOneWidget);
+      expect(find.text('Miễn phí'), findsWidgets);
+      expect(find.text('Có phí'), findsOneWidget);
 
       // Verify Spotlight banner is displayed (for first course)
-      expect(find.text('KHÓA HỌC NỔI BẬT'), findsOneWidget);
+      expect(find.text('Khóa học nổi bật'), findsOneWidget);
 
       // Verify course titles
       expect(find.text('Khóa học Flutter Toàn Diện'), findsWidgets);
@@ -150,7 +150,7 @@ void main() {
         expect(find.text('Thiết kế UI/UX Chuyên Nghiệp'), findsNothing);
 
         // Spotlight banner must be hidden when querying
-        expect(find.text('KHÓA HỌC NỔI BẬT'), findsNothing);
+        expect(find.text('Khóa học nổi bật'), findsNothing);
 
         // Clear button should be visible
         expect(find.byIcon(Icons.close_rounded), findsOneWidget);
@@ -172,8 +172,8 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      // Tap on '🎁 Miễn phí'
-      await tester.tap(find.text('🎁 Miễn phí'));
+      // Tap on 'Miễn phí'
+      await tester.tap(find.text('Miễn phí').first);
       await tester.pumpAndSettle();
 
       // Only free course should be visible

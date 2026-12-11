@@ -2620,7 +2620,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentPortfolioUnavailable => 'Portfolio is not available yet';
 
   @override
-  String get studentPortfolioAccountCategory => 'STUDENT ACCOUNT';
+  String get studentPortfolioAccountCategory => 'Student account';
 
   @override
   String get studentPortfolioProfileTitle => 'Personal information';
@@ -2773,7 +2773,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String studentAchievementLevelBadge(int level) {
-    return 'LEVEL $level';
+    return 'Level $level';
+  }
+
+  @override
+  String studentLevelTitle(Object level, Object name) {
+    return 'Level $level · $name';
   }
 
   @override
@@ -2887,7 +2892,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentAchievementLevelProgress => 'Level progress';
 
   @override
-  String get studentAchievementContinueTag => 'CONTINUE LEARNING';
+  String get studentAchievementContinueTag => 'Continue learning';
 
   @override
   String get studentAchievementContinueCourseFallback => 'Your course';
@@ -2919,7 +2924,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get studentCertificateHeroOverline => 'ACADEMIC CREDENTIALS';
+  String get studentCertificateHeroOverline => 'Academic credentials';
 
   @override
   String get studentCertificateHeroTitle => 'Certificates & Diplomas';
@@ -2929,13 +2934,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Each certificate has a verifiable certificate number';
 
   @override
-  String get studentCertificateCardTag => 'COMPLETION CERTIFICATE';
+  String get studentCertificateCardTag => 'Completion certificate';
 
   @override
-  String get studentCertificateValidBadge => 'VALID';
+  String get studentCertificateValidBadge => 'Valid';
 
   @override
-  String get studentCertificateInvalidBadge => 'NO LONGER VALID';
+  String get studentCertificateInvalidBadge => 'No longer valid';
 
   @override
   String studentCertificateInstructor(String name) {
@@ -4366,7 +4371,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get studentContestNowMarker => 'NOW';
+  String get studentContestNowMarker => 'Now';
 
   @override
   String get studentContestEnter => 'Enter';
@@ -4438,7 +4443,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentQuizQuestionPalette => 'Question palette';
 
   @override
-  String get studentLearningCategory => 'MODULES & COURSES';
+  String get studentLearningCategory => 'Modules & courses';
 
   @override
   String get studentLearningTitle => 'My learning';
@@ -4599,16 +4604,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentW2AcademicShort8 => 'Scholar';
 
   @override
-  String get studentW2AcademicJourneyLabel => 'ACADEMIC JOURNEY';
+  String get studentW2AcademicJourneyLabel => 'Academic journey';
 
   @override
-  String get studentW2LevelRoadmapTitle => 'Level Progression Map';
+  String get studentW2LevelRoadmapTitle => 'Level path';
 
   @override
   String get studentW2InProgress => 'In progress';
 
   @override
-  String get studentW2AchievementHeaderLabel => 'HALL OF ACHIEVEMENTS';
+  String get studentW2AchievementHeaderLabel => 'Hall of achievements';
 
   @override
   String get studentW2AchievementHeaderTitle => 'Achievements & Rewards';
@@ -4636,10 +4641,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Complete lessons to earn your first badge!';
 
   @override
-  String get studentW2HallOfFameLabel => 'HALL OF FAME';
+  String get studentW2HallOfFameLabel => 'Hall of fame';
 
   @override
-  String get studentW2HallOfFameTitle => 'Student Honor Board';
+  String get studentW2HallOfFameTitle => 'Honor board';
 
   @override
   String studentW2BadgesUnlocked(int earned, int total) {
@@ -4652,13 +4657,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get studentW2BadgePillLearning => '📚 Learning';
+  String get studentW2BadgePillLearning => 'Learning';
 
   @override
-  String get studentW2BadgePillHabit => '⚡ Habits';
+  String get studentW2BadgePillHabit => 'Habits';
 
   @override
-  String get studentW2BadgePillFeat => '⭐ Feats';
+  String get studentW2BadgePillFeat => 'Feats';
 
   @override
   String get studentW2TierPlatinum => 'Platinum tier';
@@ -6604,8 +6609,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentHomeGoalsSetTitle => 'Set today\'s goals';
 
   @override
-  String get studentHomeGoalsSetSubtitle =>
-      'Build 1-2 study habits to level up';
+  String get studentHomeGoalsSetSubtitle => 'Set 1–2 study goals for today';
 
   @override
   String get studentHomeNoSessionTitle => 'No sessions today';
@@ -6618,7 +6622,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentHomeQuoteTitle => 'Today\'s quote';
 
   @override
-  String get studentScheduleCategoryLabel => 'TIMETABLE';
+  String get studentScheduleCategoryLabel => 'Timetable';
 
   @override
   String get studentScheduleTitle => 'Schedule';
@@ -6678,24 +6682,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentGoalStatusInProgress => 'In progress';
 
   @override
-  String get studentGoalsQuoteEmpty =>
-      'Set clear study goals to make today a breakthrough!';
+  String get studentGoalsQuoteEmpty => 'Set clear study goals for today.';
 
   @override
   String get studentGoalsQuoteAllDone =>
-      'Awesome! You\'ve completed 100% of today\'s goals 🎉';
+      'You\'ve completed 100% of today\'s goals.';
 
   @override
   String get studentGoalsQuoteHalf =>
       'Keep going, you\'re almost done for the day!';
 
   @override
-  String get studentGoalsQuoteStarted =>
-      'Great start! Keep up the study energy 💪';
+  String get studentGoalsQuoteStarted => 'Good start. Keep the pace.';
 
   @override
-  String get studentGoalsQuoteNone =>
-      'Kick off your day with your first goal 🚀';
+  String get studentGoalsQuoteNone => 'Start your day with a first goal.';
 
   @override
   String get studentGoalsZeroBadge => '0 goals';
@@ -6719,10 +6720,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentGoalsSuggestionPrompt => 'Suggestions:';
 
   @override
-  String get studentGoalsSuggestLesson => '📖 Learn 1 new lesson';
+  String get studentGoalsSuggestLesson => 'Learn 1 new lesson';
 
   @override
-  String get studentGoalsSuggestQuiz => '✍️ Take a quiz';
+  String get studentGoalsSuggestQuiz => 'Take a quiz';
 
   @override
   String get studentGoalsSuggestReview => '⏱ Review for 30 minutes';
@@ -9529,7 +9530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentAllCoursesSortTitle => 'Name A - Z';
 
   @override
-  String get studentAllCoursesOverviewLabel => 'OVERALL LEARNING PROGRESS';
+  String get studentAllCoursesOverviewLabel => 'Overall learning progress';
 
   @override
   String get studentAllCoursesStatTotal => 'Total';
@@ -9583,10 +9584,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentExploreSortPriceHigh => 'Price: High to Low';
 
   @override
-  String get studentExplorePriceFree => '🎁 Free';
+  String get studentExplorePriceFree => 'Free';
 
   @override
-  String get studentExplorePricePaid => '💳 Paid';
+  String get studentExplorePricePaid => 'Paid';
 
   @override
   String get studentExploreLoadError => 'Unable to load courses';
@@ -9596,7 +9597,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Search courses, instructors, skills...';
 
   @override
-  String get studentExploreFeaturedBadge => 'FEATURED COURSE';
+  String get studentExploreFeaturedBadge => 'Featured course';
 
   @override
   String studentLessonCount(int count) {
@@ -10064,7 +10065,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentQuizResultShareTooltip => 'Share achievement';
 
   @override
-  String get studentQuizResultAnalysisLabel => 'DETAILED ATTEMPT ANALYSIS';
+  String get studentQuizResultAnalysisLabel => 'Detailed attempt analysis';
 
   @override
   String get studentQuizResultRetake => 'Retake quiz';
@@ -10077,7 +10078,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentQuizResultEmptyWrong =>
-      'Great! You didn\'t get any question wrong 🎉';
+      'You didn\'t get any question wrong.';
 
   @override
   String get studentQuizResultEmptyAll => 'No questions in the list';
@@ -10127,7 +10128,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentCourseContentTitle => 'Course content';
 
   @override
-  String get studentCourseCompletedBadge => 'EXCELLENTLY COMPLETED';
+  String get studentCourseCompletedBadge => 'Excellently completed';
 
   @override
   String get studentCourseCertificateTitle => 'Course completion certificate';
@@ -10248,13 +10249,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentQuizReviewExplanation => 'Explanation';
 
   @override
-  String get studentQuizStampMastery => '★ CERTIFIED EXCELLENT ★';
+  String get studentQuizStampMastery => 'Excellent';
 
   @override
-  String get studentQuizStampPassed => '✓ MEETS THE STANDARD';
+  String get studentQuizStampPassed => 'Passed';
 
   @override
-  String get studentQuizStampNeedsWork => '⚑ NEEDS MORE STUDY';
+  String get studentQuizStampNeedsWork => 'Needs review';
 
   @override
   String get studentQuizFeedbackPerfectTitle =>
@@ -10273,8 +10274,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You show outstanding academic thinking and are ready for the next lesson.';
 
   @override
-  String get studentQuizFeedbackPassedTitle =>
-      'Congratulations, you passed! 👏';
+  String get studentQuizFeedbackPassedTitle => 'Congratulations, you passed!';
 
   @override
   String get studentQuizFeedbackPassedDesc =>
@@ -10315,7 +10315,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get studentQuizNextUnlocked => 'NEXT LESSON UNLOCKED';
+  String get studentQuizNextUnlocked => 'Next lesson unlocked';
 
   @override
   String get studentQuizNextUnlockedDesc =>
@@ -10337,7 +10337,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String studentQuizProgressLabel(int answered, int total) {
-    return 'PROGRESS: $answered/$total QUESTIONS';
+    return 'Progress: $answered/$total questions';
   }
 
   @override
@@ -10345,7 +10345,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String studentQuizPaletteTitle(int answered, int total) {
-    return 'QUESTION GRID ($answered/$total)';
+    return 'Questions ($answered/$total)';
   }
 
   @override
@@ -10425,7 +10425,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentQuizPaceCareful => 'Careful';
 
   @override
-  String get studentQuizMetricTime => 'TIME';
+  String get studentQuizMetricTime => 'Time';
 
   @override
   String studentQuizMetricTimeLimit(int minutes) {
@@ -10433,10 +10433,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get studentQuizMetricSpeed => 'SPEED';
+  String get studentQuizMetricSpeed => 'Speed';
 
   @override
-  String get studentQuizMetricAccuracy => 'ACCURACY';
+  String get studentQuizMetricAccuracy => 'Accuracy';
 
   @override
   String studentQuizMetricCorrectPercent(int percent) {
@@ -10444,11 +10444,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get studentQuizMetricReward => 'REWARD';
+  String get studentQuizMetricReward => 'Reward';
 
   @override
   String studentQuizMetricStreak(int days) {
-    return '🔥 $days-day streak';
+    return '$days-day streak';
   }
 
   @override

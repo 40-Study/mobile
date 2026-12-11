@@ -470,12 +470,12 @@ void main() {
 
     testWidgets('should filter paid and free by price', (tester) async {
       await pumpExplore(tester);
-      await tester.tap(find.text('💳 Có phí'));
+      await tester.tap(find.text('Có phí'));
       await tester.pumpAndSettle();
       expect(order(tester), containsAll(['Khoá Rẻ', 'Khoá Đắt']));
       expect(find.text('Khoá Free'), findsNothing);
 
-      await tester.tap(find.text('🎁 Miễn phí'));
+      await tester.tap(find.text('Miễn phí'));
       await tester.pumpAndSettle();
       expect(order(tester), ['Khoá Free']);
     });
@@ -492,7 +492,7 @@ void main() {
     ) async {
       await pumpExplore(tester);
       // Spotlight = course đầu từ server, bỏ qua khi lọc có phí
-      await tester.tap(find.text('💳 Có phí'));
+      await tester.tap(find.text('Có phí'));
       await tester.tap(find.text('Tất cả').first);
       await tester.pumpAndSettle();
       expect(order(tester), ['Khoá Rẻ', 'Khoá Đắt']);
@@ -536,7 +536,7 @@ void main() {
           ]),
         );
         await pumpExplore(tester);
-        await tester.tap(find.text('🎁 Miễn phí'));
+        await tester.tap(find.text('Miễn phí'));
         await tester.pumpAndSettle();
         expect(find.text('Khoá Lệch'), findsNothing);
       },

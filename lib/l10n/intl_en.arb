@@ -1553,7 +1553,7 @@
   "@studentPortfolioUnavailable": {
     "description": "studentPortfolioUnavailable"
   },
-  "studentPortfolioAccountCategory": "STUDENT ACCOUNT",
+  "studentPortfolioAccountCategory": "Student account",
   "@studentPortfolioAccountCategory": {
     "description": "studentPortfolioAccountCategory"
   },
@@ -1763,7 +1763,8 @@
   "@studentAchievementWeekdaySun": {
     "description": "Short weekday Sunday"
   },
-  "studentAchievementLevelBadge": "LEVEL {level}",
+  "studentAchievementLevelBadge": "Level {level}",
+  "studentLevelTitle": "Level {level} · {name}",
   "@studentAchievementLevelBadge": {
     "description": "Uppercase level chip",
     "placeholders": {
@@ -1906,7 +1907,7 @@
   "@studentAchievementLevelProgress": {
     "description": "Generic level progress caption"
   },
-  "studentAchievementContinueTag": "CONTINUE LEARNING",
+  "studentAchievementContinueTag": "Continue learning",
   "@studentAchievementContinueTag": {
     "description": "Continue learning card tag"
   },
@@ -1944,7 +1945,7 @@
       }
     }
   },
-  "studentCertificateHeroOverline": "ACADEMIC CREDENTIALS",
+  "studentCertificateHeroOverline": "Academic credentials",
   "@studentCertificateHeroOverline": {
     "description": "Certificates hero overline"
   },
@@ -1956,15 +1957,15 @@
   "@studentCertificateHeroVerifyNote": {
     "description": "Certificates hero note"
   },
-  "studentCertificateCardTag": "COMPLETION CERTIFICATE",
+  "studentCertificateCardTag": "Completion certificate",
   "@studentCertificateCardTag": {
     "description": "Certificate card tag"
   },
-  "studentCertificateValidBadge": "VALID",
+  "studentCertificateValidBadge": "Valid",
   "@studentCertificateValidBadge": {
     "description": "Certificate is_valid true badge"
   },
-  "studentCertificateInvalidBadge": "NO LONGER VALID",
+  "studentCertificateInvalidBadge": "No longer valid",
   "@studentCertificateInvalidBadge": {
     "description": "Certificate is_valid false badge"
   },
@@ -3829,7 +3830,7 @@
       }
     }
   },
-  "studentContestNowMarker": "NOW",
+  "studentContestNowMarker": "Now",
   "@studentContestNowMarker": {
     "description": "Contest agenda: line marking the current time"
   },
@@ -3948,7 +3949,7 @@
   "@studentQuizQuestionPalette": {
     "description": "Quiz header palette button tooltip"
   },
-  "studentLearningCategory": "MODULES & COURSES",
+  "studentLearningCategory": "Modules & courses",
   "@studentLearningCategory": {
     "description": "studentLearningCategory"
   },
@@ -4164,11 +4165,11 @@
   "@studentW2AcademicShort8": {
     "description": "studentW2AcademicShort8"
   },
-  "studentW2AcademicJourneyLabel": "ACADEMIC JOURNEY",
+  "studentW2AcademicJourneyLabel": "Academic journey",
   "@studentW2AcademicJourneyLabel": {
     "description": "studentW2AcademicJourneyLabel"
   },
-  "studentW2LevelRoadmapTitle": "Level Progression Map",
+  "studentW2LevelRoadmapTitle": "Level path",
   "@studentW2LevelRoadmapTitle": {
     "description": "studentW2LevelRoadmapTitle"
   },
@@ -4176,7 +4177,7 @@
   "@studentW2InProgress": {
     "description": "studentW2InProgress"
   },
-  "studentW2AchievementHeaderLabel": "HALL OF ACHIEVEMENTS",
+  "studentW2AchievementHeaderLabel": "Hall of achievements",
   "@studentW2AchievementHeaderLabel": {
     "description": "studentW2AchievementHeaderLabel"
   },
@@ -4212,11 +4213,11 @@
   "@studentW2RecentBadgesEmptyHint": {
     "description": "studentW2RecentBadgesEmptyHint"
   },
-  "studentW2HallOfFameLabel": "HALL OF FAME",
+  "studentW2HallOfFameLabel": "Hall of fame",
   "@studentW2HallOfFameLabel": {
     "description": "studentW2HallOfFameLabel"
   },
-  "studentW2HallOfFameTitle": "Student Honor Board",
+  "studentW2HallOfFameTitle": "Honor board",
   "@studentW2HallOfFameTitle": {
     "description": "studentW2HallOfFameTitle"
   },
@@ -4241,15 +4242,15 @@
       }
     }
   },
-  "studentW2BadgePillLearning": "📚 Learning",
+  "studentW2BadgePillLearning": "Learning",
   "@studentW2BadgePillLearning": {
     "description": "studentW2BadgePillLearning"
   },
-  "studentW2BadgePillHabit": "⚡ Habits",
+  "studentW2BadgePillHabit": "Habits",
   "@studentW2BadgePillHabit": {
     "description": "studentW2BadgePillHabit"
   },
-  "studentW2BadgePillFeat": "⭐ Feats",
+  "studentW2BadgePillFeat": "Feats",
   "@studentW2BadgePillFeat": {
     "description": "studentW2BadgePillFeat"
   },
@@ -6776,7 +6777,7 @@
   "@studentHomeGoalsSetTitle": {
     "description": "Student UI: Set today's goals"
   },
-  "studentHomeGoalsSetSubtitle": "Build 1-2 study habits to level up",
+  "studentHomeGoalsSetSubtitle": "Set 1–2 study goals for today",
   "@studentHomeGoalsSetSubtitle": {
     "description": "Student UI: Build 1-2 study habits to level up"
   },
@@ -6792,7 +6793,7 @@
   "@studentHomeQuoteTitle": {
     "description": "Student UI: Today's quote"
   },
-  "studentScheduleCategoryLabel": "TIMETABLE",
+  "studentScheduleCategoryLabel": "Timetable",
   "@studentScheduleCategoryLabel": {
     "description": "Student UI: TIMETABLE"
   },
@@ -6880,11 +6881,11 @@
   "@studentGoalStatusInProgress": {
     "description": "Student UI: In progress"
   },
-  "studentGoalsQuoteEmpty": "Set clear study goals to make today a breakthrough!",
+  "studentGoalsQuoteEmpty": "Set clear study goals for today.",
   "@studentGoalsQuoteEmpty": {
     "description": "Student UI: Set clear study goals to make today a breakthrough!"
   },
-  "studentGoalsQuoteAllDone": "Awesome! You've completed 100% of today's goals 🎉",
+  "studentGoalsQuoteAllDone": "You've completed 100% of today's goals.",
   "@studentGoalsQuoteAllDone": {
     "description": "Student UI: Awesome! You've completed 100% of today's goals 🎉"
   },
@@ -6892,11 +6893,11 @@
   "@studentGoalsQuoteHalf": {
     "description": "Student UI: Keep going, you're almost done for the day!"
   },
-  "studentGoalsQuoteStarted": "Great start! Keep up the study energy 💪",
+  "studentGoalsQuoteStarted": "Good start. Keep the pace.",
   "@studentGoalsQuoteStarted": {
     "description": "Student UI: Great start! Keep up the study energy 💪"
   },
-  "studentGoalsQuoteNone": "Kick off your day with your first goal 🚀",
+  "studentGoalsQuoteNone": "Start your day with a first goal.",
   "@studentGoalsQuoteNone": {
     "description": "Student UI: Kick off your day with your first goal 🚀"
   },
@@ -6932,11 +6933,11 @@
   "@studentGoalsSuggestionPrompt": {
     "description": "Student UI: Suggestions:"
   },
-  "studentGoalsSuggestLesson": "📖 Learn 1 new lesson",
+  "studentGoalsSuggestLesson": "Learn 1 new lesson",
   "@studentGoalsSuggestLesson": {
     "description": "Student UI: 📖 Learn 1 new lesson"
   },
-  "studentGoalsSuggestQuiz": "✍️ Take a quiz",
+  "studentGoalsSuggestQuiz": "Take a quiz",
   "@studentGoalsSuggestQuiz": {
     "description": "Student UI: ✍️ Take a quiz"
   },
@@ -10653,7 +10654,7 @@
   "@studentAllCoursesSortTitle": {
     "description": "Student UI: Name A - Z"
   },
-  "studentAllCoursesOverviewLabel": "OVERALL LEARNING PROGRESS",
+  "studentAllCoursesOverviewLabel": "Overall learning progress",
   "@studentAllCoursesOverviewLabel": {
     "description": "Student UI: OVERALL LEARNING PROGRESS"
   },
@@ -10728,11 +10729,11 @@
   "@studentExploreSortPriceHigh": {
     "description": "Student UI: Price: High to Low"
   },
-  "studentExplorePriceFree": "🎁 Free",
+  "studentExplorePriceFree": "Free",
   "@studentExplorePriceFree": {
     "description": "Student UI: 🎁 Free"
   },
-  "studentExplorePricePaid": "💳 Paid",
+  "studentExplorePricePaid": "Paid",
   "@studentExplorePricePaid": {
     "description": "Student UI: 💳 Paid"
   },
@@ -10744,7 +10745,7 @@
   "@studentExploreSearchHint": {
     "description": "Student UI: Search courses, instructors, skills..."
   },
-  "studentExploreFeaturedBadge": "FEATURED COURSE",
+  "studentExploreFeaturedBadge": "Featured course",
   "@studentExploreFeaturedBadge": {
     "description": "Student UI: FEATURED COURSE"
   },
@@ -11377,7 +11378,7 @@
   "@studentQuizResultShareTooltip": {
     "description": "Student UI: Share achievement"
   },
-  "studentQuizResultAnalysisLabel": "DETAILED ATTEMPT ANALYSIS",
+  "studentQuizResultAnalysisLabel": "Detailed attempt analysis",
   "@studentQuizResultAnalysisLabel": {
     "description": "Student UI: DETAILED ATTEMPT ANALYSIS"
   },
@@ -11393,7 +11394,7 @@
   "@studentQuizResultEmptyCorrect": {
     "description": "Student UI: No correct answers"
   },
-  "studentQuizResultEmptyWrong": "Great! You didn't get any question wrong 🎉",
+  "studentQuizResultEmptyWrong": "You didn't get any question wrong.",
   "@studentQuizResultEmptyWrong": {
     "description": "Student UI: Great! You didn't get any question wrong 🎉"
   },
@@ -11463,7 +11464,7 @@
   "@studentCourseContentTitle": {
     "description": "Student UI: Course content"
   },
-  "studentCourseCompletedBadge": "EXCELLENTLY COMPLETED",
+  "studentCourseCompletedBadge": "Excellently completed",
   "@studentCourseCompletedBadge": {
     "description": "Student UI: EXCELLENTLY COMPLETED"
   },
@@ -11631,15 +11632,15 @@
   "@studentQuizReviewExplanation": {
     "description": "Student UI: Explanation"
   },
-  "studentQuizStampMastery": "★ CERTIFIED EXCELLENT ★",
+  "studentQuizStampMastery": "Excellent",
   "@studentQuizStampMastery": {
     "description": "Student UI: ★ CERTIFIED EXCELLENT ★"
   },
-  "studentQuizStampPassed": "✓ MEETS THE STANDARD",
+  "studentQuizStampPassed": "Passed",
   "@studentQuizStampPassed": {
     "description": "Student UI: ✓ MEETS THE STANDARD"
   },
-  "studentQuizStampNeedsWork": "⚑ NEEDS MORE STUDY",
+  "studentQuizStampNeedsWork": "Needs review",
   "@studentQuizStampNeedsWork": {
     "description": "Student UI: ⚑ NEEDS MORE STUDY"
   },
@@ -11659,7 +11660,7 @@
   "@studentQuizFeedbackExcellentDesc": {
     "description": "Student UI: You show outstanding academic thinking and are ready for the next lesson."
   },
-  "studentQuizFeedbackPassedTitle": "Congratulations, you passed! 👏",
+  "studentQuizFeedbackPassedTitle": "Congratulations, you passed!",
   "@studentQuizFeedbackPassedTitle": {
     "description": "Student UI: Congratulations, you passed! 👏"
   },
@@ -11719,7 +11720,7 @@
       }
     }
   },
-  "studentQuizNextUnlocked": "NEXT LESSON UNLOCKED",
+  "studentQuizNextUnlocked": "Next lesson unlocked",
   "@studentQuizNextUnlocked": {
     "description": "Student UI: NEXT LESSON UNLOCKED"
   },
@@ -11740,7 +11741,7 @@
       }
     }
   },
-  "studentQuizProgressLabel": "PROGRESS: {answered}/{total} QUESTIONS",
+  "studentQuizProgressLabel": "Progress: {answered}/{total} questions",
   "@studentQuizProgressLabel": {
     "description": "Student UI: PROGRESS: {answered}/{total} QUESTIONS",
     "placeholders": {
@@ -11756,7 +11757,7 @@
   "@studentQuizPaletteButton": {
     "description": "Student UI: Grid"
   },
-  "studentQuizPaletteTitle": "QUESTION GRID ({answered}/{total})",
+  "studentQuizPaletteTitle": "Questions ({answered}/{total})",
   "@studentQuizPaletteTitle": {
     "description": "Student UI: QUESTION GRID ({answered}/{total})",
     "placeholders": {
@@ -11879,7 +11880,7 @@
   "@studentQuizPaceCareful": {
     "description": "Student UI: Careful"
   },
-  "studentQuizMetricTime": "TIME",
+  "studentQuizMetricTime": "Time",
   "@studentQuizMetricTime": {
     "description": "Student UI: TIME"
   },
@@ -11892,11 +11893,11 @@
       }
     }
   },
-  "studentQuizMetricSpeed": "SPEED",
+  "studentQuizMetricSpeed": "Speed",
   "@studentQuizMetricSpeed": {
     "description": "Student UI: SPEED"
   },
-  "studentQuizMetricAccuracy": "ACCURACY",
+  "studentQuizMetricAccuracy": "Accuracy",
   "@studentQuizMetricAccuracy": {
     "description": "Student UI: ACCURACY"
   },
@@ -11909,11 +11910,11 @@
       }
     }
   },
-  "studentQuizMetricReward": "REWARD",
+  "studentQuizMetricReward": "Reward",
   "@studentQuizMetricReward": {
     "description": "Student UI: REWARD"
   },
-  "studentQuizMetricStreak": "🔥 {days}-day streak",
+  "studentQuizMetricStreak": "{days}-day streak",
   "@studentQuizMetricStreak": {
     "description": "Student UI: 🔥 {days}-day streak",
     "placeholders": {

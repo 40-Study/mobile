@@ -72,7 +72,7 @@ void main() {
         ),
       );
 
-      expect(find.text('TIẾP TỤC HỌC'), findsOneWidget);
+      expect(find.text('Tiếp tục học'), findsOneWidget);
       expect(find.text('Lập trình Flutter Chuyên Sâu'), findsOneWidget);
       expect(find.text('Bài 5'), findsOneWidget);
       expect(find.text('Thầy Nam'), findsOneWidget);

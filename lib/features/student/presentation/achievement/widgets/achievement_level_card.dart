@@ -5,7 +5,6 @@ import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
 import 'academic_level_roadmap.dart';
-import 'tone_chip.dart';
 
 /// Thẻ cấp độ gọn cho tab Thành tích: chip cấp, danh hiệu, thanh đoạn 9 cấp,
 /// tiến độ lên cấp kế. Số liệu lấy thẳng từ backend (không tự suy XP).
@@ -40,29 +39,16 @@ class AchievementLevelCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ToneChip(
-                label: l10n.studentAchievementLevelBadge(level),
-                tone: AchTone.primary,
-              ),
-              Text(
-                l10n.studentW2LevelRoadmapTitle,
-                style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            ],
-          ),
-          AppSpacing.vGap8,
+          // Gọn: "Cấp 5 · Tinh hoa" + số huy hiệu, bỏ chip và danh hiệu dài
           Text(
-            LevelProgressData.resolveAcademicTitle(l10n, level),
+            l10n.studentLevelTitle(
+              level,
+              LevelProgressData.resolveShortTitle(l10n, level),
+            ),
             style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w900),
           ),
           Text(
-            '${LevelProgressData.resolveShortTitle(l10n, level)} · '
-            '${l10n.studentAchievementBadgeCount(earnedBadgesCount)}',
+            l10n.studentAchievementBadgeCount(earnedBadgesCount),
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
           AppSpacing.vGap12,

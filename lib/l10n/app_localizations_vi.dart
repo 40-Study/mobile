@@ -2564,7 +2564,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentPortfolioUnavailable => 'Portfolio chưa khả dụng';
 
   @override
-  String get studentPortfolioAccountCategory => 'TÀI KHOẢN HỌC VIÊN';
+  String get studentPortfolioAccountCategory => 'Tài khoản học viên';
 
   @override
   String get studentPortfolioProfileTitle => 'Thông tin cá nhân';
@@ -2705,7 +2705,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String studentAchievementLevelBadge(int level) {
-    return 'CẤP ĐỘ $level';
+    return 'Cấp $level';
+  }
+
+  @override
+  String studentLevelTitle(Object level, Object name) {
+    return 'Cấp $level · $name';
   }
 
   @override
@@ -2754,23 +2759,23 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String studentAchievementPodStreakValue(int count) {
-    return '$count Ngày';
+    return '$count ngày';
   }
 
   @override
-  String get studentAchievementPodStreakLabel => 'Chuỗi kỷ luật';
+  String get studentAchievementPodStreakLabel => 'Chuỗi ngày học';
 
   @override
   String studentAchievementPodHoursValue(String hours) {
-    return '$hours Giờ';
+    return '$hours giờ';
   }
 
   @override
-  String get studentAchievementPodHoursLabel => 'Tích lũy học';
+  String get studentAchievementPodHoursLabel => 'Đã học';
 
   @override
   String studentAchievementPodLessonsValue(int count) {
-    return '$count Bài';
+    return '$count bài';
   }
 
   @override
@@ -2789,7 +2794,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentAchievementLevelProgress => 'Tiến trình thăng cấp';
 
   @override
-  String get studentAchievementContinueTag => 'TIẾP TỤC HỌC';
+  String get studentAchievementContinueTag => 'Tiếp tục học';
 
   @override
   String get studentAchievementContinueCourseFallback => 'Khóa học của bạn';
@@ -2815,7 +2820,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentCertificateHeroOverline => 'HỒ SƠ NĂNG LỰC HỌC THUẬT';
+  String get studentCertificateHeroOverline => 'Hồ sơ năng lực học thuật';
 
   @override
   String get studentCertificateHeroTitle => 'Chứng chỉ & Văn bằng';
@@ -2825,13 +2830,13 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mỗi chứng chỉ có mã số để tra cứu xác thực';
 
   @override
-  String get studentCertificateCardTag => 'CHỨNG CHỈ HOÀN THÀNH';
+  String get studentCertificateCardTag => 'Chứng chỉ hoàn thành';
 
   @override
-  String get studentCertificateValidBadge => 'CÒN HIỆU LỰC';
+  String get studentCertificateValidBadge => 'Còn hiệu lực';
 
   @override
-  String get studentCertificateInvalidBadge => 'HẾT HIỆU LỰC';
+  String get studentCertificateInvalidBadge => 'Hết hiệu lực';
 
   @override
   String studentCertificateInstructor(String name) {
@@ -3155,7 +3160,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Ghi danh khoá học để viết đánh giá.';
 
   @override
-  String get studentNotesVideoDemoBadge => 'VIDEO MẪU (DEMO)';
+  String get studentNotesVideoDemoBadge => 'Video mẫu (demo)';
 
   @override
   String studentNotesTooLong(int max) {
@@ -4151,7 +4156,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentContestNowMarker => 'BÂY GIỜ';
+  String get studentContestNowMarker => 'Bây giờ';
 
   @override
   String get studentContestEnter => 'Vào thi';
@@ -4223,7 +4228,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentQuizQuestionPalette => 'Ma trận câu hỏi';
 
   @override
-  String get studentLearningCategory => 'HỌC PHẦN & KHÓA HỌC';
+  String get studentLearningCategory => 'Học phần & khóa học';
 
   @override
   String get studentLearningTitle => 'Học tập của tôi';
@@ -4335,67 +4340,67 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentW2CertificateOpenFailed => 'Không mở được liên kết';
 
   @override
-  String get studentW2AcademicTitle1 => 'Tân Khoa Nhập Môn';
+  String get studentW2AcademicTitle1 => 'Tân khoa nhập môn';
 
   @override
-  String get studentW2AcademicTitle2 => 'Tân Khoa Tinh Thông';
+  String get studentW2AcademicTitle2 => 'Tân khoa tinh thông';
 
   @override
-  String get studentW2AcademicTitle3 => 'Học Giả Tiến Bộ';
+  String get studentW2AcademicTitle3 => 'Học giả tiến bộ';
 
   @override
-  String get studentW2AcademicTitle4 => 'Học Giả Vững Vàng';
+  String get studentW2AcademicTitle4 => 'Học giả vững vàng';
 
   @override
-  String get studentW2AcademicTitle5 => 'Học Giả Tinh Hoa';
+  String get studentW2AcademicTitle5 => 'Học giả tinh hoa';
 
   @override
-  String get studentW2AcademicTitle6 => 'Học Viện Danh Dự';
+  String get studentW2AcademicTitle6 => 'Học viện danh dự';
 
   @override
-  String get studentW2AcademicTitle7 => 'Học Sĩ Uyên Bác';
+  String get studentW2AcademicTitle7 => 'Học sĩ uyên bác';
 
   @override
-  String get studentW2AcademicTitle8 => 'Học Sĩ Tinh Thông';
+  String get studentW2AcademicTitle8 => 'Học sĩ tinh thông';
 
   @override
-  String get studentW2AcademicTitle9 => 'Đại Học Sĩ ForteX';
+  String get studentW2AcademicTitle9 => 'Đại học sĩ ForteX';
 
   @override
-  String get studentW2AcademicShort1 => 'Tân Khoa';
+  String get studentW2AcademicShort1 => 'Tân khoa';
 
   @override
-  String get studentW2AcademicShort2 => 'Tinh Thông';
+  String get studentW2AcademicShort2 => 'Tinh thông';
 
   @override
-  String get studentW2AcademicShort3 => 'Tiến Bộ';
+  String get studentW2AcademicShort3 => 'Tiến bộ';
 
   @override
-  String get studentW2AcademicShort4 => 'Vững Vàng';
+  String get studentW2AcademicShort4 => 'Vững vàng';
 
   @override
-  String get studentW2AcademicShort5 => 'Tinh Hoa';
+  String get studentW2AcademicShort5 => 'Tinh hoa';
 
   @override
-  String get studentW2AcademicShort6 => 'Danh Dự';
+  String get studentW2AcademicShort6 => 'Danh dự';
 
   @override
-  String get studentW2AcademicShort7 => 'Uyên Bác';
+  String get studentW2AcademicShort7 => 'Uyên bác';
 
   @override
-  String get studentW2AcademicShort8 => 'Học Sĩ';
+  String get studentW2AcademicShort8 => 'Học sĩ';
 
   @override
-  String get studentW2AcademicJourneyLabel => 'HÀNH TRÌNH HỌC THUẬT';
+  String get studentW2AcademicJourneyLabel => 'Hành trình học thuật';
 
   @override
-  String get studentW2LevelRoadmapTitle => 'Bản Đồ Tiến Hóa Cấp Bậc';
+  String get studentW2LevelRoadmapTitle => 'Lộ trình cấp độ';
 
   @override
   String get studentW2InProgress => 'Đang diễn ra';
 
   @override
-  String get studentW2AchievementHeaderLabel => 'BẢNG VÀNG THÀNH TÍCH';
+  String get studentW2AchievementHeaderLabel => 'Bảng vàng thành tích';
 
   @override
   String get studentW2AchievementHeaderTitle => 'Thành tích & Điểm thưởng';
@@ -4424,10 +4429,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hoàn thành bài học để rinh về huy hiệu đầu tiên!';
 
   @override
-  String get studentW2HallOfFameLabel => 'PHÒNG TRUYỀN THỐNG';
+  String get studentW2HallOfFameLabel => 'Phòng truyền thống';
 
   @override
-  String get studentW2HallOfFameTitle => 'Bảng Vàng Danh Dự Học Viên';
+  String get studentW2HallOfFameTitle => 'Bảng vinh danh';
 
   @override
   String studentW2BadgesUnlocked(int earned, int total) {
@@ -4440,25 +4445,25 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentW2BadgePillLearning => '📚 Học tập';
+  String get studentW2BadgePillLearning => 'Học tập';
 
   @override
-  String get studentW2BadgePillHabit => '⚡ Thói quen';
+  String get studentW2BadgePillHabit => 'Thói quen';
 
   @override
-  String get studentW2BadgePillFeat => '⭐ Kỳ tích';
+  String get studentW2BadgePillFeat => 'Kỳ tích';
 
   @override
-  String get studentW2TierPlatinum => 'Hạng Bạch Kim';
+  String get studentW2TierPlatinum => 'Hạng bạch kim';
 
   @override
-  String get studentW2TierGold => 'Hạng Vàng';
+  String get studentW2TierGold => 'Hạng vàng';
 
   @override
-  String get studentW2TierSilver => 'Hạng Bạc';
+  String get studentW2TierSilver => 'Hạng bạc';
 
   @override
-  String get studentW2TierBronze => 'Hạng Đồng';
+  String get studentW2TierBronze => 'Hạng đồng';
 
   @override
   String studentW2AppVersion(String version, String build) {
@@ -6292,8 +6297,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentHomeGoalsSetTitle => 'Đặt mục tiêu hôm nay';
 
   @override
-  String get studentHomeGoalsSetSubtitle =>
-      'Tạo 1-2 thói quen học tập để bứt phá';
+  String get studentHomeGoalsSetSubtitle => 'Đặt 1–2 mục tiêu học cho hôm nay';
 
   @override
   String get studentHomeNoSessionTitle => 'Hôm nay không có ca học';
@@ -6306,7 +6310,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentHomeQuoteTitle => 'Quote hôm nay';
 
   @override
-  String get studentScheduleCategoryLabel => 'THỜI KHÓA BIỂU';
+  String get studentScheduleCategoryLabel => 'Thời khóa biểu';
 
   @override
   String get studentScheduleTitle => 'Lịch học';
@@ -6366,24 +6370,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGoalStatusInProgress => 'Đang thực hiện';
 
   @override
-  String get studentGoalsQuoteEmpty =>
-      'Thiết lập các mục tiêu học tập rõ ràng để bứt phá ngày hôm nay!';
+  String get studentGoalsQuoteEmpty => 'Đặt mục tiêu học rõ ràng cho hôm nay.';
 
   @override
   String get studentGoalsQuoteAllDone =>
-      'Tuyệt vời! Bạn đã hoàn thành 100% mục tiêu hôm nay 🎉';
+      'Bạn đã hoàn thành 100% mục tiêu hôm nay.';
 
   @override
   String get studentGoalsQuoteHalf =>
       'Cố gắng lên, chỉ còn một chút nữa để hoàn thành ngày!';
 
   @override
-  String get studentGoalsQuoteStarted =>
-      'Khởi đầu tuyệt vời! Hãy duy trì năng lượng học tập nhé 💪';
+  String get studentGoalsQuoteStarted => 'Khởi đầu tốt. Giữ nhịp học nhé.';
 
   @override
   String get studentGoalsQuoteNone =>
-      'Bắt đầu ngày học đầy hứng khởi bằng mục tiêu đầu tiên nào 🚀';
+      'Bắt đầu ngày học bằng mục tiêu đầu tiên.';
 
   @override
   String get studentGoalsZeroBadge => '0 mục tiêu';
@@ -6407,10 +6409,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGoalsSuggestionPrompt => 'Gợi ý:';
 
   @override
-  String get studentGoalsSuggestLesson => '📖 Học 1 bài mới';
+  String get studentGoalsSuggestLesson => 'Học 1 bài mới';
 
   @override
-  String get studentGoalsSuggestQuiz => '✍️ Làm trắc nghiệm';
+  String get studentGoalsSuggestQuiz => 'Làm trắc nghiệm';
 
   @override
   String get studentGoalsSuggestReview => '⏱ Ôn bài 30 phút';
@@ -9107,7 +9109,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentAllCoursesSortTitle => 'Tên A - Z';
 
   @override
-  String get studentAllCoursesOverviewLabel => 'TIẾN TRÌNH HỌC TẬP TỔNG QUAN';
+  String get studentAllCoursesOverviewLabel => 'Tiến trình học tập tổng quan';
 
   @override
   String get studentAllCoursesStatTotal => 'Tổng số';
@@ -9161,10 +9163,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentExploreSortPriceHigh => 'Giá: Cao đến Thấp';
 
   @override
-  String get studentExplorePriceFree => '🎁 Miễn phí';
+  String get studentExplorePriceFree => 'Miễn phí';
 
   @override
-  String get studentExplorePricePaid => '💳 Có phí';
+  String get studentExplorePricePaid => 'Có phí';
 
   @override
   String get studentExploreLoadError => 'Không thể tải danh sách khóa học';
@@ -9173,7 +9175,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentExploreSearchHint => 'Tìm khóa học, giảng viên, kỹ năng...';
 
   @override
-  String get studentExploreFeaturedBadge => 'KHÓA HỌC NỔI BẬT';
+  String get studentExploreFeaturedBadge => 'Khóa học nổi bật';
 
   @override
   String studentLessonCount(int count) {
@@ -9618,7 +9620,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentQuizResultShareTooltip => 'Khoe thành tích';
 
   @override
-  String get studentQuizResultAnalysisLabel => 'PHÂN TÍCH CHI TIẾT BÀI LÀM';
+  String get studentQuizResultAnalysisLabel => 'Phân tích chi tiết bài làm';
 
   @override
   String get studentQuizResultRetake => 'Làm lại bài kiểm tra';
@@ -9630,8 +9632,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentQuizResultEmptyCorrect => 'Không có câu hỏi nào đúng';
 
   @override
-  String get studentQuizResultEmptyWrong =>
-      'Tuyệt vời! Bạn không làm sai câu nào cả 🎉';
+  String get studentQuizResultEmptyWrong => 'Bạn không làm sai câu nào.';
 
   @override
   String get studentQuizResultEmptyAll =>
@@ -9682,7 +9683,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentCourseContentTitle => 'Nội dung khóa học';
 
   @override
-  String get studentCourseCompletedBadge => 'HOÀN THÀNH XUẤT SẮC';
+  String get studentCourseCompletedBadge => 'Hoàn thành xuất sắc';
 
   @override
   String get studentCourseCertificateTitle => 'Chứng chỉ hoàn thành khóa học';
@@ -9779,13 +9780,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentQuizReviewExplanation => 'Giải thích kiến thức';
 
   @override
-  String get studentQuizStampMastery => '★ CHỨNG NHẬN XUẤT SẮC ★';
+  String get studentQuizStampMastery => 'Xuất sắc';
 
   @override
-  String get studentQuizStampPassed => '✓ ĐẠT YÊU CẦU CHUẨN';
+  String get studentQuizStampPassed => 'Đạt yêu cầu';
 
   @override
-  String get studentQuizStampNeedsWork => '⚑ CẦN BỔ SUNG KIẾN THỨC';
+  String get studentQuizStampNeedsWork => 'Cần ôn thêm';
 
   @override
   String get studentQuizFeedbackPerfectTitle =>
@@ -9804,7 +9805,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn thể hiện tư duy học thuật vượt trội và sẵn sàng cho bài tiếp theo.';
 
   @override
-  String get studentQuizFeedbackPassedTitle => 'Chúc mừng bạn đã đạt! 👏';
+  String get studentQuizFeedbackPassedTitle => 'Chúc mừng, bạn đã đạt!';
 
   @override
   String get studentQuizFeedbackPassedDesc =>
@@ -9845,15 +9846,14 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentQuizNextUnlocked => 'BÀI HỌC KẾ TIẾP ĐÃ ĐƯỢC MỞ KHÓA';
+  String get studentQuizNextUnlocked => 'Bài học kế tiếp đã được mở khóa';
 
   @override
   String get studentQuizNextUnlockedDesc =>
       'Sẵn sàng tiến tới bài học tiếp theo trong lộ trình';
 
   @override
-  String get studentQuizNextLocked =>
-      'BÀI HỌC KẾ TIẾP TẠM KHÓA (CẦN ĐẠT ≥ 70%)';
+  String get studentQuizNextLocked => 'Bài kế tiếp tạm khoá (cần đạt ≥ 70%)';
 
   @override
   String studentQuizNextLockedDesc(int count) {
@@ -9862,7 +9862,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String studentQuizProgressLabel(int answered, int total) {
-    return 'TIẾN ĐỘ: $answered/$total CÂU';
+    return 'Tiến độ: $answered/$total câu';
   }
 
   @override
@@ -9870,7 +9870,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String studentQuizPaletteTitle(int answered, int total) {
-    return 'MA TRẬN CÂU HỎI ($answered/$total)';
+    return 'Danh sách câu hỏi ($answered/$total)';
   }
 
   @override
@@ -9949,7 +9949,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentQuizPaceCareful => 'Cẩn trọng';
 
   @override
-  String get studentQuizMetricTime => 'THỜI GIAN';
+  String get studentQuizMetricTime => 'Thời gian';
 
   @override
   String studentQuizMetricTimeLimit(int minutes) {
@@ -9957,10 +9957,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentQuizMetricSpeed => 'TỐC ĐỘ';
+  String get studentQuizMetricSpeed => 'Tốc độ';
 
   @override
-  String get studentQuizMetricAccuracy => 'CHÍNH XÁC';
+  String get studentQuizMetricAccuracy => 'Độ chính xác';
 
   @override
   String studentQuizMetricCorrectPercent(int percent) {
@@ -9968,11 +9968,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentQuizMetricReward => 'PHẦN THƯỞNG';
+  String get studentQuizMetricReward => 'Phần thưởng';
 
   @override
   String studentQuizMetricStreak(int days) {
-    return '🔥 Chuỗi $days ngày';
+    return 'Chuỗi $days ngày';
   }
 
   @override
