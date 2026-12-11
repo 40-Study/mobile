@@ -2108,6 +2108,30 @@ abstract class AppLocalizations {
   /// **'Dark theme'**
   String get settingsDarkTheme;
 
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Color mode'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Match device'**
+  String get settingsThemeSystem;
+
   /// No description provided for @helpCenterTitle.
   ///
   /// In en, this message translates to:

@@ -158,11 +158,15 @@ class _LearningScreenState extends State<LearningScreen> {
 
   Widget _statPills(AppLocalizations l10n, List<EnrollmentModel> all) {
     final completed = all.where((e) => e.progressPercentage >= 100).length;
+    // Cùng điều kiện với filter "Đang học": bỏ khoá chưa bắt đầu (0%)
+    final inProgress = all
+        .where((e) => e.progressPercentage > 0 && e.progressPercentage < 100)
+        .length;
     final lessons = all.fold<int>(0, (sum, e) => sum + e.completedLessons);
     return StatPills(
       items: [
         StatPillItem(
-          value: '${all.length - completed}',
+          value: '$inProgress',
           label: l10n.studentLearningStatInProgress,
         ),
         StatPillItem(

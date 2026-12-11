@@ -2749,6 +2749,41 @@ class S {
     );
   }
 
+  /// `Color mode`
+  String get settingsTheme {
+    return Intl.message(
+      'Color mode',
+      name: 'settingsTheme',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Light`
+  String get settingsThemeLight {
+    return Intl.message(
+      'Light',
+      name: 'settingsThemeLight',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Dark`
+  String get settingsThemeDark {
+    return Intl.message('Dark', name: 'settingsThemeDark', desc: '', args: []);
+  }
+
+  /// `Match device`
+  String get settingsThemeSystem {
+    return Intl.message(
+      'Match device',
+      name: 'settingsThemeSystem',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Help center`
   String get helpCenterTitle {
     return Intl.message(
@@ -30587,6 +30622,26 @@ class S {
       'Streak reminders',
       name: 'settingsNotifStreakReminders',
       desc: 'Switch: push_streak_reminders',
+      args: [],
+    );
+  }
+
+  /// `Alert when my child loses focus`
+  String get settingsNotifChildFocusAlerts {
+    return Intl.message(
+      'Alert when my child loses focus',
+      name: 'settingsNotifChildFocusAlerts',
+      desc: 'Parent switch: push_child_focus_alerts (child_distracted)',
+      args: [],
+    );
+  }
+
+  /// `When your child switches apps or leaves the screen a lot during a video lesson`
+  String get settingsNotifChildFocusAlertsHint {
+    return Intl.message(
+      'When your child switches apps or leaves the screen a lot during a video lesson',
+      name: 'settingsNotifChildFocusAlertsHint',
+      desc: 'Subtitle under the child focus alert switch',
       args: [],
     );
   }

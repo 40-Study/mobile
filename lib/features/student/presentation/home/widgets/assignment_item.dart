@@ -27,8 +27,11 @@ class AssignmentItem extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final status = assignment.statusAt(now);
     // Graded dùng token success thay màu cứng
+    // Không có hạn nộp → màu trung tính, không tô như cảnh báo
     final color = status == StudentAssignmentStatus.graded
         ? context.tokens.success
+        : status == StudentAssignmentStatus.todo && assignment.dueDate == null
+        ? cs.onSurfaceVariant
         : assignmentStatusColor(cs, status);
     final subtitle = assignmentSubtitle(
       courseName: assignment.courseName,

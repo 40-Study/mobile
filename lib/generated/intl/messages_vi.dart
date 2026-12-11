@@ -4700,6 +4700,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "settingsNotifAchievements": MessageLookupByLibrary.simpleMessage(
       "Thành tích, chứng chỉ và điểm",
     ),
+    "settingsNotifChildFocusAlerts": MessageLookupByLibrary.simpleMessage(
+      "Cảnh báo con mất tập trung",
+    ),
+    "settingsNotifChildFocusAlertsHint": MessageLookupByLibrary.simpleMessage(
+      "Khi con chuyển ứng dụng, rời màn hình nhiều lúc học video",
+    ),
     "settingsNotifCourseUpdates": MessageLookupByLibrary.simpleMessage(
       "Cập nhật khoá học và bài mới",
     ),
@@ -4729,6 +4735,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "settingsScheduleReminders": MessageLookupByLibrary.simpleMessage(
       "Nhắc lịch học",
+    ),
+    "settingsTheme": MessageLookupByLibrary.simpleMessage("Chế độ màu"),
+    "settingsThemeDark": MessageLookupByLibrary.simpleMessage("Tối"),
+    "settingsThemeLight": MessageLookupByLibrary.simpleMessage("Sáng"),
+    "settingsThemeSystem": MessageLookupByLibrary.simpleMessage(
+      "Theo hệ thống",
     ),
     "settingsTitle": MessageLookupByLibrary.simpleMessage("Cài đặt"),
     "settingsVersion": MessageLookupByLibrary.simpleMessage("Phiên bản"),

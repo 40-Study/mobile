@@ -288,7 +288,9 @@ class _StudentShellState extends State<StudentShell>
               },
               children: List.generate(
                 StudentTab.values.length,
-                (index) => _buildTab(context, index, userData.name),
+                // Giữ state tab khi vuốt/đổi tab, tránh tải lại và skeleton
+                (index) =>
+                    _KeepAlive(child: _buildTab(context, index, userData.name)),
               ),
             ),
           ),
@@ -410,5 +412,26 @@ class _MessagesUnreadCount extends StatelessWidget {
       builder: (context, total) =>
           total > 0 ? AppDrawerBadge(count: total) : const SizedBox.shrink(),
     );
+  }
+}
+
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

@@ -87,8 +87,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       ];
     } else {
       items = [
+        // "Sắp đến hạn" chỉ giữ bài chưa nộp; bài đã nộp/đã chấm xem ở "Xem tất cả"
         for (final a in mine)
-          if (a.statusAt(now) != StudentAssignmentStatus.graded)
+          if (_isOpen(a.statusAt(now)))
             a.withCourse(
               courseName: byId[a.id]?.courseName,
               enrollmentId: byId[a.id]?.enrollmentId,
@@ -96,16 +97,16 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       ];
     }
     items.sort((a, b) => compareStudentAssignments(a, b, now));
-    final openCount = items.where((a) {
-      final status = a.statusAt(now);
-      return status == StudentAssignmentStatus.todo ||
-          status == StudentAssignmentStatus.overdue;
-    }).length;
+    final openCount = items.where((a) => _isOpen(a.statusAt(now))).length;
     return (
       items: items.take(homeAssignmentLimit).toList(),
       openCount: openCount,
     );
   }
+
+  static bool _isOpen(StudentAssignmentStatus status) =>
+      status == StudentAssignmentStatus.todo ||
+      status == StudentAssignmentStatus.overdue;
 
   Future<void> _onClassCourseRequested(
     HomeClassCourseRequested event,

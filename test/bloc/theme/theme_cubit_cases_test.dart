@@ -21,10 +21,10 @@ void main() {
       return (cubit, prefs);
     }
 
-    test('should start light when nothing is saved', () async {
+    test('should follow the system when nothing is saved', () async {
       final (cubit, _) = await build({});
       await cubit.loadTheme();
-      expect(cubit.themeMode, ThemeMode.light);
+      expect(cubit.themeMode, ThemeMode.system);
     });
 
     test('should persist dark mode and restore it on next start', () async {
@@ -48,10 +48,10 @@ void main() {
       expect(cubit.state.mode, AppThemeMode.dark);
     });
 
-    test('should fall back to light for a corrupt saved index', () async {
+    test('should fall back to system for a corrupt saved index', () async {
       final (cubit, _) = await build({'app_theme': 42});
       await cubit.loadTheme();
-      expect(cubit.state.mode, AppThemeMode.light);
+      expect(cubit.state.mode, AppThemeMode.system);
     });
 
     test('should keep high contrast when switching mode', () async {

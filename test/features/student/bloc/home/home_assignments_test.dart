@@ -20,7 +20,7 @@ StudentAssignment _a(
 
 void main() {
   group('HomeBloc.homeAssignments', () {
-    test('should hide graded and keep submitted with status', () {
+    test('should hide graded and submitted assignments', () {
       final home = HomeBloc.homeAssignments(
         pending: const [],
         mine: [
@@ -31,11 +31,11 @@ void main() {
         now: _now,
       );
 
-      expect(home.items.map((a) => a.id), ['todo', 'submitted']);
+      expect(home.items.map((a) => a.id), ['todo']);
       expect(home.openCount, 1);
     });
 
-    test('should order overdue, todo by due date, then submitted', () {
+    test('should order overdue, then todo by due date', () {
       final home = HomeBloc.homeAssignments(
         pending: const [],
         mine: [
@@ -53,7 +53,6 @@ void main() {
         'soon',
         'later',
         'no-due',
-        'submitted',
       ]);
       expect(home.openCount, 4);
     });

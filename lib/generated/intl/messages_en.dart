@@ -4753,6 +4753,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "settingsNotifAchievements": MessageLookupByLibrary.simpleMessage(
       "Achievements, certificates and points",
     ),
+    "settingsNotifChildFocusAlerts": MessageLookupByLibrary.simpleMessage(
+      "Alert when my child loses focus",
+    ),
+    "settingsNotifChildFocusAlertsHint": MessageLookupByLibrary.simpleMessage(
+      "When your child switches apps or leaves the screen a lot during a video lesson",
+    ),
     "settingsNotifCourseUpdates": MessageLookupByLibrary.simpleMessage(
       "Course updates and new lessons",
     ),
@@ -4785,6 +4791,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "settingsScheduleReminders": MessageLookupByLibrary.simpleMessage(
       "Schedule reminders",
     ),
+    "settingsTheme": MessageLookupByLibrary.simpleMessage("Color mode"),
+    "settingsThemeDark": MessageLookupByLibrary.simpleMessage("Dark"),
+    "settingsThemeLight": MessageLookupByLibrary.simpleMessage("Light"),
+    "settingsThemeSystem": MessageLookupByLibrary.simpleMessage("Match device"),
     "settingsTitle": MessageLookupByLibrary.simpleMessage("Settings"),
     "settingsVersion": MessageLookupByLibrary.simpleMessage("Version"),
     "settingsWifiDownload": MessageLookupByLibrary.simpleMessage(

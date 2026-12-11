@@ -18,8 +18,9 @@ enum AppThemeMode {
   }
 
   static AppThemeMode fromIndex(int? value) {
+    // Chưa chọn/giá trị hỏng → theo hệ thống
     if (value == null || value < 0 || value >= AppThemeMode.values.length) {
-      return AppThemeMode.light;
+      return AppThemeMode.system;
     }
     return AppThemeMode.values[value];
   }
@@ -30,17 +31,15 @@ enum AppThemeMode {
         return AppThemeMode.dark;
       case 3:
         return AppThemeMode.light;
-      case 1:
-        return AppThemeMode.system;
       default:
-        return AppThemeMode.light;
+        return AppThemeMode.system;
     }
   }
 }
 
 class AppThemeSettings extends Equatable {
   const AppThemeSettings({
-    this.mode = AppThemeMode.light,
+    this.mode = AppThemeMode.system,
     this.highContrast = false,
   });
 

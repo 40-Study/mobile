@@ -53,7 +53,7 @@ class SettingsScreen extends StatelessWidget {
           children: [
             _SectionTitle(title: l10n.settingsAppearance),
             const _SettingsCard(
-              children: [_ThemeToggle(), _RowDivider(), _LanguageTile()],
+              children: [_ThemeTile(), _RowDivider(), _LanguageTile()],
             ),
 
             if (teacher) ...[
@@ -628,25 +628,64 @@ class _LanguageTile extends StatelessWidget {
   }
 }
 
-class _ThemeToggle extends StatelessWidget {
-  const _ThemeToggle();
+// Chọn giao diện: theo hệ thống / sáng / tối
+class _ThemeTile extends StatelessWidget {
+  const _ThemeTile();
+
+  static String label(AppLocalizations l10n, AppThemeMode mode) =>
+      switch (mode) {
+        AppThemeMode.system => l10n.settingsThemeSystem,
+        AppThemeMode.light => l10n.settingsThemeLight,
+        AppThemeMode.dark => l10n.settingsThemeDark,
+      };
 
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
-    final themeCubit = context.watch<ThemeCubit>();
-    final isDark = themeCubit.state.themeMode == ThemeMode.dark;
+    final mode = context.watch<ThemeCubit>().state.mode;
 
-    return ListTile(
-      minTileHeight: 56,
-      leading: _LeadIcon(isDark ? Icons.dark_mode : Icons.light_mode),
-      title: Text(l10n.settingsDarkTheme, style: tt.titleSmall),
-      trailing: Switch.adaptive(
-        value: isDark,
-        onChanged: (v) =>
-            themeCubit.setThemeMode(v ? AppThemeMode.dark : AppThemeMode.light),
-      ),
+    return _SettingsTile(
+      key: const Key('settings_theme'),
+      icon: Theme.of(context).brightness == Brightness.dark
+          ? Icons.dark_mode
+          : Icons.light_mode,
+      title: l10n.settingsTheme,
+      trailing: Text(label(l10n, mode), style: tt.bodySmall),
+      onTap: () => _pick(context, mode),
     );
+  }
+
+  Future<void> _pick(BuildContext context, AppThemeMode current) async {
+    final cubit = context.read<ThemeCubit>();
+    final picked = await showModalBottomSheet<AppThemeMode>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final l10n = AppLocalizations.of(sheetContext)!;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final option in const [
+                AppThemeMode.system,
+                AppThemeMode.light,
+                AppThemeMode.dark,
+              ])
+                ListTile(
+                  key: Key('settings_theme_${option.name}'),
+                  title: Text(label(l10n, option)),
+                  trailing: current == option
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  onTap: () => Navigator.pop(sheetContext, option),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+    if (picked == null || picked == current) return;
+    await cubit.setThemeMode(picked);
   }
 }

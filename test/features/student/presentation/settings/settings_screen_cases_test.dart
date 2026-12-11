@@ -108,24 +108,40 @@ void main() {
       expect(prefs.containsKey('app_locale'), isFalse);
     }, timeout: const Timeout(Duration(seconds: 60)));
 
-    testWidgets('should persist dark theme when appearance switch is tapped', (
+    testWidgets('should persist dark theme picked from appearance sheet', (
       tester,
     ) async {
       await pump(tester);
-      final copy = AppLocalizations.of(
-        tester.element(find.byType(SettingsScreen)),
-      )!;
-      final tile = find.ancestor(
-        of: find.text(copy.settingsDarkTheme),
-        matching: find.byType(ListTile),
-      );
-      await tester.tap(
-        find.descendant(of: tile, matching: find.byType(Switch)),
-      );
+      await tester.tap(find.byKey(const Key('settings_theme')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings_theme_dark')));
       await tester.pumpAndSettle();
 
       expect(theme.state.mode, AppThemeMode.dark);
       expect(prefs.getInt('app_theme'), AppThemeMode.dark.index);
+      expect(
+        Theme.of(tester.element(find.byType(SettingsScreen))).brightness,
+        Brightness.dark,
+      );
+    }, timeout: const Timeout(Duration(seconds: 60)));
+
+    testWidgets('should save system theme picked from appearance sheet', (
+      tester,
+    ) async {
+      await theme.setThemeMode(AppThemeMode.dark);
+      await pump(tester);
+      await tester.tap(find.byKey(const Key('settings_theme')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings_theme_system')));
+      await tester.pumpAndSettle();
+
+      expect(theme.state.mode, AppThemeMode.system);
+      expect(prefs.getInt('app_theme'), AppThemeMode.system.index);
+
+      // Theo hệ thống: máy chuyển tối thì app chuyển tối
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await tester.pumpAndSettle();
       expect(
         Theme.of(tester.element(find.byType(SettingsScreen))).brightness,
         Brightness.dark,
@@ -165,8 +181,8 @@ void main() {
       }
       expect(find.text('1.0x'), findsNothing);
       expect(find.text('24 MB'), findsNothing);
-      // Còn lại đúng 1 switch thật: dark theme
-      expect(find.byType(Switch), findsOneWidget);
+      // Giao diện chọn qua sheet, không còn switch giả
+      expect(find.byType(Switch), findsNothing);
     }, timeout: const Timeout(Duration(seconds: 60)));
 
     for (final language in ['vi', 'en']) {

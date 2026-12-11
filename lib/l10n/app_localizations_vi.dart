@@ -1061,6 +1061,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsDarkTheme => 'Giao diện tối';
 
   @override
+  String get settingsTheme => 'Chế độ màu';
+
+  @override
+  String get settingsThemeLight => 'Sáng';
+
+  @override
+  String get settingsThemeDark => 'Tối';
+
+  @override
+  String get settingsThemeSystem => 'Theo hệ thống';
+
+  @override
   String get helpCenterTitle => 'Trung tâm hỗ trợ';
 
   @override

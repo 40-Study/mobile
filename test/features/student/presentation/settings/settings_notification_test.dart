@@ -244,7 +244,7 @@ void main() {
 
       expect(repo.fetchCount, 2);
       expect(find.byKey(const Key('settings_notif_error')), findsNothing);
-      expect(find.byType(Switch), findsNWidgets(6));
+      expect(find.byType(Switch), findsNWidgets(5));
     });
 
     testWidgets('should show loading indicator while fetching', (tester) async {
