@@ -80,7 +80,7 @@ void main() {
     setUp(() async {
       SharedPreferences.setMockInitialValues({'app_locale': 'vi'});
       PackageInfo.setMockInitialValues(
-        appName: '40Study',
+        appName: 'ForteX',
         packageName: 'com.example.study',
         version: '1.0.0',
         buildNumber: '1',

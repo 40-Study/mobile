@@ -166,7 +166,7 @@ void main() {
 
       // Coding làm trên app: đăng ký như quiz, không còn ghi chú "làm trên web"
       expect(
-        find.text('Cuộc thi lập trình làm trên web 40Study.'),
+        find.text('Cuộc thi lập trình làm trên web ForteX.'),
         findsNothing,
       );
       expect(find.byKey(const Key('contest_join')), findsOneWidget);

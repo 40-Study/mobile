@@ -1348,7 +1348,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teacherEditOnWebCodingContest =>
-      'Coding contests need their problems and test cases edited on the 40Study website (Teacher → Contests). The app can only edit multiple-choice contests.';
+      'Coding contests need their problems and test cases edited on the ForteX website (Teacher → Contests). The app can only edit multiple-choice contests.';
 
   @override
   String get teacherGotIt => 'Got it';
@@ -2483,7 +2483,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentAssignmentSubmitOnWeb =>
-      'Submit this assignment on the 40Study website. The app does not support submitting yet.';
+      'Submit this assignment on the ForteX website. The app does not support submitting yet.';
 
   @override
   String get studentAssignmentLateAllowed =>
@@ -4023,7 +4023,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentContestCodingOnWeb =>
-      'Coding contests are done on the 40Study website.';
+      'Coding contests are done on the ForteX website.';
 
   @override
   String get studentContestJoin => 'Join contest';

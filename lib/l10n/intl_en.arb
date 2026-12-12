@@ -652,7 +652,7 @@
   "@teacherEditOnWeb": {
     "description": "Button/dialog title for coding contests editable only on web"
   },
-  "teacherEditOnWebCodingContest": "Coding contests need their problems and test cases edited on the 40Study website (Teacher → Contests). The app can only edit multiple-choice contests.",
+  "teacherEditOnWebCodingContest": "Coding contests need their problems and test cases edited on the ForteX website (Teacher → Contests). The app can only edit multiple-choice contests.",
   "@teacherEditOnWebCodingContest": {
     "description": "Dialog body explaining coding contests are edited on web"
   },
@@ -1381,7 +1381,7 @@
   "@studentAssignmentGradedMessage": {
     "description": "Student class assignments"
   },
-  "studentAssignmentSubmitOnWeb": "Submit this assignment on the 40Study website. The app does not support submitting yet.",
+  "studentAssignmentSubmitOnWeb": "Submit this assignment on the ForteX website. The app does not support submitting yet.",
   "@studentAssignmentSubmitOnWeb": {
     "description": "Student class assignments"
   },
@@ -3347,7 +3347,7 @@
       }
     }
   },
-  "studentContestCodingOnWeb": "Coding contests are done on the 40Study website.",
+  "studentContestCodingOnWeb": "Coding contests are done on the ForteX website.",
   "@studentContestCodingOnWeb": {
     "description": "studentContestCodingOnWeb"
   },

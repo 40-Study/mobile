@@ -1349,7 +1349,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get teacherEditOnWebCodingContest =>
-      'Cuộc thi lập trình cần sửa đề bài và testcase trên web 40Study (Giáo viên → Cuộc thi). Ứng dụng chỉ sửa được cuộc thi trắc nghiệm.';
+      'Cuộc thi lập trình cần sửa đề bài và testcase trên web ForteX (Giáo viên → Cuộc thi). Ứng dụng chỉ sửa được cuộc thi trắc nghiệm.';
 
   @override
   String get teacherGotIt => 'Đã hiểu';
@@ -2440,7 +2440,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studentAssignmentSubmitOnWeb =>
-      'Bài tập này nộp trên web 40Study. Ứng dụng chưa hỗ trợ nộp bài.';
+      'Bài tập này nộp trên web ForteX. Ứng dụng chưa hỗ trợ nộp bài.';
 
   @override
   String get studentAssignmentLateAllowed =>
@@ -3811,7 +3811,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studentContestCodingOnWeb =>
-      'Cuộc thi lập trình làm trên web 40Study.';
+      'Cuộc thi lập trình làm trên web ForteX.';
 
   @override
   String get studentContestJoin => 'Đăng ký tham gia';

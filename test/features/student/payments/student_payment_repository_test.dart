@@ -88,7 +88,7 @@ void main() {
           'bank_transfer_info': {
             'bank_name': 'MB Bank',
             'account_number': '999',
-            'account_name': 'CTCP 40Study',
+            'account_name': 'CTCP ForteX',
             'content': '40STUDY PAY9',
           },
           'amount': '45000',
@@ -99,7 +99,7 @@ void main() {
         'o1',
         'bank_transfer',
       )).valueOrNull!;
-      expect(intent.accountName, 'CTCP 40Study');
+      expect(intent.accountName, 'CTCP ForteX');
       expect(intent.amount, 45000);
     });
 

@@ -5124,7 +5124,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "To do",
     ),
     "studentAssignmentSubmitOnWeb": MessageLookupByLibrary.simpleMessage(
-      "Submit this assignment on the 40Study website. The app does not support submitting yet.",
+      "Submit this assignment on the ForteX website. The app does not support submitting yet.",
     ),
     "studentAssignmentSubmittedAt": m206,
     "studentAssignmentSubmittedOnWeb": MessageLookupByLibrary.simpleMessage(
@@ -5984,7 +5984,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Contest certificate",
     ),
     "studentContestCodingOnWeb": MessageLookupByLibrary.simpleMessage(
-      "Coding contests are done on the 40Study website.",
+      "Coding contests are done on the ForteX website.",
     ),
     "studentContestContinue": MessageLookupByLibrary.simpleMessage("Continue"),
     "studentContestCourse": m265,
@@ -10903,7 +10903,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherEdit": MessageLookupByLibrary.simpleMessage("Edit"),
     "teacherEditOnWeb": MessageLookupByLibrary.simpleMessage("Edit on web"),
     "teacherEditOnWebCodingContest": MessageLookupByLibrary.simpleMessage(
-      "Coding contests need their problems and test cases edited on the 40Study website (Teacher → Contests). The app can only edit multiple-choice contests.",
+      "Coding contests need their problems and test cases edited on the ForteX website (Teacher → Contests). The app can only edit multiple-choice contests.",
     ),
     "teacherEnrollmentsEmpty": MessageLookupByLibrary.simpleMessage(
       "No students have enrolled in this course yet.",

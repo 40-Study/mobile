@@ -3520,10 +3520,10 @@ class S {
     );
   }
 
-  /// `Coding contests need their problems and test cases edited on the 40Study website (Teacher → Contests). The app can only edit multiple-choice contests.`
+  /// `Coding contests need their problems and test cases edited on the ForteX website (Teacher → Contests). The app can only edit multiple-choice contests.`
   String get teacherEditOnWebCodingContest {
     return Intl.message(
-      'Coding contests need their problems and test cases edited on the 40Study website (Teacher → Contests). The app can only edit multiple-choice contests.',
+      'Coding contests need their problems and test cases edited on the ForteX website (Teacher → Contests). The app can only edit multiple-choice contests.',
       name: 'teacherEditOnWebCodingContest',
       desc: 'Dialog body explaining coding contests are edited on web',
       args: [],
@@ -6559,10 +6559,10 @@ class S {
     );
   }
 
-  /// `Submit this assignment on the 40Study website. The app does not support submitting yet.`
+  /// `Submit this assignment on the ForteX website. The app does not support submitting yet.`
   String get studentAssignmentSubmitOnWeb {
     return Intl.message(
-      'Submit this assignment on the 40Study website. The app does not support submitting yet.',
+      'Submit this assignment on the ForteX website. The app does not support submitting yet.',
       name: 'studentAssignmentSubmitOnWeb',
       desc: 'Student class assignments',
       args: [],
@@ -10516,10 +10516,10 @@ class S {
     );
   }
 
-  /// `Coding contests are done on the 40Study website.`
+  /// `Coding contests are done on the ForteX website.`
   String get studentContestCodingOnWeb {
     return Intl.message(
-      'Coding contests are done on the 40Study website.',
+      'Coding contests are done on the ForteX website.',
       name: 'studentContestCodingOnWeb',
       desc: 'studentContestCodingOnWeb',
       args: [],

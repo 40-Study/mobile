@@ -2627,7 +2627,7 @@ abstract class AppLocalizations {
   /// Dialog body explaining coding contests are edited on web
   ///
   /// In en, this message translates to:
-  /// **'Coding contests need their problems and test cases edited on the 40Study website (Teacher → Contests). The app can only edit multiple-choice contests.'**
+  /// **'Coding contests need their problems and test cases edited on the ForteX website (Teacher → Contests). The app can only edit multiple-choice contests.'**
   String get teacherEditOnWebCodingContest;
 
   /// Dismiss dialog button
@@ -4458,7 +4458,7 @@ abstract class AppLocalizations {
   /// Student class assignments
   ///
   /// In en, this message translates to:
-  /// **'Submit this assignment on the 40Study website. The app does not support submitting yet.'**
+  /// **'Submit this assignment on the ForteX website. The app does not support submitting yet.'**
   String get studentAssignmentSubmitOnWeb;
 
   /// Student class assignments
@@ -6798,7 +6798,7 @@ abstract class AppLocalizations {
   /// studentContestCodingOnWeb
   ///
   /// In en, this message translates to:
-  /// **'Coding contests are done on the 40Study website.'**
+  /// **'Coding contests are done on the ForteX website.'**
   String get studentContestCodingOnWeb;
 
   /// studentContestJoin

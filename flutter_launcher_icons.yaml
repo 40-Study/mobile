@@ -3,7 +3,7 @@
 flutter_launcher_icons:
   image_path: "assets/app_icon/icon.png"
   android: "ic_launcher"
-  adaptive_icon_background: "#3D5FC4"
+  adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/app_icon/icon_foreground.png"
   adaptive_icon_foreground_inset: 12
   adaptive_icon_monochrome: "assets/app_icon/icon_monochrome.png"

@@ -5,7 +5,7 @@ import 'app_radius.dart';
 import 'app_tokens.dart';
 import 'learning_palette.dart';
 
-/// The visual foundation for 40Study.
+/// The visual foundation for ForteX.
 ///
 /// The palette is intentionally restrained: neutral surfaces carry the UI,
 /// blue communicates action, and teal/amber are reserved for status.

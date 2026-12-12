@@ -134,7 +134,7 @@ class PortfolioProject extends Equatable {
   final List<String> techStack;
   final List<String> highlights;
 
-  /// "Xác thực 40Study" | "Tự bổ sung" do AI gắn; app giữ nguyên.
+  /// "Xác thực ForteX" | "Tự bổ sung" do AI gắn; app giữ nguyên.
   final String source;
 
   Map<String, dynamic> toJson() => {

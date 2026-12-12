@@ -112,7 +112,7 @@ void main() {
       expect(find.text('Lớp 10A1'), findsOneWidget);
       expect(
         find.text(
-          'Bài tập này nộp trên web 40Study. Ứng dụng chưa hỗ trợ nộp bài.',
+          'Bài tập này nộp trên web ForteX. Ứng dụng chưa hỗ trợ nộp bài.',
         ),
         findsOneWidget,
       );

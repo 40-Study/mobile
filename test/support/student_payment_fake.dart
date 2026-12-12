@@ -40,7 +40,7 @@ final testCoinPurchase = CoinPurchase(
   paymentReference: 'COINABC123',
   bankName: 'MB Bank',
   accountNumber: '080123456789',
-  accountName: 'CTCP Giao duc 40Study',
+  accountName: 'CTCP Giao duc ForteX',
   transferContent: '40STUDY COINABC123',
 );
 

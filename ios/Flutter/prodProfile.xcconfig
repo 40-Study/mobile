@@ -2,5 +2,5 @@
 #include "Generated.xcconfig"
 
 ASSET_PREFIX=prod
-BUNDLE_NAME=Template
-BUNDLE_DISPLAY_NAME=Template
+BUNDLE_NAME=ForteX
+BUNDLE_DISPLAY_NAME=ForteX
