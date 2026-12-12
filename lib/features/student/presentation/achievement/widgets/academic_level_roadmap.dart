@@ -979,7 +979,7 @@ class _HeroZenithEmblem extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Text('⚡', style: TextStyle(fontSize: 12)),
+              Icon(Icons.bolt_rounded, size: 14, color: p.infoStrong),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -1109,7 +1109,7 @@ class _SatellitePod extends StatelessWidget {
               ? null
               : [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
+                    color: cs.shadow.withValues(alpha: 0.03),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),

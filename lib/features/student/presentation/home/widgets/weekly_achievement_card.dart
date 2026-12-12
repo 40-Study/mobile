@@ -19,7 +19,6 @@ class WeeklyAchievementCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final isLight = Theme.of(context).brightness == Brightness.light;
     final l10n = AppLocalizations.of(context)!;
     // level_progress là % trong cấp (backend); không bịa mẫu số XP.
     final xpProgress = stats.levelProgressRatio;
@@ -36,7 +35,7 @@ class WeeklyAchievementCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: isLight ? Colors.white : cs.surface,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(
           color: cs.outlineVariant.withValues(alpha: 0.6),

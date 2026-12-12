@@ -120,36 +120,6 @@ class CertificateTopBar extends StatelessWidget {
   }
 }
 
-class CertificateIconButton extends StatelessWidget {
-  const CertificateIconButton({
-    super.key,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: cs.surface,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
-        ),
-        child: Icon(icon, size: 20, color: cs.onSurface),
-      ),
-    );
-  }
-}
-
 class CertificateMoreOption extends StatelessWidget {
   const CertificateMoreOption({
     super.key,

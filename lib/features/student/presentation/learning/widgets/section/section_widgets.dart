@@ -27,7 +27,6 @@ class SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final isLight = Theme.of(context).brightness == Brightness.light;
     final lessons = section.lessons ?? [];
     final completedCount = lessons
         .where((l) => l.progress?.status == 'completed')
@@ -37,7 +36,7 @@ class SectionCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       decoration: BoxDecoration(
-        color: isLight ? Colors.white : cs.surface,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(
           color: cs.outlineVariant.withValues(alpha: 0.6),

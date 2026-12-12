@@ -15,7 +15,6 @@ class ScheduleTimeline extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final isLight = Theme.of(context).brightness == Brightness.light;
 
     if (items.isEmpty) {
       final quote = MotivationalQuote.scheduleForDate(DateTime.now());
@@ -24,7 +23,7 @@ class ScheduleTimeline extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: isLight ? Colors.white : cs.surface,
+          color: cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
             color: cs.outlineVariant.withValues(alpha: 0.6),
@@ -143,7 +142,7 @@ class ScheduleTimeline extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: isLight ? Colors.white : cs.surface,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: cs.outlineVariant.withValues(alpha: 0.6),
@@ -190,7 +189,7 @@ class ScheduleSingleCard extends StatelessWidget {
     return RepaintBoundary(
       child: Container(
         decoration: BoxDecoration(
-          color: isLight ? Colors.white : cs.surface,
+          color: cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: cs.outlineVariant.withValues(alpha: 0.6),

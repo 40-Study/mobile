@@ -33,6 +33,7 @@ class QuizErrorView extends StatelessWidget {
             Row(
               children: [
                 IconButton(
+                  tooltip: AppLocalizations.of(context)!.close,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded),
                 ),

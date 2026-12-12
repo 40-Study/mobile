@@ -137,6 +137,8 @@ class ContinueLearningCard extends StatelessWidget {
                                 alignment: Alignment.center,
                                 child: Text(
                                   _getInstructorInitial(instructorName),
+                                  // Vòng tròn 18px cố định: không scale, tên đầy đủ đã hiện bên cạnh
+                                  textScaler: TextScaler.noScaling,
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,

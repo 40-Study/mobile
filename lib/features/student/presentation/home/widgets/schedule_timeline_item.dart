@@ -118,7 +118,10 @@ class ScheduleTimelineItem extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: accent,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
+                        border: Border.all(
+                          color: cs.surfaceContainerLowest,
+                          width: 2,
+                        ),
                         boxShadow: data.isActive
                             ? [
                                 BoxShadow(

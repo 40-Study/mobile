@@ -173,6 +173,7 @@ void showQuestionPaletteBottomSheet({
                     ),
                   ),
                   IconButton(
+                    tooltip: AppLocalizations.of(ctx)!.close,
                     icon: const Icon(Icons.close_rounded, size: 20),
                     onPressed: () => Navigator.of(ctx).pop(),
                   ),

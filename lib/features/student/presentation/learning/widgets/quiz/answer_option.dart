@@ -61,19 +61,19 @@ class _AnswerOptionState extends State<AnswerOption> {
       cardBg = isDark
           ? const Color(0xFF1E3A8A).withValues(alpha: 0.2)
           : const Color(0xFFF8FAFF); // 3% Blue Tint
-      borderColor = const Color(0xFF2563EB); // Academic Royal Blue
+      borderColor = cs.primary;
       borderWidth = 1.2;
     } else {
-      cardBg = isDark ? cs.surfaceContainerLowest : Colors.white;
+      cardBg = cs.surfaceContainerLowest;
       borderColor = cs.slate200.withValues(alpha: 0.8); // Hairline 0.8px
       borderWidth = 0.8;
     }
 
     final letterBg = widget.isSelected
-        ? const Color(0xFF2563EB)
+        ? cs.primary
         : (isDark ? cs.slate800 : cs.slate100);
     final letterColor = widget.isSelected
-        ? Colors.white
+        ? cs.onPrimary
         : (isDark ? cs.slate300 : cs.slate600);
 
     return Padding(
@@ -98,14 +98,14 @@ class _AnswerOptionState extends State<AnswerOption> {
               boxShadow: widget.isSelected
                   ? [
                       BoxShadow(
-                        color: const Color(0xFF2563EB).withValues(alpha: 0.08),
+                        color: cs.primary.withValues(alpha: 0.08),
                         blurRadius: 10,
                         offset: const Offset(0, 3),
                       ),
                     ]
                   : [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.02),
+                        color: cs.shadow.withValues(alpha: 0.02),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
@@ -154,7 +154,7 @@ class _AnswerOptionState extends State<AnswerOption> {
                     widget.isMultipleChoice
                         ? Icons.check_box_rounded
                         : Icons.check_circle_rounded,
-                    color: const Color(0xFF2563EB),
+                    color: cs.primary,
                     size: 20,
                   )
                 else

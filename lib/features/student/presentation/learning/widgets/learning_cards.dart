@@ -178,6 +178,8 @@ class ContinueLearningCard extends StatelessWidget {
                             alignment: Alignment.center,
                             child: Text(
                               _getInstructorInitial(course?.instructorName),
+                              // Vòng tròn 18px cố định: không scale, tên đầy đủ đã hiện bên cạnh
+                              textScaler: TextScaler.noScaling,
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,
@@ -327,7 +329,6 @@ class MyCourseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final isLight = Theme.of(context).brightness == Brightness.light;
     final course = enrollment.course;
     final progress = (enrollment.progressPercentage / 100).clamp(0.0, 1.0);
     final isCompleted = enrollment.progressPercentage >= 100;
@@ -335,7 +336,7 @@ class MyCourseCard extends StatelessWidget {
     return Container(
       width: 172,
       decoration: BoxDecoration(
-        color: isLight ? Colors.white : cs.surface,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(
           color: cs.outlineVariant.withValues(alpha: 0.6),
@@ -407,11 +408,11 @@ class MyCourseCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: isCompleted
                             ? const Color(0xFFECFDF5)
-                            : Colors.white.withValues(alpha: 0.95),
+                            : cs.surfaceContainerLowest.withValues(alpha: 0.95),
                         borderRadius: BorderRadius.circular(AppRadius.full),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
+                            color: cs.shadow.withValues(alpha: 0.08),
                             blurRadius: 4,
                             offset: const Offset(0, 1),
                           ),
@@ -482,6 +483,8 @@ class MyCourseCard extends StatelessWidget {
                             alignment: Alignment.center,
                             child: Text(
                               _getInstructorInitial(course?.instructorName),
+                              // Vòng tròn 18px cố định: không scale, tên đầy đủ đã hiện bên cạnh
+                              textScaler: TextScaler.noScaling,
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,

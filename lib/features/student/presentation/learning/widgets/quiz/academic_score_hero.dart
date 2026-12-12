@@ -414,10 +414,13 @@ class _AcademicBenchmarkLine extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: isAbove ? p.success : p.warning,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 1.5),
+                        border: Border.all(
+                          color: cs.surfaceContainerLowest,
+                          width: 1.5,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
+                            color: cs.shadow.withValues(alpha: 0.1),
                             blurRadius: 3,
                           ),
                         ],

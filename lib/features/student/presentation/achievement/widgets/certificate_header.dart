@@ -97,11 +97,11 @@ class CertificateAchievementBadge extends StatelessWidget {
           CustomPaint(
             size: const Size(72, 84),
             painter: HexagonBadgePainter(color: cs.primary),
-            child: const SizedBox(
+            child: SizedBox(
               width: 72,
               height: 84,
               child: Center(
-                child: Icon(Icons.star_rounded, size: 32, color: Colors.white),
+                child: Icon(Icons.star_rounded, size: 32, color: cs.onPrimary),
               ),
             ),
           ),

@@ -67,8 +67,8 @@ class QuizBottomBar extends StatelessWidget {
             FilledButton(
               key: const Key('quiz_confirm_submit'),
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF2563EB),
-                foregroundColor: Colors.white,
+                backgroundColor: cs.primary,
+                foregroundColor: cs.onPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -188,10 +188,8 @@ class QuizBottomBar extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(
-                          0xFF2563EB,
-                        ), // Academic Royal Blue
-                        foregroundColor: Colors.white,
+                        backgroundColor: cs.primary,
+                        foregroundColor: cs.onPrimary,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 10,
@@ -218,10 +216,10 @@ class QuizBottomBar extends StatelessWidget {
                       icon: const Icon(Icons.arrow_forward_rounded, size: 16),
                       style: FilledButton.styleFrom(
                         backgroundColor: state.currentAnswer != null
-                            ? const Color(0xFF2563EB)
+                            ? cs.primary
                             : cs.slate100,
                         foregroundColor: state.currentAnswer != null
-                            ? Colors.white
+                            ? cs.onPrimary
                             : cs.slate700,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,

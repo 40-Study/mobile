@@ -52,7 +52,6 @@ class _InstructorTabBody extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
-    final isLight = Theme.of(context).brightness == Brightness.light;
     final course = state.course;
     final p = profile;
     final name =
@@ -75,7 +74,7 @@ class _InstructorTabBody extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: isLight ? Colors.white : cs.surface,
+              color: cs.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(
                 color: cs.outlineVariant.withValues(alpha: 0.6),

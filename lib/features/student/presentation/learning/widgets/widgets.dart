@@ -9,7 +9,6 @@ export 'instructor_rating_bar.dart';
 export 'instructor_rating_summary_card.dart';
 export 'instructor_review_item.dart';
 export 'instructor_skill_chip.dart';
-export 'instructor_soft_icon_button.dart';
 export 'instructor_stat_item.dart';
 export 'instructor_vertical_divider.dart';
 export 'learning_cards.dart';

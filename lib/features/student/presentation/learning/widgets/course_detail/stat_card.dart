@@ -11,7 +11,6 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final isLight = Theme.of(context).brightness == Brightness.light;
 
     return Expanded(
       child: Container(
@@ -20,7 +19,7 @@ class StatCard extends StatelessWidget {
           horizontal: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: isLight ? Colors.white : cs.surface,
+          color: cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
             color: cs.outlineVariant.withValues(alpha: 0.6),

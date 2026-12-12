@@ -22,7 +22,6 @@ class LessonContentSection extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
-    final isLight = Theme.of(context).brightness == Brightness.light;
     final lesson = state.lesson;
     final contents = lesson.contents ?? [];
     final totalSeconds = contents.fold<int>(0, (sum, c) => sum + c.duration);
@@ -46,7 +45,7 @@ class LessonContentSection extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: isLight ? Colors.white : cs.surface,
+              color: cs.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(
                 color: cs.outlineVariant.withValues(alpha: 0.6),

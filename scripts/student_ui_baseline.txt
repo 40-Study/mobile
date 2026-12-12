@@ -8,12 +8,12 @@ Color(0x	lib/features/student/presentation/home/widgets/weekly_achievement_card.
 Color(0x	lib/features/student/presentation/learning/lesson_detail/widgets/lesson_content_section.dart	4
 Color(0x	lib/features/student/presentation/learning/widgets/learning_cards.dart	6
 Color(0x	lib/features/student/presentation/learning/widgets/lesson_video_player.dart	3
-Color(0x	lib/features/student/presentation/learning/widgets/quiz/answer_option.dart	6
+Color(0x	lib/features/student/presentation/learning/widgets/quiz/answer_option.dart	2
 Color(0x	lib/features/student/presentation/learning/widgets/quiz/frameless_metric_strip.dart	3
 Color(0x	lib/features/student/presentation/learning/widgets/quiz/milestone_unlock_strip.dart	6
 Color(0x	lib/features/student/presentation/learning/widgets/quiz/minimalist_review_filter_strip.dart	5
 Color(0x	lib/features/student/presentation/learning/widgets/quiz/question_card.dart	7
-Color(0x	lib/features/student/presentation/learning/widgets/quiz/quiz_bottom_bar.dart	3
+Color(0x	lib/features/student/presentation/learning/widgets/quiz/quiz_bottom_bar.dart	1
 Color(0x	lib/features/student/presentation/learning/widgets/quiz/quiz_header.dart	6
 Color(0x	lib/features/student/presentation/learning/widgets/quiz/score_circle.dart	1
 Color(0x	lib/features/student/presentation/learning/widgets/recent_learning_item.dart	4
