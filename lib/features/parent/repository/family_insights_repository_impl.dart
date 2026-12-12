@@ -309,7 +309,7 @@ class FamilyInsightsRepositoryImpl implements FamilyInsightsRepository {
         title: 'Khen thưởng',
         description:
             'Minh đã duy trì xuất sắc chuỗi chuyên cần 5 ngày liên tiếp '
-            'trên ứng dụng 40Study. Hoàn thành 100% nhiệm vụ bài tập về nhà '
+            'trên ứng dụng ForteX. Hoàn thành 100% nhiệm vụ bài tập về nhà '
             'đúng hạn.',
         highlightText: 'chuyên cần 5 ngày liên tiếp',
         streakInfo: InsightStreakInfo(

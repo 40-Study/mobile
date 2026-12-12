@@ -257,7 +257,7 @@ class _AccountBody extends StatelessWidget {
                               _open(context, const HelpCenterScreen()),
                           onAboutTap: () => showAboutDialog(
                             context: context,
-                            applicationName: '40Study',
+                            applicationName: 'ForteX',
                           ),
                         ),
                         AppSpacing.vGap24,

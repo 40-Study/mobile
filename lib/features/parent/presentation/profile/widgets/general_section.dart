@@ -44,7 +44,7 @@ class GeneralSection extends StatelessWidget {
             icon: Icons.info_outline_rounded,
             iconColor: cs.onSurfaceVariant,
             title: l10n.aboutSettingsItem,
-            value: '40Study',
+            value: 'ForteX',
             onTap: onAboutTap,
             showDivider: false,
           ),

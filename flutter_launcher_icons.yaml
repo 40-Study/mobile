@@ -1,0 +1,10 @@
+# Sinh icon app từ assets/app_icon (logo 4T).
+# Chạy: scripts/gen_app_icons.sh (Android qua tool này, iOS tự resize)
+flutter_launcher_icons:
+  image_path: "assets/app_icon/icon.png"
+  android: "ic_launcher"
+  adaptive_icon_background: "#3D5FC4"
+  adaptive_icon_foreground: "assets/app_icon/icon_foreground.png"
+  adaptive_icon_foreground_inset: 12
+  adaptive_icon_monochrome: "assets/app_icon/icon_monochrome.png"
+  ios: false

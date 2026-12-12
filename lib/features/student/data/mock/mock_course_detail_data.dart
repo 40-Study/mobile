@@ -109,7 +109,7 @@ class MockCourseDetailData {
       id: 'cert_$courseId',
       certificateNumber: 'CERT-40STUDY-${DateTime.now().year}-8899',
       userId: 'mock_student_user',
-      userName: 'Học viên 40Study',
+      userName: 'Học viên ForteX',
       courseId: courseId,
       courseTitle: courseTitle ?? 'Khóa học Thiết kế Chuyên nghiệp',
       instructorName: instructorName ?? 'Trần Minh Tâm',
