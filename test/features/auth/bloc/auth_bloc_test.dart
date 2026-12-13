@@ -140,7 +140,7 @@ void main() {
       );
 
       blocTest<AuthBloc, AuthState>(
-        'should emit unauthenticated when token exists but user is missing',
+        'should clear orphan token and emit unauthenticated when user is missing',
         build: () {
           when(() => repo.isLoggedIn()).thenAnswer((_) async => true);
           when(() => repo.getSavedUser()).thenAnswer((_) async => null);
@@ -148,6 +148,7 @@ void main() {
         },
         act: (b) => b.add(AuthStarted()),
         expect: () => [isA<AuthUnauthenticated>()],
+        verify: (_) => verify(() => repo.clearSession()).called(1),
       );
 
       blocTest<AuthBloc, AuthState>(

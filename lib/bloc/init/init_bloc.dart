@@ -38,7 +38,11 @@ class InitBloc extends Bloc<InitEvent, InitState> {
       return;
     }
 
-    final loggedIn = await _authRepository.isLoggedIn();
+    // Cần cả token lẫn user đã lưu: chỉ có token thì AuthBloc coi là chưa
+    // đăng nhập, vào app sẽ kẹt vòng xoay
+    final loggedIn =
+        await _authRepository.isLoggedIn() &&
+        await _authRepository.getSavedUser() != null;
     if (loggedIn) {
       emit(InitOpenApp());
     } else {

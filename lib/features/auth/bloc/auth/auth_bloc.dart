@@ -38,6 +38,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           );
       emit(AuthAuthenticated(user: user, activeProfile: profile));
     } else {
+      // Token còn (iOS giữ keychain sau khi cài lại) nhưng mất user → xoá
+      // token mồ côi để lần mở sau không vào nhầm app
+      AppLogger.auth('Token found without saved user, clearing session');
+      await _authRepository.clearSession();
       emit(AuthUnauthenticated());
     }
   }
