@@ -13687,6 +13687,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The live session has already started or ended. Reload to see its latest status.';
 
   @override
+  String get teacherErrorLiveUnavailable =>
+      'The live server is temporarily unreachable. Please try again in a few minutes.';
+
+  @override
+  String get teacherErrorLiveRoomFailed =>
+      'Could not create the live room. Please try again.';
+
+  @override
   String get teacherErrorValidation =>
       'Some information is invalid. Please check and try again.';
 

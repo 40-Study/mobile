@@ -13174,6 +13174,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Buổi live đã bắt đầu hoặc đã kết thúc. Tải lại để xem trạng thái mới.';
 
   @override
+  String get teacherErrorLiveUnavailable =>
+      'Máy chủ phòng live đang tạm thời không kết nối được. Vui lòng thử lại sau ít phút.';
+
+  @override
+  String get teacherErrorLiveRoomFailed =>
+      'Không tạo được phòng live. Vui lòng thử lại.';
+
+  @override
   String get teacherErrorValidation =>
       'Thông tin chưa hợp lệ. Vui lòng kiểm tra rồi thử lại.';
 

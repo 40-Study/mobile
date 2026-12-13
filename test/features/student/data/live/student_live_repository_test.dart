@@ -124,13 +124,14 @@ void main() {
     });
 
     final cases = <String, (_Reply, StudentLiveErrorKind)>{
-      'not live (500)': (
+      // Chuỗi `error` cũ không còn được đoán: thiếu `code` thì không rõ lỗi
+      'legacy not live text (500)': (
         const _Reply(500, {'error': 'session is not live'}),
-        StudentLiveErrorKind.notStarted,
+        StudentLiveErrorKind.unknown,
       ),
-      'full (500)': (
-        const _Reply(500, {'error': 'session is full'}),
-        StudentLiveErrorKind.full,
+      'conflict without code (409)': (
+        const _Reply(409, {'error': 'conflict'}),
+        StudentLiveErrorKind.notStarted,
       ),
       'not member (403)': (
         const _Reply(403, {

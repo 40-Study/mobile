@@ -4213,6 +4213,8 @@
   "teacherErrorPlatformFeeExpired": "Phí sàn đã hết hạn nên tài khoản tạm khoá. Vui lòng gia hạn phí sàn trên web để tiếp tục.",
   "teacherErrorClassArchived": "Lớp đã lưu trữ, chỉ được xem. Hãy mở lại lớp để thay đổi.",
   "teacherErrorLiveStateConflict": "Buổi live đã bắt đầu hoặc đã kết thúc. Tải lại để xem trạng thái mới.",
+  "teacherErrorLiveUnavailable": "Máy chủ phòng live đang tạm thời không kết nối được. Vui lòng thử lại sau ít phút.",
+  "teacherErrorLiveRoomFailed": "Không tạo được phòng live. Vui lòng thử lại.",
   "teacherErrorValidation": "Thông tin chưa hợp lệ. Vui lòng kiểm tra rồi thử lại.",
   "teacherErrorValidationField": "Trường \"{field}\" chưa hợp lệ. Vui lòng kiểm tra rồi thử lại.",
   "@teacherErrorValidationField": {

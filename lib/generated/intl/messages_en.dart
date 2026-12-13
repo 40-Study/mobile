@@ -10931,8 +10931,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherErrorGeneric": MessageLookupByLibrary.simpleMessage(
       "Couldn\'t complete the action. Please try again.",
     ),
+    "teacherErrorLiveRoomFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not create the live room. Please try again.",
+    ),
     "teacherErrorLiveStateConflict": MessageLookupByLibrary.simpleMessage(
       "The live session has already started or ended. Reload to see its latest status.",
+    ),
+    "teacherErrorLiveUnavailable": MessageLookupByLibrary.simpleMessage(
+      "The live server is temporarily unreachable. Please try again in a few minutes.",
     ),
     "teacherErrorNoNewSession": MessageLookupByLibrary.simpleMessage(
       "No new session was received. Please sign in again.",

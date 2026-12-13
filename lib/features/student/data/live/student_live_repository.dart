@@ -143,7 +143,7 @@ class StudentLiveRepositoryImpl implements StudentLiveRepository {
   static Failure _invalidResponse() =>
       const ServerFailure(code: StudentLiveErrorCodes.invalidResponse);
 
-  // Map lỗi join/get sang mã ổn định: 403 mang mã ở `message`, 500 "session is not live"...
+  // Map lỗi join/get sang mã ổn định: 403 mang mã ở `message`, còn lại ở `code`
   static Failure liveFailureOf(Object e) {
     if (e is! DioException) return UnknownFailure(e.toString());
     final response = e.response;
@@ -151,7 +151,6 @@ class StudentLiveRepositoryImpl implements StudentLiveRepository {
     final body = response?.data;
     if (response != null && status != 401 && body is Map) {
       final message = body['message'];
-      final error = body['error'];
       final code = body['code'];
       if (status == 403) {
         return ServerFailure(
@@ -175,20 +174,14 @@ class StudentLiveRepositoryImpl implements StudentLiveRepository {
       if (byCode != null) {
         return ServerFailure(code: byCode, statusCode: status);
       }
-      final text = error is String ? error.toLowerCase() : '';
-      if (text.contains('not live') || status == 409) {
+      // BE luôn trả `code` (PR #175); không có mã thì chỉ dựa vào status
+      if (status == 409) {
         return ServerFailure(
           code: StudentLiveErrorCodes.notStarted,
           statusCode: status,
         );
       }
-      if (text.contains('session is full')) {
-        return ServerFailure(
-          code: StudentLiveErrorCodes.full,
-          statusCode: status,
-        );
-      }
-      if (status == 404 || text.contains('not found')) {
+      if (status == 404) {
         return ServerFailure(
           code: StudentLiveErrorCodes.notFound,
           statusCode: status,

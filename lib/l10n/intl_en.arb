@@ -14776,6 +14776,8 @@
     "description": "teacherErrorClassArchived"
   },
   "teacherErrorLiveStateConflict": "The live session has already started or ended. Reload to see its latest status.",
+  "teacherErrorLiveUnavailable": "The live server is temporarily unreachable. Please try again in a few minutes.",
+  "teacherErrorLiveRoomFailed": "Could not create the live room. Please try again.",
   "@teacherErrorLiveStateConflict": {
     "description": "teacherErrorLiveStateConflict"
   },

@@ -71,6 +71,11 @@ final _cases = <String, Object>{
   'generic message': _dio(404, {'message': 'not found'}),
   '500 hides human message': _dio(500, {'message': 'Lớp đã đủ sĩ số'}),
   '500 known code': _dio(500, {'code': 'RATE_LIMITED'}),
+  'live start unreachable 503': _dio(503, {
+    'code': 'ERR_LIVE_UNAVAILABLE',
+    'reason': 'LIVEKIT_UNREACHABLE',
+  }),
+  'live room failed 502': _dio(502, {'code': 'ERR_LIVE_ROOM_FAILED'}),
   '401': _dio(401, null),
   '403': _dio(403, 'forbidden'),
   '404': _dio(404, {}),
@@ -116,6 +121,29 @@ void main() {
       });
     });
   }
+
+  group('live start errors', () {
+    final l10n = lookupAppLocalizations(const Locale('vi'));
+
+    test('should explain LiveKit unreachable on 503', () {
+      final error = _dio(503, {
+        'code': 'ERR_LIVE_UNAVAILABLE',
+        'reason': 'LIVEKIT_UNREACHABLE',
+      });
+      expect(
+        teacherFailureMessage(teacherFailureOf(error), l10n: l10n),
+        l10n.teacherErrorLiveUnavailable,
+      );
+    });
+
+    test('should explain room creation failure on 502', () {
+      final error = _dio(502, {'code': 'ERR_LIVE_ROOM_FAILED'});
+      expect(
+        teacherFailureMessage(teacherFailureOf(error), l10n: l10n),
+        l10n.teacherErrorLiveRoomFailed,
+      );
+    });
+  });
 
   group('teacherFailureOf', () {
     test('should map certificate pin mismatch to badCertificate', () {

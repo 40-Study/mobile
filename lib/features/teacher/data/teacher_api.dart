@@ -122,6 +122,9 @@ String? teacherKnownCodeText(
   'PLATFORM_FEE_EXPIRED' => t.teacherErrorPlatformFeeExpired,
   'CLASS_ARCHIVED' => t.teacherErrorClassArchived,
   'LIVESTREAM_STATE_CONFLICT' => t.teacherErrorLiveStateConflict,
+  // Start phòng: 503 khi LiveKit không gọi tới được, 502 khi LiveKit từ chối
+  'ERR_LIVE_UNAVAILABLE' => t.teacherErrorLiveUnavailable,
+  'ERR_LIVE_ROOM_FAILED' => t.teacherErrorLiveRoomFailed,
   'ATTACHMENT_TYPE_NOT_ALLOWED' => t.teacherAttachTypeError,
   'ATTACHMENT_TOO_LARGE' => t.teacherAttachSizeError,
   'NOT_COURSE_OWNER' => t.teacherAttachNotOwner,

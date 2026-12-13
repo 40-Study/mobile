@@ -23243,6 +23243,18 @@ abstract class AppLocalizations {
   /// **'The live session has already started or ended. Reload to see its latest status.'**
   String get teacherErrorLiveStateConflict;
 
+  /// No description provided for @teacherErrorLiveUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The live server is temporarily unreachable. Please try again in a few minutes.'**
+  String get teacherErrorLiveUnavailable;
+
+  /// No description provided for @teacherErrorLiveRoomFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the live room. Please try again.'**
+  String get teacherErrorLiveRoomFailed;
+
   /// teacherErrorValidation
   ///
   /// In en, this message translates to:

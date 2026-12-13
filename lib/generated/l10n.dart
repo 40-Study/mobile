@@ -37851,6 +37851,26 @@ class S {
     );
   }
 
+  /// `The live server is temporarily unreachable. Please try again in a few minutes.`
+  String get teacherErrorLiveUnavailable {
+    return Intl.message(
+      'The live server is temporarily unreachable. Please try again in a few minutes.',
+      name: 'teacherErrorLiveUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not create the live room. Please try again.`
+  String get teacherErrorLiveRoomFailed {
+    return Intl.message(
+      'Could not create the live room. Please try again.',
+      name: 'teacherErrorLiveRoomFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Some information is invalid. Please check and try again.`
   String get teacherErrorValidation {
     return Intl.message(

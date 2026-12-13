@@ -10932,8 +10932,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherErrorGeneric": MessageLookupByLibrary.simpleMessage(
       "Chưa thực hiện được thao tác. Vui lòng thử lại.",
     ),
+    "teacherErrorLiveRoomFailed": MessageLookupByLibrary.simpleMessage(
+      "Không tạo được phòng live. Vui lòng thử lại.",
+    ),
     "teacherErrorLiveStateConflict": MessageLookupByLibrary.simpleMessage(
       "Buổi live đã bắt đầu hoặc đã kết thúc. Tải lại để xem trạng thái mới.",
+    ),
+    "teacherErrorLiveUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Máy chủ phòng live đang tạm thời không kết nối được. Vui lòng thử lại sau ít phút.",
     ),
     "teacherErrorNoNewSession": MessageLookupByLibrary.simpleMessage(
       "Chưa nhận được phiên đăng nhập mới. Vui lòng đăng nhập lại.",
