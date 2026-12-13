@@ -39,6 +39,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutSettingsItem => 'About';
 
   @override
+  String get aboutMascotCredit =>
+      'Owly the owl mascot by charmotion (rive.app), used under CC BY 4.0.';
+
+  @override
   String get error => 'Error';
 
   @override

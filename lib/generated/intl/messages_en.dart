@@ -1772,6 +1772,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
+    "aboutMascotCredit": MessageLookupByLibrary.simpleMessage(
+      "Owly the owl mascot by charmotion (rive.app), used under CC BY 4.0.",
+    ),
     "aboutSettingsItem": MessageLookupByLibrary.simpleMessage("About"),
     "aboutYourself": MessageLookupByLibrary.simpleMessage("About yourself"),
     "aboutYourselfHint": MessageLookupByLibrary.simpleMessage(

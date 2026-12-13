@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'About'**
   String get aboutSettingsItem;
 
+  /// No description provided for @aboutMascotCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Owly the owl mascot by charmotion (rive.app), used under CC BY 4.0.'**
+  String get aboutMascotCredit;
+
   /// No description provided for @error.
   ///
   /// In en, this message translates to:

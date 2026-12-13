@@ -258,6 +258,10 @@ class _AccountBody extends StatelessWidget {
                           onAboutTap: () => showAboutDialog(
                             context: context,
                             applicationName: 'ForteX',
+                            // Ghi công tác giả linh vật (CC BY bắt buộc)
+                            applicationLegalese: AppLocalizations.of(
+                              context,
+                            )!.aboutMascotCredit,
                           ),
                         ),
                         AppSpacing.vGap24,

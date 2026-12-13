@@ -13,7 +13,7 @@ import 'package:study/features/auth/presentation/widgets/auth_animations.dart';
 import 'package:study/features/auth/presentation/widgets/auth_form_card.dart';
 import 'package:study/features/auth/presentation/widgets/auth_layout.dart';
 import 'package:study/features/auth/presentation/widgets/auth_text_field.dart';
-import 'package:study/features/auth/presentation/widgets/login_bear.dart';
+import 'package:study/features/auth/presentation/widgets/auth_mascot.dart';
 import 'package:study/features/auth/presentation/widgets/oauth_button.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -35,7 +35,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordFocus = FocusNode();
   late final LoginBloc _loginBloc;
   final _animCubit = AuthAnimationCubit();
-  final _bearKey = GlobalKey<AuthBearState>();
+  final _mascotKey = GlobalKey<AuthMascotState>();
   bool _obscure = true;
 
   @override
@@ -89,9 +89,10 @@ class _LoginScreenState extends State<LoginScreen> {
             switch (state) {
               case LoginInProgress():
                 anim.submit();
+                _mascotKey.currentState?.setLoading();
               case LoginSuccess(:final response):
                 anim.succeed();
-                _bearKey.currentState?.triggerSuccess();
+                _mascotKey.currentState?.triggerSuccess();
                 Future<void>.delayed(AppDurations.authSuccess, () {
                   if (!mounted) return;
                   context.read<AuthBloc>().add(AuthLoggedIn(response));
@@ -103,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 });
               case LoginNeedsRoleSelection(:final sessionToken, :final roles):
                 anim.succeed();
-                _bearKey.currentState?.triggerSuccess();
+                _mascotKey.currentState?.triggerSuccess();
                 Future<void>.delayed(AppDurations.authRolePickerDelay, () {
                   if (!mounted) return;
                   navigator.navigateTo(Routes.loginRolePicker, {
@@ -113,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 });
               case LoginNeedsRoleRegistration(:final sessionToken):
                 anim.succeed();
-                _bearKey.currentState?.triggerSuccess();
+                _mascotKey.currentState?.triggerSuccess();
                 Future<void>.delayed(AppDurations.authRolePickerDelay, () {
                   if (!mounted) return;
                   navigator.navigateTo(Routes.roleRegistration, {
@@ -122,13 +123,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 });
               case LoginRoleUnsupported():
                 anim.fail();
-                _bearKey.currentState?.triggerFail();
+                _mascotKey.currentState?.triggerFail();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(l10n.authOrgRoleUnsupported)),
                 );
               case LoginFailure():
                 anim.fail();
-                _bearKey.currentState?.triggerFail();
+                _mascotKey.currentState?.triggerFail();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(loginFailureMessage(l10n, state))),
                 );
@@ -136,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 // access_denied: người dùng tự huỷ ở provider, không rung lỗi
                 if (!isOAuthUserCancel(state)) {
                   anim.fail();
-                  _bearKey.currentState?.triggerFail();
+                  _mascotKey.currentState?.triggerFail();
                 }
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(oauthFailureMessage(l10n, state))),
@@ -150,8 +151,8 @@ class _LoginScreenState extends State<LoginScreen> {
             header: Center(
               child: Transform.translate(
                 offset: const Offset(0, 40),
-                child: AuthBear(
-                  key: _bearKey,
+                child: AuthMascot(
+                  key: _mascotKey,
                   emailFocus: _emailFocus,
                   passwordFocusNodes: [_passwordFocus],
                   emailController: _emailCtrl,

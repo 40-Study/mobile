@@ -1695,6 +1695,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
+    "aboutMascotCredit": MessageLookupByLibrary.simpleMessage(
+      "Linh vật cú Owly do charmotion thiết kế (rive.app), dùng theo giấy phép CC BY 4.0.",
+    ),
     "aboutSettingsItem": MessageLookupByLibrary.simpleMessage("Thông tin"),
     "aboutYourself": MessageLookupByLibrary.simpleMessage(
       "Giới thiệu bản thân",

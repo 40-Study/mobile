@@ -8,7 +8,7 @@ export 'auth_text_field.dart';
 export 'edit_profile_avatar.dart';
 export 'edit_profile_email_field.dart';
 export 'edit_profile_text_field.dart';
-export 'login_bear.dart';
+export 'auth_mascot.dart';
 export 'oauth_button.dart';
 export 'otp_boxes.dart';
 export 'role_capability.dart';

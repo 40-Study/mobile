@@ -34,6 +34,7 @@
     "description": "Label for the retry button on error screens"
   },
   "aboutSettingsItem": "About",
+  "aboutMascotCredit": "Owly the owl mascot by charmotion (rive.app), used under CC BY 4.0.",
   "@aboutSettingsItem": {
     "description": "Title for about settings item"
   },

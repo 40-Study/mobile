@@ -149,6 +149,16 @@ class S {
     );
   }
 
+  /// `Owly the owl mascot by charmotion (rive.app), used under CC BY 4.0.`
+  String get aboutMascotCredit {
+    return Intl.message(
+      'Owly the owl mascot by charmotion (rive.app), used under CC BY 4.0.',
+      name: 'aboutMascotCredit',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Error`
   String get error {
     return Intl.message('Error', name: 'error', desc: '', args: []);

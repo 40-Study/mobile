@@ -117,11 +117,11 @@ class $AssetsRiveGen {
   /// File path: assets/rive/logo.svg
   SvgGenImage get logo => const SvgGenImage('assets/rive/logo.svg');
 
-  /// File path: assets/rive/teddy_login.riv
-  String get teddyLogin => 'assets/rive/teddy_login.riv';
+  /// File path: assets/rive/owly.riv
+  String get owly => 'assets/rive/owly.riv';
 
   /// List of all assets
-  List<dynamic> get values => [design, logo, teddyLogin];
+  List<dynamic> get values => [design, logo, owly];
 }
 
 class $AssetsIconsNavigationGen {

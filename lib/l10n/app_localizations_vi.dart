@@ -39,6 +39,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aboutSettingsItem => 'Thông tin';
 
   @override
+  String get aboutMascotCredit =>
+      'Linh vật cú Owly do charmotion thiết kế (rive.app), dùng theo giấy phép CC BY 4.0.';
+
+  @override
   String get error => 'Lỗi';
 
   @override

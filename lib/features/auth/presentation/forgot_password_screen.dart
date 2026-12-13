@@ -8,7 +8,7 @@ import 'package:study/features/auth/presentation/widgets/auth_button.dart';
 import 'package:study/features/auth/presentation/widgets/auth_form_card.dart';
 import 'package:study/features/auth/presentation/widgets/auth_layout.dart';
 import 'package:study/features/auth/presentation/widgets/auth_text_field.dart';
-import 'package:study/features/auth/presentation/widgets/login_bear.dart';
+import 'package:study/features/auth/presentation/widgets/auth_mascot.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/routes/router.dart';
@@ -27,7 +27,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _emailFocus = FocusNode();
   late final ForgotPasswordBloc _forgotPasswordBloc;
   final _animCubit = AuthAnimationCubit();
-  final _bearKey = GlobalKey<AuthBearState>();
+  final _mascotKey = GlobalKey<AuthMascotState>();
 
   @override
   void initState() {
@@ -102,10 +102,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             header: Center(
               child: Transform.translate(
                 offset: const Offset(0, 40),
-                child: AuthBear(
-                  // Gấu nhỏ hơn vì đã có AppBar
+                child: AuthMascot(
+                  // Linh vật nhỏ hơn vì đã có AppBar
                   size: 240,
-                  key: _bearKey,
+                  key: _mascotKey,
                   emailFocus: _emailFocus,
                   emailController: _emailCtrl,
                 ),
