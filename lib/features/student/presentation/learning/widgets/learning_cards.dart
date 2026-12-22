@@ -48,12 +48,12 @@ class ContinueLearningCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: isCompleted
-                    ? Colors.green.withValues(alpha: 0.08)
+                    ? context.learningPalette.success.withValues(alpha: 0.08)
                     : cs.primary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(AppRadius.full),
                 border: Border.all(
                   color: isCompleted
-                      ? Colors.green.withValues(alpha: 0.2)
+                      ? context.learningPalette.success.withValues(alpha: 0.2)
                       : cs.primary.withValues(alpha: 0.2),
                 ),
               ),
@@ -61,10 +61,10 @@ class ContinueLearningCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (isCompleted)
-                    const Icon(
+                    Icon(
                       Icons.check_rounded,
                       size: 14,
-                      color: Colors.green,
+                      color: context.learningPalette.success,
                     )
                   else
                     Container(
@@ -81,7 +81,9 @@ class ContinueLearningCard extends StatelessWidget {
                         ? l10n.studentCourseHeroCompleted
                         : l10n.studentCourseHeroInProgress,
                     style: tt.labelSmall?.copyWith(
-                      color: isCompleted ? Colors.green : cs.primary,
+                      color: isCompleted
+                          ? context.learningPalette.success
+                          : cs.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -171,8 +173,8 @@ class ContinueLearningCard extends StatelessWidget {
                           Container(
                             width: 16,
                             height: 16,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFEFF6FF),
+                            decoration: BoxDecoration(
+                              color: cs.primary.withValues(alpha: 0.08),
                               shape: BoxShape.circle,
                             ),
                             alignment: Alignment.center,
@@ -208,17 +210,17 @@ class ContinueLearningCard extends StatelessWidget {
                       if (isCompleted)
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.check_circle_rounded,
                               size: 18,
-                              color: Colors.green,
+                              color: context.learningPalette.success,
                             ),
                             AppSpacing.hGap8,
                             Flexible(
                               child: Text(
                                 l10n.studentW1ContinueCourseCompleted,
                                 style: tt.labelMedium?.copyWith(
-                                  color: Colors.green,
+                                  color: context.learningPalette.success,
                                   fontWeight: FontWeight.w600,
                                 ),
                                 maxLines: 1,
@@ -407,7 +409,7 @@ class MyCourseCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: isCompleted
-                            ? const Color(0xFFECFDF5)
+                            ? context.learningPalette.successSurface
                             : cs.surfaceContainerLowest.withValues(alpha: 0.95),
                         borderRadius: BorderRadius.circular(AppRadius.full),
                         boxShadow: [
@@ -422,16 +424,16 @@ class MyCourseCard extends StatelessWidget {
                           ? Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.check_rounded,
                                   size: 11,
-                                  color: Color(0xFF059669),
+                                  color: context.learningPalette.success,
                                 ),
                                 const SizedBox(width: 3),
                                 Text(
                                   AppLocalizations.of(context)!.lessonCompleted,
                                   style: tt.labelSmall?.copyWith(
-                                    color: const Color(0xFF059669),
+                                    color: context.learningPalette.success,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -515,16 +517,16 @@ class MyCourseCard extends StatelessWidget {
                       if (isCompleted)
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.check_circle_rounded,
                               size: 13,
-                              color: Color(0xFF059669),
+                              color: context.learningPalette.success,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               AppLocalizations.of(context)!.studentCourseDone,
                               style: tt.labelSmall?.copyWith(
-                                color: const Color(0xFF059669),
+                                color: context.learningPalette.success,
                               ),
                             ),
                           ],

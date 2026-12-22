@@ -69,7 +69,9 @@ class SectionItem extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: completedCount == lessons.length
-                          ? Colors.green.withValues(alpha: 0.1)
+                          ? context.learningPalette.success.withValues(
+                              alpha: 0.1,
+                            )
                           : cs.primary.withValues(alpha: 0.1),
                       borderRadius: AppRadius.borderMd,
                     ),
@@ -79,7 +81,7 @@ class SectionItem extends StatelessWidget {
                           : AppLocalizations.of(context)!.studying,
                       style: tt.labelSmall?.copyWith(
                         color: completedCount == lessons.length
-                            ? Colors.green
+                            ? context.learningPalette.success
                             : cs.primary,
                       ),
                     ),

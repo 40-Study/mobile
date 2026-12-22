@@ -2,7 +2,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart';
 import 'package:study/l10n/app_localizations.dart';
-import 'package:study/theme/app_colors.dart';
+import 'package:study/theme/style.dart';
 
 /// Widget thay cho phần UI bị lỗi khi build ở bản QA/release
 /// (gán vào [ErrorWidget.builder]). Không hiện stack trace.
@@ -14,10 +14,12 @@ import 'package:study/theme/app_colors.dart';
 class AppErrorView extends StatelessWidget {
   const AppErrorView({super.key});
 
-  // Hằng số cố ý: không phụ thuộc Theme (có thể chưa có khi lỗi xảy ra).
-  static const _background = Color(0xFFF8FAFC);
-  static const _titleColor = Color(0xFF1E293B);
-  static const _bodyColor = Color(0xFF475569);
+  // Không phụ thuộc Theme (có thể chưa có khi lỗi xảy ra): lấy thẳng bảng
+  // màu sáng gốc của app thay vì hằng số rời.
+  static final _scheme = MaterialTheme.lightScheme();
+  static final _background = _scheme.surface;
+  static final _titleColor = _scheme.onSurface;
+  static final _bodyColor = _scheme.onSurfaceVariant;
 
   /// Chọn chuỗi theo locale; locale không hỗ trợ thì dùng tiếng Anh.
   static AppLocalizations fallbackLocalizations(Locale locale) {
@@ -47,7 +49,7 @@ class AppErrorView extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 320),
                   child: DefaultTextStyle(
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _bodyColor,
                       fontSize: 14,
                       height: 1.4,
@@ -58,15 +60,15 @@ class AppErrorView extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.error_outline,
                           size: 40,
-                          color: TogetherSemanticColors.error,
+                          color: _scheme.error,
                         ),
                         const SizedBox(height: 12),
                         Text(
                           l10n.appErrorTitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _titleColor,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,

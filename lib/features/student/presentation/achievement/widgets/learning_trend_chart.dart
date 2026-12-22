@@ -129,6 +129,7 @@ class LearningTrendChart extends StatelessWidget {
                     data: data,
                     maxValue: yMax,
                     color: cs.primary,
+                    surface: cs.surface,
                   ),
                 ),
               ),
@@ -164,11 +165,15 @@ class _LineChartPainter extends CustomPainter {
     required this.data,
     required this.maxValue,
     required this.color,
+    required this.surface,
   });
 
   final List<double> data;
   final double maxValue;
   final Color color;
+
+  /// Viền điểm dữ liệu, trùng nền thẻ.
+  final Color surface;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -226,7 +231,7 @@ class _LineChartPainter extends CustomPainter {
     // Points
     final pointPaint = Paint()..color = color;
     final pointBorder = Paint()
-      ..color = Colors.white
+      ..color = surface
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
 
@@ -240,5 +245,6 @@ class _LineChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _LineChartPainter oldDelegate) =>
       oldDelegate.data != data ||
       oldDelegate.maxValue != maxValue ||
-      oldDelegate.color != color;
+      oldDelegate.color != color ||
+      oldDelegate.surface != surface;
 }

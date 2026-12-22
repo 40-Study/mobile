@@ -26,5 +26,12 @@ class ThemeCubit extends Cubit<AppThemeSettings> {
     emit(settings);
   }
 
+  /// Đổi chủ đề mùa; áp dụng ngay cho cả app.
+  Future<void> setVariant(AppThemeVariant variant) async {
+    final settings = state.copyWith(variant: variant);
+    await _repository.saveVariant(variant);
+    emit(settings);
+  }
+
   ThemeMode get themeMode => state.themeMode;
 }

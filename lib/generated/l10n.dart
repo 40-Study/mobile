@@ -2794,6 +2794,126 @@ class S {
     );
   }
 
+  /// `Seasonal theme`
+  String get settingsThemeVariant {
+    return Intl.message(
+      'Seasonal theme',
+      name: 'settingsThemeVariant',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Changes the app's colors and decorations. Applies right away and works in light and dark mode.`
+  String get settingsThemeVariantHint {
+    return Intl.message(
+      'Changes the app\'s colors and decorations. Applies right away and works in light and dark mode.',
+      name: 'settingsThemeVariantHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Classic`
+  String get themeVariantClassic {
+    return Intl.message(
+      'Classic',
+      name: 'themeVariantClassic',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Default`
+  String get themeVariantClassicHint {
+    return Intl.message(
+      'Default',
+      name: 'themeVariantClassicHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Winter`
+  String get themeVariantWinter {
+    return Intl.message(
+      'Winter',
+      name: 'themeVariantWinter',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Snow and icy blue`
+  String get themeVariantWinterHint {
+    return Intl.message(
+      'Snow and icy blue',
+      name: 'themeVariantWinterHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Spring`
+  String get themeVariantSpring {
+    return Intl.message(
+      'Spring',
+      name: 'themeVariantSpring',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Peach and apricot blossoms`
+  String get themeVariantSpringHint {
+    return Intl.message(
+      'Peach and apricot blossoms',
+      name: 'themeVariantSpringHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Summer`
+  String get themeVariantSummer {
+    return Intl.message(
+      'Summer',
+      name: 'themeVariantSummer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sunshine and sea`
+  String get themeVariantSummerHint {
+    return Intl.message(
+      'Sunshine and sea',
+      name: 'themeVariantSummerHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Autumn`
+  String get themeVariantAutumn {
+    return Intl.message(
+      'Autumn',
+      name: 'themeVariantAutumn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Falling leaves`
+  String get themeVariantAutumnHint {
+    return Intl.message(
+      'Falling leaves',
+      name: 'themeVariantAutumnHint',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Help center`
   String get helpCenterTitle {
     return Intl.message(

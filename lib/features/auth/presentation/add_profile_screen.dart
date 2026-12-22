@@ -268,7 +268,7 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
         // Loading overlay
         if (_isAdding)
           Container(
-            color: Colors.black.withValues(alpha: 0.3),
+            color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.3),
             child: const Center(child: CircularProgressIndicator()),
           ),
       ],

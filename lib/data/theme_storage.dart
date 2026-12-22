@@ -9,6 +9,10 @@ abstract class ThemeStorage {
   Future<AppThemeMode> getTheme();
 
   Future<bool> getHighContrast();
+
+  Future<void> saveVariant(AppThemeVariant variant);
+
+  Future<AppThemeVariant> getVariant();
 }
 
 class SharedPreferencesThemeStorage implements ThemeStorage {
@@ -18,6 +22,9 @@ class SharedPreferencesThemeStorage implements ThemeStorage {
   static const String _darkThemeKey = 'dark_theme';
   static const String _isHighContrastModeEnabledKey =
       'is_high_contrast_mode_enabled';
+
+  // Lưu theo name (không theo index) để thêm/đổi thứ tự enum không hỏng
+  static const String _variantKey = 'app_theme_variant';
 
   final SharedPreferences sharedPreferences;
 
@@ -44,5 +51,17 @@ class SharedPreferencesThemeStorage implements ThemeStorage {
   Future<bool> getHighContrast() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_isHighContrastModeEnabledKey) ?? false;
+  }
+
+  @override
+  Future<void> saveVariant(AppThemeVariant variant) async {
+    await sharedPreferences.setString(_variantKey, variant.name);
+  }
+
+  @override
+  Future<AppThemeVariant> getVariant() async {
+    // Giá trị không phải chuỗi (dữ liệu hỏng) cũng về classic
+    final raw = sharedPreferences.get(_variantKey);
+    return AppThemeVariant.fromName(raw is String ? raw : null);
   }
 }

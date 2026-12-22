@@ -254,11 +254,11 @@ void showQuestionPaletteBottomSheet({
                       final Color numColor;
 
                       if (isCurrent) {
-                        tileBg = p.infoFill; // Royal Blue
-                        tileBorder = p.infoFillBorder;
-                        numColor = Colors.white;
+                        tileBg = cs.primary;
+                        tileBorder = cs.primary;
+                        numColor = cs.onPrimary;
                       } else if (isAnswered) {
-                        tileBg = Colors.white;
+                        tileBg = cs.surfaceContainerLowest;
                         tileBorder = cs.slate300;
                         numColor = cs.slate900;
                       } else {
@@ -318,7 +318,7 @@ void showQuestionPaletteBottomSheet({
                                   child: Icon(
                                     Icons.bookmark_rounded,
                                     size: 11,
-                                    color: isCurrent ? Colors.white : p.warning,
+                                    color: isCurrent ? cs.onPrimary : p.warning,
                                   ),
                                 ),
                             ],
@@ -352,8 +352,8 @@ void showQuestionPaletteBottomSheet({
                             )!.studentQuizSubmitQuizNow,
                     ),
                     style: FilledButton.styleFrom(
-                      backgroundColor: p.infoFill,
-                      foregroundColor: Colors.white,
+                      backgroundColor: cs.primary,
+                      foregroundColor: cs.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),

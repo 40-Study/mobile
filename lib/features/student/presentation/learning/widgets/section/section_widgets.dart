@@ -118,7 +118,7 @@ class SectionCard extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: progress >= 1
-                                      ? const Color(0xFFECFDF5)
+                                      ? context.learningPalette.successSurface
                                       : cs.primaryContainer,
                                   borderRadius: BorderRadius.circular(
                                     AppRadius.full,
@@ -132,7 +132,7 @@ class SectionCard extends StatelessWidget {
                                       : '$completedCount/${lessons.length}',
                                   style: tt.labelSmall?.copyWith(
                                     color: progress >= 1
-                                        ? const Color(0xFF059669)
+                                        ? context.learningPalette.success
                                         : cs.primary,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -256,7 +256,7 @@ class _SectionLessonItemState extends State<SectionLessonItem> {
             ),
             decoration: BoxDecoration(
               color: isInProgress
-                  ? const Color(0xFFEFF6FF).withValues(alpha: 0.5)
+                  ? cs.primary.withValues(alpha: 0.08).withValues(alpha: 0.5)
                   : null,
               border: !widget.isLast && !_isExpanded
                   ? Border(
@@ -328,7 +328,7 @@ class _SectionLessonItemState extends State<SectionLessonItem> {
                     Text(
                       AppLocalizations.of(context)!.lessonCompleted,
                       style: tt.labelSmall?.copyWith(
-                        color: const Color(0xFF059669),
+                        color: context.learningPalette.success,
                         fontWeight: FontWeight.w700,
                       ),
                     )
@@ -454,13 +454,13 @@ class LessonStatusIcon extends StatelessWidget {
       return Container(
         width: 28,
         height: 28,
-        decoration: const BoxDecoration(
-          color: Color(0xFFECFDF5),
+        decoration: BoxDecoration(
+          color: context.learningPalette.successSurface,
           shape: BoxShape.circle,
         ),
-        child: const Icon(
+        child: Icon(
           Icons.check_rounded,
-          color: Color(0xFF059669),
+          color: context.learningPalette.success,
           size: 16,
         ),
       );

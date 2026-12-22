@@ -85,7 +85,7 @@ class AddProfileRoleCard extends StatelessWidget {
                   color: cs.primary,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.add, color: Colors.white, size: 20),
+                child: Icon(Icons.add, color: cs.onPrimary, size: 20),
               ),
             ],
           ),

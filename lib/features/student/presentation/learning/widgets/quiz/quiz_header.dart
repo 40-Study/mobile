@@ -75,14 +75,14 @@ class _QuizHeaderState extends State<QuizHeader> {
   bool get _isWarningTime => !_unlimited && _remainingSeconds <= 120;
 
   Color _timerColor(ColorScheme cs) {
-    if (_isCriticalTime) return const Color(0xFFDC2626);
-    if (_isWarningTime) return const Color(0xFFD97706);
+    if (_isCriticalTime) return context.learningPalette.danger;
+    if (_isWarningTime) return context.learningPalette.warning;
     return cs.slate700;
   }
 
   Color _timerBgColor(ColorScheme cs) {
-    if (_isCriticalTime) return const Color(0xFFFEF2F2);
-    if (_isWarningTime) return const Color(0xFFFFFBEB);
+    if (_isCriticalTime) return context.learningPalette.dangerSurface;
+    if (_isWarningTime) return context.learningPalette.warningSurfaceSoft;
     return cs.slate100;
   }
 
@@ -200,9 +200,7 @@ class _QuizHeaderState extends State<QuizHeader> {
                   : 0.0,
               minHeight: 2.5,
               backgroundColor: cs.slate200.withValues(alpha: 0.6),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFF2563EB),
-              ),
+              valueColor: AlwaysStoppedAnimation<Color>(cs.primary),
             ),
           ),
         ],
@@ -221,7 +219,10 @@ class _QuizHeaderState extends State<QuizHeader> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Color(0xFFD97706)),
+            Icon(
+              Icons.warning_amber_rounded,
+              color: context.learningPalette.warning,
+            ),
             const SizedBox(width: 8),
             Text(l10n.quizExitTitle, style: tt.titleMedium),
           ],

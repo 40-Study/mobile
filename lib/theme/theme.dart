@@ -5,4 +5,8 @@ export 'app_shadows.dart';
 export 'app_spacing.dart';
 export 'app_tokens.dart';
 export 'learning_palette.dart';
+export 'seasonal/season_decor.dart';
+export 'seasonal/season_scene.dart';
+export 'seasonal/seasonal_palette.dart';
+export 'seasonal/theme_variant.dart';
 export 'style.dart';

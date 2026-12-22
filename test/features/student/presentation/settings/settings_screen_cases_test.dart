@@ -11,6 +11,7 @@ import 'package:study/data/theme_storage.dart';
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/repository/theme_repository.dart';
+import 'package:study/theme/theme.dart';
 
 import '../../../../integration/student/support/student_it_harness.dart';
 
@@ -55,6 +56,7 @@ void main() {
                     const SettingsScreen(),
                     locale: language ?? const Locale('vi'),
                     themeMode: settings.themeMode,
+                    variant: settings.variant,
                   ),
                 ),
           ),
@@ -62,6 +64,27 @@ void main() {
       );
       await tester.pumpAndSettle();
     }
+
+    testWidgets('should apply and persist the chosen seasonal theme', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.tap(find.byKey(const Key('settings_theme_variant')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings_theme_variant_winter')));
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(SettingsScreen));
+      final winter = SeasonalPalettes.spec(
+        AppThemeVariant.winter,
+        Brightness.light,
+      )!;
+      expect(prefs.getString('app_theme_variant'), 'winter');
+      expect(theme.state.variant, AppThemeVariant.winter);
+      expect(Theme.of(context).colorScheme.primary, winter.primary);
+      expect(context.seasonDecor?.variant, AppThemeVariant.winter);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('should persist English and rebuild settings copy', (
       tester,

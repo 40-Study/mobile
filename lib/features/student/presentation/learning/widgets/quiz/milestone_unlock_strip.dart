@@ -29,18 +29,22 @@ class MilestoneUnlockStrip extends StatelessWidget {
     final String subtitle;
 
     if (isPassed) {
-      stripBg = const Color(0xFFF0FDF4); // Soft Emerald Mint
-      stripBorder = const Color(0xFF10B981).withValues(alpha: 0.3);
-      iconColor = const Color(0xFF059669);
+      stripBg = context.learningPalette.successSurfaceSoft; // Soft Emerald Mint
+      stripBorder = context.learningPalette.successBright.withValues(
+        alpha: 0.3,
+      );
+      iconColor = context.learningPalette.success;
       icon = Icons.lock_open_rounded;
       headline = AppLocalizations.of(context)!.studentQuizNextUnlocked;
       subtitle = nextLessonTitle != null && nextLessonTitle!.isNotEmpty
           ? nextLessonTitle!
           : AppLocalizations.of(context)!.studentQuizNextUnlockedDesc;
     } else {
-      stripBg = const Color(0xFFFFFBEB); // Soft Amber
-      stripBorder = const Color(0xFFF59E0B).withValues(alpha: 0.3);
-      iconColor = const Color(0xFFD97706);
+      stripBg = context.learningPalette.warningSurfaceSoft; // Soft Amber
+      stripBorder = context.learningPalette.warningBright.withValues(
+        alpha: 0.3,
+      );
+      iconColor = context.learningPalette.warning;
       icon = Icons.lock_clock_rounded;
       headline = AppLocalizations.of(context)!.studentQuizNextLocked;
       subtitle = AppLocalizations.of(

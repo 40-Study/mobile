@@ -55,7 +55,7 @@ class RecentLearningItem extends StatelessWidget {
                     height: 44,
                     decoration: BoxDecoration(
                       color: isCompleted
-                          ? const Color(0xFFECFDF5)
+                          ? context.learningPalette.successSurface
                           : cs.primaryContainer,
                       shape: BoxShape.circle,
                     ),
@@ -63,7 +63,9 @@ class RecentLearningItem extends StatelessWidget {
                       isCompleted
                           ? Icons.check_circle_rounded
                           : Icons.play_arrow_rounded,
-                      color: isCompleted ? const Color(0xFF059669) : cs.primary,
+                      color: isCompleted
+                          ? context.learningPalette.success
+                          : cs.primary,
                       size: 24,
                     ),
                   ),
@@ -113,13 +115,13 @@ class RecentLearningItem extends StatelessWidget {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFECFDF5),
+                          color: context.learningPalette.successSurface,
                           borderRadius: BorderRadius.circular(AppRadius.full),
                         ),
                         child: Text(
                           AppLocalizations.of(context)!.completed,
                           style: tt.labelSmall?.copyWith(
-                            color: const Color(0xFF059669),
+                            color: context.learningPalette.success,
                             fontWeight: FontWeight.w700,
                           ),
                           maxLines: 1,

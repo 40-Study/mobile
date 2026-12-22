@@ -296,7 +296,7 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
 
   List<CertificateData> _mapCertificates(List<CertificateModel> certs) {
     final colors = [
-      const Color(0xFF3D5FC4),
+      Theme.of(context).colorScheme.primary,
       AchievementColors.orange,
       AchievementColors.green,
       AchievementColors.purple,

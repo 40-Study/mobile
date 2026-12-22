@@ -159,7 +159,7 @@ class _RoleRegistrationScreenState extends State<RoleRegistrationScreen> {
     switch (state.status) {
       case RoleRegistrationStatus.initial:
       case RoleRegistrationStatus.loading:
-        return Center(child: CircularProgressIndicator(color: cs.brandBlue));
+        return Center(child: CircularProgressIndicator(color: cs.primary));
       case RoleRegistrationStatus.loadFailure:
         return _Message(
           message: _errorText(l10n, state),
@@ -209,17 +209,17 @@ class _RoleRegistrationScreenState extends State<RoleRegistrationScreen> {
             key: const Key('role-registration-submit'),
             onPressed: enabled ? _cubit.submitted : null,
             style: FilledButton.styleFrom(
-              backgroundColor: cs.brandBlue,
-              foregroundColor: Colors.white,
+              backgroundColor: cs.primary,
+              foregroundColor: cs.onPrimary,
               shape: RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
             ),
             child: submitting
-                ? const SizedBox(
+                ? SizedBox(
                     width: 22,
                     height: 22,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.white,
+                      color: cs.onPrimary,
                     ),
                   )
                 : Text(AppLocalizations.of(context)!.authContinue),
@@ -250,11 +250,11 @@ class _RoleOption extends StatelessWidget {
     final description = RoleUtils.descriptionOf(context, role.name);
 
     return Material(
-      color: selected ? cs.blue50 : cs.surface,
+      color: selected ? cs.primaryContainer : cs.surface,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.borderMd,
         side: BorderSide(
-          color: selected ? cs.brandBlue : cs.slate200,
+          color: selected ? cs.primary : cs.slate200,
           width: selected ? 2 : 1,
         ),
       ),
@@ -266,7 +266,7 @@ class _RoleOption extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Row(
             children: [
-              Icon(RoleUtils.getIcon(role.name), color: cs.brandBlue),
+              Icon(RoleUtils.getIcon(role.name), color: cs.primary),
               AppSpacing.hGap12,
               Expanded(
                 child: Column(
@@ -293,7 +293,7 @@ class _RoleOption extends StatelessWidget {
                 selected
                     ? Icons.radio_button_checked
                     : Icons.radio_button_unchecked,
-                color: selected ? cs.brandBlue : cs.slate200,
+                color: selected ? cs.primary : cs.slate200,
               ),
             ],
           ),

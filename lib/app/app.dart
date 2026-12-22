@@ -49,11 +49,16 @@ class _AppState extends State<App> {
 
           final navigator = NavigationService.of(context);
 
-          return BlocSelector<ThemeCubit, AppThemeSettings, ThemeMode>(
-            selector: (settings) => settings.themeMode,
-            builder: (context, themeMode) {
+          return BlocSelector<
+            ThemeCubit,
+            AppThemeSettings,
+            (ThemeMode, AppThemeVariant)
+          >(
+            selector: (settings) => (settings.themeMode, settings.variant),
+            builder: (context, selected) {
+              final (themeMode, variant) = selected;
               final textTheme = createTextTheme(context: context);
-              final theme = MaterialTheme(textTheme);
+              final theme = MaterialTheme(textTheme, variant: variant);
               // null → theo ngôn ngữ máy
               final locale = context.watch<LocaleCubit>().state;
 

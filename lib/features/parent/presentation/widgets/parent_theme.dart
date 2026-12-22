@@ -45,20 +45,15 @@ class ParentHeroColors {
     return ParentHeroColors(
       background: dark ? cs.primaryContainer : cs.primary,
       foreground: fg,
-      eyebrow: dark ? fg.withValues(alpha: 0.8) : _eyebrowLight,
-      label: dark ? fg.withValues(alpha: 0.82) : _labelLight,
-      danger: _danger,
-      warning: _warning,
+      eyebrow: fg.withValues(alpha: 0.8),
+      label: fg.withValues(alpha: 0.82),
+      // Số cảnh báo: chữ sáng ngả nhẹ về đỏ/cam để vẫn đọc rõ trên nền hero
+      danger: Color.lerp(fg, cs.error, 0.22)!,
+      warning: Color.lerp(fg, context.tokens.warning, 0.3)!,
       buttonFill: fg.withValues(alpha: 0.14),
       chipFill: fg.withValues(alpha: 0.18),
     );
   }
-
-  // Bảng màu mẫu v7 (.B .hero): chữ phụ trên teal + số cảnh báo
-  static const _eyebrowLight = Color(0xFFCFEEE8);
-  static const _labelLight = Color(0xFFD4EFE9);
-  static const _danger = Color(0xFFFFD0CB);
-  static const _warning = Color(0xFFFFE1BD);
 
   final Color background;
   final Color foreground;

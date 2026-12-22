@@ -54,6 +54,44 @@ void main() {
       expect(cubit.state.mode, AppThemeMode.system);
     });
 
+    test('should default to the classic theme when nothing is saved', () async {
+      final (cubit, _) = await build({});
+      await cubit.loadTheme();
+      expect(cubit.state.variant, AppThemeVariant.classic);
+    });
+
+    test('should persist the seasonal theme by name and restore it', () async {
+      final (cubit, prefs) = await build({});
+      await cubit.setThemeMode(AppThemeMode.dark);
+      await cubit.setVariant(AppThemeVariant.autumn);
+
+      expect(prefs.getString('app_theme_variant'), 'autumn');
+      expect(cubit.state.mode, AppThemeMode.dark);
+
+      final restarted = ThemeCubit(
+        ThemeRepositoryImpl(SharedPreferencesThemeStorage(prefs)),
+      );
+      addTearDown(restarted.close);
+      await restarted.loadTheme();
+      expect(restarted.state.variant, AppThemeVariant.autumn);
+      expect(restarted.state.mode, AppThemeMode.dark);
+    });
+
+    test('should fall back to classic for an unknown saved theme', () async {
+      final (cubit, _) = await build({'app_theme_variant': 'monsoon'});
+      await cubit.loadTheme();
+      expect(cubit.state.variant, AppThemeVariant.classic);
+    });
+
+    test(
+      'should fall back to classic when the saved value is not text',
+      () async {
+        final (cubit, _) = await build({'app_theme_variant': 3});
+        await cubit.loadTheme();
+        expect(cubit.state.variant, AppThemeVariant.classic);
+      },
+    );
+
     test('should keep high contrast when switching mode', () async {
       final (cubit, prefs) = await build({});
       await cubit.setHighContrast(enabled: true);

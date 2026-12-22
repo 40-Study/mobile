@@ -64,13 +64,13 @@ class WeeklyAchievementCard extends StatelessWidget {
                     Container(
                       width: 44,
                       height: 44,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFFFF7ED),
+                      decoration: BoxDecoration(
+                        color: context.tokens.streakContainer,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.local_fire_department_rounded,
-                        color: Color(0xFFEA580C),
+                        color: context.learningPalette.streakAccent,
                         size: 24,
                       ),
                     ),
@@ -120,12 +120,12 @@ class WeeklyAchievementCard extends StatelessWidget {
                             height: isLatest ? 12 : 8,
                             decoration: BoxDecoration(
                               color: isActive
-                                  ? const Color(0xFFEA580C)
+                                  ? context.learningPalette.streakAccent
                                   : cs.slate200,
                               shape: BoxShape.circle,
                               border: isLatest
                                   ? Border.all(
-                                      color: const Color(0xFFFFEDD5),
+                                      color: context.tokens.streakContainer,
                                       width: 2.5,
                                     )
                                   : null,

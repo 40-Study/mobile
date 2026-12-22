@@ -220,12 +220,12 @@ class ScheduleSingleCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isLight
-                          ? const Color(0xFFEFF6FF)
+                          ? cs.primary.withValues(alpha: 0.08)
                           : cs.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: isLight
-                            ? const Color(0xFFDBEAFE)
+                            ? cs.primary.withValues(alpha: 0.16)
                             : cs.outlineVariant.withValues(alpha: 0.4),
                         width: 0.8,
                       ),
@@ -236,9 +236,7 @@ class ScheduleSingleCard extends StatelessWidget {
                         Text(
                           times.first,
                           style: tt.titleSmall?.copyWith(
-                            color: isLight
-                                ? const Color(0xFF3D5FC4)
-                                : cs.primary,
+                            color: cs.primary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -247,9 +245,7 @@ class ScheduleSingleCard extends StatelessWidget {
                           Text(
                             times.last,
                             style: tt.labelSmall?.copyWith(
-                              color: isLight
-                                  ? const Color(0xFF64748B)
-                                  : cs.slate400,
+                              color: isLight ? cs.slate500 : cs.slate400,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -324,10 +320,10 @@ class ScheduleSingleCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     size: 18,
-                    color: Color(0xFF94A3B8),
+                    color: cs.slate400,
                   ),
                 ],
               ),
@@ -341,7 +337,7 @@ class ScheduleSingleCard extends StatelessWidget {
   Color _getAccentColor(ColorScheme cs, ScheduleItemType type) {
     return switch (type) {
       ScheduleItemType.livestream => cs.error,
-      ScheduleItemType.video => const Color(0xFF3D5FC4),
+      ScheduleItemType.video => cs.primary,
       ScheduleItemType.quiz => cs.tertiary,
       ScheduleItemType.deadline => cs.secondary,
     };

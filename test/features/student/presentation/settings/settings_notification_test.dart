@@ -176,6 +176,9 @@ void main() {
         isTrue,
       );
 
+      // Cuộn hẳn vào giữa: switch có thể nằm sát mép dưới sau scrollUntilVisible
+      await tester.ensureVisible(find.byKey(key));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(key));
       await tester.pumpAndSettle();
       expect(repo.updates, [

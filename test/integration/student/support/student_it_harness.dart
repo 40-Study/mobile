@@ -9,6 +9,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
+import 'package:study/theme/seasonal/theme_variant.dart';
 import 'package:study/theme/style.dart';
 
 /// Một response giả: status + body JSON (Map/List/null).
@@ -130,8 +131,12 @@ Widget studentApp(
   Widget home, {
   Locale locale = const Locale('vi'),
   ThemeMode themeMode = ThemeMode.light,
+  AppThemeVariant variant = AppThemeVariant.classic,
 }) {
-  final theme = MaterialTheme(Typography.material2021().black);
+  final theme = MaterialTheme(
+    Typography.material2021().black,
+    variant: variant,
+  );
   return MaterialApp(
     locale: locale,
     supportedLocales: appSupportedLocales,

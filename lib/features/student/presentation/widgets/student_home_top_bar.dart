@@ -75,7 +75,7 @@ class StudentHomeTopBar extends StatelessWidget {
                   MessagesHeaderButton(color: cs.slate700),
                   Badge(
                     isLabelVisible: hasUnreadNotifications,
-                    backgroundColor: AchievementColors.red,
+                    backgroundColor: cs.error,
                     smallSize: 8,
                     child: IconButton(
                       onPressed: onNotificationTap,

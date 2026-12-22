@@ -168,7 +168,7 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
                         context,
                       )!.studentW2AcademicJourneyLabel,
                       style: tt.labelSmall?.copyWith(
-                        color: cs.brandBlueDark,
+                        color: cs.primary,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.0,
                       ),
@@ -244,7 +244,7 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
                   ? null
                   : LinearGradient(
                       colors: [
-                        Colors.white,
+                        cs.surfaceContainerLowest,
                         p.honorCanvasTop,
                         p.honorCanvasMid,
                         p.honorCanvasBottom,
@@ -441,8 +441,8 @@ class _RoadmapPathBar extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Center(
-                child: Icon(Icons.star_rounded, color: Colors.white, size: 20),
+              child: Center(
+                child: Icon(Icons.star_rounded, color: p.onGold, size: 20),
               ),
             ),
             const SizedBox(height: 5),
@@ -889,7 +889,7 @@ class _HeroZenithEmblem extends StatelessWidget {
             Text(
               '${progress.progressPercent}%',
               style: tt.labelMedium?.copyWith(
-                color: cs.brandBlueDark,
+                color: cs.primary,
                 fontWeight: FontWeight.w900,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -945,10 +945,7 @@ class _HeroZenithEmblem extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: p.xpOrb,
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 1.2,
-                              ),
+                              border: Border.all(color: cs.surface, width: 1.2),
                               boxShadow: [
                                 BoxShadow(
                                   color: p.xpEnd.withValues(alpha: 0.8),
@@ -1099,7 +1096,9 @@ class _SatellitePod extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
         decoration: BoxDecoration(
-          color: isDark ? cs.slate800.withValues(alpha: 0.3) : Colors.white,
+          color: isDark
+              ? cs.slate800.withValues(alpha: 0.3)
+              : cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isDark ? cs.slate800 : cs.slate200,

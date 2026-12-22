@@ -146,6 +146,8 @@ class _HomeScreenState extends State<HomeScreen> {
       title: l10n.studentHomeGreetingTitle(_firstName(l10n, widget.userName)),
       onMenuTap: widget.onDrawerTap,
       onNotificationTap: widget.onNotificationTap,
+      // Chủ đề mùa: cảnh + Owly chỉ ở tab Trang chủ
+      showSeasonScene: true,
     );
   }
 

@@ -21,16 +21,14 @@ class CurvedSurfaceTray extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final effectiveBg = backgroundColor ??
-        (isLight ? const Color(0xFFF8FAFC) : cs.surfaceContainerLow);
+    final effectiveBg =
+        backgroundColor ?? (isLight ? cs.slate50 : cs.surfaceContainerLow);
 
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: effectiveBg,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(28),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(
           top: BorderSide(
             color: cs.outlineVariant.withValues(alpha: 0.45),

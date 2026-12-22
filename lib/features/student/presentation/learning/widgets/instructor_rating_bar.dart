@@ -29,7 +29,11 @@ class InstructorRatingBar extends StatelessWidget {
               style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
-          const Icon(Icons.star_rounded, size: 12, color: Colors.amber),
+          Icon(
+            Icons.star_rounded,
+            size: 12,
+            color: context.learningPalette.goldAccent,
+          ),
           AppSpacing.hGap8,
           Expanded(
             child: ClipRRect(

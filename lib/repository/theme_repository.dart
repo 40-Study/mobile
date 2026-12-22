@@ -9,6 +9,8 @@ abstract class ThemeRepository {
   Future<AppThemeSettings> getTheme();
 
   Future<bool> getHighContrast();
+
+  Future<void> saveVariant(AppThemeVariant variant);
 }
 
 class ThemeRepositoryImpl implements ThemeRepository {
@@ -25,7 +27,12 @@ class ThemeRepositoryImpl implements ThemeRepository {
   Future<AppThemeSettings> getTheme() async {
     final mode = await themeStorage.getTheme();
     final highContrast = await themeStorage.getHighContrast();
-    return AppThemeSettings(mode: mode, highContrast: highContrast);
+    final variant = await themeStorage.getVariant();
+    return AppThemeSettings(
+      mode: mode,
+      highContrast: highContrast,
+      variant: variant,
+    );
   }
 
   @override
@@ -36,5 +43,10 @@ class ThemeRepositoryImpl implements ThemeRepository {
   @override
   Future<void> saveHighContrast(bool enabled) async {
     await themeStorage.saveHighContrast(enabled);
+  }
+
+  @override
+  Future<void> saveVariant(AppThemeVariant variant) async {
+    await themeStorage.saveVariant(variant);
   }
 }
