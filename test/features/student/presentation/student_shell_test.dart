@@ -163,6 +163,28 @@ void main() {
       expect(find.byType(HomeScreen), findsNothing);
     });
 
+    testWidgets('should disable tickers of kept-alive hidden tabs', (
+      tester,
+    ) async {
+      bool ticking(Type type) => TickerMode.valuesOf(
+        tester.element(find.byType(type, skipOffstage: false)),
+      ).enabled;
+      await _pumpShell(tester);
+      expect(ticking(HomeScreen), isTrue);
+
+      await tester.tap(find.text('Học tập'));
+      await tester.pumpAndSettle();
+
+      // Home vẫn được giữ (keep-alive) nhưng cảnh mùa không được tick
+      expect(ticking(HomeScreen), isFalse);
+      expect(ticking(LearningScreen), isTrue);
+
+      await tester.tap(find.text('Trang chủ'));
+      await tester.pumpAndSettle();
+      expect(ticking(HomeScreen), isTrue);
+      expect(ticking(LearningScreen), isFalse);
+    });
+
     testWidgets('should start on given initialTab', (tester) async {
       await _pumpShell(tester, initialTab: StudentTab.schedule);
 

@@ -36,10 +36,14 @@ class ParentHeroColors {
     required this.warning,
     required this.buttonFill,
     required this.chipFill,
-  });
+    Color? sheetBackdrop,
+  }) : _sheetBackdrop = sheetBackdrop;
 
+  /// Trong [ParentSeasonScope] (Trang chủ, chủ đề mùa) → màu theo nền trời.
   factory ParentHeroColors.of(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final decor = ParentSeasonScope.maybeOf(context);
+    if (decor != null) return ParentHeroColors._sky(context, decor);
     final dark = cs.brightness == Brightness.dark;
     final fg = dark ? cs.onPrimaryContainer : cs.onPrimary;
     return ParentHeroColors(
@@ -55,8 +59,30 @@ class ParentHeroColors {
     );
   }
 
+  /// Chữ/icon theo nền trời của cảnh mùa (giống `StudentTabHeader`).
+  factory ParentHeroColors._sky(BuildContext context, SeasonDecor decor) {
+    final cs = Theme.of(context).colorScheme;
+    final fg = decor.onSky;
+    return ParentHeroColors(
+      background: decor.skyTop,
+      foreground: fg,
+      eyebrow: decor.onSkyMuted,
+      label: decor.onSkyMuted,
+      danger: Color.lerp(fg, cs.error, 0.22)!,
+      warning: Color.lerp(fg, context.tokens.warning, 0.3)!,
+      buttonFill: fg.withValues(alpha: 0.1),
+      chipFill: fg.withValues(alpha: 0.12),
+      // Góc bo tấm trắng nằm trên mặt đất của cảnh
+      sheetBackdrop: decor.near,
+    );
+  }
+
   final Color background;
   final Color foreground;
+
+  /// Nền sau góc bo của tấm trắng; mặc định [background].
+  Color get sheetBackdrop => _sheetBackdrop ?? background;
+  final Color? _sheetBackdrop;
 
   /// Dòng nhỏ trên tiêu đề (eyebrow).
   final Color eyebrow;
@@ -82,6 +108,27 @@ class ParentHeroColors {
     ParentTone.warning => warning,
     _ => foreground,
   };
+}
+
+/// Bật cảnh chủ đề mùa cho vùng đầu bên dưới (chỉ tab Trang chủ).
+///
+/// `ParentTabScaffold(showSeasonScene: true)` tự bọc khi chủ đề có cảnh;
+/// classic không bọc nên màu teal giữ nguyên.
+class ParentSeasonScope extends InheritedWidget {
+  const ParentSeasonScope({
+    super.key,
+    required this.decor,
+    required super.child,
+  });
+
+  final SeasonDecor decor;
+
+  static SeasonDecor? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ParentSeasonScope>()?.decor;
+
+  @override
+  bool updateShouldNotify(ParentSeasonScope oldWidget) =>
+      decor != oldWidget.decor;
 }
 
 /// Mức trạng thái dùng chung cho dòng, số hero và khối tóm tắt.

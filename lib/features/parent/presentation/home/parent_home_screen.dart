@@ -79,6 +79,8 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
           body: ParentTabScaffold(
             hero: ParentTabHero(),
             sheetChildren: [_HomeLoading()],
+            // Chủ đề mùa: cảnh + Owly chỉ ở tab Trang chủ
+            showSeasonScene: true,
           ),
         ),
         ParentHomeFailure(:final error) => Scaffold(
@@ -111,6 +113,7 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
             hero: _hero(context, s),
             onRefresh: _refresh,
             sheetChildren: _sheetChildren(context, s),
+            showSeasonScene: true,
           ),
         ),
       },

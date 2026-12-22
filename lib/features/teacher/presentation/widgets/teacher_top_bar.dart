@@ -21,6 +21,7 @@ class TeacherTopBar extends StatelessWidget {
     required this.onMessagesTap,
     required this.onNotificationsTap,
     this.onAssistantTap,
+    this.showSeasonScene = false,
   });
 
   final String title;
@@ -36,113 +37,145 @@ class TeacherTopBar extends StatelessWidget {
   /// null → ẩn nút trợ lý AI (chỉ tab Hôm nay).
   final VoidCallback? onAssistantTap;
 
+  /// Hiện cảnh chủ đề mùa + Owly (chỉ tab Hôm nay); classic bỏ qua.
+  final bool showSeasonScene;
+
+  /// Chiều cao cảnh dưới status bar (giống `StudentTabHeader`).
+  static const double _sceneExtent = 206;
+
+  static const _radius = BorderRadius.vertical(bottom: Radius.circular(20));
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    // Dark: nền container cho dịu mắt, giống bản xem trước
-    final bg = dark ? cs.primaryContainer : cs.primary;
-    final fg = dark ? cs.onPrimaryContainer : cs.onPrimary;
-    final fill = fg.withValues(alpha: .14);
+    final decor = context.seasonDecor;
+    final scene = showSeasonScene && decor != null && decor.hasScene
+        ? decor
+        : null;
+    // Dark: nền container cho dịu mắt, giống bản xem trước.
+    // Có cảnh: chữ/icon theo nền trời thay vì màu nhấn
+    final bg = scene?.skyTop ?? (dark ? cs.primaryContainer : cs.primary);
+    final fg = scene?.onSky ?? (dark ? cs.onPrimaryContainer : cs.onPrimary);
+    final muted = scene?.onSkyMuted ?? fg.withValues(alpha: .8);
+    final fill = fg.withValues(alpha: scene != null ? .1 : .14);
+    final topInset = MediaQuery.paddingOf(context).top;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Material(
-        color: bg,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-        ),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            12,
-            MediaQuery.paddingOf(context).top + 4,
-            12,
-            12,
-          ),
-          child: IconTheme.merge(
-            data: IconThemeData(color: fg, size: 20),
-            child: Row(
-              children: [
-                if (onMenuTap != null) ...[
-                  _SquareButton(
-                    key: const Key('teacher_top_bar_menu'),
-                    fill: fill,
-                    tooltip: l10n.openMenu,
-                    onPressed: onMenuTap!,
-                    child: const Icon(Icons.menu_rounded),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (eyebrow != null)
-                        Text(
-                          eyebrow!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tt.labelSmall?.copyWith(
-                            color: fg.withValues(alpha: .8),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tt.titleLarge?.copyWith(
-                            color: fg,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            height: 1.2,
-                          ),
-                        ),
+    final bar = Padding(
+      padding: EdgeInsets.fromLTRB(12, topInset + 4, 12, 12),
+      child: IconTheme.merge(
+        data: IconThemeData(color: fg, size: 20),
+        child: Row(
+          children: [
+            if (onMenuTap != null) ...[
+              _SquareButton(
+                key: const Key('teacher_top_bar_menu'),
+                fill: fill,
+                tooltip: l10n.openMenu,
+                onPressed: onMenuTap!,
+                child: const Icon(Icons.menu_rounded),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (eyebrow != null)
+                    Text(
+                      eyebrow!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.labelSmall?.copyWith(
+                        color: muted,
+                        fontWeight: FontWeight.w600,
                       ),
-                      if (workplaceLabel != null)
-                        _WorkplaceLine(
-                          label: workplaceLabel!,
-                          color: fg,
-                          onTap: onWorkplaceTap,
-                        ),
-                    ],
+                    ),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.titleLarge?.copyWith(
+                        color: fg,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        height: 1.2,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                // Nhóm 2 nút trong 1 khối nền nhạt
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: fill,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (onAssistantTap != null)
-                        IconButton(
-                          key: const Key('teacher_top_bar_assistant'),
-                          tooltip: l10n.teacherAiOpen,
-                          onPressed: onAssistantTap,
-                          style: IconButton.styleFrom(
-                            fixedSize: const Size(40, 44),
-                          ),
-                          icon: const Icon(Icons.auto_awesome_outlined),
-                        ),
-                      _MessagesButton(onPressed: onMessagesTap),
-                      _BellButton(onPressed: onNotificationsTap),
-                    ],
-                  ),
-                ),
-              ],
+                  if (workplaceLabel != null)
+                    _WorkplaceLine(
+                      label: workplaceLabel!,
+                      color: fg,
+                      onTap: onWorkplaceTap,
+                    ),
+                ],
+              ),
             ),
-          ),
+            const SizedBox(width: 8),
+            // Nhóm 2 nút trong 1 khối nền nhạt
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (onAssistantTap != null)
+                    IconButton(
+                      key: const Key('teacher_top_bar_assistant'),
+                      tooltip: l10n.teacherAiOpen,
+                      onPressed: onAssistantTap,
+                      style: IconButton.styleFrom(
+                        fixedSize: const Size(40, 44),
+                      ),
+                      icon: const Icon(Icons.auto_awesome_outlined),
+                    ),
+                  _MessagesButton(onPressed: onMessagesTap),
+                  _BellButton(onPressed: onNotificationsTap),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Không cảnh: giữ status bar sáng như cũ; có cảnh: theo nền trời
+      value:
+          scene != null &&
+              ThemeData.estimateBrightnessForColor(bg) == Brightness.light
+          ? SystemUiOverlayStyle.dark
+          : SystemUiOverlayStyle.light,
+      child: scene == null
+          ? Material(
+              color: bg,
+              shape: const RoundedRectangleBorder(borderRadius: _radius),
+              child: bar,
+            )
+          : ClipRRect(
+              borderRadius: _radius,
+              child: Material(
+                type: MaterialType.transparency,
+                child: SeasonScene(
+                  decor: scene,
+                  child: ConstrainedBox(
+                    // Chừa chỗ cho mặt đất và Owly dưới hàng tiêu đề
+                    constraints: BoxConstraints(
+                      minHeight: topInset + _sceneExtent,
+                    ),
+                    child: bar,
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }

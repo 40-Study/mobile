@@ -1,6 +1,6 @@
 # Seasonal theme (giao diện theo mùa) — plan
 
-Ngày: 2026-12-16 · Trạng thái: draft, chờ duyệt
+Ngày: 2026-12-16 · Trạng thái: đã triển khai (cập nhật 2026-12-23)
 
 ## 1. Mục tiêu và phạm vi
 
@@ -148,11 +148,18 @@ Test đã thêm:
 - `test/theme/season_scene_test.dart`: cảnh hiện theo chủ đề; tắt chuyển động khi giảm chuyển động.
 - Test cubit và test picker trong Cài đặt.
 
-Chưa làm:
-- Phase 0 (dọn màu hardcode).
-- Cảnh ở header phụ huynh/giáo viên (hiện chỉ đổi màu).
-- Phụ kiện Owly trong Rive.
-- Tạm dừng animation khi tab Trang chủ bị ẩn trong `IndexedStack`.
+Đã làm thêm (2026-12-23):
+- Phase 0: màu hardcode mang ý nghĩa brand đã chuyển sang token.
+  - Còn lại 3 chỗ `Color(0x…)` trong `lib/widgets/whiteboard/`: đó là màu bút mặc định của bảng trắng, cố ý giữ nguyên.
+- Cảnh theo mùa ở header tab Trang chủ của phụ huynh (`ParentTabScaffold(showSeasonScene:)`, `ParentSeasonScope`).
+- Cảnh theo mùa ở tab Hôm nay của giáo viên (`TeacherTopBar(showSeasonScene:)`).
+  - Thanh này cố định, không cuộn, nên cao khoảng 206px trong suốt thời gian ở tab Hôm nay.
+- Tab bị ẩn được bọc `TickerMode(enabled: false)` trong `student_shell.dart` và `teacher_shell.dart`, nên animation cảnh dừng lại.
+  - Shell phụ huynh không giữ tab sống, nên không cần.
+
+Chưa làm (cần người/công cụ ngoài code):
+- Phụ kiện Owly trong Rive (`owly.riv`): cần Rive editor.
+- Palette chính thức: cần designer. Hiện vẫn là palette nháp.
 
 ## 7. Cần chốt trước khi code
 
