@@ -94,13 +94,13 @@ class BadgeCard extends StatelessWidget {
                                 vertical: 1.5,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFEF4444),
+                                color: cs.error,
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.full,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.red.withValues(alpha: 0.4),
+                                    color: cs.error.withValues(alpha: 0.4),
                                     blurRadius: 4,
                                   ),
                                 ],
@@ -108,7 +108,7 @@ class BadgeCard extends StatelessWidget {
                               child: Text(
                                 AppLocalizations.of(context)!.newBadge,
                                 style: tt.labelSmall?.copyWith(
-                                  color: Colors.white,
+                                  color: cs.onError,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -124,10 +124,10 @@ class BadgeCard extends StatelessWidget {
                                 color: cs.slate700,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.lock_rounded,
                                 size: 10,
-                                color: Colors.white,
+                                color: cs.surface,
                               ),
                             ),
                           ),
@@ -224,8 +224,9 @@ class HexagonBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final displayColor = isLocked
-        ? const Color(0xFF94A3B8)
+        ? cs.slate400
         : (isInProgress ? color.withValues(alpha: 0.75) : color);
 
     return CustomPaint(
@@ -301,6 +302,7 @@ class MiniProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return SizedBox(
       width: double.infinity,
       height: 4,
@@ -308,7 +310,7 @@ class MiniProgressBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(2),
         child: LinearProgressIndicator(
           value: percent,
-          backgroundColor: const Color(0xFFE2E8F0),
+          backgroundColor: cs.slate200,
           valueColor: AlwaysStoppedAnimation(color),
         ),
       ),
@@ -332,6 +334,7 @@ class CircularProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final progressColor = color ?? Theme.of(context).colorScheme.primary;
     return SizedBox(
       width: size,
@@ -339,7 +342,7 @@ class CircularProgress extends StatelessWidget {
       child: CircularProgressIndicator(
         value: percent,
         strokeWidth: strokeWidth,
-        backgroundColor: const Color(0xFFE2E8F0),
+        backgroundColor: cs.slate200,
         valueColor: AlwaysStoppedAnimation(progressColor),
       ),
     );

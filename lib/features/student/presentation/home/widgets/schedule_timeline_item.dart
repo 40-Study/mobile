@@ -206,11 +206,7 @@ class ScheduleTimelineItem extends StatelessWidget {
                 ),
               if (data.onTap != null) ...[
                 const SizedBox(width: 4),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: Color(0xFF94A3B8),
-                ),
+                Icon(Icons.chevron_right_rounded, size: 18, color: cs.slate400),
               ],
             ],
           ),
@@ -234,7 +230,7 @@ class ScheduleTimelineItem extends StatelessWidget {
   Color _accentColor(ColorScheme cs) {
     return switch (data.type) {
       ScheduleItemType.livestream => cs.error,
-      ScheduleItemType.video => const Color(0xFF3D5FC4),
+      ScheduleItemType.video => cs.primary,
       ScheduleItemType.quiz => cs.tertiary,
       ScheduleItemType.deadline => cs.secondary,
     };

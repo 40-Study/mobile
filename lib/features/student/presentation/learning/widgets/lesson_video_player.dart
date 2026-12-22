@@ -221,7 +221,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer>
           backgroundColor: Colors.white12,
         ),
         placeholder: Container(
-          color: const Color(0xFF1a1a2e),
+          color: Colors.black,
           child: const Center(child: CircularProgressIndicator()),
         ),
         errorBuilder: (ctx, errorMessage) => Center(
@@ -416,7 +416,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer>
     if (!_hasSource) return const SizedBox.shrink();
     if (_hasError) {
       return Container(
-        color: const Color(0xFF1a1a2e),
+        color: Colors.black,
         child: AspectRatio(
           aspectRatio: 16 / 9,
           child: Center(
@@ -453,7 +453,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer>
 
     if (!_isInitialized || _chewieController == null) {
       return Container(
-        color: const Color(0xFF1a1a2e),
+        color: Colors.black,
         child: const AspectRatio(
           aspectRatio: 16 / 9,
           child: Center(child: CircularProgressIndicator()),

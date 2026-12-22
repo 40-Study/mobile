@@ -51,7 +51,7 @@ class MinimalistReviewFilterStrip extends StatelessWidget {
             type: QuizReviewFilterType.correct,
             label: AppLocalizations.of(context)!.studentQuizFilterCorrect,
             count: '$correctCount',
-            activeColor: const Color(0xFF059669),
+            activeColor: context.learningPalette.success,
           ),
           _buildFilterTab(
             tt,
@@ -59,7 +59,7 @@ class MinimalistReviewFilterStrip extends StatelessWidget {
             type: QuizReviewFilterType.wrong,
             label: AppLocalizations.of(context)!.studentQuizFilterWrong,
             count: '$wrongCount',
-            activeColor: const Color(0xFFDC2626),
+            activeColor: context.learningPalette.danger,
           ),
         ],
       ),
@@ -75,9 +75,7 @@ class MinimalistReviewFilterStrip extends StatelessWidget {
     Color? activeColor,
   }) {
     final isSelected = selectedFilter == type;
-    final color = isSelected
-        ? (activeColor ?? const Color(0xFF2563EB))
-        : cs.slate500;
+    final color = isSelected ? (activeColor ?? cs.primary) : cs.slate500;
 
     return Expanded(
       child: InkWell(
@@ -89,7 +87,7 @@ class MinimalistReviewFilterStrip extends StatelessWidget {
             border: Border(
               bottom: BorderSide(
                 color: isSelected
-                    ? (activeColor ?? const Color(0xFF2563EB))
+                    ? (activeColor ?? cs.primary)
                     : Colors.transparent,
                 width: 2.5,
               ),
@@ -110,9 +108,7 @@ class MinimalistReviewFilterStrip extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? (activeColor ?? const Color(0xFF2563EB)).withValues(
-                          alpha: 0.1,
-                        )
+                      ? (activeColor ?? cs.primary).withValues(alpha: 0.1)
                       : cs.slate100,
                   borderRadius: BorderRadius.circular(4),
                 ),

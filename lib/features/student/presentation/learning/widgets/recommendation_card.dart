@@ -94,7 +94,7 @@ class RecommendationCard extends StatelessWidget {
                           Text(
                             AppLocalizations.of(context)!.studentInstructorFree,
                             style: tt.labelSmall?.copyWith(
-                              color: Colors.green,
+                              color: context.learningPalette.success,
                               fontWeight: FontWeight.w600,
                             ),
                           )

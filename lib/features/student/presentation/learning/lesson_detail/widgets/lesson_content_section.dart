@@ -92,7 +92,9 @@ class LessonContentSection extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: isDone
-                            ? const Color(0xFF059669).withValues(alpha: 0.1)
+                            ? context.learningPalette.success.withValues(
+                                alpha: 0.1,
+                              )
                             : cs.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
@@ -105,7 +107,7 @@ class LessonContentSection extends StatelessWidget {
                                 : Icons.play_circle_fill_rounded,
                             size: 13,
                             color: isDone
-                                ? const Color(0xFF059669)
+                                ? context.learningPalette.success
                                 : cs.primary,
                           ),
                           const SizedBox(width: 4),
@@ -115,7 +117,7 @@ class LessonContentSection extends StatelessWidget {
                                 : l10n.studentLessonContentStatusInProgress,
                             style: tt.labelSmall?.copyWith(
                               color: isDone
-                                  ? const Color(0xFF059669)
+                                  ? context.learningPalette.success
                                   : cs.primary,
                             ),
                           ),
@@ -157,7 +159,7 @@ class LessonContentSection extends StatelessWidget {
                       minHeight: 7,
                       backgroundColor: cs.outlineVariant.withValues(alpha: 0.3),
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        isDone ? const Color(0xFF059669) : cs.primary,
+                        isDone ? context.learningPalette.success : cs.primary,
                       ),
                     ),
                   ),

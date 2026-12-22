@@ -2138,6 +2138,78 @@ abstract class AppLocalizations {
   /// **'Match device'**
   String get settingsThemeSystem;
 
+  /// No description provided for @settingsThemeVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasonal theme'**
+  String get settingsThemeVariant;
+
+  /// No description provided for @settingsThemeVariantHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes the app\'s colors and decorations. Applies right away and works in light and dark mode.'**
+  String get settingsThemeVariantHint;
+
+  /// No description provided for @themeVariantClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get themeVariantClassic;
+
+  /// No description provided for @themeVariantClassicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get themeVariantClassicHint;
+
+  /// No description provided for @themeVariantWinter.
+  ///
+  /// In en, this message translates to:
+  /// **'Winter'**
+  String get themeVariantWinter;
+
+  /// No description provided for @themeVariantWinterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow and icy blue'**
+  String get themeVariantWinterHint;
+
+  /// No description provided for @themeVariantSpring.
+  ///
+  /// In en, this message translates to:
+  /// **'Spring'**
+  String get themeVariantSpring;
+
+  /// No description provided for @themeVariantSpringHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Peach and apricot blossoms'**
+  String get themeVariantSpringHint;
+
+  /// No description provided for @themeVariantSummer.
+  ///
+  /// In en, this message translates to:
+  /// **'Summer'**
+  String get themeVariantSummer;
+
+  /// No description provided for @themeVariantSummerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunshine and sea'**
+  String get themeVariantSummerHint;
+
+  /// No description provided for @themeVariantAutumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Autumn'**
+  String get themeVariantAutumn;
+
+  /// No description provided for @themeVariantAutumnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Falling leaves'**
+  String get themeVariantAutumnHint;
+
   /// No description provided for @helpCenterTitle.
   ///
   /// In en, this message translates to:

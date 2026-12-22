@@ -25,6 +25,7 @@ class StudentTabHeader extends StatelessWidget {
     this.onSearchTap,
     this.onNotificationTap,
     this.notificationCount,
+    this.showSeasonScene = false,
   });
 
   final String title;
@@ -46,6 +47,12 @@ class StudentTabHeader extends StatelessWidget {
 
   /// Ghi đè số chưa đọc; mặc định lấy từ [NotificationBadgeCubit].
   final int? notificationCount;
+
+  /// Hiện cảnh chủ đề mùa + Owly (chỉ tab Trang chủ); classic bỏ qua.
+  final bool showSeasonScene;
+
+  /// Chiều cao cảnh dưới status bar (khung mockup 256 trừ lề trên).
+  static const double _sceneExtent = 206;
 
   VoidCallback? _menuAction(BuildContext context) {
     if (onMenuTap != null) return onMenuTap;
@@ -80,9 +87,14 @@ class StudentTabHeader extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context)!;
-    final band = tokens.roleBand(AppRole.student, scheme);
-    final onBand = tokens.onRoleBand(AppRole.student, scheme);
-    final tint = onBand.withValues(alpha: 0.14);
+    final decor = context.seasonDecor;
+    final scene = showSeasonScene && decor != null && decor.hasScene
+        ? decor
+        : null;
+    // Có cảnh: chữ/icon theo nền trời thay vì dải màu vai trò
+    final band = scene?.skyTop ?? tokens.roleBand(AppRole.student, scheme);
+    final onBand = scene?.onSky ?? tokens.onRoleBand(AppRole.student, scheme);
+    final tint = onBand.withValues(alpha: scene != null ? 0.1 : 0.14);
     final menu = _menuAction(context);
     final topInset = MediaQuery.paddingOf(context).top;
     final locale = Localizations.localeOf(context).toLanguageTag();
@@ -105,7 +117,7 @@ class StudentTabHeader extends StatelessWidget {
           maxLines: stacked ? null : 2,
           overflow: stacked ? null : TextOverflow.ellipsis,
           style: text.labelSmall?.copyWith(
-            color: onBand.withValues(alpha: 0.8),
+            color: scene?.onSkyMuted ?? onBand.withValues(alpha: 0.8),
           ),
         ),
         Semantics(
@@ -141,99 +153,112 @@ class StudentTabHeader extends StatelessWidget {
       ],
     );
 
+    final content = Padding(
+      padding: EdgeInsets.only(
+        top: topInset + AppSpacing.xs,
+        bottom: AppSpacing.md,
+      ),
+      child: IconTheme.merge(
+        data: IconThemeData(color: onBand, size: AppIconSize.md),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: onBand),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: AppSpacing.paddingHorizontalMd,
+                child: Row(
+                  children: [
+                    if (menu != null) ...[
+                      IconButton(
+                        onPressed: menu,
+                        tooltip: l10n.studentTopBarMenuTooltip,
+                        icon: const Icon(Icons.menu_rounded),
+                        color: onBand,
+                        style: IconButton.styleFrom(
+                          backgroundColor: tint,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: AppRadius.borderMd,
+                          ),
+                        ),
+                      ),
+                      AppSpacing.hGap8,
+                    ],
+                    if (stacked)
+                      const Spacer()
+                    else
+                      Expanded(child: titleBlock),
+                    AppSpacing.hGap8,
+                    actions,
+                  ],
+                ),
+              ),
+              // Chữ lớn: tiêu đề xuống hàng riêng, full width
+              if (stacked)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                    AppSpacing.lg,
+                    0,
+                  ),
+                  child: titleBlock,
+                ),
+              if (bottom != null) ...[AppSpacing.vGap12, bottom!],
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final background = scene != null
+        ? SeasonScene(
+            decor: scene,
+            child: ConstrainedBox(
+              // Chừa chỗ cho mặt đất và Owly dưới hàng tiêu đề
+              constraints: BoxConstraints(minHeight: topInset + _sceneExtent),
+              child: content,
+            ),
+          )
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: tokens.roleBandGradient(AppRole.student, scheme),
+            ),
+            child: Stack(
+              children: [
+                // Quầng sáng góc phải trên, chỉ trang trí
+                Positioned(
+                  right: -AppSpacing.section,
+                  top: -AppSpacing.hero,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: AppSpacing.hero * 2.25,
+                      height: AppSpacing.hero * 2.25,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: [
+                            onBand.withValues(alpha: 0.22),
+                            onBand.withValues(alpha: 0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                content,
+              ],
+            ),
+          );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(
           bottom: Radius.circular(radius),
         ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: tokens.roleBandGradient(AppRole.student, scheme),
-          ),
-          child: Stack(
-            children: [
-              // Quầng sáng góc phải trên, chỉ trang trí
-              Positioned(
-                right: -AppSpacing.section,
-                top: -AppSpacing.hero,
-                child: IgnorePointer(
-                  child: Container(
-                    width: AppSpacing.hero * 2.25,
-                    height: AppSpacing.hero * 2.25,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          onBand.withValues(alpha: 0.22),
-                          onBand.withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  top: topInset + AppSpacing.xs,
-                  bottom: AppSpacing.md,
-                ),
-                child: IconTheme.merge(
-                  data: IconThemeData(color: onBand, size: AppIconSize.md),
-                  child: DefaultTextStyle.merge(
-                    style: TextStyle(color: onBand),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: AppSpacing.paddingHorizontalMd,
-                          child: Row(
-                            children: [
-                              if (menu != null) ...[
-                                IconButton(
-                                  onPressed: menu,
-                                  tooltip: l10n.studentTopBarMenuTooltip,
-                                  icon: const Icon(Icons.menu_rounded),
-                                  color: onBand,
-                                  style: IconButton.styleFrom(
-                                    backgroundColor: tint,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: AppRadius.borderMd,
-                                    ),
-                                  ),
-                                ),
-                                AppSpacing.hGap8,
-                              ],
-                              if (stacked)
-                                const Spacer()
-                              else
-                                Expanded(child: titleBlock),
-                              AppSpacing.hGap8,
-                              actions,
-                            ],
-                          ),
-                        ),
-                        // Chữ lớn: tiêu đề xuống hàng riêng, full width
-                        if (stacked)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              AppSpacing.lg,
-                              AppSpacing.sm,
-                              AppSpacing.lg,
-                              0,
-                            ),
-                            child: titleBlock,
-                          ),
-                        if (bottom != null) ...[AppSpacing.vGap12, bottom!],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        child: background,
       ),
     );
   }

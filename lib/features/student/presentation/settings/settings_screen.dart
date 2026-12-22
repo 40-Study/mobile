@@ -53,7 +53,13 @@ class SettingsScreen extends StatelessWidget {
           children: [
             _SectionTitle(title: l10n.settingsAppearance),
             const _SettingsCard(
-              children: [_ThemeTile(), _RowDivider(), _LanguageTile()],
+              children: [
+                _ThemeTile(),
+                _RowDivider(),
+                _ThemeVariantTile(),
+                _RowDivider(),
+                _LanguageTile(),
+              ],
             ),
 
             if (teacher) ...[
@@ -625,6 +631,217 @@ class _LanguageTile extends StatelessWidget {
     );
     if (picked == null) return;
     await cubit.setLanguageCode(picked.isEmpty ? null : picked);
+  }
+}
+
+// Chọn chủ đề theo mùa (cổ điển, đông, xuân, hè, thu), áp dụng ngay
+class _ThemeVariantTile extends StatelessWidget {
+  const _ThemeVariantTile();
+
+  static String label(AppLocalizations l10n, AppThemeVariant variant) =>
+      switch (variant) {
+        AppThemeVariant.classic => l10n.themeVariantClassic,
+        AppThemeVariant.winter => l10n.themeVariantWinter,
+        AppThemeVariant.spring => l10n.themeVariantSpring,
+        AppThemeVariant.summer => l10n.themeVariantSummer,
+        AppThemeVariant.autumn => l10n.themeVariantAutumn,
+      };
+
+  static String hint(AppLocalizations l10n, AppThemeVariant variant) =>
+      switch (variant) {
+        AppThemeVariant.classic => l10n.themeVariantClassicHint,
+        AppThemeVariant.winter => l10n.themeVariantWinterHint,
+        AppThemeVariant.spring => l10n.themeVariantSpringHint,
+        AppThemeVariant.summer => l10n.themeVariantSummerHint,
+        AppThemeVariant.autumn => l10n.themeVariantAutumnHint,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final variant = context.watch<ThemeCubit>().state.variant;
+
+    return _SettingsTile(
+      key: const Key('settings_theme_variant'),
+      icon: Icons.palette_outlined,
+      title: l10n.settingsThemeVariant,
+      trailing: Text(label(l10n, variant), style: tt.bodySmall),
+      onTap: () => _pick(context, variant),
+    );
+  }
+
+  Future<void> _pick(BuildContext context, AppThemeVariant current) async {
+    final cubit = context.read<ThemeCubit>();
+    final picked = await showModalBottomSheet<AppThemeVariant>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final l10n = AppLocalizations.of(sheetContext)!;
+        final tt = Theme.of(sheetContext).textTheme;
+        final cs = Theme.of(sheetContext).colorScheme;
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.settingsThemeVariant, style: tt.titleLarge),
+                AppSpacing.vGap4,
+                Text(
+                  l10n.settingsThemeVariantHint,
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+                AppSpacing.vGap16,
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    const gap = AppSpacing.md;
+                    final width = (constraints.maxWidth - gap) / 2;
+                    return Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        for (final option in AppThemeVariant.values)
+                          SizedBox(
+                            width: width,
+                            child: _ThemeVariantCard(
+                              key: Key('settings_theme_variant_${option.name}'),
+                              variant: option,
+                              title: label(l10n, option),
+                              hint: hint(l10n, option),
+                              selected: option == current,
+                              onTap: () => Navigator.pop(sheetContext, option),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (picked == null || picked == current) return;
+    await cubit.setVariant(picked);
+  }
+}
+
+/// Thẻ xem trước một chủ đề: dải trời + 3 chấm màu + tên.
+class _ThemeVariantCard extends StatelessWidget {
+  const _ThemeVariantCard({
+    super.key,
+    required this.variant,
+    required this.title,
+    required this.hint,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppThemeVariant variant;
+  final String title;
+  final String hint;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final base = cs.brightness == Brightness.dark
+        ? MaterialTheme.darkScheme()
+        : MaterialTheme.lightScheme();
+    final preview = SeasonalPalettes.apply(variant, base);
+    final decor = SeasonDecor.of(variant, cs.brightness);
+    final dots = [
+      preview.primary,
+      preview.secondary,
+      decor?.particle ?? preview.tertiary,
+    ];
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: cs.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.borderLg,
+          side: BorderSide(
+            color: selected ? preview.primary : cs.outline,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: decor == null ? preview.primaryContainer : null,
+                  gradient: decor?.skyGradient,
+                ),
+                child: SizedBox(
+                  height: 56,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        for (final color in dots) ...[
+                          Container(
+                            width: 18,
+                            height: 18,
+                            decoration: BoxDecoration(
+                              color: color,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: cs.surfaceContainerLowest,
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                          AppSpacing.hGap4,
+                        ],
+                        const Spacer(),
+                        if (selected)
+                          Icon(
+                            Icons.check_circle_rounded,
+                            color: preview.primary,
+                            size: AppIconSize.md,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: tt.titleSmall),
+                    Text(
+                      hint,
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

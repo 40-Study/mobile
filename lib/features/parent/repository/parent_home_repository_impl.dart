@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:study/config/preview_flags.dart';
 import 'package:study/core/logger/app_logger.dart';
@@ -11,6 +10,7 @@ import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/repository/child_schedule_pages.dart';
 import 'package:study/features/parent/repository/parent_child_forbidden.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
+import 'package:study/theme/achievement_colors.dart';
 
 class ParentHomeRepositoryImpl implements ParentHomeRepository {
   ParentHomeRepositoryImpl({
@@ -815,7 +815,7 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
         endTime: '10:00',
         childName: 'Minh',
         childInitial: 'M',
-        childBadgeColor: Color(0xFFDBEAFE),
+        childBadgeColor: AchievementColors.blue,
         subjectName: 'Toán (Đại số 10)',
         lessonTopic: 'Phương trình bậc hai & Định lý Vi-ét',
         locationOrLink: 'Google Meet',
@@ -832,7 +832,7 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
         endTime: '15:30',
         childName: 'Lan',
         childInitial: 'L',
-        childBadgeColor: Color(0xFFFCE7F3),
+        childBadgeColor: AchievementColors.pink,
         subjectName: 'Tiếng Anh giao tiếp',
         lessonTopic: 'Speaking Fluency & Unit 4 Presentation',
         locationOrLink: 'Phòng 302, CS Phan Xích Long',
@@ -849,7 +849,7 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
         endTime: '08:45',
         childName: 'Minh',
         childInitial: 'M',
-        childBadgeColor: Color(0xFFDBEAFE),
+        childBadgeColor: AchievementColors.blue,
         subjectName: 'Khoa học tự nhiên',
         lessonTopic: 'Cấu tạo phân tử & Phản ứng hoá học cơ bản',
         locationOrLink: 'Phòng 101, CS Quận 1',

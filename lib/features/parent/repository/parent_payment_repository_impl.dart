@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/painting.dart';
 import 'package:study/config/preview_flags.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
@@ -15,6 +14,7 @@ import 'package:study/features/parent/data/models/parent_open_class.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
+import 'package:study/theme/achievement_colors.dart';
 
 class ParentPaymentRepositoryImpl implements ParentPaymentRepository {
   ParentPaymentRepositoryImpl({
@@ -460,14 +460,14 @@ class ParentPaymentRepositoryImpl implements ParentPaymentRepository {
       name: 'Minh',
       className: '10A1',
       initialLetter: 'M',
-      badgeColor: Color(0xFFDBEAFE),
+      badgeColor: AchievementColors.blue,
     ),
     FamilyScopeChild(
       id: studentLanId,
       name: 'Lan',
       className: '7B',
       initialLetter: 'L',
-      badgeColor: Color(0xFFFCE7F3),
+      badgeColor: AchievementColors.pink,
     ),
   ];
 

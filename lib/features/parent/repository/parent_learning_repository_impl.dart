@@ -19,6 +19,7 @@ import 'package:study/features/parent/data/models/parent_learning_insights_model
 import 'package:study/features/parent/data/models/parent_tone.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
+import 'package:study/theme/achievement_colors.dart';
 
 class ParentLearningRepositoryImpl implements ParentLearningRepository {
   ParentLearningRepositoryImpl({
@@ -122,14 +123,14 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
         name: 'Minh',
         className: '10A1',
         initialLetter: 'M',
-        badgeColor: Color(0xFFDBEAFE),
+        badgeColor: AchievementColors.blue,
       ),
       const FamilyScopeChild(
         id: studentLanId,
         name: 'Lan',
         className: '7B',
         initialLetter: 'L',
-        badgeColor: Color(0xFFFCE7F3),
+        badgeColor: AchievementColors.pink,
       ),
     ];
   }

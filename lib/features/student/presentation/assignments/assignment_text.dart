@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/student/data/models/models.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/learning_palette.dart';
 
 /// Map model bài tập → chuỗi l10n dùng chung cho Home, danh sách và chi tiết.
 extension StudentAssignmentText on AppLocalizations {
@@ -64,7 +65,11 @@ Color assignmentStatusColor(ColorScheme cs, StudentAssignmentStatus status) =>
       StudentAssignmentStatus.overdue => cs.error,
       StudentAssignmentStatus.todo => cs.tertiary,
       StudentAssignmentStatus.submitted => cs.primary,
-      StudentAssignmentStatus.graded => Colors.green.shade600,
+      StudentAssignmentStatus.graded =>
+        (cs.brightness == Brightness.dark
+                ? LearningPalette.dark
+                : LearningPalette.light)
+            .success,
     };
 
 /// Dòng phụ item bài tập: "khoá · lớp"; thiếu cả hai → [fallback].

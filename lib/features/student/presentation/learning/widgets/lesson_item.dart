@@ -23,7 +23,10 @@ class LessonItem extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
 
     final (icon, iconColor) = switch (status) {
-      LessonStatus.completed => (Icons.check_circle, Colors.green),
+      LessonStatus.completed => (
+        Icons.check_circle,
+        context.learningPalette.success,
+      ),
       LessonStatus.current => (Icons.play_circle, cs.primary),
       LessonStatus.locked => (Icons.lock, cs.outline),
     };

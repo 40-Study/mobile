@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 /// Nhãn demo để không nhầm dữ liệu mẫu với dữ liệu thật của con.
 class ParentPreviewDataBanner extends StatelessWidget {
@@ -21,22 +22,26 @@ class ParentPreviewDataBanner extends StatelessWidget {
       margin: margin,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF7ED),
+        color: context.tokens.streakContainer,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFFED7AA)),
+        border: Border.all(
+          color: context.learningPalette.warningBright.withValues(alpha: 0.45),
+        ),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.science_outlined,
             size: 16,
-            color: Color(0xFFC2410C),
+            color: context.learningPalette.warningText,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message ?? AppLocalizations.of(context)!.parentPreviewDataDefault,
-              style: tt.labelMedium?.copyWith(color: const Color(0xFFC2410C)),
+              style: tt.labelMedium?.copyWith(
+                color: context.learningPalette.warningText,
+              ),
             ),
           ),
         ],

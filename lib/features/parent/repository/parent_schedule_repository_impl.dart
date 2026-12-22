@@ -9,6 +9,7 @@ import 'package:study/features/parent/data/models/parent_session_time.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/repository/child_schedule_pages.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository.dart';
+import 'package:study/theme/achievement_colors.dart';
 
 class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
   ParentScheduleRepositoryImpl({
@@ -421,14 +422,14 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
         name: 'Minh',
         className: '10A1',
         initialLetter: 'M',
-        badgeColor: Color(0xFFDBEAFE),
+        badgeColor: AchievementColors.blue,
       ),
       const FamilyScopeChild(
         id: studentLanId,
         name: 'Lan',
         className: '7B',
         initialLetter: 'L',
-        badgeColor: Color(0xFFFCE7F3),
+        badgeColor: AchievementColors.pink,
       ),
     ];
   }
@@ -448,7 +449,7 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
           childId: studentMinhId,
           childName: 'Minh',
           childInitial: 'M',
-          childBadgeColor: const Color(0xFFDBEAFE),
+          childBadgeColor: AchievementColors.blue,
           subjectName: 'Toán (Đại số 10)',
           lessonTopic: 'Phương trình bậc hai & Định lý Vi-ét',
           startTime: DateTime(y, m, now.day, 9, 0),
@@ -462,7 +463,7 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
           childId: studentMinhId,
           childName: 'Minh',
           childInitial: 'M',
-          childBadgeColor: const Color(0xFFDBEAFE),
+          childBadgeColor: AchievementColors.blue,
           subjectName: 'Vật lý 10',
           lessonTopic: 'Chuyển động thẳng biến đổi đều & Đồ thị vận tốc',
           startTime: DateTime(y, m, now.day, 15, 30),
@@ -476,7 +477,7 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
           childId: studentLanId,
           childName: 'Lan',
           childInitial: 'L',
-          childBadgeColor: const Color(0xFFFCE7F3),
+          childBadgeColor: AchievementColors.pink,
           subjectName: 'Tiếng Anh giao tiếp',
           lessonTopic: 'Speaking Fluency & Unit 4 Presentation',
           startTime: DateTime(y, m, now.day, 14, 0),
@@ -516,7 +517,7 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
           childId: studentMinhId,
           childName: 'Minh',
           childInitial: 'M',
-          childBadgeColor: const Color(0xFFDBEAFE),
+          childBadgeColor: AchievementColors.blue,
           subjectName: day % 2 == 0 ? 'Tin học 10' : 'Toán (Đại số 10)',
           lessonTopic: day % 2 == 0
               ? 'Lập trình Python cơ bản & Cấu trúc rẽ nhánh'
@@ -542,7 +543,7 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
           childId: studentLanId,
           childName: 'Lan',
           childInitial: 'L',
-          childBadgeColor: const Color(0xFFFCE7F3),
+          childBadgeColor: AchievementColors.pink,
           subjectName: day % 3 == 0 ? 'Ngữ văn 7' : 'Tiếng Anh giao tiếp',
           lessonTopic: day % 3 == 0
               ? 'Phân tích văn bản nghị luận xã hội'

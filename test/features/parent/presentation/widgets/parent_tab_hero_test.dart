@@ -93,14 +93,12 @@ void main() {
         ),
       );
       expect(find.text('—'), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.text('1')).style?.color,
-        const Color(0xFFFFD0CB),
-      );
-      expect(
-        tester.widget<Text>(find.text('2')).style?.color,
-        const Color(0xFFFFE1BD),
-      );
+      // Màu cảnh báo suy từ theme hiện tại, không còn hằng số
+      final hero = ParentHeroColors.of(tester.element(find.text('1')));
+      expect(tester.widget<Text>(find.text('1')).style?.color, hero.danger);
+      expect(tester.widget<Text>(find.text('2')).style?.color, hero.warning);
+      expect(hero.danger, isNot(hero.foreground));
+      expect(hero.warning, isNot(hero.foreground));
       final num = tester.widget<Text>(find.text('—'));
       expect(num.style?.fontSize, 30);
       expect(num.style?.fontWeight, FontWeight.w900);

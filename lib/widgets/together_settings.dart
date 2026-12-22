@@ -37,22 +37,21 @@ class TogetherSettingsSection extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             color: cs.surface,
-            borderRadius: BorderRadius.circular(8), // Together AI comfortable radius
-            border: Border.all(
-              color: cs.outline,
-              width: 1,
-            ),
+            borderRadius: BorderRadius.circular(
+              8,
+            ), // Together AI comfortable radius
+            border: Border.all(color: cs.outline, width: 1),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF010120).withValues(alpha: 0.06),
+                color: Theme.of(
+                  context,
+                ).colorScheme.shadow.withValues(alpha: 0.06),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
             ],
           ),
-          child: Column(
-            children: _buildChildren(),
-          ),
+          child: Column(children: _buildChildren()),
         ),
       ],
     );
@@ -63,16 +62,18 @@ class TogetherSettingsSection extends StatelessWidget {
     for (var i = 0; i < children.length; i++) {
       result.add(children[i]);
       if (i < children.length - 1) {
-        result.add(Builder(
-          builder: (context) {
-            final cs = Theme.of(context).colorScheme;
-            return Divider(
-              height: 1,
-              indent: 56,
-              color: cs.outline.withValues(alpha: 0.5),
-            );
-          },
-        ));
+        result.add(
+          Builder(
+            builder: (context) {
+              final cs = Theme.of(context).colorScheme;
+              return Divider(
+                height: 1,
+                indent: 56,
+                color: cs.outline.withValues(alpha: 0.5),
+              );
+            },
+          ),
+        );
       }
     }
     return result;
@@ -122,11 +123,7 @@ class TogetherSettingsTile extends StatelessWidget {
                 color: effectiveIconColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(
-                icon,
-                color: effectiveIconColor,
-                size: 18,
-              ),
+              child: Icon(icon, color: effectiveIconColor, size: 18),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -203,11 +200,7 @@ class TogetherSettingsToggle extends StatelessWidget {
               color: effectiveIconColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(
-              icon,
-              color: effectiveIconColor,
-              size: 18,
-            ),
+            child: Icon(icon, color: effectiveIconColor, size: 18),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -216,9 +209,7 @@ class TogetherSettingsToggle extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: tt.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
@@ -273,7 +264,7 @@ class TogetherProfileHeader extends StatelessWidget {
         border: Border.all(color: cs.outline),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF010120).withValues(alpha: 0.08),
+            color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.08),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -349,11 +340,7 @@ class TogetherProfileHeader extends StatelessWidget {
           if (onEditTap != null)
             IconButton(
               onPressed: onEditTap,
-              icon: Icon(
-                Icons.edit_outlined,
-                color: cs.primary,
-                size: 20,
-              ),
+              icon: Icon(Icons.edit_outlined, color: cs.primary, size: 20),
               style: IconButton.styleFrom(
                 backgroundColor: cs.primaryContainer.withValues(alpha: 0.5),
                 shape: RoundedRectangleBorder(
@@ -382,10 +369,7 @@ class TogetherProfileHeader extends StatelessWidget {
 
 /// Danger zone section (logout, delete account)
 class TogetherDangerSection extends StatelessWidget {
-  const TogetherDangerSection({
-    super.key,
-    required this.children,
-  });
+  const TogetherDangerSection({super.key, required this.children});
 
   final List<Widget> children;
 
@@ -397,14 +381,9 @@ class TogetherDangerSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.error.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: cs.error.withValues(alpha: 0.2),
-          width: 1,
-        ),
+        border: Border.all(color: cs.error.withValues(alpha: 0.2), width: 1),
       ),
-      child: Column(
-        children: _buildChildren(),
-      ),
+      child: Column(children: _buildChildren()),
     );
   }
 
@@ -413,16 +392,18 @@ class TogetherDangerSection extends StatelessWidget {
     for (var i = 0; i < children.length; i++) {
       result.add(children[i]);
       if (i < children.length - 1) {
-        result.add(Builder(
-          builder: (context) {
-            final cs = Theme.of(context).colorScheme;
-            return Divider(
-              height: 1,
-              indent: 56,
-              color: cs.error.withValues(alpha: 0.15),
-            );
-          },
-        ));
+        result.add(
+          Builder(
+            builder: (context) {
+              final cs = Theme.of(context).colorScheme;
+              return Divider(
+                height: 1,
+                indent: 56,
+                color: cs.error.withValues(alpha: 0.15),
+              );
+            },
+          ),
+        );
       }
     }
     return result;

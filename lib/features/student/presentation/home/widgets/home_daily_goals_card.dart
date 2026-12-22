@@ -64,7 +64,7 @@ class HomeDailyGoalsCard extends StatelessWidget {
                           color: goalColor,
                           strokeWidth: 6,
                           strokeCap: StrokeCap.round,
-                          backgroundColor: const Color(0xFFEFF6FF),
+                          backgroundColor: cs.primary.withValues(alpha: 0.08),
                         ),
                       ),
                       Text(

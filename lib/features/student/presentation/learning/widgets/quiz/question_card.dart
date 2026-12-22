@@ -69,7 +69,8 @@ class QuestionCard extends StatelessWidget {
                           vertical: 2.5,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEEF2FF), // Indigo 50
+                          color:
+                              context.learningPalette.tagSurface, // Indigo 50
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
                             color: const Color(
@@ -81,10 +82,11 @@ class QuestionCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.checklist_rounded,
                               size: 13,
-                              color: Color(0xFF4F46E5), // Indigo 600
+                              color:
+                                  context.learningPalette.tagText, // Indigo 600
                             ),
                             const SizedBox(width: 3),
                             // Màn hẹp + chữ lớn: nhãn xuống dòng thay vì tràn
@@ -94,7 +96,7 @@ class QuestionCard extends StatelessWidget {
                                   context,
                                 )!.studentQuizMultiSelectBadge,
                                 style: tt.labelSmall?.copyWith(
-                                  color: const Color(0xFF4F46E5),
+                                  color: context.learningPalette.tagText,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -120,12 +122,16 @@ class QuestionCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isFlagged
-                          ? const Color(0xFFFFFBEB) // Amber 50
+                          ? context
+                                .learningPalette
+                                .warningSurfaceSoft // Amber 50
                           : cs.slate100.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isFlagged
-                            ? const Color(0xFFFDE68A)
+                            ? context.learningPalette.warningBright.withValues(
+                                alpha: 0.45,
+                              )
                             : Colors.transparent,
                         width: 0.8,
                       ),
@@ -139,7 +145,7 @@ class QuestionCard extends StatelessWidget {
                               : Icons.bookmark_border_rounded,
                           size: 15,
                           color: isFlagged
-                              ? const Color(0xFFD97706)
+                              ? context.learningPalette.warning
                               : cs.slate400,
                         ),
                         const SizedBox(width: 4),
@@ -151,7 +157,7 @@ class QuestionCard extends StatelessWidget {
                                 )!.studentQuizMarkReview,
                           style: tt.labelSmall?.copyWith(
                             color: isFlagged
-                                ? const Color(0xFFB45309)
+                                ? context.learningPalette.warningText
                                 : cs.slate500,
                             fontWeight: FontWeight.w700,
                           ),

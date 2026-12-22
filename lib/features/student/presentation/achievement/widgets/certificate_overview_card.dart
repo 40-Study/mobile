@@ -47,27 +47,31 @@ class CertificateOverviewCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context)!.overview,
-                    style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  AppLocalizations.of(context)!.overview,
+                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
                 AppSpacing.vGap12,
-                Builder(builder: (context) {
-                  final l10n = AppLocalizations.of(context)!;
-                  return Row(
-                    children: [
-                      _StatItem(
-                        count: completedCount,
-                        label: l10n.completed,
-                        color: cs.primary,
-                      ),
-                      AppSpacing.hGap24,
-                      _StatItem(
-                        count: inProgressCount,
-                        label: l10n.studying,
-                        color: AchievementColors.blue,
-                      ),
-                    ],
-                  );
-                }),
+                Builder(
+                  builder: (context) {
+                    final l10n = AppLocalizations.of(context)!;
+                    return Row(
+                      children: [
+                        _StatItem(
+                          count: completedCount,
+                          label: l10n.completed,
+                          color: cs.primary,
+                        ),
+                        AppSpacing.hGap24,
+                        _StatItem(
+                          count: inProgressCount,
+                          label: l10n.studying,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -108,8 +112,10 @@ class _CircularProgress extends StatelessWidget {
               progressColor: cs.primary,
             ),
           ),
-          Text('${(percent * 100).round()}%',
-              style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            '${(percent * 100).round()}%',
+            style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
         ],
       ),
     );
@@ -188,10 +194,14 @@ class _StatItem extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('$count',
-                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            Text(label,
-                style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+            Text(
+              '$count',
+              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            Text(
+              label,
+              style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
           ],
         ),
       ],

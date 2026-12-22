@@ -1077,6 +1077,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemeSystem => 'Match device';
 
   @override
+  String get settingsThemeVariant => 'Seasonal theme';
+
+  @override
+  String get settingsThemeVariantHint =>
+      'Changes the app\'s colors and decorations. Applies right away and works in light and dark mode.';
+
+  @override
+  String get themeVariantClassic => 'Classic';
+
+  @override
+  String get themeVariantClassicHint => 'Default';
+
+  @override
+  String get themeVariantWinter => 'Winter';
+
+  @override
+  String get themeVariantWinterHint => 'Snow and icy blue';
+
+  @override
+  String get themeVariantSpring => 'Spring';
+
+  @override
+  String get themeVariantSpringHint => 'Peach and apricot blossoms';
+
+  @override
+  String get themeVariantSummer => 'Summer';
+
+  @override
+  String get themeVariantSummerHint => 'Sunshine and sea';
+
+  @override
+  String get themeVariantAutumn => 'Autumn';
+
+  @override
+  String get themeVariantAutumnHint => 'Falling leaves';
+
+  @override
   String get helpCenterTitle => 'Help center';
 
   @override

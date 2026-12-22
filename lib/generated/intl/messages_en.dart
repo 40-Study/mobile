@@ -4800,6 +4800,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "settingsThemeDark": MessageLookupByLibrary.simpleMessage("Dark"),
     "settingsThemeLight": MessageLookupByLibrary.simpleMessage("Light"),
     "settingsThemeSystem": MessageLookupByLibrary.simpleMessage("Match device"),
+    "settingsThemeVariant": MessageLookupByLibrary.simpleMessage(
+      "Seasonal theme",
+    ),
+    "settingsThemeVariantHint": MessageLookupByLibrary.simpleMessage(
+      "Changes the app\'s colors and decorations. Applies right away and works in light and dark mode.",
+    ),
     "settingsTitle": MessageLookupByLibrary.simpleMessage("Settings"),
     "settingsVersion": MessageLookupByLibrary.simpleMessage("Version"),
     "settingsWifiDownload": MessageLookupByLibrary.simpleMessage(
@@ -13789,6 +13795,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherWorkplaceTitle": MessageLookupByLibrary.simpleMessage("Workplace"),
     "teacherWorkplaceWithLabel": m779,
     "termsOfService": MessageLookupByLibrary.simpleMessage("Terms of Service"),
+    "themeVariantAutumn": MessageLookupByLibrary.simpleMessage("Autumn"),
+    "themeVariantAutumnHint": MessageLookupByLibrary.simpleMessage(
+      "Falling leaves",
+    ),
+    "themeVariantClassic": MessageLookupByLibrary.simpleMessage("Classic"),
+    "themeVariantClassicHint": MessageLookupByLibrary.simpleMessage("Default"),
+    "themeVariantSpring": MessageLookupByLibrary.simpleMessage("Spring"),
+    "themeVariantSpringHint": MessageLookupByLibrary.simpleMessage(
+      "Peach and apricot blossoms",
+    ),
+    "themeVariantSummer": MessageLookupByLibrary.simpleMessage("Summer"),
+    "themeVariantSummerHint": MessageLookupByLibrary.simpleMessage(
+      "Sunshine and sea",
+    ),
+    "themeVariantWinter": MessageLookupByLibrary.simpleMessage("Winter"),
+    "themeVariantWinterHint": MessageLookupByLibrary.simpleMessage(
+      "Snow and icy blue",
+    ),
     "thisDevice": MessageLookupByLibrary.simpleMessage("This device"),
     "thisMonth": MessageLookupByLibrary.simpleMessage("this month"),
     "toggleVisibility": MessageLookupByLibrary.simpleMessage(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
+import 'package:study/theme/achievement_colors.dart';
 
 /// Hình thức buổi học trong lịch "Hôm nay / Tiếp theo".
 enum ParentScheduleMode { online, offline }
@@ -119,9 +120,7 @@ class ParentScheduleItem {
     final badgeColor =
         childBadgeColor ??
         fallbackBadgeColor ??
-        (childName == 'Minh'
-            ? const Color(0xFFDBEAFE)
-            : const Color(0xFFFCE7F3));
+        (childName == 'Minh' ? AchievementColors.blue : AchievementColors.pink);
 
     return ParentScheduleSession(
       id: id ?? '${childName}_$startTime',

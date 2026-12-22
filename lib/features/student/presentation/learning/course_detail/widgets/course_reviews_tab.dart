@@ -305,7 +305,7 @@ class _Stars extends StatelessWidget {
             for (var i = 1; i <= 5; i++)
               Icon(
                 i <= value ? Icons.star_rounded : Icons.star_outline_rounded,
-                color: Colors.amber,
+                color: context.learningPalette.goldAccent,
                 size: size,
               ),
           ],
@@ -392,7 +392,7 @@ class _ReviewComposerState extends State<_ReviewComposer> {
                       star <= _rating
                           ? Icons.star_rounded
                           : Icons.star_outline_rounded,
-                      color: Colors.amber,
+                      color: context.learningPalette.goldAccent,
                     ),
                   ),
               ],

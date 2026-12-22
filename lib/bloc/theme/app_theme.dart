@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+import 'package:study/theme/seasonal/theme_variant.dart';
+
+export 'package:study/theme/seasonal/theme_variant.dart';
 
 enum AppThemeMode {
   light,
@@ -41,22 +44,31 @@ class AppThemeSettings extends Equatable {
   const AppThemeSettings({
     this.mode = AppThemeMode.system,
     this.highContrast = false,
+    this.variant = AppThemeVariant.classic,
   });
 
   final AppThemeMode mode;
   final bool highContrast;
 
+  /// Chủ đề theo mùa user chọn; mặc định giao diện gốc.
+  final AppThemeVariant variant;
+
   ThemeMode get themeMode => mode.toFlutterThemeMode();
 
   bool get isDarkMode => mode == AppThemeMode.dark;
 
-  AppThemeSettings copyWith({AppThemeMode? mode, bool? highContrast}) {
+  AppThemeSettings copyWith({
+    AppThemeMode? mode,
+    bool? highContrast,
+    AppThemeVariant? variant,
+  }) {
     return AppThemeSettings(
       mode: mode ?? this.mode,
       highContrast: highContrast ?? this.highContrast,
+      variant: variant ?? this.variant,
     );
   }
 
   @override
-  List<Object?> get props => [mode, highContrast];
+  List<Object?> get props => [mode, highContrast, variant];
 }

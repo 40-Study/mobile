@@ -30,10 +30,10 @@ class TrendingKeywordsSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.local_fire_department_rounded,
                 size: 17,
-                color: Color(0xFFEA580C),
+                color: context.learningPalette.streakAccent,
               ),
               const SizedBox(width: 6),
               Text(
@@ -51,9 +51,7 @@ class TrendingKeywordsSection extends StatelessWidget {
             runSpacing: 8,
             children: keywords.map((k) {
               return Material(
-                color: isDark
-                    ? cs.surfaceContainerHigh
-                    : const Color(0xFFF8FAFC),
+                color: isDark ? cs.surfaceContainerHigh : cs.slate50,
                 borderRadius: BorderRadius.circular(AppRadius.full),
                 child: InkWell(
                   onTap: () => onTap(k),
@@ -68,7 +66,7 @@ class TrendingKeywordsSection extends StatelessWidget {
                       border: Border.all(
                         color: isDark
                             ? cs.outlineVariant.withValues(alpha: 0.35)
-                            : const Color(0xFFE2E8F0),
+                            : cs.slate200,
                         width: 0.8,
                       ),
                     ),
@@ -78,7 +76,7 @@ class TrendingKeywordsSection extends StatelessWidget {
                         Icon(
                           Icons.trending_up_rounded,
                           size: 14,
-                          color: isDark ? cs.primary : const Color(0xFF2563EB),
+                          color: cs.primary,
                         ),
                         const SizedBox(width: 5),
                         Text(

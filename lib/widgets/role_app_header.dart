@@ -166,7 +166,7 @@ class RoleAppHeader extends StatelessWidget {
               if (showNotification) ...[
                 Badge(
                   isLabelVisible: hasUnreadNotifications,
-                  backgroundColor: AchievementColors.red,
+                  backgroundColor: Theme.of(context).colorScheme.error,
                   smallSize: 8,
                   child: IconButton(
                     onPressed: onNotificationTap,

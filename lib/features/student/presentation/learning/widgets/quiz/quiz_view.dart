@@ -136,11 +136,13 @@ class _QuizViewState extends State<QuizView> {
           ],
         ),
         if (submitting)
-          const Positioned.fill(
+          Positioned.fill(
             child: AbsorbPointer(
               child: ColoredBox(
-                color: Colors.black26,
-                child: Center(child: CircularProgressIndicator()),
+                color: Theme.of(
+                  context,
+                ).colorScheme.scrim.withValues(alpha: 0.26),
+                child: const Center(child: CircularProgressIndicator()),
               ),
             ),
           ),

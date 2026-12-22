@@ -30,9 +30,9 @@ class QuizBottomBar extends StatelessWidget {
           ),
           title: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.help_outline_rounded,
-                color: Color(0xFFD97706),
+                color: context.learningPalette.warning,
                 size: 22,
               ),
               const SizedBox(width: 8),

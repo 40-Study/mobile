@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/theme/learning_palette.dart';
 
 class EnrollmentCard extends StatelessWidget {
   const EnrollmentCard({
@@ -195,16 +196,16 @@ class EnrollmentCard extends StatelessWidget {
                         if (isCompleted)
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.check_circle,
                                 size: 16,
-                                color: Colors.green,
+                                color: context.learningPalette.success,
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 'Hoan thanh',
                                 style: tt.labelSmall?.copyWith(
-                                  color: Colors.green,
+                                  color: context.learningPalette.success,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),

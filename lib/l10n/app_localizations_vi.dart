@@ -1077,6 +1077,43 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsThemeSystem => 'Theo hệ thống';
 
   @override
+  String get settingsThemeVariant => 'Chủ đề theo mùa';
+
+  @override
+  String get settingsThemeVariantHint =>
+      'Đổi màu và trang trí của ứng dụng. Áp dụng ngay, dùng được với cả chế độ sáng và tối.';
+
+  @override
+  String get themeVariantClassic => 'Cổ điển';
+
+  @override
+  String get themeVariantClassicHint => 'Mặc định';
+
+  @override
+  String get themeVariantWinter => 'Mùa đông';
+
+  @override
+  String get themeVariantWinterHint => 'Tuyết, xanh băng';
+
+  @override
+  String get themeVariantSpring => 'Mùa xuân';
+
+  @override
+  String get themeVariantSpringHint => 'Hoa đào, hoa mai';
+
+  @override
+  String get themeVariantSummer => 'Mùa hè';
+
+  @override
+  String get themeVariantSummerHint => 'Nắng, sóng biển';
+
+  @override
+  String get themeVariantAutumn => 'Mùa thu';
+
+  @override
+  String get themeVariantAutumnHint => 'Lá vàng, cam đất';
+
+  @override
   String get helpCenterTitle => 'Trung tâm hỗ trợ';
 
   @override

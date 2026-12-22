@@ -22,7 +22,9 @@ class OverallProgressCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
-    final percent = totalCount > 0 ? (earnedCount / totalCount * 100).round() : 0;
+    final percent = totalCount > 0
+        ? (earnedCount / totalCount * 100).round()
+        : 0;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -44,15 +46,23 @@ class OverallProgressCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.overallProgress,
-                    style: tt.titleSmall?.copyWith(color: cs.onSurfaceVariant)),
+                Text(
+                  l10n.overallProgress,
+                  style: tt.titleSmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
                 AppSpacing.vGap8,
-                Text('$percent%',
-                    style: tt.displaySmall?.copyWith(
-                        color: cs.primary, fontWeight: FontWeight.w700)),
+                Text(
+                  '$percent%',
+                  style: tt.displaySmall?.copyWith(
+                    color: cs.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 AppSpacing.vGap4,
-                Text(l10n.badgesEarned(earnedCount, totalCount),
-                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                Text(
+                  l10n.badgesEarned(earnedCount, totalCount),
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
               ],
             ),
           ),
@@ -67,25 +77,30 @@ class OverallProgressCard extends StatelessWidget {
               Row(
                 children: [
                   StatusDot(
-                      color: cs.primary, count: earnedCount, label: l10n.earned),
+                    color: cs.primary,
+                    count: earnedCount,
+                    label: l10n.earned,
+                  ),
                 ],
               ),
               AppSpacing.vGap4,
               Row(
                 children: [
                   StatusDot(
-                      color: AchievementColors.blue,
-                      count: inProgressCount,
-                      label: l10n.inProgress),
+                    color: Theme.of(context).colorScheme.primary,
+                    count: inProgressCount,
+                    label: l10n.inProgress,
+                  ),
                 ],
               ),
               AppSpacing.vGap4,
               Row(
                 children: [
                   StatusDot(
-                      color: cs.outlineVariant,
-                      count: lockedCount,
-                      label: l10n.notEarned),
+                    color: cs.outlineVariant,
+                    count: lockedCount,
+                    label: l10n.notEarned,
+                  ),
                 ],
               ),
             ],
@@ -121,8 +136,10 @@ class StatusDot extends StatelessWidget {
           decoration: BoxDecoration(shape: BoxShape.circle, color: color),
         ),
         AppSpacing.hGap8,
-        Text('$count',
-            style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
+        Text(
+          '$count',
+          style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+        ),
         AppSpacing.hGap4,
         Text(label, style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
       ],

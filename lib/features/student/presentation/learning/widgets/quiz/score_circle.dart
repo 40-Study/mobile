@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 /// Score ring cho result screen
 class ScoreCircle extends StatelessWidget {
@@ -12,7 +13,9 @@ class ScoreCircle extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final color = passed ? const Color(0xFF059669) : const Color(0xFFDC2626);
+    final color = passed
+        ? context.learningPalette.success
+        : context.learningPalette.danger;
 
     return SizedBox(
       width: 164,

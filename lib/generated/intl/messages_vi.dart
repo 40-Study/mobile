@@ -4747,6 +4747,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "settingsThemeSystem": MessageLookupByLibrary.simpleMessage(
       "Theo hệ thống",
     ),
+    "settingsThemeVariant": MessageLookupByLibrary.simpleMessage(
+      "Chủ đề theo mùa",
+    ),
+    "settingsThemeVariantHint": MessageLookupByLibrary.simpleMessage(
+      "Đổi màu và trang trí của ứng dụng. Áp dụng ngay, dùng được với cả chế độ sáng và tối.",
+    ),
     "settingsTitle": MessageLookupByLibrary.simpleMessage("Cài đặt"),
     "settingsVersion": MessageLookupByLibrary.simpleMessage("Phiên bản"),
     "settingsWifiDownload": MessageLookupByLibrary.simpleMessage(
@@ -13753,6 +13759,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherWorkplaceWithLabel": m779,
     "termsOfService": MessageLookupByLibrary.simpleMessage(
       "Điều khoản dịch vụ",
+    ),
+    "themeVariantAutumn": MessageLookupByLibrary.simpleMessage("Mùa thu"),
+    "themeVariantAutumnHint": MessageLookupByLibrary.simpleMessage(
+      "Lá vàng, cam đất",
+    ),
+    "themeVariantClassic": MessageLookupByLibrary.simpleMessage("Cổ điển"),
+    "themeVariantClassicHint": MessageLookupByLibrary.simpleMessage("Mặc định"),
+    "themeVariantSpring": MessageLookupByLibrary.simpleMessage("Mùa xuân"),
+    "themeVariantSpringHint": MessageLookupByLibrary.simpleMessage(
+      "Hoa đào, hoa mai",
+    ),
+    "themeVariantSummer": MessageLookupByLibrary.simpleMessage("Mùa hè"),
+    "themeVariantSummerHint": MessageLookupByLibrary.simpleMessage(
+      "Nắng, sóng biển",
+    ),
+    "themeVariantWinter": MessageLookupByLibrary.simpleMessage("Mùa đông"),
+    "themeVariantWinterHint": MessageLookupByLibrary.simpleMessage(
+      "Tuyết, xanh băng",
     ),
     "thisDevice": MessageLookupByLibrary.simpleMessage("Thiết bị này"),
     "thisMonth": MessageLookupByLibrary.simpleMessage("tháng này"),

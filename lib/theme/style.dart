@@ -4,20 +4,21 @@ import 'package:flutter/material.dart';
 import 'app_radius.dart';
 import 'app_tokens.dart';
 import 'learning_palette.dart';
+import 'seasonal/season_decor.dart';
+import 'seasonal/seasonal_palette.dart';
+import 'seasonal/theme_variant.dart';
 
 /// The visual foundation for ForteX.
 ///
 /// The palette is intentionally restrained: neutral surfaces carry the UI,
 /// blue communicates action, and teal/amber are reserved for status.
 class MaterialTheme {
-  const MaterialTheme(this.textTheme);
+  const MaterialTheme(this.textTheme, {this.variant = AppThemeVariant.classic});
 
   final TextTheme textTheme;
 
-  static const brandMagenta = Color(0xFFBE185D);
-  static const brandOrange = Color(0xFFB45309);
-  static const darkBlue = Color(0xFF14171F);
-  static const softLavender = Color(0xFFDCE4FF);
+  /// Chủ đề user chọn; classic giữ nguyên bảng màu gốc.
+  final AppThemeVariant variant;
 
   static ColorScheme lightScheme() {
     return const ColorScheme(
@@ -71,7 +72,7 @@ class MaterialTheme {
     );
   }
 
-  ThemeData light() => theme(lightScheme());
+  ThemeData light() => theme(SeasonalPalettes.apply(variant, lightScheme()));
 
   static ColorScheme darkScheme() {
     return const ColorScheme(
@@ -125,11 +126,46 @@ class MaterialTheme {
     );
   }
 
-  ThemeData dark() => theme(darkScheme());
+  ThemeData dark() => theme(SeasonalPalettes.apply(variant, darkScheme()));
 
   /// Vùng phụ huynh: một màu chính teal thay xanh dương; phần còn lại giữ
   /// nguyên [base] (light/dark theo [ColorScheme.brightness]).
-  static ColorScheme parentScheme(ColorScheme base) =>
+  ///
+  /// Chủ đề mùa: màu nhấn phụ huynh lấy từ [SeasonalPalettes] của [variant].
+  static ColorScheme parentScheme(
+    ColorScheme base, {
+    AppThemeVariant variant = AppThemeVariant.classic,
+  }) {
+    final dark = base.brightness == Brightness.dark;
+    final spec = SeasonalPalettes.spec(variant, base.brightness);
+    if (spec != null) {
+      final other = SeasonalPalettes.spec(
+        variant,
+        dark ? Brightness.light : Brightness.dark,
+      )!;
+      final onContainer = dark
+          ? Color.lerp(spec.parent, Colors.white, 0.7)!
+          : Color.lerp(spec.parent, Colors.black, 0.45)!;
+      return base.copyWith(
+        primary: spec.parent,
+        onPrimary: dark
+            ? Color.lerp(spec.parent, Colors.black, 0.78)!
+            : Colors.white,
+        primaryContainer: spec.parentContainer,
+        onPrimaryContainer: onContainer,
+        inversePrimary: other.parent,
+        primaryFixed: dark ? other.parentContainer : spec.parentContainer,
+        onPrimaryFixed: dark
+            ? Color.lerp(other.parent, Colors.black, 0.45)!
+            : onContainer,
+        primaryFixedDim: dark ? spec.parent : other.parent,
+        onPrimaryFixedVariant: dark ? other.parent : spec.parent,
+      );
+    }
+    return _classicParentScheme(base);
+  }
+
+  static ColorScheme _classicParentScheme(ColorScheme base) =>
       base.brightness == Brightness.dark
       ? base.copyWith(
           primary: const Color(0xFF7FD6C6),
@@ -156,13 +192,18 @@ class MaterialTheme {
 
   /// Theme phụ huynh dựng lại từ [base] (đủ component theme theo màu teal).
   static ThemeData parentTheme(ThemeData base) {
-    final scheme = parentScheme(base.colorScheme);
+    final variant =
+        base.extension<SeasonDecor>()?.variant ?? AppThemeVariant.classic;
+    final scheme = parentScheme(base.colorScheme, variant: variant);
     final tokens =
         base.extension<AppTokens>() ??
         (scheme.brightness == Brightness.dark
             ? AppTokens.dark
             : AppTokens.light);
-    final themed = MaterialTheme(base.textTheme).theme(scheme);
+    final themed = MaterialTheme(
+      base.textTheme,
+      variant: variant,
+    ).theme(scheme);
     return themed.copyWith(
       extensions: [
         ...base.extensions.values.where((e) => e is! AppTokens),
@@ -199,10 +240,17 @@ class MaterialTheme {
       fontFamily: AppFonts.body,
       brightness: colors.brightness,
       extensions: [
-        colors.brightness == Brightness.dark ? AppTokens.dark : AppTokens.light,
+        SeasonalPalettes.tokens(
+          variant,
+          colors.brightness == Brightness.dark
+              ? AppTokens.dark
+              : AppTokens.light,
+          colors,
+        ),
         colors.brightness == Brightness.dark
             ? LearningPalette.dark
             : LearningPalette.light,
+        ?SeasonDecor.of(variant, colors.brightness),
       ],
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {

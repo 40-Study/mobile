@@ -59,8 +59,8 @@ class _AnswerOptionState extends State<AnswerOption> {
 
     if (widget.isSelected) {
       cardBg = isDark
-          ? const Color(0xFF1E3A8A).withValues(alpha: 0.2)
-          : const Color(0xFFF8FAFF); // 3% Blue Tint
+          ? cs.primary.withValues(alpha: 0.2)
+          : cs.primary.withValues(alpha: 0.04); // 3% Blue Tint
       borderColor = cs.primary;
       borderWidth = 1.2;
     } else {
