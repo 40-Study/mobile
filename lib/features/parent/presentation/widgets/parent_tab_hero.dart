@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/presentation/widgets/parent_top_bar.dart';
+import 'package:study/theme/theme.dart';
 
 /// Padding dưới vùng đầu teal theo mẫu (.B .hero padding-bottom).
 const double kParentHeroBottomPadding = 44;
@@ -96,37 +97,56 @@ class ParentTabHero extends StatelessWidget {
   /// Thay hàng số (vd Tài khoản). Có [child] thì bỏ qua [stats].
   final Widget? child;
 
+  /// Chiều cao cảnh mùa dưới status bar (giống `StudentTabHeader`).
+  static const double _sceneExtent = 206;
+
   @override
   Widget build(BuildContext context) {
     final colors = ParentHeroColors.of(context);
+    final decor = ParentSeasonScope.maybeOf(context);
     final bar = topBar ?? ParentTabHeroScope.maybeOf(context)?.topBar;
     final body = child ?? (stats.isEmpty ? null : _StatsRow(stats: stats));
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: ColoredBox(
-        key: const Key('parent_tab_hero'),
-        color: colors.background,
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: colors.foreground),
-          child: IconTheme.merge(
-            data: IconThemeData(color: colors.foreground),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (bar != null)
-                  bar.asHero()
-                else
-                  SizedBox(height: MediaQuery.paddingOf(context).top),
-                ?body,
-                const SizedBox(
-                  height: kParentHeroBottomPadding - kParentSheetOverlap,
-                ),
-              ],
+    final topInset = MediaQuery.paddingOf(context).top;
+    final content = DefaultTextStyle.merge(
+      style: TextStyle(color: colors.foreground),
+      child: IconTheme.merge(
+        data: IconThemeData(color: colors.foreground),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (bar != null) bar.asHero() else SizedBox(height: topInset),
+            ?body,
+            const SizedBox(
+              height: kParentHeroBottomPadding - kParentSheetOverlap,
             ),
-          ),
+          ],
         ),
       ),
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Teal: status bar sáng như cũ; cảnh mùa: theo nền trời
+      value:
+          decor != null &&
+              ThemeData.estimateBrightnessForColor(colors.background) ==
+                  Brightness.light
+          ? SystemUiOverlayStyle.dark
+          : SystemUiOverlayStyle.light,
+      child: decor == null
+          ? ColoredBox(
+              key: const Key('parent_tab_hero'),
+              color: colors.background,
+              child: content,
+            )
+          : SeasonScene(
+              key: const Key('parent_tab_hero'),
+              decor: decor,
+              child: ConstrainedBox(
+                // Chừa chỗ cho mặt đất và Owly dưới hàng số
+                constraints: BoxConstraints(minHeight: topInset + _sceneExtent),
+                child: content,
+              ),
+            ),
     );
   }
 }

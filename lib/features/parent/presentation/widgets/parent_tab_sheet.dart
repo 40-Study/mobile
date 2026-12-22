@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
 import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
+import 'package:study/theme/theme.dart';
 
 /// Bo góc trên của tấm trắng (.B .sheet).
 const double kParentSheetRadius = 22;
@@ -32,7 +33,7 @@ class ParentTabSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final behind = BoxDecoration(
-      color: ParentHeroColors.of(context).background,
+      color: ParentHeroColors.of(context).sheetBackdrop,
     );
     final sheet = BoxDecoration(
       color: Theme.of(context).colorScheme.surface,
@@ -88,6 +89,7 @@ class ParentTabScaffold extends StatefulWidget {
     this.onRefresh,
     this.controller,
     this.bottomPadding = 24,
+    this.showSeasonScene = false,
   }) : assert(
          (sheetChildren == null) != (slivers == null),
          'Truyền đúng một trong sheetChildren / slivers',
@@ -101,6 +103,9 @@ class ParentTabScaffold extends StatefulWidget {
 
   /// Khoảng trống cuối tấm.
   final double bottomPadding;
+
+  /// Hero vẽ cảnh chủ đề mùa + Owly (chỉ Trang chủ); classic bỏ qua.
+  final bool showSeasonScene;
 
   @override
   State<ParentTabScaffold> createState() => _ParentTabScaffoldState();
@@ -138,6 +143,18 @@ class _ParentTabScaffoldState extends State<ParentTabScaffold> {
 
   @override
   Widget build(BuildContext context) {
+    final decor = context.seasonDecor;
+    if (!widget.showSeasonScene || decor == null || !decor.hasScene) {
+      return _build(context);
+    }
+    // Hero, tấm và dải status bar đọc màu trời qua scope
+    return ParentSeasonScope(
+      decor: decor,
+      child: Builder(builder: _build),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     final children = widget.sheetChildren;
     final scroll = CustomScrollView(
       key: const Key('parent_tab_scroll'),

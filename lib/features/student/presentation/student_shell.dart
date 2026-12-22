@@ -288,9 +288,14 @@ class _StudentShellState extends State<StudentShell>
               },
               children: List.generate(
                 StudentTab.values.length,
-                // Giữ state tab khi vuốt/đổi tab, tránh tải lại và skeleton
-                (index) =>
-                    _KeepAlive(child: _buildTab(context, index, userData.name)),
+                // Giữ state tab khi vuốt/đổi tab, tránh tải lại và skeleton;
+                // tab ẩn tắt ticker để animation (cảnh mùa) không chạy ngầm
+                (index) => TickerMode(
+                  enabled: index == _currentTab.index,
+                  child: _KeepAlive(
+                    child: _buildTab(context, index, userData.name),
+                  ),
+                ),
               ),
             ),
           ),

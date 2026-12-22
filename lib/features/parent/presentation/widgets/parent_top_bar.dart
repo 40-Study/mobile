@@ -100,9 +100,15 @@ class ParentTopBar extends StatelessWidget {
     final menu = _menuAction(context);
     final hero = onHero ? ParentHeroColors.of(context) : null;
     final ink = hero?.foreground ?? cs.onSurface;
-    final overlay =
-        hero != null ||
-            ThemeData.estimateBrightnessForColor(cs.surface) == Brightness.dark
+    final sky = onHero ? ParentSeasonScope.maybeOf(context) : null;
+    // Hero teal: sáng như cũ; hero trên cảnh mùa: theo nền trời
+    final overlay = sky != null
+        ? (ThemeData.estimateBrightnessForColor(sky.skyTop) == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark)
+        : hero != null ||
+              ThemeData.estimateBrightnessForColor(cs.surface) ==
+                  Brightness.dark
         ? SystemUiOverlayStyle.light
         : SystemUiOverlayStyle.dark;
     // Hero (.B .top): padding 4/14/8, khoảng cách 8 giữa các phần tử

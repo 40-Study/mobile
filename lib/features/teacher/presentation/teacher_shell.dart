@@ -329,48 +329,54 @@ class _TeacherShellState extends State<TeacherShell> {
       _visited.removeWhere((tab) => tab < 4);
       _visited.add(_index < 4 ? _index : 0);
     }
+    final selected = _index < 4 ? _index : 0;
+    final tabs = <Widget>[
+      if (_visited.contains(0))
+        BlocBuilder<AuthBloc, AuthState>(
+          builder: (context, auth) => TeacherHomeScreen(
+            api: _api,
+            organizationId: organizationId,
+            workplaceLabel: label,
+            greetingName: auth is AuthAuthenticated
+                ? _displayName(auth.user.fullName, auth.user.username)
+                : null,
+            onTodoCounts: _onTodoCounts,
+            onSchedule: () => _tab(1),
+            onClasses: () => _tab(2),
+            onCourses: () => _tab(3),
+          ),
+        )
+      else
+        const SizedBox.shrink(),
+      if (_visited.contains(1))
+        TeacherScheduleScreen(
+          api: _api,
+          organizationId: organizationId,
+          workplaceLabel: label,
+        )
+      else
+        const SizedBox.shrink(),
+      if (_visited.contains(2))
+        TeacherClassesScreen(
+          api: _api,
+          organizationId: organizationId,
+          workplaceLabel: label,
+        )
+      else
+        const SizedBox.shrink(),
+      if (_visited.contains(3))
+        TeacherCoursesScreen(api: _api)
+      else
+        const SizedBox.shrink(),
+    ];
     return KeyedSubtree(
       key: ValueKey(workplace.revision),
       child: IndexedStack(
-        index: _index < 4 ? _index : 0,
+        index: selected,
+        // IndexedStack chỉ ẩn tab, không tắt ticker: tab ẩn dừng animation
         children: [
-          if (_visited.contains(0))
-            BlocBuilder<AuthBloc, AuthState>(
-              builder: (context, auth) => TeacherHomeScreen(
-                api: _api,
-                organizationId: organizationId,
-                workplaceLabel: label,
-                greetingName: auth is AuthAuthenticated
-                    ? _displayName(auth.user.fullName, auth.user.username)
-                    : null,
-                onTodoCounts: _onTodoCounts,
-                onSchedule: () => _tab(1),
-                onClasses: () => _tab(2),
-                onCourses: () => _tab(3),
-              ),
-            )
-          else
-            const SizedBox.shrink(),
-          if (_visited.contains(1))
-            TeacherScheduleScreen(
-              api: _api,
-              organizationId: organizationId,
-              workplaceLabel: label,
-            )
-          else
-            const SizedBox.shrink(),
-          if (_visited.contains(2))
-            TeacherClassesScreen(
-              api: _api,
-              organizationId: organizationId,
-              workplaceLabel: label,
-            )
-          else
-            const SizedBox.shrink(),
-          if (_visited.contains(3))
-            TeacherCoursesScreen(api: _api)
-          else
-            const SizedBox.shrink(),
+          for (final (i, tab) in tabs.indexed)
+            TickerMode(enabled: i == selected, child: tab),
         ],
       ),
     );
@@ -479,21 +485,26 @@ class _TeacherShellState extends State<TeacherShell> {
     final content = IndexedStack(
       index: _index == 4 ? 1 : 0,
       children: [
-        Column(
-          children: [
-            if (workplace.busy) const LinearProgressIndicator(minHeight: 3),
-            Expanded(
-              child: AbsorbPointer(
-                absorbing: workplace.busy,
-                child: _scopeBody(workplace, label, workplace.activeOrg?.id),
+        TickerMode(
+          enabled: _index != 4,
+          child: Column(
+            children: [
+              if (workplace.busy) const LinearProgressIndicator(minHeight: 3),
+              Expanded(
+                child: AbsorbPointer(
+                  absorbing: workplace.busy,
+                  child: _scopeBody(workplace, label, workplace.activeOrg?.id),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        if (_visited.contains(4))
-          const TeacherProfileScreen()
-        else
-          const SizedBox.shrink(),
+        TickerMode(
+          enabled: _index == 4,
+          child: _visited.contains(4)
+              ? const TeacherProfileScreen()
+              : const SizedBox.shrink(),
+        ),
       ],
     );
     final wide = MediaQuery.sizeOf(context).width >= 840;
@@ -524,6 +535,8 @@ class _TeacherShellState extends State<TeacherShell> {
         children: [
           TeacherTopBar(
             title: title,
+            // Cảnh theo mùa chỉ ở tab Hôm nay
+            showSeasonScene: _index == 0,
             eyebrow: _index == 0 ? teacherShortDay(now) : null,
             // Nơi làm việc chỉ ở 3 tab phụ thuộc phạm vi
             workplaceLabel: _index < 3 ? label : null,
