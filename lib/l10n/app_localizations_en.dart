@@ -19440,4 +19440,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAllClear => 'Nothing to handle';
+
+  @override
+  String homeRestTaskOfChild(String task, String child) {
+    return '$task ($child)';
+  }
 }

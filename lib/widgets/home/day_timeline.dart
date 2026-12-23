@@ -51,6 +51,9 @@ class DayTimeline extends StatelessWidget {
                   width: 48,
                   child: Text(
                     entries[i].time,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
                     style: tt.labelLarge?.copyWith(
                       fontWeight: entries[i].state == DayTimelineState.live
                           ? FontWeight.w800

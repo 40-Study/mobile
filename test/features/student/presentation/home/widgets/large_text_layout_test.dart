@@ -3,7 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/features/student/data/models/models.dart';
-import 'package:study/features/student/presentation/home/widgets/home_highlight.dart';
+import 'package:study/features/student/presentation/home/widgets/home_today_timeline.dart';
 import 'package:study/features/student/presentation/widgets/student_tab_header.dart';
 import 'package:study/theme/style.dart';
 
@@ -47,26 +47,32 @@ void main() {
 
   group('Large text layout', () {
     for (final scale in _scales) {
-      testWidgets('next session card shows full time at x$scale', (
-        tester,
-      ) async {
+      testWidgets('today timeline shows full time at x$scale', (tester) async {
         await _pump(
           tester,
           scale,
-          HomeSessionHighlight(item: session, isOngoing: false, onOpen: () {}),
+          HomeTodayTimeline(
+            slots: buildHomeTimelineSlots(
+              items: [session],
+              liveSessions: const [],
+              now: DateTime(2026, 12, 11, 20),
+            ),
+            onItemTap: (_) {},
+            onJoin: (_) {},
+          ),
         );
 
         expect(tester.takeException(), isNull);
-        final eyebrow = find.textContaining('19:00 - 21:00');
-        expect(eyebrow, findsOneWidget);
-        expect(_fullyShown(tester, eyebrow), isTrue);
-        expect(_fullyShown(tester, find.text('Xem chi tiết')), isTrue);
+        final time = find.text('19:00');
+        expect(time, findsOneWidget);
+        expect(_fullyShown(tester, time), isTrue);
+        final status = find.textContaining('21:00');
+        expect(status, findsOneWidget);
+        expect(_fullyShown(tester, status), isTrue);
         expect(_fullyShown(tester, find.text(session.title)), isTrue);
       });
 
-      testWidgets('tab header shows full greeting at x$scale', (
-        tester,
-      ) async {
+      testWidgets('tab header shows full greeting at x$scale', (tester) async {
         await _pump(
           tester,
           scale,

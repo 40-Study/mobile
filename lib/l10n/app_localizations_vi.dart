@@ -18845,4 +18845,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get homeAllClear => 'Không còn việc cần xử lý';
+
+  @override
+  String homeRestTaskOfChild(String task, String child) {
+    return '$task của $child';
+  }
 }
