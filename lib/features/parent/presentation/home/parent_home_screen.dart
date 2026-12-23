@@ -94,6 +94,23 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
                 context.read<ParentHomeBloc>().add(const ParentHomeRefreshed()),
           ),
         ),
+        // Chưa liên kết con + chủ đề mùa: vẫn có cảnh ở Trang chủ
+        final ParentHomeSuccess s
+            when s.children.isEmpty &&
+                (context.seasonDecor?.hasScene ?? false) =>
+          Scaffold(
+            body: ParentTabScaffold(
+              hero: const ParentTabHero(),
+              onRefresh: _refresh,
+              sheetChildren: [
+                ?_syncError(context, s),
+                ParentNoChildView(
+                  onLinkChild: () => openManageChildren(context),
+                ),
+              ],
+              showSeasonScene: true,
+            ),
+          ),
         final ParentHomeSuccess s when s.children.isEmpty => Scaffold(
           body: RefreshIndicator(
             onRefresh: _refresh,
