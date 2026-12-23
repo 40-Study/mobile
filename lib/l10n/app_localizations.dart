@@ -33016,6 +33016,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I understand'**
   String get deviceIntegrityWarningAcknowledge;
+
+  /// No description provided for @homeDoFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'DO FIRST'**
+  String get homeDoFirst;
+
+  /// No description provided for @homeDoFirstOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'DO FIRST · OVERDUE'**
+  String get homeDoFirstOverdue;
+
+  /// No description provided for @homeDoFirstDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'DO FIRST · DUE TODAY'**
+  String get homeDoFirstDueToday;
+
+  /// No description provided for @homeRestTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more: {items}'**
+  String homeRestTasks(int count, String items);
+
+  /// No description provided for @homeTimelineLiveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'IN PROGRESS · until {time}'**
+  String homeTimelineLiveUntil(String time);
+
+  /// No description provided for @homeChildLiveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} IN CLASS · until {time}'**
+  String homeChildLiveUntil(String name, String time);
+
+  /// No description provided for @teacherHomeTeachingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching {count} sessions today'**
+  String teacherHomeTeachingToday(int count);
+
+  /// No description provided for @studentHomeStudyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sessions today'**
+  String studentHomeStudyToday(int count);
+
+  /// No description provided for @parentHomeChildrenStudyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Your children have {count} sessions today'**
+  String parentHomeChildrenStudyToday(int count);
+
+  /// No description provided for @teacherTodoOverdueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted, past due'**
+  String get teacherTodoOverdueHint;
+
+  /// No description provided for @teacherTodoExtensionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Students asked for more time'**
+  String get teacherTodoExtensionHint;
+
+  /// No description provided for @teacherTodoUngradedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted, not graded yet'**
+  String get teacherTodoUngradedHint;
+
+  /// No description provided for @teacherTodoFinalizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Graded, waiting for you to finalize'**
+  String get teacherTodoFinalizeHint;
+
+  /// No description provided for @homeActionView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get homeActionView;
+
+  /// No description provided for @homeActionJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join class'**
+  String get homeActionJoin;
+
+  /// No description provided for @homeActionDoNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get homeActionDoNow;
+
+  /// No description provided for @homeAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to handle'**
+  String get homeAllClear;
 }
 
 class _AppLocalizationsDelegate

@@ -18782,4 +18782,67 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deviceIntegrityWarningAcknowledge => 'Tôi đã hiểu';
+
+  @override
+  String get homeDoFirst => 'LÀM TRƯỚC';
+
+  @override
+  String get homeDoFirstOverdue => 'LÀM TRƯỚC · QUÁ HẠN';
+
+  @override
+  String get homeDoFirstDueToday => 'LÀM TRƯỚC · HẠN HÔM NAY';
+
+  @override
+  String homeRestTasks(int count, String items) {
+    return 'Còn $count việc: $items';
+  }
+
+  @override
+  String homeTimelineLiveUntil(String time) {
+    return 'ĐANG DIỄN RA · đến $time';
+  }
+
+  @override
+  String homeChildLiveUntil(String name, String time) {
+    return '$name ĐANG HỌC · đến $time';
+  }
+
+  @override
+  String teacherHomeTeachingToday(int count) {
+    return 'Hôm nay dạy $count buổi';
+  }
+
+  @override
+  String studentHomeStudyToday(int count) {
+    return 'Hôm nay học $count buổi';
+  }
+
+  @override
+  String parentHomeChildrenStudyToday(int count) {
+    return 'Hôm nay các con học $count buổi';
+  }
+
+  @override
+  String get teacherTodoOverdueHint => 'Học sinh chưa nộp, đã qua hạn';
+
+  @override
+  String get teacherTodoExtensionHint => 'Học sinh xin thêm thời gian nộp';
+
+  @override
+  String get teacherTodoUngradedHint => 'Đã nộp, chưa chấm';
+
+  @override
+  String get teacherTodoFinalizeHint => 'Chấm xong, chờ bạn chốt';
+
+  @override
+  String get homeActionView => 'Xem';
+
+  @override
+  String get homeActionJoin => 'Vào lớp';
+
+  @override
+  String get homeActionDoNow => 'Làm bài';
+
+  @override
+  String get homeAllClear => 'Không còn việc cần xử lý';
 }

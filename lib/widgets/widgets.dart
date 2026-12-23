@@ -7,6 +7,8 @@ export 'cached_avatar.dart';
 export 'empty_state.dart';
 export 'enrollment_card.dart';
 export 'filter_sheet.dart';
+export 'home/day_timeline.dart';
+export 'home/urgent_task_card.dart';
 export 'loading_indicator.dart';
 export 'preference_switch.dart';
 export 'schedule_card.dart';
