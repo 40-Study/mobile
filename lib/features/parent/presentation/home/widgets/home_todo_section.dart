@@ -6,9 +6,13 @@ import 'package:study/features/parent/presentation/widgets/parent_status_row.dar
 import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/widgets/widgets.dart';
 
 /// Màu trạng thái việc cần xử lý: đỏ chỉ quá hạn, cam vắng chưa phép.
 enum HomeTodoTone { danger, warning, info, neutral }
+
+/// Hạn của việc, quyết định nhãn đầu thẻ "Làm trước".
+enum HomeTodoDue { none, overdue, today }
 
 /// Một việc trong "Cần xử lý": tiêu đề đậm + dòng phụ (hạn/ngày).
 class HomeTodoItem {
@@ -19,6 +23,10 @@ class HomeTodoItem {
     this.subtitle,
     this.status,
     this.onTap,
+    this.due = HomeTodoDue.none,
+    this.headline,
+    this.detail,
+    this.restLabel,
   });
 
   final Key key;
@@ -29,10 +37,20 @@ class HomeTodoItem {
   final String? status;
   final HomeTodoTone tone;
   final VoidCallback? onTap;
+  final HomeTodoDue due;
+
+  /// Tiêu đề trên thẻ việc gấp nhất ("An · Toán"); null → [title].
+  final String? headline;
+
+  /// Mô tả trên thẻ việc gấp nhất; null → [subtitle].
+  final String? detail;
+
+  /// Cụm ngắn trong dòng "Còn n việc: …"; null → [title].
+  final String? restLabel;
 }
 
-/// Khối "Cần xử lý": tối đa [maxRows] dòng + "Xem tất cả (n)" mở sheet.
-/// Không có việc → dòng xanh "Mọi thứ ổn".
+/// Khối "Cần xử lý": thẻ việc gấp nhất + dòng tóm tắt các việc còn lại
+/// (chạm mở sheet đủ danh sách). Không có việc → dòng xanh "Mọi thứ ổn".
 class HomeTodoSection extends StatelessWidget {
   const HomeTodoSection({
     super.key,
@@ -42,7 +60,7 @@ class HomeTodoSection extends StatelessWidget {
     this.errorMessage,
   });
 
-  /// Đã sắp theo mức ưu tiên.
+  /// Đã sắp theo mức ưu tiên; phần tử đầu là việc gấp nhất.
   final List<HomeTodoItem> items;
 
   /// Trạng thái nguồn cảnh báo chính (bài quá hạn).
@@ -50,7 +68,8 @@ class HomeTodoSection extends StatelessWidget {
   final VoidCallback onRetry;
   final String? errorMessage;
 
-  static const maxRows = 3;
+  /// Số cụm tối đa trong dòng tóm tắt, phần dư thành "…".
+  static const maxRestLabels = 3;
 
   @override
   Widget build(BuildContext context) {
@@ -61,18 +80,25 @@ class HomeTodoSection extends StatelessWidget {
     final failed = status == HomeSectionStatus.failure;
     final allClear = !loading && !failed && items.isEmpty;
 
-    final more = items.length > maxRows;
+    final first = items.firstOrNull;
+    final rest = items.skip(1).toList();
+    String? restSummary;
+    if (rest.isNotEmpty) {
+      final labels = [
+        for (final item in rest.take(maxRestLabels))
+          item.restLabel ?? item.title,
+      ].join(', ');
+      restSummary = l10n.homeRestTasks(
+        rest.length,
+        rest.length > maxRestLabels ? '$labels…' : labels,
+      );
+    }
+    final detail = first?.detail ?? first?.subtitle;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        ParentSectionHeader(
-          l10n.parentHomeTodoTitle,
-          actionLabel: more
-              ? l10n.parentHomeViewAllCount('${items.length}')
-              : null,
-          onAction: more ? () => showHomeTodoSheet(context, items) : null,
-        ),
+        ParentSectionHeader(l10n.parentHomeTodoTitle),
         if (loading) ...const [
           HomeSkeletonRow(horizontalPadding: kParentSectionHPadding),
           HomeSkeletonRow(horizontalPadding: kParentSectionHPadding),
@@ -87,11 +113,34 @@ class HomeTodoSection extends StatelessWidget {
             onRetry: onRetry,
           ),
         if (allClear) const _AllClearRow(),
-        ParentStatusRows(
-          children: [
-            for (final item in items.take(maxRows)) HomeTodoRow(item: item),
-          ],
-        ),
+        if (first != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: kParentSectionHPadding,
+            ),
+            child: UrgentTaskCard(
+              key: first.key,
+              label: switch (first.due) {
+                HomeTodoDue.overdue => l10n.homeDoFirstOverdue,
+                HomeTodoDue.today => l10n.homeDoFirstDueToday,
+                HomeTodoDue.none => l10n.homeDoFirst,
+              },
+              title: first.headline ?? first.title,
+              subtitle: detail == null || detail.isEmpty ? null : detail,
+              tone: switch (first.tone) {
+                HomeTodoTone.danger => UrgentTaskTone.danger,
+                HomeTodoTone.warning => UrgentTaskTone.warning,
+                HomeTodoTone.info ||
+                HomeTodoTone.neutral => UrgentTaskTone.neutral,
+              },
+              actionLabel: first.onTap == null ? null : l10n.homeActionView,
+              onAction: first.onTap,
+              restSummary: restSummary,
+              onRestTap: restSummary == null
+                  ? null
+                  : () => showHomeTodoSheet(context, items),
+            ),
+          ),
       ],
     );
   }

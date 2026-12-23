@@ -20,6 +20,7 @@ import 'package:study/features/parent/repository/parent_home_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/widgets/widgets.dart';
 
 class _AuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
@@ -331,13 +332,21 @@ void main() {
         await pump(tester);
 
         expect(find.text('Cần xử lý'), findsOneWidget);
-        expect(find.text('Hình học tuần 12'), findsOneWidget);
-        expect(find.text('Từ vựng 5'), findsOneWidget);
-        // "Cả nhà": tên con ở dòng phụ
+        // "Cả nhà": thẻ việc gấp nhất có tên con + môn
+        expect(find.text('LÀM TRƯỚC · QUÁ HẠN'), findsOneWidget);
+        expect(find.text('An · Toán'), findsOneWidget);
+        expect(find.text('Hình học tuần 12 · Hạn 30/11'), findsOneWidget);
+        // Việc còn lại gộp một dòng, ghi tên con
+        expect(find.text('Còn 1 việc: Từ vựng 5 của Bình'), findsOneWidget);
+        expect(find.byKey(const Key('home_overview_card')), findsNothing);
+
+        // Sheet đủ danh sách giữ tên con ở dòng phụ
+        await tester.tap(find.byKey(const Key('urgent_task_rest')));
+        await tester.pumpAndSettle();
+        expect(find.text('Cần xử lý (2)'), findsOneWidget);
         expect(find.text('An · Hạn 30/11'), findsOneWidget);
         expect(find.text('Bình · Hạn 30/11'), findsOneWidget);
         expect(find.textContaining('Quá hạn'), findsNWidgets(2));
-        expect(find.byKey(const Key('home_overview_card')), findsNothing);
       },
     );
 
@@ -353,7 +362,7 @@ void main() {
       ).thenThrow(const NetworkFailure('offline'));
       await pump(tester);
 
-      expect(find.text('Hình học tuần 12'), findsOneWidget);
+      expect(find.text('Hình học tuần 12 · Hạn 30/11'), findsOneWidget);
       expect(find.text('Không thể tải danh sách cần xử lý'), findsNothing);
     });
 
@@ -384,9 +393,11 @@ void main() {
       ).thenAnswer((_) async => [_overdue('c1', 'Hình học tuần 12')]);
       await pump(tester, selectChild: 'c1');
 
-      // Một con: không lặp tên con ở dòng phụ
-      expect(find.text('Hạn 30/11'), findsOneWidget);
-      await tester.tap(find.text('Hình học tuần 12'));
+      // Một con: không lặp tên con trên thẻ
+      expect(find.text('Toán'), findsOneWidget);
+      expect(find.text('Hình học tuần 12 · Hạn 30/11'), findsOneWidget);
+      expect(find.byKey(const Key('urgent_task_rest')), findsNothing);
+      await tester.tap(find.widgetWithText(FilledButton, 'Xem'));
       await tester.pumpAndSettle();
 
       final detail = tester.widget<ParentHomeworkDetailScreen>(
@@ -413,38 +424,75 @@ void main() {
       );
     });
 
-    testWidgets('should show at most 3 to-dos and open full list sheet', (
-      tester,
-    ) async {
+    testWidgets(
+      'should put overdue first on urgent card and open full list from rest',
+      (tester) async {
+        when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
+        when(() => repo.getAlerts(childId: 'c1')).thenAnswer(
+          (_) async => [
+            // Đổi lịch đứng đầu nguồn nhưng kém gấp hơn bài quá hạn
+            const ParentAlertItem(
+              type: ParentAlertType.scheduleChange,
+              childName: '',
+              subjectName: 'Anh văn',
+              detail: 'Đổi sang 18:00',
+              metaText: 'Thứ Năm',
+              tagLabel: 'Thay đổi',
+            ),
+            for (var i = 1; i <= 4; i++)
+              ParentAlertItem(
+                type: ParentAlertType.overdue,
+                childId: 'c1',
+                targetId: 'hw$i',
+                childName: '',
+                subjectName: 'Toán',
+                detail: '',
+                metaText: '',
+                tagLabel: '',
+                overdueNotice: (title: 'Bài $i', dueDate: '2026-11-30'),
+              ),
+          ],
+        );
+        await pump(tester, selectChild: 'c1');
+
+        expect(find.text('LÀM TRƯỚC · QUÁ HẠN'), findsOneWidget);
+        expect(find.text('Bài 1 · Hạn 30/11'), findsOneWidget);
+        // Tối đa 3 cụm trong dòng tóm tắt, dư thành "…"
+        expect(find.text('Còn 4 việc: Bài 2, Bài 3, Bài 4…'), findsOneWidget);
+        expect(find.text('Đổi sang 18:00'), findsNothing);
+
+        await tester.tap(find.byKey(const Key('urgent_task_rest')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Cần xử lý (5)'), findsOneWidget);
+        expect(find.text('Bài 4'), findsOneWidget);
+        expect(find.text('Đổi sang 18:00'), findsOneWidget);
+      },
+    );
+
+    testWidgets('should label due-today alert on urgent card', (tester) async {
       when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
       when(() => repo.getAlerts(childId: 'c1')).thenAnswer(
-        (_) async => [
-          for (var i = 1; i <= 4; i++)
-            ParentAlertItem(
-              type: ParentAlertType.overdue,
-              childId: 'c1',
-              targetId: 'hw$i',
-              childName: '',
-              subjectName: 'Toán',
-              detail: '',
-              metaText: '',
-              tagLabel: '',
-              overdueNotice: (title: 'Bài $i', dueDate: '2026-11-30'),
-            ),
+        (_) async => const [
+          ParentAlertItem(
+            type: ParentAlertType.dueToday,
+            childName: '',
+            subjectName: 'Ngữ văn',
+            detail: 'Bài luận số 3',
+            metaText: '23:59',
+            tagLabel: 'Hôm nay',
+          ),
         ],
       );
       await pump(tester, selectChild: 'c1');
 
-      expect(find.text('Bài 3'), findsOneWidget);
-      expect(find.text('Bài 4'), findsNothing);
-      await tester.tap(find.text('Xem tất cả (4)'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Cần xử lý (4)'), findsOneWidget);
-      expect(find.text('Bài 4'), findsOneWidget);
+      expect(find.text('LÀM TRƯỚC · HẠN HÔM NAY'), findsOneWidget);
+      expect(find.text('Ngữ văn'), findsOneWidget);
+      // Meta ngắn ghép vào mô tả
+      expect(find.text('Bài luận số 3 · 23:59'), findsOneWidget);
     });
 
-    testWidgets('should show ongoing session today as next session', (
+    testWidgets('should show ongoing session today on the timeline', (
       tester,
     ) async {
       final now = DateTime.now();
@@ -462,13 +510,51 @@ void main() {
       );
       await pump(tester, selectChild: 'c1');
 
-      expect(find.byKey(const Key('home_next_session')), findsOneWidget);
-      expect(find.text('BUỔI TIẾP THEO'), findsOneWidget);
-      expect(find.text('Hôm nay'), findsOneWidget);
+      expect(find.byKey(const Key('home_today_timeline')), findsOneWidget);
+      expect(find.text('Hôm nay các con học 1 buổi'), findsOneWidget);
+      // Còn buổi hôm nay → không hiện thẻ buổi kế tiếp
+      expect(find.byKey(const Key('home_next_session')), findsNothing);
+      expect(find.byType(DayTimelineLiveCard), findsOneWidget);
+      expect(find.textContaining('AN ĐANG HỌC · đến '), findsOneWidget);
       expect(find.text('Toán a'), findsOneWidget);
-      // Hôm nay: giờ ở ô lớn, dòng phụ chỉ còn phòng
       expect(find.text('Phòng 203'), findsOneWidget);
       expect(find.text('Toán b'), findsNothing);
+      // Live card không có nút hành động
+      expect(find.byKey(const Key('day_timeline_live_action')), findsNothing);
+    });
+
+    testWidgets('should name the child on live session for all children', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final midnight = DateTime(now.year, now.month, now.day);
+      final start = _maxTime(
+        midnight,
+        now.subtract(const Duration(minutes: 5)),
+      );
+      when(() => repo.getChildren()).thenAnswer((_) async => [_an, _binh]);
+      when(
+        () => repo.getSchedules(childId: any(named: 'childId')),
+      ).thenAnswer((_) async => [_session('a', start, childId: 'c2')]);
+      await pump(tester);
+
+      final end = start.add(const Duration(minutes: 90));
+      final hm =
+          '${end.hour.toString().padLeft(2, '0')}:'
+          '${end.minute.toString().padLeft(2, '0')}';
+      expect(find.text('BÌNH ĐANG HỌC · đến $hm'), findsOneWidget);
+      // Thứ tự: Cần xử lý → dòng thời gian → lối tắt
+      final todoY = tester.getTopLeft(find.text('Cần xử lý')).dy;
+      final timelineY = tester
+          .getTopLeft(find.byKey(const Key('home_today_timeline')))
+          .dy;
+      expect(todoY, lessThan(timelineY));
+      expect(
+        timelineY,
+        lessThan(
+          tester.getTopLeft(find.byKey(const Key('home_shortcut_absence'))).dy,
+        ),
+      );
     });
 
     testWidgets('should show next day session when today has none left', (
@@ -576,7 +662,7 @@ void main() {
       expect(find.text('Thử lại'), findsOneWidget);
     });
 
-    testWidgets('should show 4 shortcuts before the to-do section', (
+    testWidgets('should show 4 shortcuts after the to-do section', (
       tester,
     ) async {
       when(() => repo.getChildren()).thenAnswer((_) async => [_an, _binh]);
@@ -598,7 +684,7 @@ void main() {
           .dy;
       expect(
         shortcutsY,
-        lessThan(tester.getTopLeft(find.text('Cần xử lý')).dy),
+        greaterThan(tester.getTopLeft(find.text('Cần xử lý')).dy),
       );
     });
 

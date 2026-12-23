@@ -5962,5 +5962,6 @@
   "homeActionView": "Xem",
   "homeActionJoin": "Vào lớp",
   "homeActionDoNow": "Làm bài",
-  "homeAllClear": "Không còn việc cần xử lý"
+  "homeAllClear": "Không còn việc cần xử lý",
+  "homeRestTaskOfChild": "{task} của {child}"
 }

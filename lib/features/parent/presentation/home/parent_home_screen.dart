@@ -32,8 +32,9 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-/// Trang chủ phụ huynh (v7): vùng đầu teal 3 số · tấm trắng (Buổi tiếp
-/// theo · Lối tắt · Cần xử lý · Nhận xét mới · Tuần này · Lớp đang học).
+/// Trang chủ phụ huynh: vùng đầu teal 3 số · tấm trắng (Cần xử lý · Hôm
+/// nay các con học · Buổi tiếp theo · Lối tắt · Nhận xét mới · Tuần này ·
+/// Lớp đang học).
 ///
 /// Thanh trên (lời chào + chọn con) do hero vẽ từ cấu hình shell.
 class ParentHomeScreen extends StatefulWidget {
@@ -210,6 +211,9 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
     final next = s.schedulesStatus == HomeSectionStatus.success
         ? HomeNextSession.pick(s.schedules, now)
         : null;
+    final today = s.schedulesStatus == HomeSectionStatus.success
+        ? HomeTodayTimeline.today(s.schedules, now)
+        : const <ParentScheduleItem>[];
     final analytics = s.analytics;
     final comment = allChildren ? null : analytics?.insightText?.trim();
     // "Cả nhà" → null: màn con tự lấy con đang chọn từ scope cubit
@@ -238,6 +242,12 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
             ),
           ),
         ),
+      HomeTodoSection(
+        items: _todoItems(context, s, allChildren),
+        status: s.alertsStatus,
+        errorMessage: _sectionErrorText(context, s.alertsErrorMessage),
+        onRetry: () => _retry(ParentHomeSection.alerts),
+      ),
       if (s.schedulesStatus == HomeSectionStatus.failure)
         HomeInlineError(
           message:
@@ -250,8 +260,18 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
             0,
           ),
           onRetry: () => _retry(ParentHomeSection.schedules),
-        )
-      else if (next != null)
+        ),
+      if (today.isNotEmpty)
+        HomeTodayTimeline(
+          sessions: today,
+          now: now,
+          accent: ParentTone.info.barColor(context),
+          childNameOf: (item) => _scheduleChildName(s, item),
+          onOpen: (item) => _openSession(context, s, item),
+          onViewSchedule: widget.onNavigateToSchedule,
+        ),
+      // Hôm nay không còn buổi chưa xong → buổi kế tiếp (ngày khác)
+      if (next != null && !today.contains(next))
         HomeNextSession(
           item: next,
           now: now,
@@ -265,12 +285,6 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
         onHomework: () =>
             push((_) => ParentHomeworkScreen(initialChildId: childId)),
         onMessage: () => openParentTeacherContacts(context),
-      ),
-      HomeTodoSection(
-        items: _todoItems(context, s, allChildren),
-        status: s.alertsStatus,
-        errorMessage: _sectionErrorText(context, s.alertsErrorMessage),
-        onRetry: () => _retry(ParentHomeSection.alerts),
       ),
       // Nhận xét mới: chỉ khi nguồn có nội dung
       if (comment != null && comment.isNotEmpty) ...[
@@ -364,6 +378,13 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
     // "Cả nhà": tên con đứng đầu dòng phụ
     String sub(String? childId, String text) =>
         [?nameOf(childId), if (text.isNotEmpty) text].join(' · ');
+    // Thẻ việc gấp nhất: "An · Toán"; tóm tắt: "Toán (An)"
+    String head(String? childId, String text) =>
+        [?nameOf(childId), if (text.isNotEmpty) text].join(' · ');
+    String short(String? childId, String text) {
+      final child = nameOf(childId);
+      return child == null ? text : l10n.homeRestTaskOfChild(text, child);
+    }
 
     final items = <HomeTodoItem>[
       if (s.alertsStatus == HomeSectionStatus.success)
@@ -374,6 +395,8 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
             i,
             sub(a.childId, _alertSubtitle(l10n, a)),
             _alertAction(context, s, a),
+            headOf: (text) => head(a.childId, text),
+            shortOf: (text) => short(a.childId, text),
           ),
       for (final a in s.absenceTodos)
         HomeTodoItem(
@@ -387,6 +410,20 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
           ),
           status: l10n.parentAttendanceNotExcused,
           tone: HomeTodoTone.warning,
+          headline: head(
+            a.childId,
+            l10n.parentHomeAbsentClass(
+              a.record.className ?? l10n.parentP2UnknownClass,
+            ),
+          ),
+          detail: [
+            l10n.parentAttendanceNotExcused,
+            if (a.record.date != null) formatChildShortDay(a.record.date!),
+          ].join(' · '),
+          restLabel: short(
+            a.childId,
+            a.record.className ?? l10n.parentP2UnknownClass,
+          ),
           onTap: () => openChildAbsenceForm(
             context,
             childId: a.childId,
@@ -405,6 +442,17 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
                 : holdLabel(l10n, o.expiresAt!.toLocal(), now, compact: true),
           ),
           tone: HomeTodoTone.info,
+          headline: head(
+            o.childId,
+            l10n.parentHomeTuitionAmount(formatVnd(o.totalAmount)),
+          ),
+          detail: o.expiresAt == null
+              ? l10n.parentPaySectionPending
+              : holdLabel(l10n, o.expiresAt!.toLocal(), now, compact: true),
+          restLabel: short(
+            o.childId,
+            l10n.parentHomeTuitionAmount(formatVnd(o.totalAmount)),
+          ),
           onTap: () => Navigator.of(context).push<void>(
             parentScopedRoute(
               context,
@@ -437,23 +485,35 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
     ParentAlertItem alert,
     int index,
     String subtitle,
-    VoidCallback? onTap,
-  ) {
+    VoidCallback? onTap, {
+    required String Function(String text) headOf,
+    required String Function(String text) shortOf,
+  }) {
     final key = Key('home_alert_${index}_${alert.targetId}');
+    final ownSub = _alertSubtitle(l10n, alert);
     final overdue = alert.overdueNotice;
     if (overdue != null) {
       final name = overdue.title?.trim();
+      final title = name == null || name.isEmpty
+          ? (alert.subjectName.isEmpty
+                ? l10n.parentAlertHomework
+                : alert.subjectName)
+          : name;
+      final subject = alert.subjectName.isEmpty ? title : alert.subjectName;
       return HomeTodoItem(
         key: key,
-        title: name == null || name.isEmpty
-            ? (alert.subjectName.isEmpty
-                  ? l10n.parentAlertHomework
-                  : alert.subjectName)
-            : name,
+        title: title,
         subtitle: subtitle,
         status: l10n.parentHomeworkFilterOverdue,
         tone: HomeTodoTone.danger,
         onTap: onTap,
+        due: HomeTodoDue.overdue,
+        headline: headOf(subject),
+        detail: [
+          if (title != subject) title,
+          if (ownSub.isNotEmpty) ownSub,
+        ].join(' · '),
+        restLabel: shortOf(title),
       );
     }
     final partial = alert.partialNotice;
@@ -462,26 +522,47 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
       final scope = total != null && total > partial.loaded
           ? '${partial.loaded}/$total'
           : l10n.parentAlertPartialFirst(partial.loaded);
+      final title = l10n.parentAlertPartialDetail(scope);
       return HomeTodoItem(
         key: key,
-        title: l10n.parentAlertPartialDetail(scope),
+        title: title,
         subtitle: subtitle,
         status: l10n.parentAlertPartialTag,
         tone: HomeTodoTone.neutral,
         onTap: onTap,
+        headline: headOf(title),
+        detail: '',
+        restLabel: shortOf(l10n.parentAlertPartialTag),
       );
     }
+    final isOverdue = alert.type == ParentAlertType.overdue;
+    final subject = alert.subjectName.isNotEmpty
+        ? alert.subjectName
+        : alert.tagLabel;
+    final meta = alert.metaText.trim();
     return HomeTodoItem(
       key: key,
       title: alert.detail.isEmpty ? alert.subjectName : alert.detail,
       subtitle: subtitle,
       status: alert.tagLabel,
-      tone: alert.type == ParentAlertType.overdue
-          ? HomeTodoTone.danger
-          : HomeTodoTone.info,
+      tone: isOverdue ? HomeTodoTone.danger : HomeTodoTone.info,
       onTap: onTap,
+      due: isOverdue
+          ? HomeTodoDue.overdue
+          : alert.type == ParentAlertType.dueToday
+          ? HomeTodoDue.today
+          : HomeTodoDue.none,
+      headline: headOf(subject),
+      // Mô tả + meta khi meta ngắn (giờ/hạn), tránh dòng phụ quá dài
+      detail: [
+        if (alert.detail.isNotEmpty) alert.detail,
+        if (meta.isNotEmpty && meta.length <= _shortMetaLength) meta,
+      ].join(' · '),
+      restLabel: shortOf(subject.isEmpty ? alert.detail : subject),
     );
   }
+
+  static const _shortMetaLength = 32;
 
   // Dòng phụ: "Hạn 30/11" cho bài quá hạn; alert khác giữ metaText sẵn
   String _alertSubtitle(AppLocalizations l10n, ParentAlertItem alert) {

@@ -18098,5 +18098,7 @@
   "homeActionView": "View",
   "homeActionJoin": "Join class",
   "homeActionDoNow": "Start",
-  "homeAllClear": "Nothing to handle"
+  "homeAllClear": "Nothing to handle",
+  "homeRestTaskOfChild": "{task} ({child})",
+  "@homeRestTaskOfChild": {"placeholders": {"task": {"type": "String"}, "child": {"type": "String"}}}
 }

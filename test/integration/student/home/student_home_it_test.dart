@@ -10,11 +10,11 @@ import 'package:study/features/student/bloc/home/home_state.dart';
 import 'package:study/features/student/bloc/live/student_live_sessions_cubit.dart';
 import 'package:study/features/student/data/live/student_live_repository.dart';
 import 'package:study/features/student/presentation/home/home_screen.dart';
-import 'package:study/features/student/presentation/home/widgets/assignment_list.dart';
 import 'package:study/features/student/presentation/home/widgets/explore_courses_card.dart';
-import 'package:study/features/student/presentation/home/widgets/today_summary.dart';
+import 'package:study/features/student/presentation/home/widgets/home_todo_card.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/ui/components/state_views.dart';
+import 'package:study/widgets/widgets.dart';
 
 import '../course_detail/t3_fixtures.dart' as t3;
 import '../support/student_it_harness.dart';
@@ -105,21 +105,13 @@ void main() {
           fixture.assignments(count);
           await mount(tester);
           expect(bloc.state, isA<HomeSuccess>());
-          final summary = tester.widget<TodaySummary>(
-            find.byType(TodaySummary),
-          );
-          expect(summary.assignmentCount, count);
+          final todo = tester.widget<HomeTodoCard>(find.byType(HomeTodoCard));
+          expect(todo.openCount, count);
+          // Lịch hôm nay trống → ẩn dòng thời gian
+          expect(find.byType(DayTimeline), findsNothing);
           expect(find.byType(ExploreCoursesCard), findsOneWidget);
           // Màn home có nhiều Scrollable (list ngang): cuộn trang chính
-          await tester.scrollUntilVisible(
-            find.byType(AssignmentList),
-            300,
-            scrollable: find.byType(Scrollable).first,
-          );
-          final list = tester.widget<AssignmentList>(
-            find.byType(AssignmentList),
-          );
-          expect(list.assignments, hasLength(count.clamp(0, 5)));
+          expect(todo.assignments, hasLength(count.clamp(0, 5)));
           if (count > 0) {
             await tester.ensureVisible(find.text('Bài 0000'));
             expect(find.text('Bài 0000'), findsOneWidget);
@@ -157,9 +149,7 @@ void main() {
         await mount(tester);
         expect(bloc.state, isA<HomeSuccess>());
         expect(
-          tester
-              .widget<TodaySummary>(find.byType(TodaySummary))
-              .assignmentCount,
+          tester.widget<HomeTodoCard>(find.byType(HomeTodoCard)).openCount,
           0,
         );
         expect(find.byType(ExploreCoursesCard), findsOneWidget);
@@ -189,7 +179,7 @@ void main() {
           await bloc.stream.firstWhere((s) => s is HomeSuccess);
         });
         await tester.pumpAndSettle();
-        expect(find.byType(TodaySummary), findsOneWidget);
+        expect(find.byType(HomeTodoCard), findsOneWidget);
         expect(
           fixture.backend.callsTo('GET', '/api/me/timetable'),
           hasLength(2),
@@ -204,9 +194,7 @@ void main() {
               '${locale.languageCode} dark', (tester) async {
             setViewport(tester, viewport.value, textScale: scale);
             await mount(tester, locale: locale, mode: ThemeMode.dark);
-            expect(find.byType(TodaySummary), findsOneWidget);
-            await tester.scrollUntilVisible(find.byType(AssignmentList), 250);
-            expect(find.byType(AssignmentList), findsOneWidget);
+            expect(find.byType(HomeTodoCard), findsOneWidget);
             expect(
               fixture.backend.callsTo('GET', '/api/me/timetable'),
               hasLength(1),

@@ -5,9 +5,12 @@ import 'package:get_it/get_it.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/assignment_todo_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_todo_screen.dart';
 import 'package:study/features/teacher/presentation/home/teacher_home_screen.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_attendance_screen.dart';
 import 'package:study/features/teacher/presentation/teacher_shell.dart';
+import 'package:study/widgets/widgets.dart';
 
 import '../../support/screen_fixtures.dart';
 import '../../support/teacher_screen_fixtures.dart';
@@ -512,44 +515,134 @@ void main() {
       ),
     );
 
-    testWidgets('home row is hidden when badge_count is 0', (tester) async {
+    testWidgets('urgent card is hidden when badge_count is 0', (tester) async {
       final api = _TodoFixtureApi({
         'scope': 'me',
         'badge_count': 0,
         'due_soon': 2,
       });
       await pumpScreenFixture(tester, home(api));
+      expect(find.byKey(const Key('teacher_home_urgent')), findsNothing);
+      await disposeScreenFixture(tester);
+    });
+
+    testWidgets('urgent card shows overdue first with rest summary', (
+      tester,
+    ) async {
+      final api = _TodoFixtureApi({
+        'scope': 'me',
+        'badge_count': 6,
+        'pending_extensions': 2,
+        'overdue_missing': 2,
+        'awaiting_finalization': 1,
+        'stuck_submissions': 1,
+      });
+      await pumpScreenFixture(tester, home(api));
+      final card = find.byKey(const Key('teacher_home_urgent'));
+      expect(card, findsOneWidget);
+      Finder inCard(String text) =>
+          find.descendant(of: card, matching: find.text(text));
+      expect(inCard('Cần xử lý'), findsNothing);
+      expect(find.text('Cần xử lý'), findsOneWidget);
+      expect(inCard('LÀM TRƯỚC · QUÁ HẠN'), findsOneWidget);
+      expect(inCard('2 bài quá hạn'), findsOneWidget);
+      expect(inCard('Học sinh chưa nộp, đã qua hạn'), findsOneWidget);
       expect(
-        find.byKey(const Key('teacher_home_assignment_todo')),
-        findsNothing,
+        inCard(
+          'Còn 4 việc: 2 gia hạn chờ duyệt, 1 bài treo chấm, 1 chờ chốt điểm',
+        ),
+        findsOneWidget,
       );
       await disposeScreenFixture(tester);
     });
 
-    testWidgets('home row shows badge and group summary', (tester) async {
+    testWidgets('urgent card falls back to extension with warning label', (
+      tester,
+    ) async {
       final api = _TodoFixtureApi({
         'scope': 'me',
-        'badge_count': 5,
-        'pending_extensions': 2,
-        'overdue_missing': 2,
+        'badge_count': 1,
+        'pending_extensions': 1,
+      });
+      await pumpScreenFixture(tester, home(api));
+      final card = find.byKey(const Key('teacher_home_urgent'));
+      expect(
+        find.descendant(of: card, matching: find.text('LÀM TRƯỚC')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('1 gia hạn chờ duyệt')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('urgent_task_rest')), findsNothing);
+      await disposeScreenFixture(tester);
+    });
+
+    testWidgets('urgent action opens assignment todo like the old row', (
+      tester,
+    ) async {
+      final api = _TodoFixtureApi({
+        'scope': 'me',
+        'badge_count': 2,
+        'overdue_missing': 1,
+        'stuck_submissions': 1,
+      });
+      await pumpScreenFixture(tester, home(api));
+      await tester.tap(find.byKey(const Key('urgent_task_action')));
+      await tester.pumpAndSettle();
+      expect(find.byType(TeacherAssignmentTodoScreen), findsOneWidget);
+      await disposeScreenFixture(tester);
+    });
+
+    testWidgets('urgent rest summary opens the full todo list', (tester) async {
+      final api = _TodoFixtureApi({
+        'scope': 'me',
+        'badge_count': 2,
+        'overdue_missing': 1,
         'awaiting_finalization': 1,
       });
       await pumpScreenFixture(tester, home(api));
-      final row = find.byKey(const Key('teacher_home_assignment_todo'));
-      expect(row, findsOneWidget);
+      await tester.tap(find.byKey(const Key('urgent_task_rest')));
+      await tester.pumpAndSettle();
+      expect(find.byType(TeacherAssignmentTodoScreen), findsOneWidget);
+      await disposeScreenFixture(tester);
+    });
+
+    testWidgets('timeline shows live card with attendance button', (
+      tester,
+    ) async {
+      final api = _TimelineFixtureApi();
+      await pumpScreenFixture(tester, home(api));
+      expect(find.text('Hôm nay dạy 2 buổi'), findsOneWidget);
+      expect(find.text('Xem lịch'), findsOneWidget);
+      final timeline = find.byKey(const Key('teacher_home_timeline'));
+      expect(timeline, findsOneWidget);
+      final live = find.byKey(const Key('teacher_home_next'));
       expect(
         find.descendant(
-          of: row,
-          matching: find.text(
-            '2 gia hạn chờ duyệt · 2 bài quá hạn · 1 chờ chốt điểm',
-          ),
+          of: live,
+          matching: find.text('ĐANG DIỄN RA · đến 23:59'),
         ),
         findsOneWidget,
       );
       expect(
-        find.descendant(of: row, matching: find.text('5')),
+        find.descendant(
+          of: find.byKey(const Key('day_timeline_live_action')),
+          matching: find.text('Điểm danh'),
+        ),
         findsOneWidget,
       );
+      final doneRow = find.ancestor(
+        of: find.textContaining('Buổi sáng'),
+        matching: find.byType(DayTimelineRow),
+      );
+      expect(tester.widget<DayTimelineRow>(doneRow).muted, isTrue);
+      // Khối "Đang dạy"/"Lịch hôm nay" cũ đã gộp vào dòng thời gian
+      expect(find.text('Đang dạy'), findsNothing);
+      expect(find.text('Lịch hôm nay'), findsNothing);
+      await tester.tap(find.byKey(const Key('day_timeline_live_action')));
+      await tester.pumpAndSettle();
+      expect(find.byType(TeacherAttendanceScreen), findsOneWidget);
       await disposeScreenFixture(tester);
     });
 
@@ -585,6 +678,44 @@ class _FailOnceApi extends TeacherApi {
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
     if (failing()) throw _error(500, 'X');
     return inner.get(path, query: query);
+  }
+}
+
+/// Hôm nay có một buổi đã xong và một buổi đang dạy.
+class _TimelineFixtureApi extends _TodoFixtureApi {
+  _TimelineFixtureApi() : super(const {'scope': 'me', 'badge_count': 0});
+  @override
+  Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
+    if (path == '/me/timetable') {
+      final day = teacherDate(DateTime.now());
+      return {
+        'data': {
+          'entries': [
+            {
+              'class_id': 'teacher-class',
+              'session_id': 'done-session',
+              'date': day,
+              'start_time': '00:00',
+              'end_time': '00:01',
+              'status': 'completed',
+              'attendance_complete': true,
+              'topic': 'Buổi sáng',
+            },
+            {
+              'class_id': 'teacher-class',
+              'session_id': 'teacher-session',
+              'date': day,
+              'start_time': '00:02',
+              'end_time': '23:59',
+              'status': 'in_progress',
+              'topic': 'Phân số và ứng dụng',
+            },
+          ],
+          'cancelled_occurrences': <dynamic>[],
+        },
+      };
+    }
+    return super.get(path, query: query);
   }
 }
 
