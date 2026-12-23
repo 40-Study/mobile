@@ -54022,6 +54022,161 @@ class S {
       args: [],
     );
   }
+
+  /// `DO FIRST`
+  String get homeDoFirst {
+    return Intl.message('DO FIRST', name: 'homeDoFirst', desc: '', args: []);
+  }
+
+  /// `DO FIRST · OVERDUE`
+  String get homeDoFirstOverdue {
+    return Intl.message(
+      'DO FIRST · OVERDUE',
+      name: 'homeDoFirstOverdue',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DO FIRST · DUE TODAY`
+  String get homeDoFirstDueToday {
+    return Intl.message(
+      'DO FIRST · DUE TODAY',
+      name: 'homeDoFirstDueToday',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} more: {items}`
+  String homeRestTasks(int count, String items) {
+    return Intl.message(
+      '$count more: $items',
+      name: 'homeRestTasks',
+      desc: '',
+      args: [count, items],
+    );
+  }
+
+  /// `IN PROGRESS · until {time}`
+  String homeTimelineLiveUntil(String time) {
+    return Intl.message(
+      'IN PROGRESS · until $time',
+      name: 'homeTimelineLiveUntil',
+      desc: '',
+      args: [time],
+    );
+  }
+
+  /// `{name} IN CLASS · until {time}`
+  String homeChildLiveUntil(String name, String time) {
+    return Intl.message(
+      '$name IN CLASS · until $time',
+      name: 'homeChildLiveUntil',
+      desc: '',
+      args: [name, time],
+    );
+  }
+
+  /// `Teaching {count} sessions today`
+  String teacherHomeTeachingToday(int count) {
+    return Intl.message(
+      'Teaching $count sessions today',
+      name: 'teacherHomeTeachingToday',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count} sessions today`
+  String studentHomeStudyToday(int count) {
+    return Intl.message(
+      '$count sessions today',
+      name: 'studentHomeStudyToday',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Your children have {count} sessions today`
+  String parentHomeChildrenStudyToday(int count) {
+    return Intl.message(
+      'Your children have $count sessions today',
+      name: 'parentHomeChildrenStudyToday',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Not submitted, past due`
+  String get teacherTodoOverdueHint {
+    return Intl.message(
+      'Not submitted, past due',
+      name: 'teacherTodoOverdueHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Students asked for more time`
+  String get teacherTodoExtensionHint {
+    return Intl.message(
+      'Students asked for more time',
+      name: 'teacherTodoExtensionHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submitted, not graded yet`
+  String get teacherTodoUngradedHint {
+    return Intl.message(
+      'Submitted, not graded yet',
+      name: 'teacherTodoUngradedHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Graded, waiting for you to finalize`
+  String get teacherTodoFinalizeHint {
+    return Intl.message(
+      'Graded, waiting for you to finalize',
+      name: 'teacherTodoFinalizeHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `View`
+  String get homeActionView {
+    return Intl.message('View', name: 'homeActionView', desc: '', args: []);
+  }
+
+  /// `Join class`
+  String get homeActionJoin {
+    return Intl.message(
+      'Join class',
+      name: 'homeActionJoin',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Start`
+  String get homeActionDoNow {
+    return Intl.message('Start', name: 'homeActionDoNow', desc: '', args: []);
+  }
+
+  /// `Nothing to handle`
+  String get homeAllClear {
+    return Intl.message(
+      'Nothing to handle',
+      name: 'homeAllClear',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

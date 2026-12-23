@@ -19377,4 +19377,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceIntegrityWarningAcknowledge => 'I understand';
+
+  @override
+  String get homeDoFirst => 'DO FIRST';
+
+  @override
+  String get homeDoFirstOverdue => 'DO FIRST · OVERDUE';
+
+  @override
+  String get homeDoFirstDueToday => 'DO FIRST · DUE TODAY';
+
+  @override
+  String homeRestTasks(int count, String items) {
+    return '$count more: $items';
+  }
+
+  @override
+  String homeTimelineLiveUntil(String time) {
+    return 'IN PROGRESS · until $time';
+  }
+
+  @override
+  String homeChildLiveUntil(String name, String time) {
+    return '$name IN CLASS · until $time';
+  }
+
+  @override
+  String teacherHomeTeachingToday(int count) {
+    return 'Teaching $count sessions today';
+  }
+
+  @override
+  String studentHomeStudyToday(int count) {
+    return '$count sessions today';
+  }
+
+  @override
+  String parentHomeChildrenStudyToday(int count) {
+    return 'Your children have $count sessions today';
+  }
+
+  @override
+  String get teacherTodoOverdueHint => 'Not submitted, past due';
+
+  @override
+  String get teacherTodoExtensionHint => 'Students asked for more time';
+
+  @override
+  String get teacherTodoUngradedHint => 'Submitted, not graded yet';
+
+  @override
+  String get teacherTodoFinalizeHint => 'Graded, waiting for you to finalize';
+
+  @override
+  String get homeActionView => 'View';
+
+  @override
+  String get homeActionJoin => 'Join class';
+
+  @override
+  String get homeActionDoNow => 'Start';
+
+  @override
+  String get homeAllClear => 'Nothing to handle';
 }
