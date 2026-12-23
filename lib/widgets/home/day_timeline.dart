@@ -82,7 +82,7 @@ class DayTimeline extends StatelessWidget {
                           child: Container(
                             width: 2,
                             margin: const EdgeInsets.only(top: 4),
-                            color: cs.outline,
+                            color: cs.onSurfaceVariant.withValues(alpha: .25),
                           ),
                         ),
                     ],
