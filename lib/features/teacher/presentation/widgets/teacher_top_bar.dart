@@ -68,6 +68,10 @@ class TeacherTopBar extends StatelessWidget {
       child: IconTheme.merge(
         data: IconThemeData(color: fg, size: 20),
         child: Row(
+          // Có cảnh: nút bám mép trên để Owly bên dưới không che
+          crossAxisAlignment: scene != null
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
             if (onMenuTap != null) ...[
               _SquareButton(
@@ -171,7 +175,8 @@ class TeacherTopBar extends StatelessWidget {
                     constraints: BoxConstraints(
                       minHeight: topInset + _sceneExtent,
                     ),
-                    child: bar,
+                    // Hàng tiêu đề nằm trên cùng để Owly không che nút
+                    child: Align(alignment: Alignment.topCenter, child: bar),
                   ),
                 ),
               ),

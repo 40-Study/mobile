@@ -19,6 +19,7 @@ import 'package:study/features/parent/repository/attendance/child_attendance_rep
 import 'package:study/features/parent/repository/parent_home_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
+import 'package:study/theme/theme.dart';
 
 class _AuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
@@ -122,6 +123,7 @@ void main() {
       double width = 390,
       double textScale = 1,
       ParentHomeBloc Function()? build,
+      ThemeData? theme,
     }) async {
       tester.view.physicalSize = Size(width, 2400);
       tester.view.devicePixelRatio = 1;
@@ -134,13 +136,16 @@ void main() {
             BlocProvider<ParentHomeBloc>.value(value: homeBloc),
           ],
           child: MaterialApp(
+            theme: theme,
             locale: const Locale('vi'),
             supportedLocales: appSupportedLocales,
             localizationsDelegates: appLocalizationsDelegates,
             builder: (c, child) => MediaQuery(
-              data: MediaQuery.of(
-                c,
-              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              data: MediaQuery.of(c).copyWith(
+                textScaler: TextScaler.linear(textScale),
+                // Cảnh mùa đứng yên để pumpAndSettle không chờ mãi
+                disableAnimations: theme != null,
+              ),
               child: child!,
             ),
             home: ParentHomeScreen(
@@ -274,6 +279,32 @@ void main() {
       expect(find.text('Chưa liên kết con'), findsOneWidget);
       expect(find.text('Liên kết con'), findsOneWidget);
       expect(find.text('Cần xử lý'), findsNothing);
+    });
+
+    testWidgets('should show season scene when no child in seasonal theme', (
+      tester,
+    ) async {
+      when(() => repo.getChildren()).thenAnswer((_) async => []);
+      await pump(
+        tester,
+        theme: const MaterialTheme(
+          TextTheme(),
+          variant: AppThemeVariant.winter,
+        ).light(),
+      );
+
+      expect(find.text('Chưa liên kết con'), findsOneWidget);
+      expect(find.byType(SeasonScene), findsOneWidget);
+    });
+
+    testWidgets('should show no season scene when no child in classic', (
+      tester,
+    ) async {
+      when(() => repo.getChildren()).thenAnswer((_) async => []);
+      await pump(tester, theme: const MaterialTheme(TextTheme()).light());
+
+      expect(find.text('Chưa liên kết con'), findsOneWidget);
+      expect(find.byType(SeasonScene), findsNothing);
     });
 
     testWidgets(
