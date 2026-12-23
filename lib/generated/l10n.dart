@@ -54177,6 +54177,16 @@ class S {
       args: [],
     );
   }
+
+  /// `{task} ({child})`
+  String homeRestTaskOfChild(String task, String child) {
+    return Intl.message(
+      '$task ($child)',
+      name: 'homeRestTaskOfChild',
+      desc: '',
+      args: [task, child],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

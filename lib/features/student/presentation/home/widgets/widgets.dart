@@ -13,6 +13,8 @@ export 'home_hero_card.dart';
 export 'home_highlight.dart';
 export 'home_schedule_rows.dart';
 export 'home_status_chip.dart';
+export 'home_today_timeline.dart';
+export 'home_todo_card.dart';
 export 'home_week_strip.dart';
 export 'schedule_timeline.dart';
 export 'schedule_timeline_item.dart';

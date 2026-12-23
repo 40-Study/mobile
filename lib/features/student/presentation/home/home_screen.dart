@@ -23,6 +23,7 @@ import 'package:study/features/student/presentation/assignments/student_assignme
 import 'package:study/features/student/presentation/home/widgets/widgets.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail_screen.dart';
+import 'package:study/features/student/presentation/live/open_live.dart';
 import 'package:study/features/student/presentation/schedule/daily_goals_screen.dart';
 import 'package:study/features/student/presentation/streak/learning_streak_section.dart';
 import 'package:study/features/student/presentation/streak/streak_sheet.dart';
@@ -215,24 +216,11 @@ class _HomeScreenState extends State<HomeScreen> {
     StudentLiveSessionsState live,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    final active = _activeScheduleItem(state.scheduleItems);
-    final now = DateTime.now();
-
-    // Thẻ nổi bật theo lúc: live → buổi kế tiếp → học tiếp
-    final Widget hero;
-    var heroIsContinue = false;
-    if (live.sessions.isNotEmpty) {
-      hero = HomeLiveHighlight(sessions: live.sessions);
-    } else if (active != null) {
-      hero = HomeSessionHighlight(
-        item: active,
-        isOngoing: !active.startTime.isAfter(now),
-        onOpen: () => _onScheduleItemTap(context, active),
-      );
-    } else {
-      heroIsContinue = true;
-      hero = _continueWidget(context, state, compact: false);
-    }
+    final slots = buildHomeTimelineSlots(
+      items: state.scheduleItems,
+      liveSessions: live.sessions,
+      now: DateTime.now(),
+    );
 
     var index = 0;
     Widget section(
@@ -243,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }) => AppEntrance(
       index: ++index,
       child: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.lg),
+        padding: EdgeInsets.only(top: index == 1 ? 0 : AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -265,42 +253,41 @@ class _HomeScreenState extends State<HomeScreen> {
           streak: learning,
           onTap: () => _openStreak(context),
         ),
-      TodaySummary(
-        scheduleCount: state.scheduleItems.length,
-        assignmentCount: state.openAssignmentCount,
-        inline: true,
-      ),
-      AppSpacing.vGap12,
       if (live.status == StudentLiveSessionsStatus.failure)
         HomeLiveErrorLine(
           onRetry: () => context.read<StudentLiveSessionsCubit>().load(),
         ),
-      AppEntrance(child: hero),
-      if (!heroIsContinue)
-        section(
-          l10n.continueLearning,
-          _continueWidget(context, state, compact: true),
-        ),
+      if ((learning != null && learning.atRisk) ||
+          live.status == StudentLiveSessionsStatus.failure)
+        AppSpacing.vGap12,
+      // Việc gấp nhất lên đầu; các bài còn lại gói 1 dòng → "Xem tất cả"
       section(
-        l10n.studentHomeDueSoonTitle,
-        AssignmentList(
+        l10n.studentAssignmentStatusTodo,
+        HomeTodoCard(
           assignments: state.assignments,
-          onItemTap: (assignment) => _openAssignment(context, assignment),
+          openCount: state.openAssignmentCount,
+          onOpen: (assignment) => _openAssignment(context, assignment),
+          onSeeAll: () => _openAllAssignments(context),
         ),
         actionLabel: l10n.studentAssignmentsSeeAll,
         onAction: () => _openAllAssignments(context),
       ),
-      if (state.scheduleItems.isNotEmpty)
+      if (slots.isNotEmpty)
         section(
-          l10n.studentHomeScheduleTodayTitle,
-          HomeScheduleRows(
-            items: state.scheduleItems,
-            activeId: active?.id,
-            onTap: (item) => _onScheduleItemTap(context, item),
+          l10n.studentHomeStudyToday(slots.length),
+          HomeTodayTimeline(
+            slots: slots,
+            onItemTap: (item) => _onScheduleItemTap(context, item),
+            onJoin: (session) =>
+                openStudentLiveRoom(context, sessionId: session.id),
           ),
-          actionLabel: l10n.viewAll,
+          actionLabel: l10n.studentNavSchedule,
           onAction: () => widget.onNavigateToTab?.call(2),
         ),
+      section(
+        l10n.continueLearning,
+        _continueWidget(context, state, compact: true),
+      ),
       section(
         l10n.studentGoalsTodayTitle,
         HomeGoalRows(onTap: () => widget.onNavigateToTab?.call(2)),
@@ -538,27 +525,6 @@ class _HomeScreenState extends State<HomeScreen> {
     if (context.mounted) {
       context.read<HomeBloc>().add(const HomeRefreshed());
     }
-  }
-
-  /// Buổi đang diễn ra, không có thì buổi sắp tới gần nhất.
-  ScheduleItemModel? _activeScheduleItem(List<ScheduleItemModel> items) {
-    final now = DateTime.now();
-    ScheduleItemModel? current;
-    ScheduleItemModel? next;
-
-    for (final item in items) {
-      final isCurrent =
-          !item.startTime.isAfter(now) && item.endTime.isAfter(now);
-      if (isCurrent &&
-          (current == null || item.startTime.isBefore(current.startTime))) {
-        current = item;
-      } else if (item.startTime.isAfter(now) &&
-          (next == null || item.startTime.isBefore(next.startTime))) {
-        next = item;
-      }
-    }
-
-    return current ?? next;
   }
 
   String _greeting(AppLocalizations l10n) {

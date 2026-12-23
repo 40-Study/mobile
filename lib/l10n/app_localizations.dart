@@ -33118,6 +33118,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing to handle'**
   String get homeAllClear;
+
+  /// No description provided for @homeRestTaskOfChild.
+  ///
+  /// In en, this message translates to:
+  /// **'{task} ({child})'**
+  String homeRestTaskOfChild(String task, String child);
 }
 
 class _AppLocalizationsDelegate

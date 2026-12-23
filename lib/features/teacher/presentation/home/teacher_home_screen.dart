@@ -26,6 +26,7 @@ import 'package:study/features/teacher/repository/teacher_requests_repository_im
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
+import 'package:study/widgets/widgets.dart';
 
 class TeacherHomeScreen extends StatelessWidget {
   const TeacherHomeScreen({
@@ -212,7 +213,13 @@ class _TeacherHomeView extends StatelessWidget {
                   !teacherOccurrenceEnd(s).isBefore(now)),
         )
         .toList();
-    final next = upcoming.isEmpty ? null : upcoming.first;
+    // Buổi nổi bật trên dòng thời gian: đang dạy, không thì buổi kế tiếp
+    final featured = upcoming.isEmpty
+        ? null
+        : upcoming.firstWhere(
+            (s) => s.status == 'in_progress',
+            orElse: () => upcoming.first,
+          );
     final overlap = <TeacherOccurrence>{};
     for (var i = 0; i < active.length; i++) {
       for (var j = i + 1; j < active.length; j++) {
@@ -224,44 +231,7 @@ class _TeacherHomeView extends StatelessWidget {
         }
       }
     }
-    final done = active.where((s) => s.status == 'completed').length;
-    final todo = <Widget>[
-      if (todoBadge > 0)
-        AppListRow(
-          key: const Key('teacher_home_assignment_todo'),
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          title: l10n.teacherTodoTitle,
-          subtitle: teacherTodoSummary(l10n, todoCounts!),
-          trailing: TeacherStatus('$todoBadge', tone: TeacherTone.warning),
-          showChevron: true,
-          onTap: () => _todo(context),
-        ),
-      if (data.pending.isNotEmpty)
-        AppListRow(
-          key: const Key('teacher_home_absence'),
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          title: l10n.teacherHomeAbsenceCount(data.pending.length),
-          subtitle: {for (final r in data.pending) r.className}.join(', '),
-          trailing: TeacherStatus(
-            l10n.teacherRequestPending,
-            tone: TeacherTone.warning,
-          ),
-          showChevron: true,
-          onTap: () => _absence(context),
-        ),
-      for (final s in unmarked)
-        AppListRow(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          title: l10n.teacherHomeAttendanceFor(s.classData.name),
-          subtitle: l10n.teacherHomeSessionEnded(s.start),
-          trailing: TeacherStatus(
-            l10n.teacherHomeUnmarked,
-            tone: TeacherTone.danger,
-          ),
-          showChevron: true,
-          onTap: () => _attendance(context, s),
-        ),
-    ];
+    final tasks = _urgentTasks(context, l10n, todoCounts, data, unmarked);
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
@@ -284,17 +254,20 @@ class _TeacherHomeView extends StatelessWidget {
                 ),
             ],
           ),
-        if (todo.isNotEmpty)
-          TeacherSection(title: l10n.teacherHomeTodo, children: todo),
-        if (next != null)
-          _NextSession(
-            session: next,
-            live: next.status == 'in_progress',
-            onOpen: () => _session(context, next),
-            onAttendance: () => _attendance(context, next),
+        if (tasks.isNotEmpty)
+          TeacherSection(
+            title: l10n.teacherHomeTodo,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: _urgentCard(context, l10n, tasks),
+              ),
+            ],
           ),
         TeacherSection(
-          title: l10n.teacherHomeTodaySchedule,
+          title: active.isEmpty
+              ? l10n.teacherHomeTodaySchedule
+              : l10n.teacherHomeTeachingToday(active.length),
           actionLabel: l10n.teacherHomeViewSchedule,
           onAction: screen.onSchedule,
           children: [
@@ -303,115 +276,218 @@ class _TeacherHomeView extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(l10n.teacherHomeNoSessionToday),
               )
-            else ...[
+            else
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: TeacherInlineStats(
-                  items: [
-                    ('${active.length}', l10n.teacherHomeSessionsWord),
-                    ('$done', l10n.teacherHomeDoneWord),
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: DayTimeline(
+                  key: const Key('teacher_home_timeline'),
+                  entries: [
+                    for (final s in active)
+                      _timelineEntry(
+                        context,
+                        l10n,
+                        s,
+                        now: now,
+                        featured: identical(s, featured),
+                        overlap: overlap.contains(s),
+                      ),
                   ],
                 ),
               ),
-              for (final s in active)
-                AppListRow(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  leading: _TimeBlock(start: s.start, end: s.end),
-                  title: s.classData.name,
-                  subtitle: s.topic.isEmpty ? null : s.topic,
-                  trailing: overlap.contains(s)
-                      ? TeacherStatus(
-                          l10n.teacherHomeOverlap,
-                          tone: TeacherTone.warning,
-                        )
-                      : TeacherStatus(
-                          teacherStatus(s.status, l10n: l10n),
-                          tone: switch (s.status) {
-                            'completed' => TeacherTone.success,
-                            'in_progress' => TeacherTone.primary,
-                            _ => TeacherTone.neutral,
-                          },
-                        ),
-                  onTap: () => _session(context, s),
-                ),
-            ],
           ],
         ),
       ],
     );
   }
-}
 
-/// Giờ bắt đầu đậm + giờ kết thúc nhỏ bên dưới.
-class _TimeBlock extends StatelessWidget {
-  const _TimeBlock({required this.start, required this.end});
-  final String start;
-  final String end;
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return SizedBox(
-      width: 48,
-      child: Column(
-        children: [
-          Text(
-            start,
-            style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w900),
-          ),
-          Text(
-            end,
-            style: tt.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
+  /// Một buổi trên dòng thời gian: buổi đang dạy (hoặc buổi kế tiếp nếu
+  /// chưa có buổi nào đang dạy) là thẻ có nút Điểm danh, còn lại là dòng gọn.
+  DayTimelineEntry _timelineEntry(
+    BuildContext context,
+    AppLocalizations l10n,
+    TeacherOccurrence s, {
+    required DateTime now,
+    required bool featured,
+    required bool overlap,
+  }) {
+    final live = s.status == 'in_progress';
+    if (featured) {
+      return DayTimelineEntry(
+        time: s.start,
+        state: live ? DayTimelineState.live : DayTimelineState.upcoming,
+        child: DayTimelineLiveCard(
+          key: const Key('teacher_home_next'),
+          status: live
+              ? l10n.homeTimelineLiveUntil(s.end)
+              : '${l10n.teacherHomeNextSession.toUpperCase()} · '
+                    '${s.start}–${s.end}',
+          title: s.classData.name,
+          subtitle: s.topic.isEmpty ? null : s.topic,
+          actionLabel: l10n.teacherHomeTakeAttendance,
+          onAction: () => _attendance(context, s),
+          onTap: () => _session(context, s),
+        ),
+      );
+    }
+    final done =
+        !live &&
+        (s.status == 'completed' || teacherOccurrenceEnd(s).isBefore(now));
+    final subtitle = [
+      if (s.topic.isNotEmpty) s.topic,
+      if (done) teacherStatus(s.status, l10n: l10n),
+    ].join(' · ');
+    return DayTimelineEntry(
+      time: s.start,
+      state: done
+          ? DayTimelineState.done
+          : live
+          ? DayTimelineState.live
+          : DayTimelineState.upcoming,
+      child: DayTimelineRow(
+        title: s.classData.name,
+        subtitle: subtitle.isEmpty ? null : subtitle,
+        muted: done,
+        trailing: overlap
+            ? TeacherStatus(l10n.teacherHomeOverlap, tone: TeacherTone.warning)
+            : null,
+        onTap: () => _session(context, s),
       ),
     );
   }
-}
 
-/// "Tiếp theo" / "Đang dạy": tên lớp làm tiêu đề, nút chiếm cả dòng riêng.
-class _NextSession extends StatelessWidget {
-  const _NextSession({
-    required this.session,
-    required this.live,
-    required this.onOpen,
-    required this.onAttendance,
-  });
-  final TeacherOccurrence session;
-  final bool live;
-  final VoidCallback onOpen;
-  final VoidCallback onAttendance;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return TeacherSection(
-      title: live ? l10n.teacherHomeTeachingNow : l10n.teacherHomeNextSession,
-      children: [
-        AppListRow(
-          key: const Key('teacher_home_next'),
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          leading: _TimeBlock(start: session.start, end: session.end),
-          title: session.classData.name,
-          subtitle: session.topic.isEmpty ? null : session.topic,
-          showChevron: true,
-          onTap: onOpen,
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 2),
-          child: OutlinedButton.icon(
-            key: const Key('teacher_home_next_attendance'),
-            onPressed: onAttendance,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(44),
-            ),
-            icon: const Icon(Icons.check_rounded),
-            label: Text(l10n.teacherHomeTakeAttendance),
+  /// Việc cần xử lý theo thứ tự gấp: quá hạn > gia hạn chờ duyệt >
+  /// treo chấm > chờ chốt điểm > buổi chưa điểm danh > đơn xin vắng.
+  List<_UrgentTask> _urgentTasks(
+    BuildContext context,
+    AppLocalizations l10n,
+    TeacherTodoCount? c,
+    TeacherHomeData data,
+    List<TeacherOccurrence> unmarked,
+  ) {
+    void todo() => _todo(context);
+    final tasks = <_UrgentTask>[
+      if (c != null && c.badgeCount > 0) ...[
+        if (c.overdue > 0)
+          _UrgentTask(
+            count: c.overdue,
+            title: l10n.teacherTodoSumOverdue(c.overdue),
+            subtitle: l10n.teacherTodoOverdueHint,
+            tone: UrgentTaskTone.danger,
+            overdue: true,
+            todo: true,
+            onTap: todo,
           ),
-        ),
+        if (c.extensions > 0)
+          _UrgentTask(
+            count: c.extensions,
+            title: l10n.teacherTodoSumExtensions(c.extensions),
+            subtitle: l10n.teacherTodoExtensionHint,
+            tone: UrgentTaskTone.warning,
+            todo: true,
+            onTap: todo,
+          ),
+        if (c.stuck > 0)
+          _UrgentTask(
+            count: c.stuck,
+            title: l10n.teacherTodoSumStuck(c.stuck),
+            subtitle: l10n.teacherTodoUngradedHint,
+            todo: true,
+            onTap: todo,
+          ),
+        if (c.awaiting > 0)
+          _UrgentTask(
+            count: c.awaiting,
+            title: l10n.teacherTodoSumAwaiting(c.awaiting),
+            subtitle: l10n.teacherTodoFinalizeHint,
+            todo: true,
+            onTap: todo,
+          ),
       ],
+    ];
+    // Badge > 0 nhưng không rơi vào 4 nhóm trên → vẫn còn một dòng chung
+    if (tasks.isEmpty && c != null && c.badgeCount > 0) {
+      tasks.add(
+        _UrgentTask(
+          count: c.badgeCount,
+          title: l10n.teacherTodoTitle,
+          subtitle: teacherTodoSummary(l10n, c),
+          todo: true,
+          onTap: todo,
+        ),
+      );
+    }
+    return tasks..addAll([
+      for (final s in unmarked)
+        _UrgentTask(
+          count: 1,
+          title: l10n.teacherHomeAttendanceFor(s.classData.name),
+          subtitle: l10n.teacherHomeSessionEnded(s.start),
+          tone: UrgentTaskTone.danger,
+          onTap: () => _attendance(context, s),
+        ),
+      if (data.pending.isNotEmpty)
+        _UrgentTask(
+          count: data.pending.length,
+          title: l10n.teacherHomeAbsenceCount(data.pending.length),
+          subtitle: {for (final r in data.pending) r.className}.join(', '),
+          tone: UrgentTaskTone.warning,
+          onTap: () => _absence(context),
+        ),
+    ]);
+  }
+
+  Widget _urgentCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<_UrgentTask> tasks,
+  ) {
+    final first = tasks.first;
+    final rest = tasks.skip(1).toList();
+    final restTodo = rest.where((t) => t.todo).isNotEmpty;
+    return UrgentTaskCard(
+      key: const Key('teacher_home_urgent'),
+      label: first.overdue ? l10n.homeDoFirstOverdue : l10n.homeDoFirst,
+      title: first.title,
+      subtitle: first.subtitle,
+      tone: first.tone,
+      actionLabel: l10n.homeActionView,
+      onAction: first.onTap,
+      restSummary: rest.isEmpty
+          ? null
+          : l10n.homeRestTasks(
+              rest.fold(0, (sum, t) => sum + t.count),
+              rest.map((t) => t.title).join(', '),
+            ),
+      // Còn việc bài tập → mở danh sách Việc bài tập; không thì mở việc kế
+      onRestTap: rest.isEmpty
+          ? null
+          : restTodo
+          ? () => _todo(context)
+          : rest.first.onTap,
     );
   }
+}
+
+/// Một việc trong thẻ "Cần xử lý".
+class _UrgentTask {
+  const _UrgentTask({
+    required this.count,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.tone = UrgentTaskTone.neutral,
+    this.overdue = false,
+    this.todo = false,
+  });
+  final int count;
+  final String title;
+  final String? subtitle;
+  final UrgentTaskTone tone;
+  final VoidCallback onTap;
+
+  /// Nhãn "LÀM TRƯỚC · QUÁ HẠN".
+  final bool overdue;
+
+  /// Thuộc màn Việc bài tập.
+  final bool todo;
 }
